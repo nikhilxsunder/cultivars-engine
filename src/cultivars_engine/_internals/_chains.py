@@ -251,7 +251,7 @@ class _ParticleMarginalChain:
     every admissible point.
     """
     n_particles: int = 1000
-    """Particles per likelihood estimate; at least 2.
+    """Particles per likelihood estimate; at least 1.
 
     Sets how noisy each estimate is and therefore how sticky the chain is,
     not what it converges to; the cost of an iteration is linear in it. Half
@@ -295,7 +295,7 @@ class _ParticleMarginalChain:
 
         The filter validates its own arguments with
         :class:`~cultivars_engine.exceptions.SpecificationError`, so an unrecognized ``method``, an
-        ``n_particles`` below 2, an ``ess_threshold`` outside ``(0, 1]``, or
+        ``n_particles`` below 1, an ``ess_threshold`` outside ``(0, 1]``, or
         a partially observed data row falls under the second rule and makes
         every point inadmissible. Exceptions outside that list,
         :class:`~cultivars_engine.exceptions.DimensionError` among them, propagate.

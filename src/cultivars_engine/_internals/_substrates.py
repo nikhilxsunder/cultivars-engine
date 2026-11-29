@@ -1854,7 +1854,7 @@ class _NonlinearStateSpace:
 
         Args:
             y: Data, ``(n, p)``; ``numpy.nan`` rows are missing.
-            n_particles: Cloud size, at least 2.
+            n_particles: Cloud size, at least 1.
             method: ``"bootstrap"`` or ``"auxiliary"``. The auxiliary
                 variant needs the additive-Gaussian transition or a
                 ``transition`` map to anchor its look-ahead.
@@ -1873,8 +1873,8 @@ class _NonlinearStateSpace:
         """
         if method not in ("bootstrap", "auxiliary"):
             raise SpecificationError(f"method must be 'bootstrap' or 'auxiliary'; got {method!r}.")
-        if n_particles < 2:
-            raise SpecificationError(f"n_particles must be at least 2; got {n_particles}.")
+        if n_particles < 1:
+            raise SpecificationError(f"n_particles must be at least 1; got {n_particles}.")
         if not 0.0 < ess_threshold <= 1.0:
             raise SpecificationError(f"ess_threshold must be in (0, 1]; got {ess_threshold}.")
         data = self._prepare(y)
@@ -1975,7 +1975,7 @@ class _NonlinearStateSpace:
 
         Args:
             y: Data, ``(n, p)``; ``numpy.nan`` rows are missing.
-            n_particles: Cloud size, at least 2.
+            n_particles: Cloud size, at least 1.
             ess_threshold: Forward-pass resampling trigger, as in the
                 bootstrap filter.
             seed: Seed or generator.
@@ -1995,8 +1995,8 @@ class _NonlinearStateSpace:
                 "exposes only draws; without the density the backward "
                 "weights are undefined. Filtering remains available."
             )
-        if n_particles < 2:
-            raise SpecificationError(f"n_particles must be at least 2; got {n_particles}.")
+        if n_particles < 1:
+            raise SpecificationError(f"n_particles must be at least 1; got {n_particles}.")
         if not 0.0 < ess_threshold <= 1.0:
             raise SpecificationError(f"ess_threshold must be in (0, 1]; got {ess_threshold}.")
         try:
