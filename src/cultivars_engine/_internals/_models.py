@@ -506,7 +506,7 @@ class _FractionalIntegrationModel[R](_UnivariateModel[R]):
         truncation: Fractional-filter length; defaults to the sample size.
 
     Raises:
-        SpecificationError: If an order is negative, the trend is unrecognized,
+        SpecificationError: If an order is negative, the trend is not ``"n"`` or ``"c"``,
             or ``truncation`` is not positive.
         DimensionError: If the series is too short for the specification.
     """
@@ -524,7 +524,7 @@ class _FractionalIntegrationModel[R](_UnivariateModel[R]):
         """Validate the specification and the data."""
         super().__init__(endog)
         self._p, self._q = _validate_order_tuple(order, ("p", "q"))
-        self._const = _validate_choice(trend, Trend, "trend") == "c"
+        self._const = _validate_choice(trend, ("n", "c"), "trend") == "c"
         self._truncation = (
             self.endog.shape[0]
             if truncation is None

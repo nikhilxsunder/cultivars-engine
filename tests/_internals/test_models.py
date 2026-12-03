@@ -19,7 +19,7 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-r"""Tests for Box-Jenkins and vector error-correction models.
+r"""Tests for time-series model specifications and fits.
 
 A VECM of rank :math:`r` restricts the :math:`k \times K_c` long-run matrix of
 the levels VAR to rank :math:`r`, which removes :math:`(k - r)(K_c - r)` free
@@ -39,11 +39,13 @@ from hypothesis import strategies as st
 from cultivars_engine._core._types import CointegrationTrend, Trend
 from cultivars_engine._internals._fits import (
     _BoxJenkinsFit,
+    _FractionalIntegrationFit,
     _VectorAutoRegressionFit,
     _VectorErrorCorrectionFit,
 )
 from cultivars_engine._internals._models import (
     _BoxJenkinsModel,
+    _FractionalIntegrationModel,
     _VectorAutoRegressionModel,
     _VectorErrorCorrectionModel,
 )
@@ -65,6 +67,14 @@ _LEVELS_TREND: dict[CointegrationTrend, Trend] = {
     "restricted_trend": "ct",
     "trend": "ct",
 }
+
+
+class _ARFIMA(_FractionalIntegrationModel[_FractionalIntegrationFit]):
+    """Concrete ARFIMA that returns the engine fit record."""
+
+    def fit(self) -> _FractionalIntegrationFit:
+        """Return the joint maximum-likelihood fit record."""
+        return self._fit_family()
 
 
 class _SARIMAX(_BoxJenkinsModel[_BoxJenkinsFit]):
@@ -116,6 +126,21 @@ def _random_walks(nobs: int, k: int, seed: int = 0) -> npt.NDArray[np.float64]:
     """
     rng = np.random.default_rng(seed)
     return np.cumsum(rng.standard_normal((nobs, k)), axis=0)
+
+
+def test_arfima_rejects_linear_trend() -> None:
+    """Reject an unsupported linear trend at construction."""
+    with pytest.raises(SpecificationError, match=r"^trend must be one of \('n', 'c'\)"):
+        _ARFIMA(np.arange(12.0), order=(0, 0), trend="ct")
+
+
+@pytest.mark.parametrize(("trend", "estimate_mean"), [("c", True), ("n", False)])
+def test_arfima_respects_mean_specification(trend: str, estimate_mean: bool) -> None:
+    """Fit a mean only for the documented constant option."""
+    y = np.random.default_rng(0).normal(loc=3.0, size=32)
+    fit = _ARFIMA(y, order=(0, 0), trend=trend).fit()
+
+    assert (fit.mean is not None) == estimate_mean
 
 
 def test_box_jenkins_names_malformed_seasonal_order() -> None:
