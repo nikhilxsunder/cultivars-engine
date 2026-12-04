@@ -140,6 +140,7 @@ from .._core._validators import (
     _validate_endog_matrix,
     _validate_exog,
     _validate_exog_matrix,
+    _validate_named_order_tuple,
     _validate_open_interval,
     _validate_order,
     _validate_order_tuple,
@@ -618,8 +619,8 @@ class _BoxJenkinsModel[R](_UnivariateModel[R]):
         exog: Optional exogenous regressors.
 
     Raises:
-        SpecificationError: If any order is negative, or seasonal terms are
-            requested with a period below 2.
+        SpecificationError: If an order tuple has the wrong length, any order
+            term is invalid, or seasonal terms are requested with a period below 2.
         DimensionError: If the series is too short, or ``exog`` is misshapen.
     """
 
@@ -642,7 +643,9 @@ class _BoxJenkinsModel[R](_UnivariateModel[R]):
         """Validate the specification and the data."""
         super().__init__(endog)
         p, d, q = _validate_order_tuple(order, ("p", "d", "q"))
-        cap_p, cap_d, cap_q, s = _validate_order_tuple(seasonal_order, ("P", "D", "Q", "s"))
+        cap_p, cap_d, cap_q, s = _validate_named_order_tuple(
+            seasonal_order, ("P", "D", "Q", "s"), name="seasonal_order"
+        )
         if (cap_p or cap_d or cap_q) and s < 2:
             raise SpecificationError(
                 f"seasonal period s must be >= 2 when seasonal terms are present; got s={s}."
@@ -3132,7 +3135,11 @@ class _VectorErrorCorrectionModel[R](_VectorAutoRegressionModel[R]):
             fittedvalues=least_squares.fittedvalues,
             llf=least_squares.llf,
             nobs=least_squares.nobs,
-            n_params=k * least_squares.width + k * (k + 1) // 2,
+            # The regression spends ``k * width`` (alpha included); beta adds the
+            # ``rank * (k_cointegrating - rank)`` entries its normalization leaves free.
+            n_params=(
+                k * least_squares.width + rank * (self.k_cointegrating - rank) + k * (k + 1) // 2
+            ),
         )
 
     def _levels_blocks(

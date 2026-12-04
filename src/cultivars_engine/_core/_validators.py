@@ -57,6 +57,7 @@ __all__ = [
     "_validate_hyperparameter_pair",
     "_validate_impact_pattern",
     "_validate_log_density_matrix",
+    "_validate_named_order_tuple",
     "_validate_names",
     "_validate_narrative_events",
     "_validate_observed",
@@ -202,9 +203,29 @@ def _validate_order_tuple(
         >>> _validate_order_tuple((1, 0, 2), ("p", "d", "q"))
         (1, 0, 2)
     """
+    return _validate_named_order_tuple(order, labels, name="order", minimum=minimum)
+
+
+def _validate_named_order_tuple(
+    order: Sequence[int], labels: Sequence[str], *, name: str, minimum: int = 0
+) -> tuple[int, ...]:
+    """Check integral order terms and name the argument in arity errors.
+
+    Args:
+        order: The candidate order tuple.
+        labels: One name per element, used in element errors.
+        name: The tuple's argument name, used in arity errors.
+        minimum: Smallest permitted value for every element.
+
+    Returns:
+        The validated orders as a tuple of ``int``.
+
+    Raises:
+        SpecificationError: If the arity is wrong or any element is invalid.
+    """
     if len(order) != len(labels):
         raise SpecificationError(
-            f"order must have {len(labels)} elements {tuple(labels)}; got {tuple(order)}."
+            f"{name} must have {len(labels)} elements {tuple(labels)}; got {tuple(order)}."
         )
     return tuple(
         _validate_order(v, lab, minimum=minimum) for v, lab in zip(order, labels, strict=True)
