@@ -95,6 +95,7 @@ from .._core._types import (
     OptimizerOptions,
 )
 from ..exceptions import DimensionError, NumericalError, SpecificationError
+from ._assessments import _StabilityAssessment
 from ._emitters import (
     _decay_nelson_siegel_state_space,
     _quasi_volatility_state_space,
@@ -764,19 +765,44 @@ class _ConditionalVarianceObjective(_VarianceObjective[_ConditionalVarianceParam
         )
 
     def is_admissible(self, parameters: _ConditionalVarianceParameters) -> bool:
-        """Whether the draw implies a covariance-stationary variance process.
+        r"""Whether the draw implies a covariance-stationary variance process.
 
         Args:
             parameters: An unpacked draw.
 
         Returns:
-            ``True`` if the persistence sum is inside the unit circle. For the
-            log-variance family only the persistence block matters; for the
-            level families the asymmetry block counts at half weight, its
-            unconditional frequency.
+            For the level families, ``True`` if the persistence sum, with the
+            asymmetry block at half weight (its unconditional frequency), is
+            below one. For the log-variance family only the persistence block
+            matters, and the log variance is an autoregression in ``beta``:
+            ``True`` if every root of :math:`1 - \sum_j \beta_j L^j` lies
+            outside the unit circle, i.e. the largest companion-eigenvalue
+            modulus is below one. ``|sum(beta)| < 1`` is that condition only
+            at ``q = 1``. A non-finite ``beta`` is inadmissible.
+
+        Example:
+            Two lags whose sum looks safe but whose companion is explosive,
+            and two whose sum looks explosive but which are stationary:
+
+            >>> import dataclasses
+            >>> from cultivars_engine._internals._means import _LinearMean
+            >>> y = np.random.default_rng(0).standard_normal(50)
+            >>> objective = _ConditionalVarianceObjective(
+            ...     mean=_LinearMean(endog_target=y, design=np.ones((50, 1)), include_const=True),
+            ...     backcast=1.0, vol="EGARCH", p=1, o=1, q=2, theta0=np.zeros(6),
+            ... )
+            >>> draw = objective.unpack(np.zeros(6))
+            >>> [
+            ...     objective.is_admissible(dataclasses.replace(draw, beta=np.array(beta)))
+            ...     for beta in ([-0.5, 0.9], [-1.2, -0.5], [0.6, 0.3], [np.nan, 0.1])
+            ... ]
+            [False, True, True, False]
         """
         if self.vol == "EGARCH":
-            return bool(abs(parameters.beta.sum()) < 0.999)
+            beta = parameters.beta
+            if not np.all(np.isfinite(beta)):
+                return False
+            return bool(_StabilityAssessment.assess_stability(beta).max_modulus < 0.999)
         weight = parameters.alpha.sum() + 0.5 * parameters.gamma.sum() + parameters.beta.sum()
         return bool(weight < 0.999)
 
