@@ -13,6 +13,7 @@ recorded at the top of each entry.
 
 ### Fixed
 
+- FIGARCH `n_params` counts `omega` (#83).
 - The Box-Jenkins specification error for a tuple of the wrong length names
   `seasonal_order` when that is the argument at fault (#103).
 - `_VectorErrorCorrectionModel._fit_family` counts the free entries of
