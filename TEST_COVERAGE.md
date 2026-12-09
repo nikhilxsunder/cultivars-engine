@@ -1,6 +1,6 @@
 # Test Coverage Report
 
-Last updated: 2026-12-04
+Last updated: 2026-12-09
 
 ## Coverage Summary
 
@@ -121,7 +121,7 @@ src/cultivars_engine/warnings.py                         6      0   100%
 TOTAL                                                12688   6464    49%
 Coverage HTML written to dir htmlcov
 Coverage XML written to file coverage.xml
-============================= 175 passed in 9.33s ==============================
+============================= 175 passed in 9.59s ==============================
 ```
 
 ## Running Test Coverage Locally
