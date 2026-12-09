@@ -65,6 +65,7 @@ from .._core._matrices import (
 )
 from .._core._notes import _NO_CLOSED_SYSTEM
 from .._core._protocols import Identification
+from .._core._validators import _validate_order
 from ..exceptions import DimensionError, NumericalError, SpecificationError
 from ._assessments import _StabilityAssessment
 from ._covariances import _CoefficientCovariance
@@ -1159,10 +1160,9 @@ class _VectorPropagationMixin:
             An array of shape ``(horizon + 1, k, k)`` with :math:`\Psi_0 = I`.
 
         Raises:
-            SpecificationError: If ``horizon`` is negative.
+            SpecificationError: If ``horizon`` is not a non-negative integer.
         """
-        if horizon < 0:
-            raise SpecificationError(f"horizon must be non-negative; got {horizon}.")
+        horizon = _validate_order(horizon, "horizon")
         k, p = self.k_endog, self.order
         out = np.empty((horizon + 1, k, k), dtype=np.float64)
         if p == 0:

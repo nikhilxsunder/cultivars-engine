@@ -104,6 +104,7 @@ from .._core._containers import _SummaryTable
 from .._core._defaults import _MHM_TAU, _SIMULATION_BURN
 from .._core._estimators import _modified_harmonic_mean
 from .._core._matrices import _quantiles
+from .._core._validators import _validate_order
 from ..exceptions import NumericalError, SpecificationError
 from ._emitters import (
     _trend_volatility_state_space,
@@ -1379,10 +1380,9 @@ class _PerturbationDSGEPosterior(_SummaryMixin, _ConvergenceMixin):
             shock, period, and variable.
 
         Raises:
-            SpecificationError: If the horizon is not positive.
+            SpecificationError: If the horizon is not an integer of at least 1.
         """
-        if horizon < 1:
-            raise SpecificationError(f"horizon must be at least 1; got {horizon}.")
+        horizon = _validate_order(horizon, "horizon", minimum=1)
         rng = np.random.default_rng(seed)
         picks = rng.choice(self.n_kept, size=min(n_draws, self.n_kept), replace=False)
         states = []
