@@ -13,6 +13,8 @@ recorded at the top of each entry.
 
 ### Fixed
 
+- ARFIMA raises `SpecificationError` for `trend="ct"` instead of silently
+  fitting a model without a mean (#91).
 - The Box-Jenkins specification error for a tuple of the wrong length names
   `seasonal_order` when that is the argument at fault (#103).
 - `_VectorErrorCorrectionModel._fit_family` counts the free entries of
