@@ -78,6 +78,7 @@ from .._core._types import (
 )
 from .._core._validators import (
     _validate_choice,
+    _validate_order,
 )
 from ..exceptions import SpecificationError
 from ._assessments import _StabilityAssessment
@@ -1372,11 +1373,10 @@ class _VectorObservedRegimeResult(_SummaryMixin, _ComparisonMixin):
             An array of shape ``(horizon + 1, k, k)`` with :math:`\Psi_0 = I`.
 
         Raises:
-            SpecificationError: If ``horizon`` is negative or the regime name
-                is unknown.
+            SpecificationError: If ``horizon`` is not a non-negative integer or
+                the regime name is unknown.
         """
-        if horizon < 0:
-            raise SpecificationError(f"horizon must be non-negative; got {horizon}.")
+        horizon = _validate_order(horizon, "horizon")
         stack = self._regime_stack(regime)
         k, p = self.k_endog, self.order
         out = np.empty((horizon + 1, k, k), dtype=np.float64)
@@ -1727,10 +1727,9 @@ class _RegimeSystemResult:
             An array of shape ``(horizon + 1, k, k)`` with :math:`\Psi_0 = I`.
 
         Raises:
-            SpecificationError: If ``horizon`` is negative.
+            SpecificationError: If ``horizon`` is not a non-negative integer.
         """
-        if horizon < 0:
-            raise SpecificationError(f"horizon must be non-negative; got {horizon}.")
+        horizon = _validate_order(horizon, "horizon")
         k, p = self.k_endog, self.order
         out = np.empty((horizon + 1, k, k), dtype=np.float64)
         if p == 0:
@@ -1917,8 +1916,7 @@ class _VectorPosteriorDrawsResult(_SummaryMixin, _ConvergenceMixin, _Replication
         Returns:
             ``(S, horizon + 1, len(response_index), len(shock_index))``.
         """
-        if horizon < 0:
-            raise SpecificationError(f"horizon must be non-negative; got {horizon}.")
+        horizon = _validate_order(horizon, "horizon")
         k, p, n_kept = self.k_endog, self.order, self.n_kept
         rows = np.arange(k) if response_index is None else response_index
         columns = np.arange(k) if shock_index is None else shock_index
