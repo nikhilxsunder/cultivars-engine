@@ -1087,7 +1087,7 @@ class _FractionalVarianceModel[R](_ConditionalVarianceModel[R]):
             fittedvalues=fitted,
             llf=llf,
             nobs=objective.target.shape[0],
-            n_params=objective.k_mean + 3,
+            n_params=objective.k_mean + 4,
         )
 
 
