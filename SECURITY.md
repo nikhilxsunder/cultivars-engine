@@ -83,7 +83,7 @@ The engine is a numerical compute library, not a service or a client. It receive
 
 In place today:
 
-- Complete type annotations, checked with `mypy` by the pre-commit hooks.
+- Complete type annotations, checked with `ty` by the pre-commit hooks.
 - `ruff` linting, including the bugbear (`B`) rules.
 - CodeQL, dependency-review and OpenSSF Scorecard workflows, and a Dependabot configuration.
 - Private vulnerability reporting enabled on the repository.

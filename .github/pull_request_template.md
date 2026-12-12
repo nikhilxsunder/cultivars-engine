@@ -64,7 +64,7 @@ Result of the cultivars run (commit, and pass and fail counts before and after):
 
 ## Checklist
 
-- [ ] `uv run ruff check src`, `uv run ruff format --check src` and `uv run mypy src` all pass
+- [ ] `uv run ruff check src`, `uv run ruff format --check src` and `uv run ty check src` all pass
 - [ ] Docstring examples import from `cultivars_engine`, not from `cultivars`
 - [ ] Docstrings updated (Google style) if behavior or a signature changed
 - [ ] `CHANGELOG` updated, listing every renamed, moved or removed name, private ones included

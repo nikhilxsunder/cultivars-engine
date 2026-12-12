@@ -1091,9 +1091,9 @@ def _geweke(
             f"and {n_last} from {n_draws} draws."
         )
     scores = np.empty(chains.shape[0], dtype=np.float64)
-    for c, chain in enumerate(chains):
-        early = chain[:n_first]
-        late = chain[n_draws - n_last :]
+    for c in range(chains.shape[0]):
+        early = chains[c, :n_first]
+        late = chains[c, n_draws - n_last :]
         variances = []
         for segment in (early, late):
             ess = _effective_sample_size(segment[None, :])

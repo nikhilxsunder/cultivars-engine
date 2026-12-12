@@ -124,7 +124,7 @@ def test_box_jenkins_names_malformed_seasonal_order() -> None:
         _SARIMAX(
             np.arange(12.0),
             order=(0, 0, 0),
-            seasonal_order=(0, 0, 0),  # type: ignore[arg-type]  # Exercise invalid input.
+            seasonal_order=(0, 0, 0),
         )
 
 

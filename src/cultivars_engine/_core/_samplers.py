@@ -997,7 +997,7 @@ def _draw_degrees_of_freedom(
     def log_target(value: float) -> float:
         half = 0.5 * value
         return (
-            n * (half * np.log(half) - gammaln(half))
+            n * (half * np.log(half) - gammaln(np.float64(half)))
             - (half + 1.0) * sum_log
             - half * sum_inv
             - prior_rate * (value - 2.0)

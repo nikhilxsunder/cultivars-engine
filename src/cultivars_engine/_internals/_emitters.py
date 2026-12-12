@@ -87,7 +87,7 @@ def _log_scale_mixture_moments(nu: float) -> tuple[float, float]:
         The mean and the variance of :math:`\log \lambda`.
     """
     half = 0.5 * nu
-    return float(np.log(half) - digamma(half)), float(polygamma(1, half))
+    return float(np.log(half) - digamma(np.float64(half))), float(polygamma(1, half))
 
 
 def _volatility_state_space(
@@ -151,7 +151,11 @@ def _volatility_state_space(
             return -0.5 * (_LOG_2PI + h + residual**2 * np.exp(-h))
 
     else:
-        constant = float(gammaln(0.5 * (nu + 1.0)) - gammaln(0.5 * nu) - 0.5 * np.log(nu * np.pi))
+        constant = float(
+            gammaln(np.float64(0.5 * (nu + 1.0)))
+            - gammaln(np.float64(0.5 * nu))
+            - 0.5 * np.log(nu * np.pi)
+        )
 
         def observation_loglik(
             y: npt.NDArray[np.float64], states: npt.NDArray[np.float64]
