@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from ._types import CointegrationTrend
+from ._types import CointegrationTrend, Trend
 
 __all__ = [
     "_CUSUM_BOUNDARY",
@@ -45,7 +45,7 @@ __all__ = [
     "_ZIVOT_ANDREWS_CRITICAL",
 ]
 
-_UNRESTRICTED_TREND: dict[CointegrationTrend, str] = {
+_UNRESTRICTED_TREND: dict[CointegrationTrend, Trend] = {
     "none": "n",
     "restricted_constant": "n",
     "constant": "c",
@@ -53,7 +53,7 @@ _UNRESTRICTED_TREND: dict[CointegrationTrend, str] = {
     "trend": "ct",
 }
 
-_LEVELS_TREND: dict[CointegrationTrend, str] = {
+_LEVELS_TREND: dict[CointegrationTrend, Trend] = {
     "none": "n",
     "restricted_constant": "c",
     "constant": "c",

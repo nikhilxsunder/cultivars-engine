@@ -2185,7 +2185,7 @@ class _WhittleVolatilityObjective(_Objective[_LongMemoryVolatilityParameters]):
         d0, _ = _local_whittle_d(star)
         d0 = float(np.clip(d0, 0.05, 0.45))
         excess = max(float(np.var(star)) - _LOG_CHI2_VAR, 0.05)
-        scale = float(gamma_fn(1.0 - 2.0 * d0) / gamma_fn(1.0 - d0) ** 2)
+        scale = float(gamma_fn(np.float64(1.0 - 2.0 * d0)) / gamma_fn(np.float64(1.0 - d0)) ** 2)
         sigma2_0 = max(excess / scale, 1e-3)
         head = [float(np.arctanh(2.0 * d0)), float(np.log(sigma2_0))]
         tail = [0.0] if self.short_memory else []

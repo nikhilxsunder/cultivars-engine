@@ -11,6 +11,15 @@ recorded at the top of each entry.
 
 ## [Unreleased]
 
+### Changed
+
+- Static type checking moves from mypy to [ty](https://docs.astral.sh/ty/):
+  the `lint` dependency group, the pre-commit hook, the `analyze` workflow
+  and the contributor docs now run `ty check`, configured under `[tool.ty]`
+  in `pyproject.toml`. The source carries no suppression comments.
+- `_UNRESTRICTED_TREND` and `_LEVELS_TREND` are annotated
+  `dict[CointegrationTrend, Trend]`; their values were typed `str`.
+
 ### Fixed
 
 - The Box-Jenkins specification error for a tuple of the wrong length names

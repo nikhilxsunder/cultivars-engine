@@ -73,7 +73,7 @@ test = [
 ]
 lint = [
     "ruff",
-    "mypy",
+    "ty",
     "bandit",
     "pip-audit",
     { include-group = "types" },
@@ -152,9 +152,8 @@ exclude = [
 
 # ── tool configs ─────────────────────────────────────────────────────────────
 
-[tool.mypy]
-files = "src/cultivars_engine"
-ignore_missing_imports = true
+[tool.ty.src]
+include = ["src/cultivars_engine"]
 
 [tool.ruff]
 line-length = 100

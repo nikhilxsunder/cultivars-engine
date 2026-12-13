@@ -25,7 +25,7 @@
 These are PEP 695 alias statements, so they are lazily evaluated and carry
 no import-time cost. Every model constructor that takes a categorical
 option annotates it with one of these rather than a bare ``str``, which is
-what lets ``mypy`` reject a misspelled option at the call site.
+what lets a type checker reject a misspelled option at the call site.
 """
 
 from __future__ import annotations

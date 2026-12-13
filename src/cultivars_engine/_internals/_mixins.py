@@ -39,8 +39,8 @@ comparison for anything reporting a likelihood.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import fields
-from typing import TYPE_CHECKING, ClassVar, Self
+from dataclasses import Field, fields
+from typing import TYPE_CHECKING, Any, ClassVar, Self
 
 import numpy as np
 import numpy.typing as npt
@@ -1578,6 +1578,9 @@ class _ConvergenceMixin:
 
     __slots__ = ()
 
+    __dataclass_fields__: ClassVar[dict[str, Field[Any]]]
+    """Supplied by the host: the concrete result is a dataclass."""
+
     def _draw_labels(self) -> dict[str, tuple[str, ...]]:
         """Element labels for draw arrays whose trailing axes have names."""
         return {}
@@ -1589,7 +1592,7 @@ class _ConvergenceMixin:
     def _draw_arrays(self) -> dict[str, npt.NDArray[np.float64]]:
         """Every ``*_draws`` field sharing the kept-draw axis, keyed without the suffix."""
         found: dict[str, npt.NDArray[np.float64]] = {}
-        for spec in fields(self):  # type: ignore[arg-type]
+        for spec in fields(self):
             if not spec.name.endswith("_draws"):
                 continue
             value = getattr(self, spec.name)

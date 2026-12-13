@@ -89,7 +89,7 @@ Run these before opening a pull request. All three pass on `dev` and are expecte
 ```bash
 uv run ruff check src
 uv run ruff format --check src
-uv run mypy src
+uv run ty check src
 ```
 
 The pre-commit hooks run the same checks, plus whitespace and TOML/YAML checks and `prettier` for Markdown and YAML. `assets/` is excluded from the hooks and `*.pxd` is marked binary, because the whitespace hooks corrupt Pixelmator sources.
@@ -187,7 +187,7 @@ A change that touches no name cultivars uses, and does not alter numerical outpu
 
 ## Continuous Integration
 
-The workflows under `.github/workflows` are repointed to this package. `test.yml` runs the docstring examples above on Python 3.12 to 3.14. `analyze.yml` runs `ruff`, `mypy`, `bandit` and `pip-audit` as advisory steps that do not fail the job, so the local commands under [Static Analysis](#static-analysis) remain the gate a reviewer applies. `codeql.yml`, `dependency-review.yml` and `scorecards.yml` are the security checks described in [SECURITY.md](SECURITY.md). `docs.yml` is an empty file until the reference site exists.
+The workflows under `.github/workflows` are repointed to this package. `test.yml` runs the docstring examples above on Python 3.12 to 3.14. `analyze.yml` runs `ruff`, `ty`, `bandit` and `pip-audit` as advisory steps that do not fail the job, so the local commands under [Static Analysis](#static-analysis) remain the gate a reviewer applies. `codeql.yml`, `dependency-review.yml` and `scorecards.yml` are the security checks described in [SECURITY.md](SECURITY.md). `docs.yml` is an empty file until the reference site exists.
 
 ## Documentation
 

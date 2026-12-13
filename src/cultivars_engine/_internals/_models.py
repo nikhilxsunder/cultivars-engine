@@ -44,7 +44,7 @@ signature.
 These bases implement the structural contracts in
 :mod:`cultivars_engine._core._protocols` without importing them: the protocols are
 duck-typed, so the relationship is checked by ``isinstance`` at runtime and by
-``mypy`` statically, with no import edge in either direction.
+the type checker statically, with no import edge in either direction.
 """
 
 from __future__ import annotations
@@ -2869,7 +2869,7 @@ class _VectorErrorCorrectionModel[R](_VectorAutoRegressionModel[R]):
         super().__init__(
             endog,
             order=int(order),
-            trend=_UNRESTRICTED_TREND[self._trend_case],  # type: ignore[arg-type]
+            trend=_UNRESTRICTED_TREND[self._trend_case],
             names=names,
         )
         k = self.k_endog

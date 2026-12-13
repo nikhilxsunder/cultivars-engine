@@ -7,7 +7,7 @@
 |                    |                                                                                                                                                                                                                                                                                                                             |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Distribution**   | [![PyPI](https://img.shields.io/pypi/v/cultivars-engine.svg)](https://pypi.org/project/cultivars-engine/) [![Python Versions](https://img.shields.io/pypi/pyversions/cultivars-engine.svg)](https://pypi.org/project/cultivars-engine/)                                                                                     |
-| **Quality**        | [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff) [![Checked with mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)                                                                |
+| **Quality**        | [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff) [![ty](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json)](https://github.com/astral-sh/ty)         |
 | **Packaging**      | [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv) [![Hatch project](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/pypa/hatch/master/docs/assets/badge/v0.json)](https://github.com/pypa/hatch) |
 | **License**        | [![License](https://img.shields.io/pypi/l/cultivars-engine.svg)](https://github.com/nikhilxsunder/cultivars-engine/blob/main/LICENSE)                                                                                                                                                                                       |
 | **Usage**          | [![PyPI Downloads](https://static.pepy.tech/badge/cultivars-engine)](https://pepy.tech/projects/cultivars-engine)                                                                                                                                                                                                           |
@@ -139,7 +139,7 @@ cd cultivars-engine
 uv sync --all-groups
 uv run pre-commit install
 uv run ruff check src && uv run ruff format --check src
-uv run mypy src
+uv run ty check src
 ```
 
 The engine has no test tree of its own yet. CI runs its docstring examples, and the public models exercise it through cultivars' own examples, so a change here should also be run against a cultivars checkout before it is proposed. [CONTRIBUTING.md](https://github.com/nikhilxsunder/cultivars-engine/blob/main/CONTRIBUTING.md) gives the commands, the layering rules for `_core` and `_internals`, and what a change that crosses the package boundary has to include. [ROADMAP.md](https://github.com/nikhilxsunder/cultivars-engine/blob/main/ROADMAP.md) lists the test, documentation and CI work scheduled for this repository.
