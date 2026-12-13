@@ -39,11 +39,13 @@ from hypothesis import strategies as st
 from cultivars_engine._core._types import CointegrationTrend, Trend
 from cultivars_engine._internals._fits import (
     _BoxJenkinsFit,
+    _FractionalVarianceFit,
     _VectorAutoRegressionFit,
     _VectorErrorCorrectionFit,
 )
 from cultivars_engine._internals._models import (
     _BoxJenkinsModel,
+    _FractionalVarianceModel,
     _VectorAutoRegressionModel,
     _VectorErrorCorrectionModel,
 )
@@ -71,6 +73,18 @@ class _SARIMAX(_BoxJenkinsModel[_BoxJenkinsFit]):
     """Concrete SARIMAX that returns the engine fit record."""
 
     def fit(self) -> _BoxJenkinsFit:
+        """Return the family fit.
+
+        Returns:
+            The maximum-likelihood fit record.
+        """
+        return self._fit_family()
+
+
+class _FIGARCH(_FractionalVarianceModel[_FractionalVarianceFit]):
+    """Concrete FIGARCH that returns the engine fit record."""
+
+    def fit(self) -> _FractionalVarianceFit:
         """Return the family fit.
 
         Returns:
@@ -182,3 +196,22 @@ def test_vecmx_n_params_adds_a_restricted_row() -> None:
         y[:, :2], order=2, rank=1, cointegration_trend="restricted_constant", exog=y[:, 2:]
     )
     assert vecmx.fit().n_params == 16
+
+
+@pytest.mark.parametrize(
+    ("mean", "ar_lags", "ma_lags", "expected"),
+    [("zero", 0, 0, 4), ("constant", 0, 0, 5), ("constant", 1, 1, 7)],
+)
+def test_figarch_n_params_counts_omega(
+    mean: str, ar_lags: int, ma_lags: int, expected: int
+) -> None:
+    """Count omega, phi, d and beta on top of the mean block.
+
+    The issue's examples: a constant mean reported 4 against five estimated
+    coefficients, a zero mean 3 against four, and an ARMA(1, 1) mean 6 against
+    seven.
+    """
+    y = np.random.default_rng(0).standard_normal(600)
+    fit = _FIGARCH(y, mean=mean, ar_lags=ar_lags, ma_lags=ma_lags).fit()
+    n_mean = int(fit.const is not None) + fit.ar_params.size + fit.ma_params.size
+    assert fit.n_params == n_mean + 4 == expected
