@@ -11,6 +11,13 @@ recorded at the top of each entry.
 
 ## [Unreleased]
 
+### Added
+
+- `_StochasticVolatilityModel._quasi_start`, the quasi-likelihood fit with
+  no leverage check, used as the warm start of the particle estimator and
+  of both samplers; `_unpack_fit` and `_pack_fit`, the particle fit's
+  reparameterization; `_LEVERAGE_START_GRID` in `_core._defaults`.
+
 ### Changed
 
 - Static type checking moves from mypy to [ty](https://docs.astral.sh/ty/):
@@ -34,6 +41,35 @@ recorded at the top of each entry.
   Information criteria and likelihood-ratio degrees of freedom on VECM
   and VECMX results change accordingly; they were biased toward the
   error-correction model.
+- `_ThresholdModel._fit_family` and `_SmoothTransitionModel._fit_family`
+  count the innovation variance in `n_params` (#110). A SETAR(1) with a
+  stated delay reported 5 parameters and an LSTAR(1) 6, against 6 and 7
+  estimated quantities, while `AR`, `ARMA` and the Markov-switching fits
+  counted the variance. Information criteria ranked the observed-regime
+  families against the linear ones with a one-parameter bias in their favour.
+- `_ThresholdModel._fit_family` and
+  `_ThresholdVectorAutoRegressionModel._fit_regimes` count the delay in
+  `n_params` when it is searched over more than one candidate (#49). A
+  stated delay, and a search with a single candidate (`order=1`), add
+  nothing. The speed, location and threshold were already counted in the
+  vector fits (#48).
+- `_StochasticVolatilityModel._fit_particle` estimates the degrees of
+  freedom under `dist="t"` and the leverage correlation under
+  `leverage=True` (#112, #113). Its search vector held the three
+  log-variance parameters only, so a heavy-tailed particle fit was the
+  Gaussian fit and a leveraged one returned `rho = 0.0` with the plain
+  model's likelihood. The vector now ends in `log(nu - 2)` or
+  `arctanh(rho)`; the leveraged search starts from the best of
+  `_LEVERAGE_START_GRID` at the quasi-likelihood estimates.
+- `_StochasticVolatilityModel` counts `nu` and `rho` in `n_params` where
+  they are estimated: `nu` in the quasi-likelihood and particle fits, `rho`
+  in the particle fit (#112).
+- `_StochasticVolatilityModel._fit_quasi` raises `SpecificationError` for a
+  leveraged model instead of returning the fit of the model without the
+  correlation (#113). `_sample_gibbs` and `_sample_chain` raise it as well:
+  the Gibbs sampler ignored the specification, and the particle chain ran
+  to completion and then failed in `_SVPosterior._from_chain` with an
+  `IndexError`.
 
 ## [0.0.5] - 2026-11-29
 

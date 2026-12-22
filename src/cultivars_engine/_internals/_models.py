@@ -51,6 +51,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from typing import ClassVar, cast
 
 import numpy as np
@@ -68,6 +69,7 @@ from .._core._defaults import (
     _DEFAULT_TOL,
     _DEFAULT_TRIM,
     _DEFAULT_TRUNCATION,
+    _LEVERAGE_START_GRID,
     _LOG_2PI,
     _LOG_CHI2_VAR,
     _NU_PRIOR_RATE,
@@ -1851,7 +1853,9 @@ class _ThresholdModel[R](_UnivariateModel[R]):
             fittedvalues=fitted,
             llf=float(llf),
             nobs=n_eff,
-            n_params=2 * (order + 1) + 1,
+            # Both regime blocks, the threshold, the innovation variance, and
+            # the delay when it is searched rather than stated.
+            n_params=2 * (order + 1) + 2 + int(len(delays) > 1),
         )
 
 
@@ -1973,7 +1977,9 @@ class _SmoothTransitionModel[R](_UnivariateModel[R]):
             fittedvalues=objective.target - resid,
             llf=float(-0.5 * n_eff * (_LOG_2PI + np.log(sigma2) + 1.0)),
             nobs=n_eff,
-            n_params=2 * (order + 1) + 2,
+            # Both regime blocks, the speed, the location, and the innovation
+            # variance. The delay is always stated for this family.
+            n_params=2 * (order + 1) + 3,
         )
 
 
@@ -3539,7 +3545,9 @@ class _ThresholdVectorAutoRegressionModel[R](_ObservedRegimeVectorModel[R]):
             fittedvalues=fitted,
             llf=lo[3] + hi[3],
             nobs=target.shape[0],
-            n_params=2.0 * k * width + float(k * (k + 1)) + 1.0,
+            # Two coefficient blocks, two covariances, the threshold, and the
+            # delay when it is searched rather than stated.
+            n_params=(2.0 * k * width + float(k * (k + 1)) + 1.0 + float(len(self._delays) > 1)),
         )
 
 
@@ -6700,6 +6708,61 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
             [params.mu, np.arctanh(np.clip(params.phi, -0.999, 0.999)), np.log(params.sigma2)]
         )
 
+    # -- reparameterization of the particle fit, which carries the departures --
+
+    @property
+    def _n_departure(self) -> int:
+        """Free parameters spent on heavy tails or leverage: ``nu`` or ``rho``."""
+        return int(self._tails) + int(self._leverage)
+
+    def _unpack_fit(
+        self, theta: npt.NDArray[np.float64], mean: float
+    ) -> _StochasticVolatilityParameters:
+        r"""The particle fit's vector to the parameter record.
+
+        The first three entries are those of :meth:`_unpack`. A heavy-tailed
+        model appends :math:`\log(\nu - 2)` and a leveraged one
+        :math:`\operatorname{arctanh} \rho`; the constructor refuses both at
+        once, so the vector has three or four entries.
+
+        Args:
+            theta: The unconstrained vector.
+            mean: The observation mean, which is not part of the vector.
+
+        Returns:
+            The parameter record on its natural scale. The correlation is
+            clipped to ``0.995`` in absolute value so the residual transition
+            variance stays positive.
+        """
+        base = self._unpack(theta, mean)
+        nu = 2.0 + float(np.exp(theta[3])) if self._tails else None
+        rho = float(np.clip(np.tanh(theta[3]), -0.995, 0.995)) if self._leverage else 0.0
+        return _StochasticVolatilityParameters(
+            mu=base.mu, phi=base.phi, sigma2=base.sigma2, mean=mean, nu=nu, rho=rho
+        )
+
+    def _pack_fit(self, params: _StochasticVolatilityParameters) -> npt.NDArray[np.float64]:
+        r"""The parameter record to the particle fit's vector.
+
+        Args:
+            params: The parameter record, typically the quasi-likelihood warm
+                start, which carries ``nu`` under heavy tails and no
+                correlation.
+
+        Returns:
+            The unconstrained vector of :meth:`_unpack_fit`. A heavy-tailed
+            start with no ``nu``, or one the quasi-likelihood ran to its upper
+            bound, enters at a moderate value so the search starts where the
+            likelihood still responds to the tails.
+        """
+        base = self._pack(params)
+        if self._tails:
+            excess = 6.0 if params.nu is None else float(np.clip(params.nu - 2.0, 0.5, 28.0))
+            return np.append(base, np.log(excess))
+        if self._leverage:
+            return np.append(base, np.arctanh(np.clip(params.rho, -0.995, 0.995)))
+        return base
+
     @staticmethod
     def _log_prior(theta: npt.NDArray[np.float64], *, prior: _VolatilityPrior) -> float:
         r"""The Gibbs sampler's prior, in the chain's unconstrained space.
@@ -6730,8 +6793,49 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
 
     # -- estimators ---------------------------------------------------------
 
+    def _refuse_leverage_in_samplers(self) -> None:
+        """Refuse to sample a leveraged model.
+
+        Raises:
+            SpecificationError: If the model carries leverage. Neither sampler
+                has a coordinate or a prior for the correlation, so a run
+                would return the posterior of the model without it.
+        """
+        if self._leverage:
+            raise SpecificationError(
+                "the samplers are not offered with leverage: they do not carry the "
+                "leverage correlation and state no prior on it. Use the particle estimator."
+            )
+
     def _fit_quasi(self) -> _StochasticVolatilityFit:
-        """Quasi-maximum likelihood on the linearized model."""
+        """Quasi-maximum likelihood on the linearized model.
+
+        Returns:
+            The packed fit. ``n_params`` counts ``nu`` under heavy tails.
+
+        Raises:
+            SpecificationError: If the model carries leverage, which the
+                linearization cannot estimate.
+        """
+        if self._leverage:
+            raise SpecificationError(
+                "quasi-maximum likelihood cannot estimate leverage: it linearizes "
+                "log (y - c)**2, which discards the sign of the return that the "
+                "correlation is read from. Use the particle estimator."
+            )
+        return self._quasi_start()
+
+    def _quasi_start(self) -> _StochasticVolatilityFit:
+        """The quasi-likelihood fit, with no leverage check.
+
+        The warm start of the particle estimator and of both samplers. Under
+        leverage it is the fit of the model without the correlation, which is
+        a start and not an estimate; :meth:`_fit_quasi` is the route that
+        answers for the specification.
+
+        Returns:
+            The packed fit.
+        """
         mean = self._resolved_mean()
         objective = _QuasiVolatilityObjective(
             endog=self._endog, mean=mean, heavy_tailed=self._tails
@@ -6742,7 +6846,7 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
             params=params,
             llf=llf,
             method="qml",
-            n_params=3 + self._n_mean,
+            n_params=3 + self._n_mean + int(self._tails),
             nobs=int(self._endog.shape[0]),
             log_variance=np.asarray(smoothed.smoothed_state[:, 0], dtype=np.float64),
             log_variance_std=np.sqrt(np.maximum(smoothed.smoothed_state_cov[:, 0, 0], 0.0)),
@@ -6752,6 +6856,12 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
         self, *, n_particles: int, seed: int | None, filter_method: str
     ) -> _StochasticVolatilityFit:
         """Simulated maximum likelihood under common random numbers.
+
+        The search vector is that of :meth:`_unpack_fit`: the three
+        log-variance parameters, then the degrees of freedom under heavy
+        tails or the leverage correlation under leverage. Under leverage the
+        start is the best of a coarse grid of correlations at the
+        quasi-likelihood estimates, which carry no information on it.
 
         Args:
             n_particles: Particles per likelihood evaluation, at least 50.
@@ -6768,17 +6878,24 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
         if n_particles < 50:
             raise SpecificationError(f"n_particles must be at least 50; got {n_particles}.")
         mean = self._resolved_mean()
-        warm = self._fit_quasi().params
+        warm = self._quasi_start().params
         objective = _ParticleLikelihoodObjective(
             data=self._endog,
-            build=lambda theta: _volatility_state_space(self._unpack(theta, mean)),
-            theta0=self._pack(warm),
+            build=lambda theta: _volatility_state_space(self._unpack_fit(theta, mean)),
+            theta0=self._pack_fit(warm),
             n_particles=n_particles,
             filter_method=filter_method,
             seed=0 if seed is None else int(seed),
         )
+        if self._leverage:
+            # The warm start says nothing about the correlation, so profile it
+            # on a coarse grid at the warm start and search from the best point.
+            candidates = [
+                np.append(objective.theta0[:3], np.arctanh(rho)) for rho in _LEVERAGE_START_GRID
+            ]
+            objective = replace(objective, theta0=min(candidates, key=objective))
         theta, llf = _maximize_likelihood(objective)
-        params = self._unpack(theta, mean)
+        params = self._unpack_fit(theta, mean)
         smoothed = _volatility_state_space(params).particle_smoother(
             self._endog, n_particles=min(n_particles, 500), seed=seed
         )
@@ -6786,7 +6903,7 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
             params=params,
             llf=llf,
             method="particle",
-            n_params=3 + self._n_mean,
+            n_params=3 + self._n_mean + self._n_departure,
             nobs=int(self._endog.shape[0]),
             log_variance=np.asarray(smoothed.smoothed_state[:, 0], dtype=np.float64),
             log_variance_std=np.asarray(smoothed.smoothed_state_std[:, 0], dtype=np.float64),
@@ -6810,10 +6927,11 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
             raise SpecificationError(f"n_draws ({n_draws}) must exceed n_burn ({n_burn}).")
         if thin < 1:
             raise SpecificationError(f"thin must be at least 1; got {thin}.")
+        self._refuse_leverage_in_samplers()
         rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
         y = self._endog
         n = y.shape[0]
-        start = self._fit_quasi()
+        start = self._quasi_start()
         mu, phi, sigma2 = start.params.mu, start.params.phi, start.params.sigma2
         mean = start.params.mean
         nu = start.params.nu if start.params.nu is not None else 0.0
@@ -6909,8 +7027,9 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
         Returns:
             The chain fit and the resolved observation mean.
         """
+        self._refuse_leverage_in_samplers()
         mean = self._resolved_mean()
-        warm = self._fit_quasi()
+        warm = self._quasi_start()
         chain = _ParticleMarginalChain(
             data=self._endog,
             build=lambda theta: _volatility_state_space(self._unpack(theta, mean)),

@@ -347,8 +347,9 @@ class _SVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
     rho_draws: npt.NDArray[np.float64] | None = field(repr=False)
     """Kept draws of the leverage correlation, ``(S,)``; ``None`` without leverage.
 
-    Only the particle chain estimates leverage, so this is always ``None``
-    under Gibbs.
+    Neither sampler carries the correlation yet: both refuse a leveraged
+    model, so this is ``None`` on every record they return. The particle
+    estimator of the fit is the route that estimates it.
     """
     loglik_draws: npt.NDArray[np.float64] | None = field(repr=False)
     """Particle log-likelihood estimates, one per kept draw, ``(S,)``; ``None`` under Gibbs.
