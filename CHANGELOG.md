@@ -11,6 +11,10 @@ recorded at the top of each entry.
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-22
+
+Pinned by cultivars 1.0.0a9.
+
 ### Added
 
 - `_StochasticVolatilityModel._quasi_start`, the quasi-likelihood fit with
