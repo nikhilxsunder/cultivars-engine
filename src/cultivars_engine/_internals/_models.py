@@ -138,6 +138,7 @@ from .._core._types import (
 from .._core._validators import (
     _validate_aligned,
     _validate_choice,
+    _validate_draw_schedule,
     _validate_endog,
     _validate_endog_matrix,
     _validate_exog,
@@ -937,27 +938,37 @@ class _ShortMemoryVarianceModel[R](_ConditionalVarianceModel[R]):
         resid0 = mean.residuals(mean0)
         var0 = max(float(np.var(resid0)), 1e-8)
 
+        # The starting persistence is a total, split evenly across the lags of
+        # each block, so the start is admissible whatever the orders are. Giving
+        # every lag the full one-lag value starts any model with more than one
+        # lag at or beyond a unit persistence, where the criterion is the
+        # penalty and the optimizer never leaves.
         a_init, b_init, g_init = 0.05, 0.90, 0.05
         if vol == "GARCH":
             var_raw0 = np.concatenate(
                 [
                     [np.log(var0 * (1 - a_init - b_init))],
-                    [_inv_softplus(a_init)] * p,
-                    [_inv_softplus(b_init)] * q,
+                    [_inv_softplus(a_init / max(p, 1))] * p,
+                    [_inv_softplus(b_init / max(q, 1))] * q,
                 ]
             )
         elif vol == "GJR":
             var_raw0 = np.concatenate(
                 [
                     [np.log(var0 * (1 - a_init - b_init - 0.5 * g_init))],
-                    [_inv_softplus(a_init)] * p,
-                    [g_init] * o,
-                    [_inv_softplus(b_init)] * q,
+                    [_inv_softplus(a_init / max(p, 1))] * p,
+                    [g_init / max(o, 1)] * o,
+                    [_inv_softplus(b_init / max(q, 1))] * q,
                 ]
             )
         else:
             var_raw0 = np.concatenate(
-                [[np.log(var0) * (1 - 0.95)], [0.1] * p, [-0.05] * o, [0.95] * q]
+                [
+                    [np.log(var0) * (1 - 0.95)],
+                    [0.1] * p,
+                    [-0.05] * o,
+                    [0.95 / max(q, 1)] * q,
+                ]
             )
 
         return _ConditionalVarianceObjective(
@@ -1190,7 +1201,11 @@ class _NeuralThresholdModel[R](_MeanFunctionModel[R]):
         threshold_variable: External threshold variable, or ``None``.
         delay: Threshold delay.
         threshold: Fixed threshold, or ``None`` for the median.
-        trim: Minimum regime share of the effective sample.
+        trim: Minimum regime share of the effective sample, in ``[0, 0.5)``.
+
+    Raises:
+        SpecificationError: If ``delay`` is not a positive integer or ``trim``
+            is outside ``[0, 0.5)``.
     """
 
     __slots__ = (
@@ -1216,6 +1231,11 @@ class _NeuralThresholdModel[R](_MeanFunctionModel[R]):
         self._delay = _validate_order(delay, "delay", minimum=1)
         self._threshold = None if threshold is None else float(threshold)
         self._trim = float(trim)
+        if not 0.0 <= self._trim < 0.5:
+            raise SpecificationError(
+                f"trim must lie in [0, 0.5): it is the smallest share of the effective "
+                f"sample either regime may hold; got {trim!r}."
+            )
         self._threshold_variable = (
             None
             if threshold_variable is None
@@ -1454,6 +1474,31 @@ class _MarkovSwitchingModel[R](_UnivariateModel[R]):
         return np.clip(sigma2, floor, None)
 
     @staticmethod
+    def _validate_em_controls(max_iter: int, tol: float, n_init: int, screen_iter: int) -> None:
+        """Check the controls of the multi-start EM protocol.
+
+        Args:
+            max_iter: Maximum EM iterations for the refined winning start.
+            tol: Convergence tolerance on the log-likelihood increment.
+            n_init: Number of starts to screen.
+            screen_iter: Iterations used to score each screening start.
+
+        Raises:
+            SpecificationError: If an iteration count or the number of starts
+                is not an integer of at least one, or the tolerance is not a
+                positive finite number. A zero count does not skip its stage:
+                it scores every start at its initialization, or returns the
+                screening pass labelled as the refined fit.
+        """
+        _validate_order(max_iter, "max_iter", minimum=1)
+        _validate_order(n_init, "n_init", minimum=1)
+        _validate_order(screen_iter, "screen_iter", minimum=1)
+        if isinstance(tol, bool) or not isinstance(tol, (int, float, np.integer, np.floating)):
+            raise SpecificationError(f"tol must be a positive finite number; got {tol!r}.")
+        if not (np.isfinite(tol) and tol > 0.0):
+            raise SpecificationError(f"tol must be a positive finite number; got {tol!r}.")
+
+    @staticmethod
     def initial_transition(
         k: int, rng: np.random.Generator, diagonal: float
     ) -> npt.NDArray[np.float64]:
@@ -1613,8 +1658,12 @@ class _MarkovSwitchingModel[R](_UnivariateModel[R]):
             regimes ordered by intercept.
 
         Raises:
+            SpecificationError: If ``max_iter``, ``n_init`` or ``screen_iter``
+                is not an integer of at least one, or ``tol`` is not a
+                positive finite number.
             NumericalError: If every start fails to produce a finite likelihood.
         """
+        self._validate_em_controls(max_iter, tol, n_init, screen_iter)
         rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
         y = self.endog
         order, k = self._order, self._k
@@ -1668,7 +1717,7 @@ class _MarkovSwitchingModel[R](_UnivariateModel[R]):
             )
 
         best: _ExpectationMaximizationState | None = None
-        for index in range(max(n_init, 1)):
+        for index in range(n_init):
             transition0, intercepts0, ar_start, sigma20 = make_start(index)
             try:
                 fit = self._run_em(
@@ -4336,10 +4385,7 @@ class _GibbsBayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
                 the prior is unusable.
             NumericalError: If a conditional draw collapses.
         """
-        if n_draws <= n_burn:
-            raise SpecificationError(f"n_draws ({n_draws}) must exceed n_burn ({n_burn}).")
-        if thin < 1:
-            raise SpecificationError(f"thin must be at least 1; got {thin}.")
+        _validate_draw_schedule(n_draws, n_burn, thin)
         prior = self._prior
         if not prior._components():
             raise SpecificationError(
@@ -5258,9 +5304,13 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
         the best is refined, exactly the univariate protocol.
 
         Raises:
+            SpecificationError: If ``max_iter``, ``n_init`` or ``screen_iter``
+                is not an integer of at least one, or ``tol`` is not a
+                positive finite number.
             NumericalError: If every start fails to produce a finite
                 likelihood.
         """
+        _MarkovSwitchingModel._validate_em_controls(max_iter, tol, n_init, screen_iter)
         rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
         target, design, n_eff = self._design()
         k, m = self.k_endog, self._m
@@ -5302,7 +5352,7 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
             )
 
         best: _VectorExpectationMaximizationState | None = None
-        for index in range(max(n_init, 1)):
+        for index in range(n_init):
             transition0, coef0, sigma0 = start(index)
             try:
                 state = self._run_em(transition0, coef0, sigma0, max_iter=screen_iter, tol=tol)
@@ -5502,10 +5552,7 @@ class _TimeVaryingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
             SpecificationError: If the draw bookkeeping is inconsistent.
             NumericalError: If a conditional draw collapses.
         """
-        if n_draws <= n_burn:
-            raise SpecificationError(f"n_draws ({n_draws}) must exceed n_burn ({n_burn}).")
-        if thin < 1:
-            raise SpecificationError(f"thin must be at least 1; got {thin}.")
+        _validate_draw_schedule(n_draws, n_burn, thin)
         rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
         full_target, full_design, _ = self._design()
         tau = self._training
@@ -6195,10 +6242,7 @@ class _StudentBayesianVectorAutoRegressionModel[R](_BayesianVectorAutoRegression
                 prior is unusable.
             NumericalError: If a conditional draw collapses.
         """
-        if n_draws <= n_burn:
-            raise SpecificationError(f"n_draws ({n_draws}) must exceed n_burn ({n_burn}).")
-        if thin < 1:
-            raise SpecificationError(f"thin must be at least 1; got {thin}.")
+        _validate_draw_schedule(n_draws, n_burn, thin)
         if df is not None and df <= 2.0:
             raise SpecificationError(
                 f"df must exceed 2 for the innovations to have a covariance; "
@@ -6350,10 +6394,7 @@ class _VolatilityBayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel
                 the prior is unusable.
             NumericalError: If a conditional draw collapses.
         """
-        if n_draws <= n_burn:
-            raise SpecificationError(f"n_draws ({n_draws}) must exceed n_burn ({n_burn}).")
-        if thin < 1:
-            raise SpecificationError(f"thin must be at least 1; got {thin}.")
+        _validate_draw_schedule(n_draws, n_burn, thin)
         rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
         target, design, n_eff = self._design()
         prior_mean, prior_variance = self._volatility_inputs()
@@ -6923,10 +6964,7 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
         Raises:
             SpecificationError: If the draw bookkeeping is inconsistent.
         """
-        if n_draws <= n_burn:
-            raise SpecificationError(f"n_draws ({n_draws}) must exceed n_burn ({n_burn}).")
-        if thin < 1:
-            raise SpecificationError(f"thin must be at least 1; got {thin}.")
+        _validate_draw_schedule(n_draws, n_burn, thin)
         self._refuse_leverage_in_samplers()
         rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
         y = self._endog
@@ -7138,10 +7176,7 @@ class _TrendVolatilityModel[R](_UnivariateModel[R]):
         Raises:
             SpecificationError: If the draw bookkeeping is inconsistent.
         """
-        if n_draws <= n_burn:
-            raise SpecificationError(f"n_draws ({n_draws}) must exceed n_burn ({n_burn}).")
-        if thin < 1:
-            raise SpecificationError(f"thin must be at least 1; got {thin}.")
+        _validate_draw_schedule(n_draws, n_burn, thin)
         rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
         y = self._endog
         n = y.shape[0]
@@ -7848,10 +7883,7 @@ class _VolatilityIdentificationModel[R](_IdentificationModel[R]):
             SpecificationError: If the draw bookkeeping is inconsistent.
             NumericalError: If the structural matrix degenerates.
         """
-        if n_draws <= n_burn:
-            raise SpecificationError(f"n_draws ({n_draws}) must exceed n_burn ({n_burn}).")
-        if thin < 1:
-            raise SpecificationError(f"thin must be at least 1; got {thin}.")
+        _validate_draw_schedule(n_draws, n_burn, thin)
         rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
         resid = np.asarray(self.source.resid, dtype=np.float64)
         nobs, k = resid.shape
@@ -8176,10 +8208,7 @@ class _FactorVolatilityModel[R](ABC):
         Raises:
             SpecificationError: If the draw bookkeeping is inconsistent.
         """
-        if n_draws <= n_burn:
-            raise SpecificationError(f"n_draws ({n_draws}) must exceed n_burn ({n_burn}).")
-        if thin < 1:
-            raise SpecificationError(f"thin must be at least 1; got {thin}.")
+        _validate_draw_schedule(n_draws, n_burn, thin)
         if loading_prior_precision <= 0.0:
             raise SpecificationError(
                 f"loading_prior_precision must be positive; got {loading_prior_precision}."

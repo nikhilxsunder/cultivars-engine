@@ -19,7 +19,7 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-r"""Tests for Box-Jenkins, error-correction, observed-regime and volatility models.
+r"""Tests for the model engines: counts, admissible starts and argument checks.
 
 A VECM of rank :math:`r` restricts the :math:`k \times K_c` long-run matrix of
 the levels VAR to rank :math:`r`, which removes :math:`(k - r)(K_c - r)` free
@@ -37,9 +37,17 @@ A stochastic-volatility specification is honoured by every route that accepts
 it or refused by name: the particle estimator carries the degrees of freedom
 and the leverage correlation, the quasi-likelihood carries the degrees of
 freedom only and refuses leverage, and the samplers refuse leverage.
+
+A conditional-variance model starts its search inside the admissible region
+for every lag order, so a fit with more than one lag is a fit and not the
+starting values returned at the penalty. Controls that would silently change
+what a fit means -- a regime share outside its range, an EM stage of zero
+iterations, a thinning interval longer than the run -- are refused by name.
 """
 
 from __future__ import annotations
+
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -51,6 +59,9 @@ from cultivars_engine._core._types import CointegrationTrend, Trend
 from cultivars_engine._internals._fits import (
     _AutoRegressionFit,
     _BoxJenkinsFit,
+    _MarkovSwitchingFit,
+    _NeuralThresholdFit,
+    _ShortMemoryVarianceFit,
     _SmoothTransitionFit,
     _StochasticVolatilityFit,
     _ThresholdFit,
@@ -62,6 +73,9 @@ from cultivars_engine._internals._fits import (
 from cultivars_engine._internals._models import (
     _AutoRegressionModel,
     _BoxJenkinsModel,
+    _MarkovSwitchingModel,
+    _NeuralThresholdModel,
+    _ShortMemoryVarianceModel,
     _SmoothTransitionModel,
     _SmoothTransitionVectorAutoRegressionModel,
     _StochasticVolatilityModel,
@@ -71,7 +85,10 @@ from cultivars_engine._internals._models import (
     _VectorErrorCorrectionModel,
 )
 from cultivars_engine._internals._priors import _VolatilityPrior
-from cultivars_engine._internals._simulators import _simulate_stochastic_volatility
+from cultivars_engine._internals._simulators import (
+    _simulate_conditional_variance,
+    _simulate_stochastic_volatility,
+)
 from cultivars_engine.exceptions import SpecificationError
 
 _CASES: tuple[CointegrationTrend, ...] = (
@@ -493,3 +510,180 @@ def test_sv_samplers_refuse_leverage() -> None:
             filter_method="bootstrap",
             seed=0,
         )
+
+
+# -- conditional variance: admissible starts at every lag order --------------
+
+
+class _Variance(_ShortMemoryVarianceModel[_ShortMemoryVarianceFit]):
+    """Concrete GARCH-family model that returns the engine fit record."""
+
+    def fit(self) -> _ShortMemoryVarianceFit:
+        """Return the family fit.
+
+        Returns:
+            The maximum-likelihood fit record.
+        """
+        return self._fit_family()
+
+
+def _garch_series(nobs: int, seed: int = 0) -> npt.NDArray[np.float64]:
+    """Simulate a zero-mean GARCH(1, 1) series.
+
+    Args:
+        nobs: Observations.
+        seed: Generator seed.
+
+    Returns:
+        A ``(nobs,)`` series.
+    """
+    empty = np.array([])
+    y, _ = _simulate_conditional_variance(
+        nobs,
+        vol="GARCH",
+        omega=0.05,
+        alpha=np.array([0.08]),
+        gamma=empty,
+        beta=np.array([0.88]),
+        const=0.0,
+        ar=empty,
+        ma=empty,
+        rng=np.random.default_rng(seed),
+        burn=200,
+    )
+    return y
+
+
+@pytest.mark.parametrize(
+    ("vol", "p", "o", "q"),
+    [
+        ("GARCH", 1, 0, 2),
+        ("GARCH", 2, 0, 1),
+        ("GARCH", 2, 0, 2),
+        ("GJR", 1, 1, 2),
+        ("GJR", 1, 2, 1),
+        ("GJR", 2, 1, 1),
+        ("EGARCH", 1, 1, 2),
+        ("EGARCH", 1, 1, 3),
+    ],
+)
+def test_variance_model_with_several_lags_fits_at_least_as_well_as_one_lag(
+    vol: str, p: int, o: int, q: int
+) -> None:
+    """A model with extra lags nests the one-lag model, so it cannot fit much worse.
+
+    Before the starting persistence was split across the lags, each of these
+    orders started on or beyond a unit persistence and returned the penalty
+    value of ``-1e10`` as its log-likelihood.
+    """
+    y = _garch_series(1500)
+    base = _Variance(y, vol=vol, p=1, o=min(o, 1), q=1, mean="zero").fit()
+    fit = _Variance(y, vol=vol, p=p, o=o, q=q, mean="zero").fit()
+    assert fit.llf > base.llf - 1.0
+
+
+@pytest.mark.parametrize("vol", ["GARCH", "GJR", "EGARCH"])
+def test_variance_model_start_is_admissible_for_every_order(vol: str) -> None:
+    """The first criterion value is a likelihood, not the penalty, at every lag order."""
+    y = _garch_series(500)
+    for p, q in ((1, 1), (1, 2), (2, 1), (3, 3)):
+        for o in (1, 2) if vol != "GARCH" else (0,):
+            objective = _Variance(y, vol=vol, p=p, o=o, q=q, mean="zero")._build_objective()
+            assert objective(objective.starts()[0]) < 1e9, (vol, p, o, q)
+
+
+# -- threshold network: regime share -----------------------------------------
+
+
+class _TARNN(_NeuralThresholdModel[_NeuralThresholdFit]):
+    """Concrete threshold network that returns the engine fit record."""
+
+    def fit(self) -> _NeuralThresholdFit:
+        """Return the family fit.
+
+        Returns:
+            The fit record.
+        """
+        return self._fit_family()
+
+
+@pytest.mark.parametrize("trim", [-0.1, 0.5, 0.6, float("nan")])
+def test_tarnn_refuses_a_regime_share_outside_its_range(trim: float) -> None:
+    """A share below zero admits every split and one of a half or more admits none."""
+    with pytest.raises(SpecificationError, match=r"trim must lie in \[0, 0\.5\)"):
+        _TARNN(_two_regime_series(200), order=1, trim=trim)
+
+
+@pytest.mark.parametrize("trim", [0.0, 0.15, 0.49])
+def test_tarnn_accepts_a_regime_share_in_range(trim: float) -> None:
+    """The closed lower end is allowed: zero asks only for two observations a side."""
+    assert _TARNN(_two_regime_series(200), order=1, trim=trim)._trim == trim
+
+
+# -- Markov switching: EM controls -------------------------------------------
+
+
+class _MSAR(_MarkovSwitchingModel[_MarkovSwitchingFit]):
+    """Concrete Markov-switching autoregression that returns the engine fit record."""
+
+    def fit(self) -> _MarkovSwitchingFit:
+        """Return the family fit.
+
+        Returns:
+            The EM fit record.
+        """
+        return self._fit_family(seed=0)
+
+
+@pytest.mark.parametrize(
+    ("controls", "message"),
+    [
+        ({"n_init": 0}, r"n_init must be >= 1; got 0\."),
+        ({"screen_iter": 0}, r"screen_iter must be >= 1; got 0\."),
+        ({"max_iter": 0}, r"max_iter must be >= 1; got 0\."),
+        ({"max_iter": 2.5}, r"max_iter must be an integer; got 2\.5\."),
+        ({"tol": -1.0}, r"tol must be a positive finite number; got -1\.0\."),
+        ({"tol": 0.0}, r"tol must be a positive finite number; got 0\.0\."),
+        ({"tol": float("inf")}, r"tol must be a positive finite number; got inf\."),
+    ],
+)
+def test_msar_refuses_em_controls_that_skip_or_never_end_a_stage(
+    controls: dict[str, Any], message: str
+) -> None:
+    """Each control that used to be absorbed silently is refused by name."""
+    model = _MSAR(_two_regime_series(200), order=1)
+    with pytest.raises(SpecificationError, match=message):
+        model._fit_family(seed=0, **controls)
+
+
+def test_msar_default_controls_still_fit() -> None:
+    """The defaults pass the check and the fit converges as before."""
+    fit = _MSAR(_two_regime_series(300), order=1).fit()
+    assert np.isfinite(fit.llf)
+
+
+# -- samplers: draw schedule -------------------------------------------------
+
+
+def test_sv_samplers_refuse_thinning_past_the_post_burn_run() -> None:
+    """Both stochastic-volatility samplers route through the shared schedule check."""
+    model = _SV(_volatility_series(200), mean="zero")
+    with pytest.raises(SpecificationError, match="must not exceed the post-burn run of 20"):
+        model._sample_gibbs(n_draws=30, n_burn=10, thin=200, prior=_VolatilityPrior(), seed=0)
+    with pytest.raises(SpecificationError, match="must not exceed the post-burn run of 20"):
+        model._sample_chain(
+            n_particles=50,
+            n_draws=30,
+            n_burn=10,
+            thin=200,
+            prior=_VolatilityPrior(),
+            filter_method="bootstrap",
+            seed=0,
+        )
+
+
+def test_sv_sampler_refuses_a_negative_burn() -> None:
+    """A negative burn-in is refused before the sampler allocates its kept arrays."""
+    model = _SV(_volatility_series(200), mean="zero")
+    with pytest.raises(SpecificationError, match="n_burn must be non-negative; got -5"):
+        model._sample_gibbs(n_draws=30, n_burn=-5, thin=1, prior=_VolatilityPrior(), seed=0)

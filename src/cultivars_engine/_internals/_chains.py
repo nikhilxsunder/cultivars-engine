@@ -123,6 +123,7 @@ import numpy as np
 import numpy.typing as npt
 
 from .._core._defaults import _ADAPT_FLOOR, _TARGET_ACCEPTANCE
+from .._core._validators import _validate_draw_schedule
 from ..exceptions import NumericalError, SpecificationError
 from ._fits import _ParticleChainFit
 from ._substrates import _NonlinearStateSpace
@@ -424,10 +425,7 @@ class _ParticleMarginalChain:
         Example:
             See the class example, which builds a chain and runs it twice.
         """
-        if n_draws <= n_burn:
-            raise SpecificationError(f"n_draws ({n_draws}) must exceed n_burn ({n_burn}).")
-        if thin < 1:
-            raise SpecificationError(f"thin must be at least 1; got {thin}.")
+        _validate_draw_schedule(n_draws, n_burn, thin)
         rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
         theta = np.asarray(theta0, dtype=np.float64).ravel()
         d = theta.shape[0]

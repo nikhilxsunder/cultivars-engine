@@ -201,9 +201,14 @@ _OFFSET: Final[float] = 1e-6
 
 
 _STUDENT_DF_GRID: Final[npt.NDArray[np.float64]] = np.concatenate(
-    [np.arange(2.0, 30.0), np.array([30.0, 35.0, 40.0, 50.0, 60.0, 80.0, 100.0])]
+    [np.arange(3.0, 30.0), np.array([30.0, 35.0, 40.0, 50.0, 60.0, 80.0, 100.0])]
 )
-"""Grid of candidate degrees of freedom for the Student-t innovations."""
+"""Grid of candidate degrees of freedom for the Student-t innovations.
+
+The grid starts at three, not two: a Student-t with two degrees of freedom has
+no variance, so a draw there makes the innovation covariance
+``scale * df / (df - 2)`` infinite.
+"""
 
 _GIG_TINY: Final[float] = 1e-12
 """Parameter floor below which a GIG boundary face is drawn as its limit."""

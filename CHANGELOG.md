@@ -17,6 +17,11 @@ recorded at the top of each entry.
   no leverage check, used as the warm start of the particle estimator and
   of both samplers; `_unpack_fit` and `_pack_fit`, the particle fit's
   reparameterization; `_LEVERAGE_START_GRID` in `_core._defaults`.
+- `_validate_draw_schedule` in `_core._validators`, the one check of a
+  sampler's `n_draws`, `n_burn` and `thin`. It replaces nine copies of the
+  same two refusals in `_internals._models` and `_internals._chains`.
+- `_MarkovSwitchingModel._validate_em_controls`, shared by the univariate
+  and vector Markov-switching fits.
 
 ### Changed
 
@@ -27,8 +32,39 @@ recorded at the top of each entry.
 - `_UNRESTRICTED_TREND` and `_LEVELS_TREND` are annotated
   `dict[CointegrationTrend, Trend]`; their values were typed `str`.
 
+- `_STUDENT_DF_GRID` starts at 3 instead of 2 (#44). A sampled degrees of
+  freedom of exactly 2 made `scale * df / (df - 2)` infinite and that draw's
+  predictive a Student-t with no variance. Posteriors over the degrees of
+  freedom no longer put mass at 2.
+- The path simulators report a malformed `n` or `burn` in the words of
+  `_validate_order` (`n must be >= 1; got 0.`), not in their own
+  (`n must be positive and burn non-negative; got 0, 0.`).
+
 ### Fixed
 
+- `_ShortMemoryVarianceModel._build_objective` splits the starting
+  persistence across the lags of each block (#168). Every lag started at
+  the full one-lag value, so any GARCH, GJR or EGARCH with more than one
+  `alpha`, `gamma` or `beta` lag started on or beyond a unit persistence,
+  where the criterion is the penalty; the fit returned its starting values
+  with `llf = -1e10`. One-lag models start where they did.
+- Every sampler refuses `thin > n_draws - n_burn` (#119), which kept a
+  single draw, and a negative `n_burn`, which indexed past the kept arrays.
+- `_MarkovSwitchingModel._fit_family` and
+  `_MarkovSwitchingVectorAutoRegressionModel._fit_markov` refuse
+  `max_iter`, `n_init` and `screen_iter` below one and a `tol` that is not
+  positive and finite (#99). `n_init=0` was read as one start,
+  `screen_iter=0` scored every start at its initialization, `max_iter=0`
+  returned the screening pass as the final fit, and `tol <= 0` could never
+  converge.
+- `_NeuralThresholdModel` refuses a `trim` outside `[0, 0.5)` at
+  construction (#94). A negative share admitted every split and a share of
+  a half or more failed at `fit` with an error that blamed the threshold.
+- `_simulate_arma`, `_simulate_conditional_variance`,
+  `_simulate_markov_switching`, `_simulate_two_regime` and
+  `_simulate_perturbation` refuse a non-integer or boolean `n` or `burn`
+  with `SpecificationError` (#84). A fractional length reached the array
+  allocation and raised a NumPy `TypeError`.
 - The Box-Jenkins specification error for a tuple of the wrong length names
   `seasonal_order` when that is the argument at fault (#103).
 - `_VectorErrorCorrectionModel._fit_family` counts the free entries of
