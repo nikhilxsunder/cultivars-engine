@@ -66,6 +66,7 @@ __all__ = [
     "_KSC_PROB",
     "_KSC_SIGMA2_PRIOR",
     "_KSC_VAR",
+    "_LEVERAGE_START_GRID",
     "_LOG_2PI",
     "_LOG_CHI2_MEAN",
     "_LOG_CHI2_VAR",
@@ -200,9 +201,14 @@ _OFFSET: Final[float] = 1e-6
 
 
 _STUDENT_DF_GRID: Final[npt.NDArray[np.float64]] = np.concatenate(
-    [np.arange(2.0, 30.0), np.array([30.0, 35.0, 40.0, 50.0, 60.0, 80.0, 100.0])]
+    [np.arange(3.0, 30.0), np.array([30.0, 35.0, 40.0, 50.0, 60.0, 80.0, 100.0])]
 )
-"""Grid of candidate degrees of freedom for the Student-t innovations."""
+"""Grid of candidate degrees of freedom for the Student-t innovations.
+
+The grid starts at three, not two: a Student-t with two degrees of freedom has
+no variance, so a draw there makes the innovation covariance
+``scale * df / (df - 2)`` infinite.
+"""
 
 _GIG_TINY: Final[float] = 1e-12
 """Parameter floor below which a GIG boundary face is drawn as its limit."""
@@ -224,6 +230,15 @@ _ADAPT_FLOOR: Final[float] = 1e-8
 
 _NU_PRIOR_RATE: Final[float] = 0.1
 """Rate parameter for the prior on the degrees of freedom of the Student-t innovations."""
+
+_LEVERAGE_START_GRID: Final[tuple[float, ...]] = (-0.8, -0.6, -0.4, -0.2, 0.2, 0.4, 0.6, 0.8)
+"""Leverage correlations the stochastic-volatility particle fit profiles to choose its start.
+
+The quasi-likelihood warm start carries no information on the correlation, and
+zero is left out on purpose: a Nelder-Mead simplex built at a zero coordinate
+perturbs it by ``2.5e-4``, which pins the search at no leverage whatever the
+data say.
+"""
 
 _MIN_CHAIN_DRAWS: Final[int] = 8
 """Fewest kept draws per chain a convergence diagnostic will accept.

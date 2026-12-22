@@ -773,11 +773,21 @@ class _ConditionalVarianceObjective(_VarianceObjective[_ConditionalVarianceParam
             ``True`` if the persistence sum is inside the unit circle. For the
             log-variance family only the persistence block matters; for the
             level families the asymmetry block counts at half weight, its
-            unconditional frequency.
+            unconditional frequency. A GJR draw must also keep the loading on
+            a negative shock, ``alpha_i + gamma_i``, non-negative at every
+            lag: ``gamma`` is searched unconstrained, and a loading below
+            zero lets a run of negative shocks carry the variance through
+            zero.
         """
         if self.vol == "EGARCH":
             return bool(abs(parameters.beta.sum()) < 0.999)
         weight = parameters.alpha.sum() + 0.5 * parameters.gamma.sum() + parameters.beta.sum()
+        if self.vol == "GJR":
+            loading = np.zeros(max(parameters.alpha.size, parameters.gamma.size))
+            loading[: parameters.alpha.size] += parameters.alpha
+            loading[: parameters.gamma.size] += parameters.gamma
+            if bool(np.any(loading < 0.0)):
+                return False
         return bool(weight < 0.999)
 
 
@@ -978,9 +988,22 @@ class _SmoothTransitionObjective(_Objective[_SmoothTransitionParameters]):
             theta: The flat parameter vector, in search coordinates.
 
         Returns:
-            The value to minimize.
+            The value to minimize. A draw whose threshold lies outside the
+            sample range of the transition variable, or that leaves either
+            regime fewer than one effective observation per coefficient plus
+            one, scores a large finite penalty: there the threshold is no
+            longer identified apart from the speed, one regime block is
+            fitted to a handful of tail points, and the least-squares
+            coefficients are unbounded.
         """
-        return self.least_squares(self.unpack(theta))[0]
+        parameters = self.unpack(theta)
+        if not float(self.z.min()) <= parameters.threshold <= float(self.z.max()):
+            return _PENALTY
+        upper = self.weights(parameters)
+        floor = self.design.shape[1] + 1
+        if float(upper.sum()) < floor or float((1.0 - upper).sum()) < floor:
+            return _PENALTY
+        return self.least_squares(parameters)[0]
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)

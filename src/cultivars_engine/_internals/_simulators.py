@@ -44,6 +44,7 @@ import numpy.typing as npt
 
 from .._core._defaults import _SQRT_2_OVER_PI
 from .._core._matrices import _deterministic_columns, _psd_sqrt
+from .._core._validators import _validate_order
 from ..exceptions import DimensionError, SpecificationError
 from ._solutions import _PerturbationSolution
 
@@ -149,8 +150,8 @@ def _simulate_perturbation(
         >>> y.shape, bool(abs(y.mean() - 1.0) < 0.3)
         ((2000, 1), True)
     """
-    if n < 1 or burn < 0:
-        raise SpecificationError(f"n must be positive and burn non-negative; got {n}, {burn}.")
+    n = _validate_order(n, "n", minimum=1)
+    burn = _validate_order(burn, "burn", minimum=0)
     shocks = rng.standard_normal((burn + n, solution.n_shocks))
     states, controls = _simulate_pruned(solution, shocks)
     latent = np.hstack([states[burn:], controls[burn:]])
@@ -372,10 +373,8 @@ def _simulate_arma(
         >>> bool(abs(np.corrcoef(y[1:], y[:-1])[0, 1] - 0.9) < 0.05)
         True
     """
-    if n < 1:
-        raise SpecificationError(f"n must be at least 1; got {n}.")
-    if burn < 0:
-        raise SpecificationError(f"burn must be non-negative; got {burn}.")
+    n = _validate_order(n, "n", minimum=1)
+    burn = _validate_order(burn, "burn", minimum=0)
     p, q = ar.shape[0], ma.shape[0]
     total = n + burn
     shocks = sigma * rng.standard_normal(total)
@@ -472,8 +471,8 @@ def _simulate_conditional_variance(
     """
     if vol not in ("GARCH", "GJR", "EGARCH"):
         raise SpecificationError(f"vol must be 'GARCH', 'GJR', or 'EGARCH'; got {vol!r}.")
-    if n < 1 or burn < 0:
-        raise SpecificationError(f"n must be positive and burn non-negative; got {n}, {burn}.")
+    n = _validate_order(n, "n", minimum=1)
+    burn = _validate_order(burn, "burn", minimum=0)
     total = n + burn
     p, o, q = alpha.size, gamma.size, beta.size
     persistence = float(alpha.sum() + beta.sum() + (0.5 * gamma.sum() if vol == "GJR" else 0.0))
@@ -561,8 +560,8 @@ def _simulate_markov_switching(
         >>> bool(y[s == 1].mean() > y[s == 0].mean())
         True
     """
-    if n < 1 or burn < 0:
-        raise SpecificationError(f"n must be positive and burn non-negative; got {n}, {burn}.")
+    n = _validate_order(n, "n", minimum=1)
+    burn = _validate_order(burn, "burn", minimum=0)
     n_regimes, p = ar_params.shape
     if transition.shape != (n_regimes, n_regimes):
         raise DimensionError(
@@ -629,8 +628,8 @@ def _simulate_two_regime(
         >>> y.shape
         (300,)
     """
-    if n < 1 or burn < 0:
-        raise SpecificationError(f"n must be positive and burn non-negative; got {n}, {burn}.")
+    n = _validate_order(n, "n", minimum=1)
+    burn = _validate_order(burn, "burn", minimum=0)
     if delay < 1:
         raise SpecificationError(f"delay must be at least 1; got {delay}.")
     total = n + burn

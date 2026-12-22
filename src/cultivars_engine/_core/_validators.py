@@ -50,6 +50,7 @@ __all__ = [
     "_validate_chronology",
     "_validate_conditions",
     "_validate_curves",
+    "_validate_draw_schedule",
     "_validate_endog",
     "_validate_endog_matrix",
     "_validate_exog",
@@ -956,6 +957,50 @@ def _validate_band(low: float, high: float) -> None:
             f"cycle); got {low}, {high}. Two observations per cycle is the "
             "shortest period the sampling can represent."
         )
+
+
+def _validate_draw_schedule(n_draws: int, n_burn: int, thin: int) -> int:
+    """Check a sampler's draw bookkeeping and return the number of kept draws.
+
+    Every sampler runs ``n_draws`` sweeps, discards the first ``n_burn`` and
+    keeps every ``thin``-th of the rest. The checks refuse the schedules that
+    would otherwise run and return something other than what was asked for:
+    a negative burn-in, which indexes past the kept arrays, and a thinning
+    interval longer than the post-burn run, which keeps a single draw.
+
+    Args:
+        n_draws: Total sweeps, burn-in included.
+        n_burn: Leading sweeps discarded.
+        thin: Keep every ``thin``-th post-burn sweep.
+
+    Returns:
+        The number of kept draws, ``ceil((n_draws - n_burn) / thin)``.
+
+    Raises:
+        SpecificationError: If ``n_burn`` is negative, ``n_draws`` does not
+            exceed ``n_burn``, ``thin`` is below one, or ``thin`` exceeds
+            the post-burn run.
+
+    Example:
+        >>> _validate_draw_schedule(1000, 200, 4)
+        200
+        >>> _validate_draw_schedule(30, 10, 200)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+            ...
+        cultivars_engine.exceptions.SpecificationError: thin (200) must not exceed the post-burn ...
+    """
+    if n_burn < 0:
+        raise SpecificationError(f"n_burn must be non-negative; got {n_burn}.")
+    if n_draws <= n_burn:
+        raise SpecificationError(f"n_draws ({n_draws}) must exceed n_burn ({n_burn}).")
+    if thin < 1:
+        raise SpecificationError(f"thin must be at least 1; got {thin}.")
+    if thin > n_draws - n_burn:
+        raise SpecificationError(
+            f"thin ({thin}) must not exceed the post-burn run of {n_draws - n_burn} draws "
+            "(n_draws - n_burn); it would keep a single draw."
+        )
+    return (n_draws - n_burn + thin - 1) // thin
 
 
 def _validate_quantiles(quantiles: Sequence[float]) -> tuple[float, ...]:

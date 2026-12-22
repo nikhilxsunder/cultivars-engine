@@ -11,6 +11,27 @@ recorded at the top of each entry.
 
 ## [Unreleased]
 
+### Added
+
+- `_StochasticVolatilityModel._quasi_start`, the quasi-likelihood fit with
+  no leverage check, used as the warm start of the particle estimator and
+  of both samplers; `_unpack_fit` and `_pack_fit`, the particle fit's
+  reparameterization; `_LEVERAGE_START_GRID` in `_core._defaults`.
+- `_validate_draw_schedule` in `_core._validators`, the one check of a
+  sampler's `n_draws`, `n_burn` and `thin`. It replaces nine copies of the
+  same two refusals in `_internals._models` and `_internals._chains`.
+- `_MarkovSwitchingModel._validate_em_controls`, shared by the univariate
+  and vector Markov-switching fits.
+- `_VectorPosteriorDrawsResult.ma_representation`, the moving-average
+  matrices at the posterior-mean coefficients (#45, #28). It was the one
+  member of the closed-system surface the posterior results lacked, so
+  none of them could be the source of a spillover table, a spectral view
+  or an identification scheme.
+- `_VectorInferenceMixin._portmanteau_regressors`, the regressors per
+  equation that `portmanteau_test` charges against its degrees of freedom
+  (#62). It is the design width, as before; a result whose design carries
+  columns that are not dynamic overrides it.
+
 ### Changed
 
 - Static type checking moves from mypy to [ty](https://docs.astral.sh/ty/):
@@ -20,8 +41,55 @@ recorded at the top of each entry.
 - `_UNRESTRICTED_TREND` and `_LEVELS_TREND` are annotated
   `dict[CointegrationTrend, Trend]`; their values were typed `str`.
 
+- `_STUDENT_DF_GRID` starts at 3 instead of 2 (#44). A sampled degrees of
+  freedom of exactly 2 made `scale * df / (df - 2)` infinite and that draw's
+  predictive a Student-t with no variance. Posteriors over the degrees of
+  freedom no longer put mass at 2.
+- Every array field of a `_VectorResult` is held as a read-only view (#63).
+  The records were frozen but their arrays were writable, so assigning
+  into `result.resid`, or into a slice an accessor returned, changed the
+  result. Such an assignment now raises NumPy's `ValueError`. Nothing is
+  copied, and the arrays the estimator built stay writable.
+- The path simulators report a malformed `n` or `burn` in the words of
+  `_validate_order` (`n must be >= 1; got 0.`), not in their own
+  (`n must be positive and burn non-negative; got 0, 0.`).
+
 ### Fixed
 
+- `_ShortMemoryVarianceModel._build_objective` splits the starting
+  persistence across the lags of each block (#168). Every lag started at
+  the full one-lag value, so any GARCH, GJR or EGARCH with more than one
+  `alpha`, `gamma` or `beta` lag started on or beyond a unit persistence,
+  where the criterion is the penalty; the fit returned its starting values
+  with `llf = -1e10`. One-lag models start where they did.
+- `_ConditionalVarianceObjective.is_admissible` refuses a GJR draw whose
+  loading on a negative shock, `alpha_i + gamma_i`, is below zero at any
+  lag (#88). `gamma` is searched unconstrained, and such a draw lets a run
+  of negative shocks carry the conditional variance through zero.
+- `_SmoothTransitionObjective` scores the penalty for a threshold outside
+  the sample range of the transition variable and for a draw that leaves
+  either regime fewer effective observations than coefficients plus one
+  (#109). The threshold was unconstrained, and on some samples the search
+  walked it past every observation: one regime was fitted to a handful of
+  tail points and its coefficients reached `1e12`. Fits whose search stays
+  on the data are unchanged.
+- Every sampler refuses `thin > n_draws - n_burn` (#119), which kept a
+  single draw, and a negative `n_burn`, which indexed past the kept arrays.
+- `_MarkovSwitchingModel._fit_family` and
+  `_MarkovSwitchingVectorAutoRegressionModel._fit_markov` refuse
+  `max_iter`, `n_init` and `screen_iter` below one and a `tol` that is not
+  positive and finite (#99). `n_init=0` was read as one start,
+  `screen_iter=0` scored every start at its initialization, `max_iter=0`
+  returned the screening pass as the final fit, and `tol <= 0` could never
+  converge.
+- `_NeuralThresholdModel` refuses a `trim` outside `[0, 0.5)` at
+  construction (#94). A negative share admitted every split and a share of
+  a half or more failed at `fit` with an error that blamed the threshold.
+- `_simulate_arma`, `_simulate_conditional_variance`,
+  `_simulate_markov_switching`, `_simulate_two_regime` and
+  `_simulate_perturbation` refuse a non-integer or boolean `n` or `burn`
+  with `SpecificationError` (#84). A fractional length reached the array
+  allocation and raised a NumPy `TypeError`.
 - The Box-Jenkins specification error for a tuple of the wrong length names
   `seasonal_order` when that is the argument at fault (#103).
 - `_VectorErrorCorrectionModel._fit_family` counts the free entries of
@@ -34,6 +102,35 @@ recorded at the top of each entry.
   Information criteria and likelihood-ratio degrees of freedom on VECM
   and VECMX results change accordingly; they were biased toward the
   error-correction model.
+- `_ThresholdModel._fit_family` and `_SmoothTransitionModel._fit_family`
+  count the innovation variance in `n_params` (#110). A SETAR(1) with a
+  stated delay reported 5 parameters and an LSTAR(1) 6, against 6 and 7
+  estimated quantities, while `AR`, `ARMA` and the Markov-switching fits
+  counted the variance. Information criteria ranked the observed-regime
+  families against the linear ones with a one-parameter bias in their favour.
+- `_ThresholdModel._fit_family` and
+  `_ThresholdVectorAutoRegressionModel._fit_regimes` count the delay in
+  `n_params` when it is searched over more than one candidate (#49). A
+  stated delay, and a search with a single candidate (`order=1`), add
+  nothing. The speed, location and threshold were already counted in the
+  vector fits (#48).
+- `_StochasticVolatilityModel._fit_particle` estimates the degrees of
+  freedom under `dist="t"` and the leverage correlation under
+  `leverage=True` (#112, #113). Its search vector held the three
+  log-variance parameters only, so a heavy-tailed particle fit was the
+  Gaussian fit and a leveraged one returned `rho = 0.0` with the plain
+  model's likelihood. The vector now ends in `log(nu - 2)` or
+  `arctanh(rho)`; the leveraged search starts from the best of
+  `_LEVERAGE_START_GRID` at the quasi-likelihood estimates.
+- `_StochasticVolatilityModel` counts `nu` and `rho` in `n_params` where
+  they are estimated: `nu` in the quasi-likelihood and particle fits, `rho`
+  in the particle fit (#112).
+- `_StochasticVolatilityModel._fit_quasi` raises `SpecificationError` for a
+  leveraged model instead of returning the fit of the model without the
+  correlation (#113). `_sample_gibbs` and `_sample_chain` raise it as well:
+  the Gibbs sampler ignored the specification, and the particle chain ran
+  to completion and then failed in `_SVPosterior._from_chain` with an
+  `IndexError`.
 
 ## [0.0.5] - 2026-11-29
 

@@ -824,6 +824,18 @@ class _VectorInferenceMixin:
             cells, null=f"{cause} does not Granger-cause {effect}"
         )
 
+    @property
+    def _portmanteau_regressors(self) -> int:
+        """Fitted regressors per equation charged against the portmanteau statistic.
+
+        The full design width by default, so a deterministic term costs the
+        same as a lag. A result whose design carries columns that are not part
+        of the dynamics -- the unit dummies of a panel, which grow with the
+        cross-section and would otherwise consume every degree of freedom --
+        overrides this with the count of its dynamic regressors.
+        """
+        return int(self.design.shape[1])
+
     def portmanteau_test(self, lags: int = 10) -> _WaldTest:
         """Multivariate Ljung-Box test for residual autocorrelation.
 
@@ -853,11 +865,12 @@ class _VectorInferenceMixin:
             gamma = residuals[i:].T @ residuals[:-i] / n
             statistic += float(np.trace(gamma.T @ inverse @ gamma @ inverse)) / (n - i)
         statistic *= n * n
-        df = k * k * lags - k * self.design.shape[1]
+        charged = self._portmanteau_regressors
+        df = k * k * lags - k * charged
         if df <= 0:
             raise SpecificationError(
                 f"{lags} lags leaves {df} degrees of freedom against "
-                f"{self.design.shape[1]} fitted parameters per equation; use more lags."
+                f"{charged} fitted parameters per equation; use more lags."
             )
         return _WaldTest(
             statistic=statistic,
