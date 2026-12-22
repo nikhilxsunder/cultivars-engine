@@ -22,6 +22,15 @@ recorded at the top of each entry.
   same two refusals in `_internals._models` and `_internals._chains`.
 - `_MarkovSwitchingModel._validate_em_controls`, shared by the univariate
   and vector Markov-switching fits.
+- `_VectorPosteriorDrawsResult.ma_representation`, the moving-average
+  matrices at the posterior-mean coefficients (#45, #28). It was the one
+  member of the closed-system surface the posterior results lacked, so
+  none of them could be the source of a spillover table, a spectral view
+  or an identification scheme.
+- `_VectorInferenceMixin._portmanteau_regressors`, the regressors per
+  equation that `portmanteau_test` charges against its degrees of freedom
+  (#62). It is the design width, as before; a result whose design carries
+  columns that are not dynamic overrides it.
 
 ### Changed
 
@@ -36,6 +45,11 @@ recorded at the top of each entry.
   freedom of exactly 2 made `scale * df / (df - 2)` infinite and that draw's
   predictive a Student-t with no variance. Posteriors over the degrees of
   freedom no longer put mass at 2.
+- Every array field of a `_VectorResult` is held as a read-only view (#63).
+  The records were frozen but their arrays were writable, so assigning
+  into `result.resid`, or into a slice an accessor returned, changed the
+  result. Such an assignment now raises NumPy's `ValueError`. Nothing is
+  copied, and the arrays the estimator built stay writable.
 - The path simulators report a malformed `n` or `burn` in the words of
   `_validate_order` (`n must be >= 1; got 0.`), not in their own
   (`n must be positive and burn non-negative; got 0, 0.`).
@@ -48,6 +62,17 @@ recorded at the top of each entry.
   `alpha`, `gamma` or `beta` lag started on or beyond a unit persistence,
   where the criterion is the penalty; the fit returned its starting values
   with `llf = -1e10`. One-lag models start where they did.
+- `_ConditionalVarianceObjective.is_admissible` refuses a GJR draw whose
+  loading on a negative shock, `alpha_i + gamma_i`, is below zero at any
+  lag (#88). `gamma` is searched unconstrained, and such a draw lets a run
+  of negative shocks carry the conditional variance through zero.
+- `_SmoothTransitionObjective` scores the penalty for a threshold outside
+  the sample range of the transition variable and for a draw that leaves
+  either regime fewer effective observations than coefficients plus one
+  (#109). The threshold was unconstrained, and on some samples the search
+  walked it past every observation: one regime was fitted to a handful of
+  tail points and its coefficients reached `1e12`. Fits whose search stays
+  on the data are unchanged.
 - Every sampler refuses `thin > n_draws - n_burn` (#119), which kept a
   single draw, and a negative `n_burn`, which indexed past the kept arrays.
 - `_MarkovSwitchingModel._fit_family` and

@@ -56,7 +56,7 @@ samplers are in :mod:`~cultivars_engine._internals._posteriors`.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 
 import numpy as np
 import numpy.typing as npt
@@ -71,6 +71,7 @@ from .._core._matrices import (
     _companion_matrix,
     _companion_spectral_radius,
     _deterministic_columns,
+    _moving_average_from_stack,
 )
 from .._core._types import (
     CointegrationTrend,
@@ -78,6 +79,7 @@ from .._core._types import (
 )
 from .._core._validators import (
     _validate_choice,
+    _validate_order,
 )
 from ..exceptions import SpecificationError
 from ._assessments import _StabilityAssessment
@@ -1136,6 +1138,26 @@ class _VectorResult:
     prior_label: str = "none"
     """What the prior was, for the summary."""
 
+    def __post_init__(self) -> None:
+        """Hold every array field as a read-only view.
+
+        The record is frozen, but a frozen dataclass only stops its fields
+        from being rebound: the arrays they name stay writable, so a caller
+        who assigns into ``result.resid``, or into a slice an accessor
+        returned, would change the result under every later computation. Each
+        array is replaced by a view with ``writeable`` off. The view shares
+        its memory, so nothing is copied, and the array the estimator built
+        stays writable for whoever else holds it. Writing through the result
+        raises NumPy's ``ValueError: assignment destination is read-only``;
+        ``result.resid.copy()`` is the way to get an array to change.
+        """
+        for spec in fields(self):
+            value = getattr(self, spec.name)
+            if isinstance(value, np.ndarray) and value.flags.writeable:
+                locked = value.view()
+                locked.flags.writeable = False
+                object.__setattr__(self, spec.name, locked)
+
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _ErrorCorrectionResult(_VectorResult):
@@ -1818,6 +1840,33 @@ class _VectorPosteriorDrawsResult(_SummaryMixin, _ConvergenceMixin, _Replication
     def n_kept(self) -> int:
         """Posterior draws retained."""
         return int(self.beta_draws.shape[0])
+
+    def ma_representation(self, horizon: int = 20) -> npt.NDArray[np.float64]:
+        r"""Moving-average matrices at the posterior-mean coefficients.
+
+        The member that completes the closed-system surface: with it, a
+        posterior result passes wherever a fitted VAR passes as the source of
+        a spillover table, a spectral view, or an identification scheme, each
+        of which reads the reduced form at a point.
+
+        The matrices are those of :attr:`coefficients`, the lag stack at the
+        posterior mean. They are not the posterior mean of the moving-average
+        matrices: :math:`\Psi_h` is a polynomial of degree :math:`h` in the
+        lag matrices, so the mean of the matrices and the matrices of the mean
+        differ at every lead past the first. The posterior of a response is
+        read from the draws, not from this method.
+
+        Args:
+            horizon: Largest lead to return.
+
+        Returns:
+            An array of shape ``(horizon + 1, k, k)`` with :math:`\Psi_0 = I`.
+
+        Raises:
+            SpecificationError: If ``horizon`` is not a non-negative integer.
+        """
+        horizon = _validate_order(horizon, "horizon", minimum=0)
+        return _moving_average_from_stack(self.coefficients, horizon + 1)
 
     @property
     def _n_deterministic(self) -> int:
