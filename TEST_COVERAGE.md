@@ -17,7 +17,7 @@ The event loop scope for asynchronous fixtures will default to the fixture scope
 platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
 rootdir: /home/runner/work/cultivars-engine/cultivars-engine
 configfile: pyproject.toml
-plugins: anyio-4.16.0, hypothesis-6.177.3, mock-3.17.0, cov-7.1.0, platformdirs-4.16.0, asyncio-1.5.0
+plugins: cov-7.1.0, platformdirs-4.16.0, hypothesis-6.177.3, anyio-4.16.0, mock-3.17.0, asyncio-1.5.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
 collected 176 items
 
@@ -121,7 +121,7 @@ src/cultivars_engine/warnings.py                         6      0   100%
 TOTAL                                                12774   6500    49%
 Coverage HTML written to dir htmlcov
 Coverage XML written to file coverage.xml
-============================= 176 passed in 6.59s ==============================
+============================= 176 passed in 5.96s ==============================
 ```
 
 ## Running Test Coverage Locally
