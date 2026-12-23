@@ -2592,7 +2592,7 @@ class _PanelVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
         self._lengths = tuple(int(unit.shape[0]) for unit in self._units)
         if effects not in ("none", "unit"):
             raise SpecificationError(f"effects must be one of ('none', 'unit'); got {effects!r}.")
-        self._effects: str = effects
+        self._effects: PanelEffects = effects
         if effects == "unit" and trend in ("c", "ct"):
             raise SpecificationError(
                 "unit effects already span the intercept, so trend must be 'n' when "
@@ -2625,8 +2625,8 @@ class _PanelVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
         return self._lengths
 
     @property
-    def effects(self) -> str:
-        """Which intercepts the specification allows to vary."""
+    def effects(self) -> PanelEffects:
+        """Which intercepts the specification allows to vary: ``"unit"`` or ``"none"``."""
         return self._effects
 
     @property

@@ -11,6 +11,10 @@ recorded at the top of each entry.
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-22
+
+Pinned by cultivars 1.0.0a10.
+
 ### Added
 
 - `switching_mean`, `switching_ar` and `switching_variance` properties on
@@ -31,6 +35,9 @@ recorded at the top of each entry.
   threshold or transition variable at construction with a
   `SpecificationError` (#111). A constant series reached the smooth-
   transition fit before and failed there with a `NumericalError`.
+- `_PanelVectorAutoRegressionModel.effects` is annotated `PanelEffects`,
+  not `str`, so a result that stores it can carry the literal type
+  (nikhilxsunder/cultivars#342). The value is unchanged.
 - `_CONDITIONAL_REFUSAL` names `to_varx()` beside `forecast()` as what a
   conditional error-correction model does offer (#132).
 - The mean-function criteria note says what to compare against a linear
