@@ -121,7 +121,7 @@ src/cultivars_engine/warnings.py                         6      0   100%
 TOTAL                                                12744   6492    49%
 Coverage HTML written to dir htmlcov
 Coverage XML written to file coverage.xml
-============================= 176 passed in 6.27s ==============================
+============================= 176 passed in 6.77s ==============================
 ```
 
 ## Running Test Coverage Locally
