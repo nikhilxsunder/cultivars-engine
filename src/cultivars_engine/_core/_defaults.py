@@ -35,6 +35,8 @@ import numpy as np
 import numpy.typing as npt
 
 __all__ = [
+    "_ADAPTIVE_PILOT_RIDGE",
+    "_ADAPTIVE_WEIGHT_FLOOR",
     "_ADAPT_FLOOR",
     "_BDS_RADIUS",
     "_BRIDGE_MAX_ITER",
@@ -55,6 +57,7 @@ __all__ = [
     "_ELW_BOUNDS",
     "_EXTRA",
     "_EXTREME_PVALUE",
+    "_FACTOR_SV_MIN_OBS",
     "_GIG_MAX_ROUNDS",
     "_GIG_TINY",
     "_GPH_EXPONENT",
@@ -84,6 +87,8 @@ __all__ = [
     "_MIN_SEASONAL_CYCLES",
     "_MIN_SPECTRUM_OBS",
     "_MORLET_OMEGA0",
+    "_NS_MIN_DATES",
+    "_NS_MIN_MATURITIES",
     "_NU_PRIOR_RATE",
     "_OFFSET",
     "_PACF_CLIP",
@@ -101,6 +106,7 @@ __all__ = [
     "_SQRT_2_OVER_PI",
     "_STABILITY_TOL",
     "_STUDENT_DF_GRID",
+    "_STUDENT_DF_START",
     "_TARGET_ACCEPTANCE",
     "_TINY",
     "_TREND_WIDTH",
@@ -208,6 +214,55 @@ _STUDENT_DF_GRID: Final[npt.NDArray[np.float64]] = np.concatenate(
 The grid starts at three, not two: a Student-t with two degrees of freedom has
 no variance, so a draw there makes the innovation covariance
 ``scale * df / (df - 2)`` infinite.
+"""
+
+_STUDENT_DF_START: Final[float] = 10.0
+"""Where the chain for an estimated tail index starts.
+
+A point of :data:`_STUDENT_DF_GRID` in its moderate range: tails heavy enough
+that the first sweep's mixture weights differ from one, light enough that the
+first covariance draw is not dominated by a handful of observations. The
+prior-predictive path draws its starting value from the grid instead, since
+there the start is itself a draw from the prior.
+"""
+
+_ADAPTIVE_PILOT_RIDGE: Final[float] = 0.01
+"""Ridge added to the Gram matrix for the adaptive lasso's pilot estimate.
+
+On the standardized scale the solver works in, so the regressors have unit
+variance and the ridge is one percent of each diagonal entry: enough to make
+the pilot computable when the design is wide, small enough that it barely
+shrinks a well-determined coefficient.
+"""
+
+_ADAPTIVE_WEIGHT_FLOOR: Final[float] = 1e-3
+"""Smallest pilot magnitude used in an adaptive-lasso weight.
+
+The weight on a coefficient is the reciprocal of its pilot estimate; the floor
+caps that weight at a thousand, so a pilot that lands on zero penalizes its
+coefficient heavily but does not make the problem ill-posed.
+"""
+
+_FACTOR_SV_MIN_OBS: Final[int] = 50
+"""Fewest observations a factor stochastic-volatility model is fitted to.
+
+A heuristic, not an identification condition: each series and each factor
+carries its own log-variance path, and below a few dozen dates those paths are
+set by their priors.
+"""
+
+_NS_MIN_MATURITIES: Final[int] = 4
+"""Fewest maturities a Nelson-Siegel state space is fitted to.
+
+An identification condition: three factors plus measurement noise cannot be
+separated on three points of the curve.
+"""
+
+_NS_MIN_DATES: Final[int] = 30
+"""Fewest dates a Nelson-Siegel state space is fitted to.
+
+A heuristic for the factor dynamics: a three-variable autoregression with an
+intercept and a covariance has little to say on fewer.
 """
 
 _GIG_TINY: Final[float] = 1e-12

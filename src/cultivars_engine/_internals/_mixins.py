@@ -303,6 +303,22 @@ class _ComparisonMixin:
             SpecificationError: If ``criterion`` is not recognized.
             DimensionError: If the results were not fitted to the same number
                 of observations, which would make the criteria incomparable.
+
+        Note:
+            Rows are results, not models, and nothing here checks that two
+            rows are different estimators. Two fronts that reach the same
+            model -- a GARCH given ``ar_lags=2`` and an AR(2)-GARCH, say --
+            print as two rows with different labels, the same likelihood and
+            a gap of zero. That is one model listed twice, not a tie.
+
+            The sample check is on the effective sample, and models that
+            condition on different presamples fail it. A threshold network
+            drops ``max(order, delay)`` leading observations and a plain one
+            drops ``order``, so the two cannot be compared when the delay
+            exceeds the order; an ARMA mean and a pure AR mean of the same AR
+            order differ in the same way when the moving-average order is
+            the larger. Refit the shorter-presample model on the series with
+            its first observations removed to put both on one sample.
         """
         if criterion not in ("aic", "bic", "hqic"):
             raise SpecificationError(

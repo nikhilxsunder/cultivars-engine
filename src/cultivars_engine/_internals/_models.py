@@ -62,6 +62,8 @@ from scipy.optimize import linear_sum_assignment, linprog, minimize
 from scipy.special import gammaln
 
 from .._core._defaults import (
+    _ADAPTIVE_PILOT_RIDGE,
+    _ADAPTIVE_WEIGHT_FLOOR,
     _D_MAX,
     _DEFAULT_GRID,
     _DEFAULT_MAX_ITER,
@@ -69,11 +71,15 @@ from .._core._defaults import (
     _DEFAULT_TOL,
     _DEFAULT_TRIM,
     _DEFAULT_TRUNCATION,
+    _FACTOR_SV_MIN_OBS,
     _LEVERAGE_START_GRID,
     _LOG_2PI,
     _LOG_CHI2_VAR,
+    _NS_MIN_DATES,
+    _NS_MIN_MATURITIES,
     _NU_PRIOR_RATE,
     _STUDENT_DF_GRID,
+    _STUDENT_DF_START,
     _TINY,
 )
 from .._core._estimators import (
@@ -840,6 +846,13 @@ class _ConditionalVarianceModel[R](_UnivariateModel[R]):
         the recursion needs that constraint only because it feeds on its own
         output, which a matrix product does not.
 
+        The layer also fixes the presample, and so ``nobs``: the regression
+        layer conditions on the first ``ar_lags`` observations, and the ARMA
+        recursion on the first ``max(ar_lags, ma_lags)``. An ``(ar=2, ma=1)``
+        mean on 500 observations leaves 498, a ``(0, 2)`` mean 498 as well,
+        and a ``(1, 3)`` mean 497. Every front inherits this rule; none
+        restates it.
+
         Returns:
             A :class:`~cultivars_engine._internals._means._LinearMean` when
             ``ma_lags == 0``, else an
@@ -1371,6 +1384,21 @@ class _MarkovSwitchingModel[R](_UnivariateModel[R]):
         """The number of regimes."""
         return self._k
 
+    @property
+    def switching_mean(self) -> bool:
+        """Whether the intercept switches with the regime."""
+        return self._sw_mean
+
+    @property
+    def switching_ar(self) -> bool:
+        """Whether the autoregressive coefficients switch with the regime."""
+        return self._sw_ar
+
+    @property
+    def switching_variance(self) -> bool:
+        """Whether the innovation variance switches with the regime."""
+        return self._sw_var
+
     @staticmethod
     def update_transition(
         smoothed: npt.NDArray[np.float64],
@@ -1812,9 +1840,34 @@ class _ThresholdModel[R](_UnivariateModel[R]):
             if threshold_variable is None
             else _validate_aligned(threshold_variable, self.endog.shape[0], "threshold_variable")
         )
+        self._refuse_constant(
+            self.endog if self._threshold_variable is None else self._threshold_variable,
+            "the series" if self._threshold_variable is None else "threshold_variable",
+        )
         self._ensure_length(
             2 * (self._order + 2) + max(self._delays), f"threshold AR({self._order})"
         )
+
+    @staticmethod
+    def _refuse_constant(values: npt.NDArray[np.float64], label: str) -> None:
+        """Refuse a threshold variable that never moves.
+
+        A constant has one quantile, so the threshold grid collapses to a
+        point with every observation on one side of it, and no split of the
+        sample exists to estimate.
+
+        Args:
+            values: The threshold variable, or the series whose lag is one.
+            label: How the variable is named in the message.
+
+        Raises:
+            SpecificationError: If the values are all equal.
+        """
+        if float(np.ptp(values)) == 0.0:
+            raise SpecificationError(
+                f"{label} is constant, so it cannot split the sample into regimes; "
+                "a threshold variable must take at least two distinct values."
+            )
 
     @property
     def order(self) -> int:
@@ -1928,6 +1981,11 @@ class _SmoothTransitionModel[R](_UnivariateModel[R]):
         self._order = _validate_order(order, "order", minimum=1)
         self._delay = _validate_order(delay, "delay", minimum=1)
         self._transition = _validate_choice(transition, Transition, "transition")
+        if float(np.ptp(self.endog)) == 0.0:
+            raise SpecificationError(
+                "the series is constant, so its lag cannot serve as a transition variable; "
+                "the transition weight is undefined at zero spread."
+            )
         self._ensure_length(2 * (self._order + 2) + self._delay, f"STAR({self._order})")
 
     @property
@@ -4679,8 +4737,8 @@ class _SparseVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
                 start=start,
             )
         if penalty == "adaptive":
-            ridge = np.linalg.solve(gram + 0.01 * np.eye(gram.shape[0]), moment)
-            weights = mask[:, None] / np.maximum(np.abs(ridge), 1e-3)
+            ridge = np.linalg.solve(gram + _ADAPTIVE_PILOT_RIDGE * np.eye(gram.shape[0]), moment)
+            weights = mask[:, None] / np.maximum(np.abs(ridge), _ADAPTIVE_WEIGHT_FLOOR)
             return _fista_penalized(gram, moment, lam=lam, weights=weights, start=start)
         beta = _fista_penalized(gram, moment, lam=lam, weights=mask, start=start)
         for _ in range(2):
@@ -4697,6 +4755,17 @@ class _SparseVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
         lambda_min_ratio: float,
     ) -> _VectorSparseFit:
         """Estimate the penalized system, selecting the level if unstated.
+
+        The residual covariance is divided by the effective sample less the
+        coefficients spent per equation -- the deterministic terms plus the
+        surviving penalized coefficients averaged over equations -- and not
+        by the sample size. The rule is the least-squares one carried over
+        to the selected model, chosen so that a fit which selects everything
+        reproduces the unpenalized covariance. After selection it is a
+        heuristic: the support was chosen on the same data and the kept
+        coefficients are shrunken, so the estimator is not unbiased under
+        either divisor. Every consumer of the closed system reads this
+        covariance.
 
         Args:
             penalty: One of ``lasso``, ``adaptive``, ``scad``, ``mcp``,
@@ -6225,6 +6294,15 @@ class _StudentBayesianVectorAutoRegressionModel[R](_BayesianVectorAutoRegression
     ) -> _VectorStudentFit:
         """Gibbs on the scale-mixture representation of the t likelihood.
 
+        Each sweep draws the coefficients and covariance given the weights,
+        then the weights given the tail index, then -- when it is estimated --
+        the tail index given the new weights. That is a valid ordering, but
+        it means the tail index stored at a kept sweep and the weights
+        accumulated at the same sweep are not one joint draw: the weights
+        were drawn under the previous sweep's tail index. The posterior mean
+        of the weights is unaffected. Pairing a kept ``df`` with that sweep's
+        weights, as a joint sample, is not supported by what is stored.
+
         Args:
             df: Degrees of freedom, above two -- or ``None`` to give the
                 tail index a posterior of its own on a fixed grid.
@@ -6256,7 +6334,7 @@ class _StudentBayesianVectorAutoRegressionModel[R](_BayesianVectorAutoRegression
         df0 = float(k + 2)
         n_dummy = int(dummy_target.shape[0])
         weights = np.ones(n_eff)
-        nu = float(df) if df is not None else 10.0
+        nu = float(df) if df is not None else _STUDENT_DF_START
         keep = (n_draws - n_burn + thin - 1) // thin
         beta_kept = np.empty((keep, width, k))
         sigma_kept = np.empty((keep, k, k))
@@ -6281,6 +6359,8 @@ class _StudentBayesianVectorAutoRegressionModel[R](_BayesianVectorAutoRegression
                 rng.gamma(0.5 * (nu + k), 2.0 / (nu + quadratic)), dtype=np.float64
             )
             if df is None:
+                # ``weights`` above were drawn under the previous ``nu``; the
+                # pair stored below is therefore not one joint draw.
                 nu = self._draw_degrees(weights, rng)
             if iteration >= n_burn and (iteration - n_burn) % thin == 0:
                 beta_kept[kept] = beta
@@ -7275,16 +7355,16 @@ class _DecayNelsonSiegelModel[R](ABC):
                 f"maturities must have one entry per panel column "
                 f"({block.shape[1]}); got {grid.shape[0]}."
             )
-        if grid.shape[0] < 4:
+        if grid.shape[0] < _NS_MIN_MATURITIES:
             raise DimensionError(
-                "the three factors need at least 4 maturities to be identified "
-                f"with measurement noise; got {grid.shape[0]}."
+                f"the three factors need at least {_NS_MIN_MATURITIES} maturities to be "
+                f"identified with measurement noise; got {grid.shape[0]}."
             )
         if not np.all(np.isfinite(grid)) or np.any(grid <= 0.0):
             raise SpecificationError("maturities must be finite and strictly positive.")
-        if block.shape[0] < 30:
+        if block.shape[0] < _NS_MIN_DATES:
             raise DimensionError(
-                f"the factor dynamics need at least 30 dates; got {block.shape[0]}."
+                f"the factor dynamics need at least {_NS_MIN_DATES} dates; got {block.shape[0]}."
             )
         if np.any(np.isinf(block)):
             raise NumericalError("panel entries must be finite or NaN.")
@@ -8148,9 +8228,10 @@ class _FactorVolatilityModel[R](ABC):
             raise DimensionError(
                 f"n_factors ({n_factors}) must be below the number of series ({k})."
             )
-        if nobs < 50:
+        if nobs < _FACTOR_SV_MIN_OBS:
             raise DimensionError(
-                f"a factor stochastic-volatility model needs at least 50 observations; got {nobs}."
+                "a factor stochastic-volatility model needs at least "
+                f"{_FACTOR_SV_MIN_OBS} observations; got {nobs}."
             )
         self._n_factors = int(n_factors)
         if series_names is None:
