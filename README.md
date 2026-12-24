@@ -37,6 +37,8 @@ The dependency runs one way. Engine code imports nothing from `cultivars`.
 
 | cultivars           | cultivars-engine                                       |
 | ------------------- | ------------------------------------------------------ |
+| 1.0.0a10            | 0.0.7                                                  |
+| 1.0.0a9             | 0.0.6                                                  |
 | 1.0.0a8             | 0.0.5                                                  |
 | 1.0.0a7             | 0.0.4                                                  |
 | 1.0.0a6             | 0.0.3                                                  |

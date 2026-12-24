@@ -370,7 +370,7 @@ def _validate_endog_matrix(endog: npt.ArrayLike) -> npt.NDArray[np.float64]:
 
 
 def _validate_exog_matrix(
-    exog: npt.ArrayLike, *, nobs: int, label: str = "exog"
+    exog: npt.ArrayLike, *, nobs: int, label: str = "exog", rows_label: str | None = None
 ) -> npt.NDArray[np.float64]:
     """Coerce a required exogenous regressor block and align it to a time index.
 
@@ -396,6 +396,9 @@ def _validate_exog_matrix(
         nobs: Number of rows the endogenous panel carries.
         label: Name used in error messages, so a second block in the same call
             -- a future path, an instrument set -- reports under its own name.
+        rows_label: What ``nobs`` counts when it is not the rows of an
+            endogenous panel -- ``"steps"`` for a future path read against a
+            forecast horizon. ``None`` keeps the message about the panel.
 
     Returns:
         A ``(nobs, m)`` float array.
@@ -408,6 +411,9 @@ def _validate_exog_matrix(
     Example:
         >>> _validate_exog_matrix([1.0, 2.0, 3.0], nobs=3).shape
         (3, 1)
+        >>> _validate_exog_matrix([1.0, 2.0], nobs=3, label="exog_future", rows_label="steps")
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.DimensionError: exog_future has 2 rows but steps is 3; ...
     """
     arr = np.asarray(exog, dtype=np.float64)
     if arr.ndim == 1:
@@ -419,6 +425,11 @@ def _validate_exog_matrix(
         )
     if arr.shape[1] < 1:
         raise DimensionError(f"{label} must have at least one column.")
+    if arr.shape[0] != nobs and rows_label is not None:
+        raise DimensionError(
+            f"{label} has {arr.shape[0]} rows but {rows_label} is {nobs}; "
+            f"{label} needs one row for each."
+        )
     if arr.shape[0] != nobs:
         raise DimensionError(
             f"{label} has {arr.shape[0]} rows but the endogenous panel has {nobs}; "

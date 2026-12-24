@@ -56,7 +56,8 @@ _CONDITIONAL_REFUSAL: str = (
     "which means there is no law of motion to propagate a shock through and no companion "
     "matrix to take roots of. Closing the system is what a global vector autoregression "
     "does, by stacking units and solving the links; forecast(), which only needs a path "
-    "for x rather than a model of it, is available here."
+    "for x rather than a model of it, is available here, and so is to_varx(), the levels "
+    "form a global vector autoregression takes as a unit."
 )
 
 _NO_CLOSED_SYSTEM: str = (

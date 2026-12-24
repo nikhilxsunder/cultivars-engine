@@ -748,7 +748,8 @@ class _MeanFunctionResult(_SummaryMixin, _SeriesMixin, _ComparisonMixin):
             "AIC/BIC/HQIC penalize the nominal parameter count, which overstates "
             "a regularized learner's effective degrees of freedom. Use them to "
             "choose hidden units within one engine configuration, not to rank "
-            "this model against a linear one."
+            "this model against a linear one. Against a linear fit, compare the "
+            "sum of squared residuals or an out-of-sample error."
         )
 
     def _engine_note(self) -> str:
@@ -1838,7 +1839,15 @@ class _VectorPosteriorDrawsResult(_SummaryMixin, _ConvergenceMixin, _Replication
 
     @property
     def n_kept(self) -> int:
-        """Posterior draws retained."""
+        """Posterior draws retained.
+
+        Every sampler that returns this record keeps
+        ``ceil((n_draws - n_burn) / thin)`` draws, computed as
+        ``(n_draws - n_burn + thin - 1) // thin``: the first iteration after
+        burn-in is always kept and every ``thin``-th one after it, so a
+        remainder rounds the count up, not down. The ``fit`` docstrings refer
+        here instead of restating the rule.
+        """
         return int(self.beta_draws.shape[0])
 
     def ma_representation(self, horizon: int = 20) -> npt.NDArray[np.float64]:

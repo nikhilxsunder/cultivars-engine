@@ -11,6 +11,49 @@ recorded at the top of each entry.
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-22
+
+Pinned by cultivars 1.0.0a10.
+
+### Added
+
+- `switching_mean`, `switching_ar` and `switching_variance` properties on
+  `_MarkovSwitchingModel`, so a result builder no longer reads the private
+  slots (#25).
+- `rows_label` on `_validate_exog_matrix`: what the row count is checked
+  against when it is not an endogenous panel, so a future path read
+  against a forecast horizon can report `steps` (#57). The default message
+  is unchanged.
+- Named constants in `_core._defaults` for values that were inline:
+  `_STUDENT_DF_START` (#128), `_ADAPTIVE_PILOT_RIDGE` and
+  `_ADAPTIVE_WEIGHT_FLOOR` (#125), `_FACTOR_SV_MIN_OBS` (#38),
+  `_NS_MIN_MATURITIES` and `_NS_MIN_DATES` (#64). No value changes.
+
+### Changed
+
+- `_ThresholdModel` and `_SmoothTransitionModel` refuse a constant
+  threshold or transition variable at construction with a
+  `SpecificationError` (#111). A constant series reached the smooth-
+  transition fit before and failed there with a `NumericalError`.
+- `_PanelVectorAutoRegressionModel.effects` is annotated `PanelEffects`,
+  not `str`, so a result that stores it can carry the literal type
+  (nikhilxsunder/cultivars#342). The value is unchanged.
+- `_CONDITIONAL_REFUSAL` names `to_varx()` beside `forecast()` as what a
+  conditional error-correction model does offer (#132).
+- The mean-function criteria note says what to compare against a linear
+  fit by: squared residuals or out-of-sample error (#96).
+- Docstrings now state: the presample rule of the conditional-variance
+  mean layer, `max(ar_lags, ma_lags)` under an ARMA mean (#21); the
+  `n_kept` rule of the samplers (#39); the degrees-of-freedom correction
+  of the sparse VAR's covariance (#41); that the Student-t sampler's kept
+  tail index and weights are not one joint draw (#127); and, on `compare`,
+  that two fronts of one model print as two rows (#90) and that models
+  with different presamples fail the sample check (#98).
+
+## [0.0.6] - 2026-12-22
+
+Pinned by cultivars 1.0.0a9.
+
 ### Added
 
 - `_StochasticVolatilityModel._quasi_start`, the quasi-likelihood fit with
