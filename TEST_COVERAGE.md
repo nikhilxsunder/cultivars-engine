@@ -4,7 +4,7 @@ Last updated: 2026-12-25
 
 ## Coverage Summary
 
-Overall coverage: 51%
+Overall coverage: 53%
 
 ## Detailed Coverage
 
@@ -19,36 +19,38 @@ rootdir: /home/runner/work/cultivars-engine/cultivars-engine
 configfile: pyproject.toml
 plugins: anyio-4.16.0, hypothesis-6.177.3, mock-3.17.0, cov-7.1.0, platformdirs-4.16.0, asyncio-1.5.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 197 items
+collected 236 items
 
 src/cultivars_engine/__init__.py .                                       [  0%]
-src/cultivars_engine/_core/_containers.py ...                            [  2%]
-src/cultivars_engine/_core/_converters.py ...                            [  3%]
-src/cultivars_engine/_core/_estimators.py .............................. [ 18%]
-..............................                                           [ 34%]
-src/cultivars_engine/_core/_loaders.py .                                 [ 34%]
-src/cultivars_engine/_core/_matrices.py .............................    [ 49%]
-src/cultivars_engine/_core/_polynomials.py ...                           [ 50%]
-src/cultivars_engine/_core/_recursions.py .                              [ 51%]
-src/cultivars_engine/_core/_reparams.py ...                              [ 52%]
+src/cultivars_engine/_core/_containers.py ...                            [  1%]
+src/cultivars_engine/_core/_converters.py ...                            [  2%]
+src/cultivars_engine/_core/_estimators.py .............................. [ 15%]
+..............................                                           [ 28%]
+src/cultivars_engine/_core/_loaders.py ..                                [ 29%]
+src/cultivars_engine/_core/_matrices.py .............................    [ 41%]
+src/cultivars_engine/_core/_polynomials.py .........                     [ 45%]
+src/cultivars_engine/_core/_recursions.py ......                         [ 47%]
+src/cultivars_engine/_core/_reparams.py ........                         [ 51%]
+src/cultivars_engine/_core/_rotations.py ....                            [ 52%]
 src/cultivars_engine/_core/_samplers.py ..                               [ 53%]
-src/cultivars_engine/_core/_scores.py .....                              [ 56%]
-src/cultivars_engine/_core/_spectra.py .........                         [ 60%]
-src/cultivars_engine/_core/_transforms.py ..........                     [ 65%]
-src/cultivars_engine/_core/_validators.py ....................           [ 76%]
-src/cultivars_engine/_core/_wavelets.py ...........                      [ 81%]
-src/cultivars_engine/_internals/_assessments.py .......                  [ 85%]
-src/cultivars_engine/_internals/_chains.py .                             [ 85%]
-src/cultivars_engine/_internals/_coefficients.py .                       [ 86%]
-src/cultivars_engine/_internals/_covariances.py .                        [ 86%]
-src/cultivars_engine/_internals/_engines.py .                            [ 87%]
-src/cultivars_engine/_internals/_filters.py .                            [ 87%]
-src/cultivars_engine/_internals/_layouts.py .                            [ 88%]
-src/cultivars_engine/_internals/_predictors.py ....                      [ 90%]
-src/cultivars_engine/_internals/_priors.py ......                        [ 93%]
-src/cultivars_engine/_internals/_simulators.py .....                     [ 95%]
-src/cultivars_engine/_internals/_smoothers.py .                          [ 96%]
-src/cultivars_engine/_internals/_systems.py .                            [ 96%]
+src/cultivars_engine/_core/_scales.py ..                                 [ 54%]
+src/cultivars_engine/_core/_scores.py .........                          [ 58%]
+src/cultivars_engine/_core/_spectra.py ...............                   [ 64%]
+src/cultivars_engine/_core/_transforms.py ...............                [ 71%]
+src/cultivars_engine/_core/_validators.py ....................           [ 79%]
+src/cultivars_engine/_core/_wavelets.py ............                     [ 84%]
+src/cultivars_engine/_internals/_assessments.py .......                  [ 87%]
+src/cultivars_engine/_internals/_chains.py .                             [ 88%]
+src/cultivars_engine/_internals/_coefficients.py .                       [ 88%]
+src/cultivars_engine/_internals/_covariances.py .                        [ 88%]
+src/cultivars_engine/_internals/_engines.py .                            [ 89%]
+src/cultivars_engine/_internals/_filters.py .                            [ 89%]
+src/cultivars_engine/_internals/_layouts.py .                            [ 90%]
+src/cultivars_engine/_internals/_predictors.py ....                      [ 91%]
+src/cultivars_engine/_internals/_priors.py ......                        [ 94%]
+src/cultivars_engine/_internals/_simulators.py .....                     [ 96%]
+src/cultivars_engine/_internals/_smoothers.py .                          [ 97%]
+src/cultivars_engine/_internals/_systems.py .                            [ 97%]
 src/cultivars_engine/typing/__init__.py .                                [ 97%]
 src/cultivars_engine/warnings.py .....                                   [100%]
 
@@ -60,7 +62,7 @@ Name                                                 Stmts   Miss  Cover   Missi
 src/cultivars_engine/__about__.py                       10      0   100%
 src/cultivars_engine/__init__.py                         3      0   100%
 src/cultivars_engine/_core/__init__.py                   3      0   100%
-src/cultivars_engine/_core/_containers.py              186     93    50%   65, 99, 104, 106, 111, 117-132, 136-138, 170-181, 193, 225, 251, 264-269, 309, 311, 375, 389-399, 414-426, 437-450, 459-496, 510-520, 534-536, 548
+src/cultivars_engine/_core/_containers.py              186     92    51%   99, 104, 106, 111, 117-132, 136-138, 170-181, 193, 225, 251, 264-269, 309, 311, 375, 389-399, 414-426, 437-450, 459-496, 510-520, 534-536, 548
 src/cultivars_engine/_core/_converters.py              114     73    36%   79, 85-88, 118-125, 149-154, 173-175, 187-189, 228-255, 271, 296, 300, 305, 321-336, 343-345, 350-353
 src/cultivars_engine/_core/_defaults.py                158      0   100%
 src/cultivars_engine/_core/_estimators.py             1235    423    66%   179, 189-190, 213, 239-257, 273-276, 309, 324-327, 334-347, 410-437, 462-477, 500-517, 541-544, 579-611, 623-624, 658, 667, 737, 748, 766, 814-860, 894, 962, 1014, 1047, 1081, 1089, 1125, 1129-1130, 1177, 1191-1194, 1199-1200, 1205, 1210, 1264, 1353-1354, 1429, 1489, 1492, 1494, 1523-1528, 1583, 1589-1591, 1597-1598, 1647, 1707, 1714-1716, 1719-1720, 1726, 1776-1777, 1807, 1818, 1820, 1828-1833, 1866, 1872, 1893, 1899-1900, 1924-1958, 1992, 1994-1997, 2008, 2010, 2068, 2070, 2113-2129, 2156-2187, 2204-2221, 2235-2262, 2344-2359, 2373-2377, 2404, 2408, 2531, 2587, 2634, 2653, 2722, 2731, 2737, 2789, 2837, 2847, 3015, 3021, 3025-3026, 3075-3085, 3237-3238, 3277, 3330, 3337, 3339, 3342-3343, 3351, 3442-3443
@@ -68,19 +70,19 @@ src/cultivars_engine/_core/_loaders.py                   7      0   100%
 src/cultivars_engine/_core/_mappings.py                 34      0   100%
 src/cultivars_engine/_core/_matrices.py                341     12    96%   284, 817, 868, 2036-2037, 2047-2048, 2060, 2197-2198, 2211-2212
 src/cultivars_engine/_core/_notes.py                    18      0   100%
-src/cultivars_engine/_core/_polynomials.py              93     35    62%   73, 100-111, 150, 195, 197, 199-206, 245, 248, 252, 277-279, 294-297, 315-319
+src/cultivars_engine/_core/_polynomials.py              93      5    95%   297, 488, 496, 581, 588
 src/cultivars_engine/_core/_protocols.py                61      0   100%
-src/cultivars_engine/_core/_recursions.py               70     52    26%   68-84, 113-128, 152-157, 186-199
-src/cultivars_engine/_core/_reparams.py                 46      5    89%   94, 112, 131, 137, 142
-src/cultivars_engine/_core/_rotations.py                78     70    10%   59-61, 98-128, 178-229
+src/cultivars_engine/_core/_recursions.py               70      0   100%
+src/cultivars_engine/_core/_reparams.py                 46      2    96%   241, 367
+src/cultivars_engine/_core/_rotations.py                78      3    96%   451-452, 487
 src/cultivars_engine/_core/_samplers.py                357    307    14%   98-107, 122, 140-150, 166-216, 236-254, 276-325, 369-411, 428-429, 458-468, 496-507, 547-568, 598-600, 646-665, 702-704, 743-764, 804-824, 890-932, 960-963, 993-1013, 1053-1073, 1152, 1156-1157, 1162
-src/cultivars_engine/_core/_scales.py                   11      8    27%   30-37
-src/cultivars_engine/_core/_scores.py                   68     19    72%   63, 68, 125-133, 155-160, 231, 233
-src/cultivars_engine/_core/_spectra.py                  97     38    61%   89, 115-129, 154-165, 187-192, 374-380, 402-406
-src/cultivars_engine/_core/_transforms.py              125     33    74%   62, 89, 92, 115-126, 136-139, 168, 206, 210, 242, 279, 281, 285, 304-309, 435
+src/cultivars_engine/_core/_scales.py                   11      0   100%
+src/cultivars_engine/_core/_scores.py                   68      1    99%   574
+src/cultivars_engine/_core/_spectra.py                  97      1    99%   286
+src/cultivars_engine/_core/_transforms.py              125      6    95%   247, 307, 309, 498, 663, 667
 src/cultivars_engine/_core/_types.py                    43      1    98%   40
 src/cultivars_engine/_core/_validators.py              451    219    51%   103, 105, 126, 131, 133, 152-159, 180, 183, 228, 289-292, 314, 318, 320, 322, 355, 361, 363, 368, 422, 427, 434, 439, 481, 487-490, 495, 500, 502, 507, 509, 513, 560, 565, 568-569, 575, 584-585, 617-636, 658-669, 685-692, 714-738, 773-788, 827-876, 903-921, 945-956, 965-966, 1004, 1006, 1008, 1029-1032, 1041, 1043, 1046, 1051, 1056, 1081, 1084, 1086, 1091, 1119, 1122, 1148-1150, 1152, 1185, 1190, 1229, 1234, 1265, 1270, 1272, 1276, 1281, 1283, 1311-1312, 1314, 1316, 1318, 1349, 1353, 1356, 1367, 1402, 1404, 1438, 1444, 1449, 1451, 1453, 1483, 1491-1492, 1522, 1535-1544, 1567, 1569, 1572, 1583-1585
-src/cultivars_engine/_core/_wavelets.py                124      4    97%   71, 284-286
+src/cultivars_engine/_core/_wavelets.py                124      3    98%   725-727
 src/cultivars_engine/_internals/__init__.py              2      0   100%
 src/cultivars_engine/_internals/_assessments.py         61      6    90%   303, 305, 315, 394, 447, 533
 src/cultivars_engine/_internals/_chains.py              89      8    91%   316, 326-327, 435-436, 438, 443, 468
@@ -118,10 +120,10 @@ src/cultivars_engine/summary.py                          7      0   100%
 src/cultivars_engine/typing/__init__.py                  3      0   100%
 src/cultivars_engine/warnings.py                         6      0   100%
 ----------------------------------------------------------------------------------
-TOTAL                                                12774   6266    51%
+TOTAL                                                12774   6022    53%
 Coverage HTML written to dir htmlcov
 Coverage XML written to file coverage.xml
-============================= 197 passed in 6.59s ==============================
+============================= 236 passed in 5.21s ==============================
 ```
 
 ## Running Test Coverage Locally
