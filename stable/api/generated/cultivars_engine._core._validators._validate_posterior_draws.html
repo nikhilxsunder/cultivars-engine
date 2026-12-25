@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_posterior_draws &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_posterior_draws.908be12d-0b88-4da4-88e5-c527b030c5d4.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_posterior_draws.3d9f4208-6cee-4a8a-9b49-98c1a52a0c30.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_posterior_draws';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,15 +1960,70 @@
 <h1>_validate_posterior_draws<a class="headerlink" href="#validate-posterior-draws" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_posterior_draws">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_posterior_draws</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_kernel</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1035-L1057"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_posterior_draws" title="Link to this definition">#</a></dt>
-<dd><p>Coerce draws to <code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">d)</span></code> and kernel values to <code class="docutils literal notranslate"><span class="pre">(S,)</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_posterior_draws</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_kernel</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1804-L1875"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_posterior_draws" title="Link to this definition">#</a></dt>
+<dd><p>Coerce posterior draws and their log-kernel values for an evidence estimate.</p>
+<p>The marginal-likelihood estimators that work from a sample fit a
+Gaussian to the draws and compare the posterior kernel with it. They
+need the draws, one row each, the log of the unnormalized posterior at
+each draw, and enough draws for the fitted covariance to be positive
+definite with room to spare:</p>
+<div class="math notranslate nohighlight">
+\[S &gt; 2d + 2 .\]</div>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span></p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>draws</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">(S,)</span></code> draws of one parameter or <code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">d)</span></code> draws of
+<span class="math notranslate nohighlight">\(d\)</span>.</p></li>
+<li><p><strong>log_kernel</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">(S,)</span></code> log prior plus log likelihood at each draw.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(draws,</span> <span class="pre">log_kernel)</span></code> as a <code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">d)</span></code> and a <code class="docutils literal notranslate"><span class="pre">(S,)</span></code> float
+array.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the draws are not one- or two-dimensional, or
+    there is not one kernel value per draw.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If there are not more draws than twice the
+    dimension plus two.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If a draw or a kernel value is not finite.</p></li>
+</ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The floor on the number of draws makes the estimate computable,
+not accurate; the estimators’ own diagnostics speak to accuracy.
+A kernel value of <code class="docutils literal notranslate"><span class="pre">-inf</span></code>, a draw outside the prior’s support, is
+refused with the rest.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._bridge_sampling.html#cultivars_engine._core._estimators._bridge_sampling" title="cultivars_engine._core._estimators._bridge_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bridge_sampling()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._estimators._modified_harmonic_mean.html#cultivars_engine._core._estimators._modified_harmonic_mean" title="cultivars_engine._core._estimators._modified_harmonic_mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">_modified_harmonic_mean()</span></code></a>
+– the estimators that start with it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._converters._as_chains.html#cultivars_engine._core._converters._as_chains" title="cultivars_engine._core._converters._as_chains"><code class="xref py py-func docutils literal notranslate"><span class="pre">_as_chains()</span></code></a> – the
+layout check for convergence diagnostics.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">theta</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">_validate_posterior_draws</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">theta</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">values</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">((10, 1), (10,))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_posterior_draws</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">Need more draws than twice the dimension ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2197,7 +2253,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

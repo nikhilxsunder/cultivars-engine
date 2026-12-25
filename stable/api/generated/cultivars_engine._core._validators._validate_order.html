@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_order &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_order.26f0c9c2-1d5f-4b0c-9e9e-ebf2cdce8c07.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_order.7f247f57-a02e-4617-9fbe-b9f6e326d453.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_order';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,10 +1959,14 @@
 <h1>_validate_order<a class="headerlink" href="#validate-order" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_order">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_order</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">minimum</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L162-L184"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_order" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_order</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">minimum</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L322-L369"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_order" title="Link to this definition">#</a></dt>
 <dd><p>Check a single integral order term.</p>
-<p><code class="docutils literal notranslate"><span class="pre">bool</span></code> is rejected explicitly: <code class="docutils literal notranslate"><span class="pre">isinstance(True,</span> <span class="pre">int)</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code> in
-Python, so without this guard <code class="docutils literal notranslate"><span class="pre">order=True</span></code> would silently mean <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p>
+<p>A lag length, a differencing order, a horizon, a number of regimes:
+any argument that counts something. <code class="docutils literal notranslate"><span class="pre">bool</span></code> is rejected explicitly:
+<code class="docutils literal notranslate"><span class="pre">isinstance(True,</span> <span class="pre">int)</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code> in Python, so without this guard
+<code class="docutils literal notranslate"><span class="pre">order=True</span></code> would silently mean <code class="docutils literal notranslate"><span class="pre">1</span></code>. A float is rejected even
+when it is whole, because <code class="docutils literal notranslate"><span class="pre">lags=2.0</span></code> is more often the result of an
+arithmetic slip than a deliberate choice.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1975,14 +1979,41 @@ Python, so without this guard <code class="docutils literal notranslate"><span c
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The order as an <code class="docutils literal notranslate"><span class="pre">int</span></code>.</p>
+<dd class="field-odd"><p>The order as an <code class="docutils literal notranslate"><span class="pre">int</span></code>; a NumPy integer is converted.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">value</span></code> is not integral or is below <code class="docutils literal notranslate"><span class="pre">minimum</span></code>.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">value</span></code> is not integral or is below
+    <code class="docutils literal notranslate"><span class="pre">minimum</span></code>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>There is no upper bound here. Whether the sample can carry the
+order is a separate question, answered where the sample is known.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_order_tuple.html#cultivars_engine._core._validators._validate_order_tuple" title="cultivars_engine._core._validators._validate_order_tuple"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_order_tuple()</span></code></a> – several orders at once.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_choice.html#cultivars_engine._core._validators._validate_choice" title="cultivars_engine._core._validators._validate_choice"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_choice()</span></code></a> – for a categorical option.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_open_interval.html#cultivars_engine._core._validators._validate_open_interval" title="cultivars_engine._core._validators._validate_open_interval"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_open_interval()</span></code></a> – for a real-valued parameter.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_order</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.int64" title="numpy.int64"><span class="n">np</span><span class="o">.</span><span class="n">int64</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="s2">"lags"</span><span class="p">)</span>
+<span class="go">2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_order</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="s2">"lags"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">lags must be an integer; got True.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_order</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"lags"</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">lags must be &gt;= 1; got 0.</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2212,7 +2243,7 @@ Python, so without this guard <code class="docutils literal notranslate"><span c
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

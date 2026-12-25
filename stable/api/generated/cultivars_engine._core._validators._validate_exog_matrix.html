@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_exog_matrix &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_exog_matrix.813d3cf4-f08d-4244-8363-06157c7812cb.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_exog_matrix.6842623f-b9bc-4f5e-ae0a-c4eed4fba030.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_exog_matrix';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,33 +1959,35 @@
 <h1>_validate_exog_matrix<a class="headerlink" href="#validate-exog-matrix" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_exog_matrix">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_exog_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'exog'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows_label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L372-L440"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_exog_matrix" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_exog_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'exog'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows_label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L710-L798"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_exog_matrix" title="Link to this definition">#</a></dt>
 <dd><p>Coerce a required exogenous regressor block and align it to a time index.</p>
-<p>The multivariate counterpart of <code class="xref py py-func docutils literal notranslate"><span class="pre">validate_exog()</span></code>, standing to it as
-<code class="xref py py-func docutils literal notranslate"><span class="pre">validate_endog_matrix()</span></code> stands to <code class="xref py py-func docutils literal notranslate"><span class="pre">validate_endog()</span></code>. The split is
-the same one and it is about the contract rather than the shape: a
-univariate family may or may not carry exogenous regressors, so its
-validator accepts <code class="docutils literal notranslate"><span class="pre">None</span></code> and hands back an <code class="docutils literal notranslate"><span class="pre">Optional</span></code>; a VARX is defined
-by having them, so requiring one here puts that in the signature instead of
-in a runtime guard, and no caller downstream has to narrow a value that was
-never going to be absent.</p>
-<p>Carries no minimum-length rule and no transpose heuristic. An exogenous
-block has no sample of its own – it is only ever meaningful alongside an
-endogenous panel – so the one structural question worth asking is whether
-its rows line up with that panel, and a mismatch there is unambiguous in a
-way that a shape guess never is.</p>
+<p>The multivariate counterpart of <a class="reference internal" href="cultivars_engine._core._validators._validate_exog.html#cultivars_engine._core._validators._validate_exog" title="cultivars_engine._core._validators._validate_exog"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_exog()</span></code></a>, standing to it
+as <a class="reference internal" href="cultivars_engine._core._validators._validate_endog_matrix.html#cultivars_engine._core._validators._validate_endog_matrix" title="cultivars_engine._core._validators._validate_endog_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_endog_matrix()</span></code></a> stands to <a class="reference internal" href="cultivars_engine._core._validators._validate_endog.html#cultivars_engine._core._validators._validate_endog" title="cultivars_engine._core._validators._validate_endog"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_endog()</span></code></a>.
+The split is the same one and it is about the contract rather than the
+shape: a univariate family may or may not carry exogenous regressors,
+so its validator accepts <code class="docutils literal notranslate"><span class="pre">None</span></code> and hands back an empty block; a
+VARX is defined by having them, so requiring one here puts that in the
+signature instead of in a runtime guard, and no caller downstream has
+to handle a value that was never going to be absent.</p>
+<p>Carries no minimum-length rule and no transpose heuristic. An
+exogenous block has no sample of its own – it is only ever meaningful
+alongside an endogenous panel – so the one structural question worth
+asking is whether its rows line up with that panel, and a mismatch
+there is unambiguous in a way that a shape guess never is.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>exog</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The regressor block. A one-dimensional input is promoted to a
-single column, since one exogenous variable is the common case and
-requiring a trailing axis for it is friction with no payoff.</p></li>
+<li><p><strong>exog</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The regressor block. A one-dimensional input is promoted to
+a single column, since one exogenous variable is the common
+case and requiring a trailing axis for it is friction with no
+payoff.</p></li>
 <li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of rows the endogenous panel carries.</p></li>
-<li><p><strong>label</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Name used in error messages, so a second block in the same call
-– a future path, an instrument set – reports under its own name.</p></li>
+<li><p><strong>label</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Name used in error messages, so a second block in the same
+call – a future path, an instrument set – reports under its
+own name.</p></li>
 <li><p><strong>rows_label</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – What <code class="docutils literal notranslate"><span class="pre">nobs</span></code> counts when it is not the rows of an
-endogenous panel – <code class="docutils literal notranslate"><span class="pre">"steps"</span></code> for a future path read against a
-forecast horizon. <code class="docutils literal notranslate"><span class="pre">None</span></code> keeps the message about the panel.</p></li>
+endogenous panel – <code class="docutils literal notranslate"><span class="pre">"steps"</span></code> for a future path read against
+a forecast horizon. <code class="docutils literal notranslate"><span class="pre">None</span></code> keeps the message about the panel.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1996,19 +1998,41 @@ forecast horizon. <code class="docutils literal notranslate"><span class="pre">N
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the input is not one- or two-dimensional, has no
-    columns, or has a row count other than <code class="docutils literal notranslate"><span class="pre">nobs</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the input is not one- or two-dimensional, has
+    no columns, or has a row count other than <code class="docutils literal notranslate"><span class="pre">nobs</span></code>.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the block contains non-finite values.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">None</span></code> is not accepted and is reported as a zero-dimensional
+array. The number of columns is not compared with anything; a
+forecast’s future path must have the columns of the estimation
+block, and that comparison is the caller’s.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_exog.html#cultivars_engine._core._validators._validate_exog" title="cultivars_engine._core._validators._validate_exog"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_exog()</span></code></a> – the optional, univariate counterpart.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.large_dim.factor_augmented.FAVAR.html#cultivars.multivariate.large_dim.factor_augmented.FAVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FAVAR</span></code></a>
+– which checks its observed block with it.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.vector_autoregression.VARXResult.html#cultivars.multivariate.reduced_form.vector_autoregression.VARXResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">VARXResult</span></code></a>
+– whose <code class="docutils literal notranslate"><span class="pre">forecast</span></code> checks the future path with it.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_exog_matrix</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">],</span> <span class="n">nobs</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">(3, 1)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_exog_matrix</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="n">nobs</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"exog_future"</span><span class="p">,</span> <span class="n">rows_label</span><span class="o">=</span><span class="s2">"steps"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_exog_matrix</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="n">nobs</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"exog_future"</span><span class="p">,</span> <span class="n">rows_label</span><span class="o">=</span><span class="s2">"steps"</span>
+<span class="gp">... </span><span class="p">)</span>
 <span class="gt">Traceback (most recent call last):</span>
 <span class="gr">cultivars_engine.exceptions.DimensionError</span>: <span class="n">exog_future has 2 rows but steps is 3; ...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_exog_matrix</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="n">nobs</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.DimensionError</span>: <span class="n">exog has 2 rows but the endogenous panel ...</span>
 </pre></div>
 </div>
 </div>
@@ -2242,7 +2266,7 @@ forecast horizon. <code class="docutils literal notranslate"><span class="pre">N
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_endog_matrix &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_endog_matrix.bfe5b1e7-8286-458b-b433-a8e34ddea696.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_endog_matrix.62628939-5057-472b-b560-275d8fda74b0.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_endog_matrix';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,12 +1960,15 @@
 <h1>_validate_endog_matrix<a class="headerlink" href="#validate-endog-matrix" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_endog_matrix">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_endog_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L326-L369"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_endog_matrix" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_endog_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L639-L707"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_endog_matrix" title="Link to this definition">#</a></dt>
 <dd><p>Coerce and check an endogenous panel for a vector model.</p>
-<p>The counterpart to <code class="xref py py-func docutils literal notranslate"><span class="pre">validate_endog()</span></code> for models whose observation is a
-vector rather than a scalar. A one-dimensional input is promoted to a
-single column rather than rejected, so a one-variable VAR is reachable
-without a reshape and behaves like the autoregression it is.</p>
+<p>The counterpart to <a class="reference internal" href="cultivars_engine._core._validators._validate_endog.html#cultivars_engine._core._validators._validate_endog" title="cultivars_engine._core._validators._validate_endog"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_endog()</span></code></a> for models whose observation
+is a vector rather than a scalar. A one-dimensional input is promoted
+to a single column rather than rejected, so a one-variable VAR is
+reachable without a reshape and behaves like the autoregression it is.
+A panel with no more rows than columns is refused: a system of
+<span class="math notranslate nohighlight">\(k\)</span> equations cannot be estimated from <span class="math notranslate nohighlight">\(k\)</span> observations,
+and far more often than not such an array has variables down the rows.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>endog</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The observed panel, shape <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code>, or a 1-D series.</p>
@@ -1977,18 +1981,44 @@ without a reshape and behaves like the autoregression it is.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the input is not two-dimensional after promotion,
-    has no columns, or has no more rows than columns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the input is not two-dimensional after
+    promotion, has no columns, or has no more rows than columns.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the panel contains non-finite values.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The rows-against-columns rule is a floor, not a sufficiency test:
+<code class="docutils literal notranslate"><span class="pre">nobs</span> <span class="pre">=</span> <span class="pre">k</span> <span class="pre">+</span> <span class="pre">1</span></code> passes and no model can be fitted to it. The
+message of that rule says the panel is “almost certainly
+transposed”, which is the wrong diagnosis for a short square
+sample such as a single observation of one variable. Data that are
+legitimately wide go through <a class="reference internal" href="cultivars_engine._core._validators._validate_wide_panel.html#cultivars_engine._core._validators._validate_wide_panel" title="cultivars_engine._core._validators._validate_wide_panel"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_wide_panel()</span></code></a> or
+<a class="reference internal" href="cultivars_engine._core._validators._validate_curves.html#cultivars_engine._core._validators._validate_curves" title="cultivars_engine._core._validators._validate_curves"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_curves()</span></code></a>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_endog.html#cultivars_engine._core._validators._validate_endog" title="cultivars_engine._core._validators._validate_endog"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_endog()</span></code></a> – the univariate counterpart.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_wide_panel.html#cultivars_engine._core._validators._validate_wide_panel" title="cultivars_engine._core._validators._validate_wide_panel"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_wide_panel()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._validators._validate_curves.html#cultivars_engine._core._validators._validate_curves" title="cultivars_engine._core._validators._validate_curves"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_curves()</span></code></a> – for
+panels that may be wider than long.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_observed.html#cultivars_engine._core._validators._validate_observed" title="cultivars_engine._core._validators._validate_observed"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_observed()</span></code></a> – for a panel with missing entries.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.large_dim.dynamic_factor.DFM.html#cultivars.multivariate.large_dim.dynamic_factor.DFM" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DFM</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.filters.ButterworthFilter.html#cultivars.spectral.filters.ButterworthFilter" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ButterworthFilter</span></code></a> – two of
+the classes that take their data through it.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_endog_matrix</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">6.0</span><span class="p">))</span><span class="o">.</span><span class="n">shape</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_endog_matrix</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">6.0</span><span class="p">))</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">(6, 1)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_endog_matrix</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">]])</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">(3, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_endog_matrix</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">)))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.DimensionError</span>: <span class="n">endog has 2 observations for 5 variables; ...</span>
 </pre></div>
 </div>
 </div>
@@ -2222,7 +2252,7 @@ without a reshape and behaves like the autoregression it is.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

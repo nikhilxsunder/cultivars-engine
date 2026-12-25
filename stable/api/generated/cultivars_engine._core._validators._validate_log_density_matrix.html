@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_log_density_matrix &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_log_density_matrix.da3c7591-dc88-4219-b350-5f032e78110a.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_log_density_matrix.badb0a1f-e10e-4e36-a0fa-b2d2fac32260.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_log_density_matrix';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1960,15 @@
 <h1>_validate_log_density_matrix<a class="headerlink" href="#validate-log-density-matrix" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_log_density_matrix">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_log_density_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_density</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1060-L1092"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_log_density_matrix" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_log_density_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_density</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1878-L1939"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_log_density_matrix" title="Link to this definition">#</a></dt>
 <dd><p>Coerce held-out predictive log densities to a validated <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code> matrix.</p>
+<p>Stacking chooses the weights that maximize the log score of the
+mixture over held-out observations,</p>
+<div class="math notranslate nohighlight">
+\[\max_{w \in \Delta^{M-1}} \sum_{t=1}^{T}
+\log \sum_{m=1}^{M} w_m\, p_m(y_t \mid y_{1:t-1}),\]</div>
+<p>and its input is the matrix of <span class="math notranslate nohighlight">\(\log p_m(y_t \mid \cdot)\)</span>, one
+row per evaluation origin and one column per model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>log_density</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – One row per evaluation origin, one column per model.</p>
@@ -1980,10 +1988,32 @@
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A model that assigns an outcome zero density has a log density of
+<code class="docutils literal notranslate"><span class="pre">-inf</span></code> there and is refused; a mixture can absorb such a model,
+but the optimizer cannot start from it. The floor of as many
+origins as models makes the weights determinate, not precise.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_predictive.html#cultivars_engine._core._validators._validate_predictive" title="cultivars_engine._core._validators._validate_predictive"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_predictive()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._validators._validate_names.html#cultivars_engine._core._validators._validate_names" title="cultivars_engine._core._validators._validate_names"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_names()</span></code></a> – the
+other checks of a combination.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._scores._kernel_log_score.html#cultivars_engine._core._scores._kernel_log_score" title="cultivars_engine._core._scores._kernel_log_score"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kernel_log_score()</span></code></a> – one
+source of the entries, with the opposite sign.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.combination.stacking.html#cultivars.bayes.combination.stacking" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">stacking()</span></code></a> – the public
+function.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_log_density_matrix</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">)))</span><span class="o">.</span><span class="n">shape</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_log_density_matrix</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">)))</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">(10, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_log_density_matrix</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">Stacking weights over 3 models need at ...</span>
 </pre></div>
 </div>
 </div>
@@ -2217,7 +2247,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

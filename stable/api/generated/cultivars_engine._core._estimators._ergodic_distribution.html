@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_ergodic_distribution &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._ergodic_distribution.fc62e5c1-30d1-4325-9b42-b0ce1485f399.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._ergodic_distribution.92c8b9f5-b9ae-4c41-87ae-a71b2e7c5a35.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._ergodic_distribution';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,11 +1960,16 @@
 <h1>_ergodic_distribution<a class="headerlink" href="#ergodic-distribution" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._ergodic_distribution">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_ergodic_distribution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transition</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L279-L310"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._ergodic_distribution" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_ergodic_distribution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transition</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L511-L583"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._ergodic_distribution" title="Link to this definition">#</a></dt>
 <dd><p>Stationary distribution of a row-stochastic Markov transition matrix.</p>
-<p>Solves <code class="docutils literal notranslate"><span class="pre">pi'</span> <span class="pre">P</span> <span class="pre">=</span> <span class="pre">pi'</span></code> subject to <code class="docutils literal notranslate"><span class="pre">sum(pi)</span> <span class="pre">=</span> <span class="pre">1</span></code> as a constrained least
-squares problem, which stays well behaved when the chain is near-reducible
-and an eigenvector approach would return a near-degenerate solution.</p>
+<div class="math notranslate nohighlight">
+\[\pi^\top P = \pi^\top, \qquad \sum_k \pi_k = 1 .\]</div>
+<p>The long-run share of time the chain spends in each regime, and the
+distribution a regime-switching likelihood starts from when the first
+regime is not known. Solves the two conditions together as a
+constrained least-squares problem, which stays well behaved when the
+chain is near-reducible and an eigenvector approach would return a
+near-degenerate solution.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>transition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – A <code class="docutils literal notranslate"><span class="pre">(K,</span> <span class="pre">K)</span></code> row-stochastic matrix.</p>
@@ -1972,16 +1978,52 @@ and an eigenvector approach would return a near-degenerate solution.</p>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The ergodic probabilities, shape <code class="docutils literal notranslate"><span class="pre">(K,)</span></code>.</p>
+<dd class="field-odd"><p>The ergodic probabilities, shape <code class="docutils literal notranslate"><span class="pre">(K,)</span></code>, non-negative and
+summing to one.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If no valid distribution can be recovered.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The matrix is taken as validated. When the chain is reducible the
+stationary distribution is not unique and the minimum-norm
+solution is returned: for the identity that is the uniform
+distribution, which is one of infinitely many. For a periodic
+chain the result is its stationary distribution, although the
+chain does not converge to it. Small negative entries from
+rounding are clipped to zero before normalizing. A matrix with
+<code class="docutils literal notranslate"><span class="pre">nan</span></code> raises NumPy’s <code class="docutils literal notranslate"><span class="pre">LinAlgError</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_transition.html#cultivars_engine._core._validators._validate_transition" title="cultivars_engine._core._validators._validate_transition"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_transition()</span></code></a>
+– the check on the matrix.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hamilton_filter()</span></code></a>
+– which starts from the distribution.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._MarkovSwitchingModel.html#cultivars_engine._internals._models._MarkovSwitchingModel" title="cultivars_engine._internals._models._MarkovSwitchingModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MarkovSwitchingModel</span></code></a>
+– which reports it.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Hamilton, J. D. (1989). A new approach to the economic analysis of
+nonstationary time series and the business cycle. <em>Econometrica</em>,
+57(2), 357-384.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">_ergodic_distribution</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]])),</span> <span class="mi">4</span><span class="p">)</span>
+<p>A regime that is left with probability 0.1 and re-entered with
+probability 0.2 holds two thirds of the time:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">P</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pi</span> <span class="o">=</span> <span class="n">_ergodic_distribution</span><span class="p">(</span><span class="n">P</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.round.html#numpy.round" title="numpy.round"><span class="n">np</span><span class="o">.</span><span class="n">round</span></a><span class="p">(</span><span class="n">pi</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 <span class="go">array([0.6667, 0.3333])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">pi</span> <span class="o">@</span> <span class="n">P</span><span class="p">,</span> <span class="n">pi</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_ergodic_distribution</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.5, 0.5]</span>
 </pre></div>
 </div>
 </div>
@@ -2215,7 +2257,7 @@ and an eigenvector approach would return a near-degenerate solution.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

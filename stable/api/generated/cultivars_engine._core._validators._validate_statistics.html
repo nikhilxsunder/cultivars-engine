@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_statistics &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_statistics.1dfda400-9adc-4450-9918-b991837680e9.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_statistics.4654332b-5371-41b9-bc4a-6e104eb1ffe9.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_statistics';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1959,13 @@
 <h1>_validate_statistics<a class="headerlink" href="#validate-statistics" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_statistics">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_statistics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">statistics</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">known</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1095-L1125"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_statistics" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_statistics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">statistics</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">known</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1942-L1996"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_statistics" title="Link to this definition">#</a></dt>
 <dd><p>Resolve the discrepancy statistics a predictive check computes.</p>
+<p>A predictive check compares a statistic of the data with the same
+statistic of data sets simulated from the model. The statistics are
+chosen by name from a registry, and the request is resolved here: the
+default set when none is asked for, otherwise the names asked for,
+each of which the registry must know.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1979,12 +1984,34 @@
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If a name is unknown or the request is empty.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The default set is checked against the registry like any other
+request. A bare string is read as one name per character and
+reported as that many unknown statistics.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_replications.html#cultivars_engine._core._validators._validate_replications" title="cultivars_engine._core._validators._validate_replications"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_replications()</span></code></a> – the check on the data sets the
+statistics are computed from.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._DISCREPANCY_NAMES.html#cultivars_engine._core._estimators._DISCREPANCY_NAMES" title="cultivars_engine._core._estimators._DISCREPANCY_NAMES"><code class="xref py py-data docutils literal notranslate"><span class="pre">_DISCREPANCY_NAMES</span></code></a> –
+the registry’s names.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.checks.replication_check.html#cultivars.bayes.checks.replication_check" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">replication_check()</span></code></a> – the public
+function.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_statistics</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">known</span><span class="o">=</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"sd"</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="s2">"sd"</span><span class="p">,))</span>
 <span class="go">('sd',)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_statistics</span><span class="p">([</span><span class="s2">"sd"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"sd"</span><span class="p">],</span> <span class="n">known</span><span class="o">=</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"sd"</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="s2">"sd"</span><span class="p">,))</span>
 <span class="go">('sd', 'mean')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_statistics</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="s2">"max"</span><span class="p">],</span> <span class="n">known</span><span class="o">=</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"sd"</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="s2">"sd"</span><span class="p">,)</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">unknown discrepancy statistic(s) ...</span>
 </pre></div>
 </div>
 </div>
@@ -2218,7 +2245,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

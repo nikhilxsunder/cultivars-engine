@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_minnesota_scales &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._minnesota_scales.2639baa6-483a-4cda-b2cd-81fb534389b2.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._minnesota_scales.2dbeb449-3558-4bc2-8177-8cadc8bb2566.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._minnesota_scales';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,35 +1960,85 @@
 <h1>_minnesota_scales<a class="headerlink" href="#minnesota-scales" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._minnesota_scales">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_minnesota_scales</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L440-L477"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._minnesota_scales" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_minnesota_scales</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L888-L975"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._minnesota_scales" title="Link to this definition">#</a></dt>
 <dd><p>Per-variable residual scale, from univariate autoregressions.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">sigma_i</span></code> every Minnesota variance is written against, and the choice
-of estimator here is structural rather than conventional. Taking the scales
-from univariate fits keeps the prior independent of the system it
-regularizes; taking them from an unrestricted vector autoregression would
-make the prior depend on an estimate that, for the large systems this prior
-exists to serve, cannot be computed without it. For <code class="docutils literal notranslate"><span class="pre">N</span></code> greater than
-<code class="docutils literal notranslate"><span class="pre">T</span></code> the unrestricted fit does not exist at all, which is precisely the
-case where the prior is doing the most work.</p>
+<p>Each variable is regressed on a constant and its own first
+<span class="math notranslate nohighlight">\(p\)</span> lags, and the scale is the residual standard deviation with
+a degrees-of-freedom correction,</p>
+<div class="math notranslate nohighlight">
+\[\hat\sigma_i = \sqrt{\frac{\sum_t \hat u_{it}^2}{T - p - (p + 1)}} .\]</div>
+<p>This is the <span class="math notranslate nohighlight">\(\sigma_i\)</span> every Minnesota variance is written
+against, where the ratio <span class="math notranslate nohighlight">\(\sigma_i / \sigma_j\)</span> puts the lags of
+variable <span class="math notranslate nohighlight">\(j\)</span> in equation <span class="math notranslate nohighlight">\(i\)</span> on a common scale. The choice
+of estimator here is structural rather than conventional. Taking the
+scales from univariate fits keeps the prior independent of the system
+it regularizes; taking them from an unrestricted vector autoregression
+would make the prior depend on an estimate that, for the large systems
+this prior exists to serve, cannot be computed without it. For
+<span class="math notranslate nohighlight">\(N\)</span> greater than <span class="math notranslate nohighlight">\(T\)</span> the unrestricted fit does not exist
+at all, which is precisely the case where the prior is doing the most
+work.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>endog</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code> sample.</p></li>
-<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Autoregressive order for the univariate fits.</p></li>
+<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Autoregressive order <span class="math notranslate nohighlight">\(p\)</span> for the univariate fits.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>One residual standard deviation per variable.</p>
+<dd class="field-odd"><p>One residual standard deviation per variable, shape <code class="docutils literal notranslate"><span class="pre">(k,)</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the sample is too short for the order.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The length check asks for more rows than <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">+</span> <span class="pre">1</span></code>, which does
+not guarantee a positive number of degrees of freedom:
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">order</span> <span class="pre">+</span> <span class="pre">1</span></code> rows or fewer divide by zero or by a negative
+number. An order of zero gives the sample standard deviation.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.priors.MinnesotaPrior.html#cultivars.bayes.priors.MinnesotaPrior" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MinnesotaPrior</span></code></a> – the prior
+whose variances are written against the scales.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._VectorAutoRegressionModel.html#cultivars_engine._internals._models._VectorAutoRegressionModel" title="cultivars_engine._internals._models._VectorAutoRegressionModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorAutoRegressionModel</span></code></a>
+– which computes them for the prior context.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Litterman, R. B. (1986). Forecasting with Bayesian vector
+autoregressions: Five years of experience. <em>Journal of Business &amp;
+Economic Statistics</em>, 4(1), 25-38.</p>
+<p>Banbura, M., Giannone, D., &amp; Reichlin, L. (2010). Large Bayesian
+vector auto regressions. <em>Journal of Applied Econometrics</em>, 25(1),
+71-92.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Three independent series with standard deviations one, two and
+three, and a panel with more series than observations:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">scales</span> <span class="o">=</span> <span class="n">_minnesota_scales</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">scales</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">])</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">_minnesota_scales</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">y</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_minnesota_scales</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">)),</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(40,)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_minnesota_scales</span><span class="p">(</span><span class="n">y</span><span class="p">[:</span><span class="mi">3</span><span class="p">],</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.DimensionError</span>: <span class="n">a sample of 3 rows cannot support ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2217,7 +2268,7 @@ case where the prior is doing the most work.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

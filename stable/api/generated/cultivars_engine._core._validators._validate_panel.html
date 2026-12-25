@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_panel &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_panel.6d35561c-dfd5-4c8f-b230-5179c059b949.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_panel.aa11c10e-6463-44fb-8007-30158e133218.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_panel';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,23 +1959,25 @@
 <h1>_validate_panel<a class="headerlink" href="#validate-panel" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_panel">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_panel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'panel'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L443-L517"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_panel" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_panel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'panel'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L801-L901"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_panel" title="Link to this definition">#</a></dt>
 <dd><p>Coerce a collection of per-unit series into a tuple of aligned matrices.</p>
-<p>Two input shapes are accepted and they mean different things. A three-
-dimensional array is a balanced panel indexed <code class="docutils literal notranslate"><span class="pre">(unit,</span> <span class="pre">time,</span> <span class="pre">variable)</span></code>. A
-sequence of two-dimensional arrays is the general case and may be ragged,
-which is what an unbalanced panel is.</p>
+<p>Two input shapes are accepted and they mean different things. A
+three-dimensional array is a balanced panel indexed <code class="docutils literal notranslate"><span class="pre">(unit,</span> <span class="pre">time,</span>
+<span class="pre">variable)</span></code>. A sequence of two-dimensional arrays is the general case
+and may be ragged, which is what an unbalanced panel is.</p>
 <p>The per-unit checks deliberately omit the transpose heuristic that
-<code class="xref py py-func docutils literal notranslate"><span class="pre">validate_endog_matrix()</span></code> applies. That heuristic reads “more columns
-than rows” as a transposed series, which is sound for one long series and
-wrong for a panel unit, where a short <code class="docutils literal notranslate"><span class="pre">T</span></code> next to a moderate number of
-variables is ordinary rather than suspicious. The stacked panel is validated
-as a whole downstream, which is where the heuristic still has purchase.</p>
+<a class="reference internal" href="cultivars_engine._core._validators._validate_endog_matrix.html#cultivars_engine._core._validators._validate_endog_matrix" title="cultivars_engine._core._validators._validate_endog_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_endog_matrix()</span></code></a> applies. That heuristic reads “more
+columns than rows” as a transposed series, which is sound for one long
+series and wrong for a panel unit, where a short <code class="docutils literal notranslate"><span class="pre">T</span></code> next to a
+moderate number of variables is ordinary rather than suspicious. The
+stacked panel is validated as a whole downstream, which is where the
+heuristic still has purchase.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>panel</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a>]</span>) – A <code class="docutils literal notranslate"><span class="pre">(n_units,</span> <span class="pre">nobs,</span> <span class="pre">k)</span></code> array, or a sequence of <code class="docutils literal notranslate"><span class="pre">(nobs_i,</span> <span class="pre">k)</span></code>
-arrays. One-dimensional units are promoted to a single column.</p></li>
+<li><p><strong>panel</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a>]</span>) – A <code class="docutils literal notranslate"><span class="pre">(n_units,</span> <span class="pre">nobs,</span> <span class="pre">k)</span></code> array, or a sequence of
+<code class="docutils literal notranslate"><span class="pre">(nobs_i,</span> <span class="pre">k)</span></code> arrays. One-dimensional units are promoted to
+a single column.</p></li>
 <li><p><strong>label</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Name used in error messages.</p></li>
 </ul>
 </dd>
@@ -1987,18 +1989,45 @@ arrays. One-dimensional units are promoted to a single column.</p></li>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the input is an array of rank other than three, is
-    not a sequence, is empty, contains a unit of rank other than one or
-    two, contains a unit with no columns, or mixes column counts.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the input is an array of rank other than three,
+    is not a sequence, is empty, contains a unit of rank other
+    than one or two, contains a unit with no columns, or mixes
+    column counts.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If any unit contains non-finite values.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The units must carry the same variables in the same order; only
+the count can be checked. A two-dimensional array is refused, not
+read as one unit, because it could as well be a stack of
+one-variable units. An iterator is not a sequence and is refused;
+a nested list is read unit by unit.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_endog_matrix.html#cultivars_engine._core._validators._validate_endog_matrix" title="cultivars_engine._core._validators._validate_endog_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_endog_matrix()</span></code></a> – the check for one unit’s
+worth of data in a single-unit model.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_weights.html#cultivars_engine._core._validators._validate_weights" title="cultivars_engine._core._validators._validate_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_weights()</span></code></a> – the cross-unit weights of a global
+model.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._PanelVectorAutoRegressionModel.html#cultivars_engine._internals._models._PanelVectorAutoRegressionModel" title="cultivars_engine._internals._models._PanelVectorAutoRegressionModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PanelVectorAutoRegressionModel</span></code></a>
+– the model that takes its data through it.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">units</span> <span class="o">=</span> <span class="n">_validate_panel</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">2</span><span class="p">)))</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#len"><span class="nb">len</span></a><span class="p">(</span><span class="n">units</span><span class="p">),</span> <span class="n">units</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span>
+<p>A balanced panel as an array, and an unbalanced one as a list:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">units</span> <span class="o">=</span> <span class="n">_validate_panel</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">2</span><span class="p">)))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">units</span><span class="p">),</span> <span class="n">units</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">(3, (20, 2))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">unit</span><span class="o">.</span><span class="n">shape</span> <span class="k">for</span> <span class="n">unit</span> <span class="ow">in</span> <span class="n">_validate_panel</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">8</span><span class="p">,</span> <span class="mi">2</span><span class="p">))])]</span>
+<span class="go">[(5, 2), (8, 2)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_panel</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">))])</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.DimensionError</span>: <span class="n">every unit of panel must carry the same ...</span>
 </pre></div>
 </div>
 </div>
@@ -2232,7 +2261,7 @@ arrays. One-dimensional units are promoted to a single column.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

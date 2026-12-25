@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_principal_components &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._principal_components.b0f52f51-554e-40a8-8de2-7b977a5b8557.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._principal_components.6b1973f5-8ed1-462f-b19f-e37c07d6fcc6.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._principal_components';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,18 +1960,24 @@
 <h1>_principal_components<a class="headerlink" href="#principal-components" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._principal_components">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_principal_components</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">standardized</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L520-L544"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._principal_components" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_principal_components</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">standardized</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1071-L1144"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._principal_components" title="Link to this definition">#</a></dt>
 <dd><p>Principal-component scores, loadings, and variance shares of a panel.</p>
+<p>From the singular value decomposition <span class="math notranslate nohighlight">\(X = U S V^\top\)</span> of the
+standardized panel, the first <span class="math notranslate nohighlight">\(r\)</span> components are</p>
+<div class="math notranslate nohighlight">
+\[\Lambda = V_{1:r}, \qquad F = X \Lambda, \qquad
+\text{share}_j = \frac{s_j^2}{\sum_i s_i^2} .\]</div>
 <p>The normalization is the plain one: loadings are the orthonormal right
 singular vectors, scores are the panel’s projection onto them, so
-<code class="docutils literal notranslate"><span class="pre">standardized</span> <span class="pre">~</span> <span class="pre">scores</span> <span class="pre">&#64;</span> <span class="pre">loadings.T</span></code> and the approximation is exact
+<code class="docutils literal notranslate"><span class="pre">standardized</span> <span class="pre">~</span> <span class="pre">scores</span> <span class="pre">@</span> <span class="pre">loadings.T</span></code> and the approximation is exact
 when <code class="docutils literal notranslate"><span class="pre">count</span></code> spans the panel. Factor models built on top are
 identified only up to rotation, and consumers say so rather than
 pretending the basis is unique.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>standardized</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">n_series)</span></code> panel, already standardized.</p></li>
+<li><p><strong>standardized</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">n_series)</span></code> panel, already
+standardized.</p></li>
 <li><p><strong>count</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Components to keep, at least one.</p></li>
 </ul>
 </dd>
@@ -1983,8 +1990,52 @@ pretending the basis is unique.</p>
 explained-variance shares.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The scores are mutually uncorrelated and have variance
+<span class="math notranslate nohighlight">\(s_j^2 / T\)</span>, not one; a consumer that wants unit-variance
+factors rescales and moves the scale into the loadings. The sign
+of each component is arbitrary and is whatever the decomposition
+returns. The panel is not standardized or centered here, and
+<code class="docutils literal notranslate"><span class="pre">count</span></code> is not checked: a value above the rank returns as many
+components as there are.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.large_dim.dynamic_factor.DFM.html#cultivars.multivariate.large_dim.dynamic_factor.DFM" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DFM</span></code></a>
+and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.large_dim.factor_augmented.FAVAR.html#cultivars.multivariate.large_dim.factor_augmented.FAVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FAVAR</span></code></a>
+– which extract their factors with it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_wide_panel.html#cultivars_engine._core._validators._validate_wide_panel" title="cultivars_engine._core._validators._validate_wide_panel"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_wide_panel()</span></code></a>
+– the check on the panel.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Stock, J. H., &amp; Watson, M. W. (2002). Forecasting using principal
+components from a large number of predictors. <em>Journal of the
+American Statistical Association</em>, 97(460), 1167-1179.</p>
+<p>Bai, J., &amp; Ng, S. (2002). Determining the number of factors in
+approximate factor models. <em>Econometrica</em>, 70(1), 191-221.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <span class="p">(</span><span class="n">panel</span> <span class="o">-</span> <span class="n">panel</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span> <span class="o">/</span> <span class="n">panel</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">scores</span><span class="p">,</span> <span class="n">loadings</span><span class="p">,</span> <span class="n">shares</span> <span class="o">=</span> <span class="n">_principal_components</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">scores</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">loadings</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">shares</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">((100, 2), (5, 2), (2,))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">loadings</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">loadings</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.corrcoef.html#numpy.corrcoef" title="numpy.corrcoef"><span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span></a><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">T</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">1e-10</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">every</span><span class="p">,</span> <span class="n">basis</span><span class="p">,</span> <span class="n">all_shares</span> <span class="o">=</span> <span class="n">_principal_components</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">every</span> <span class="o">@</span> <span class="n">basis</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">panel</span><span class="p">)),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">all_shares</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="mi">10</span><span class="p">)</span>
+<span class="go">(True, 1.0)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2214,7 +2265,7 @@ explained-variance shares.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_draw_schedule &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_draw_schedule.ce7d7fe0-f348-49e5-9877-a5e89e9fdee2.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_draw_schedule.164bcedb-6204-4b6f-81ae-eaaa13584e1c.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_draw_schedule';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,13 +1960,17 @@
 <h1>_validate_draw_schedule<a class="headerlink" href="#validate-draw-schedule" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_draw_schedule">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_draw_schedule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_burn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thin</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L973-L1014"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_draw_schedule" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_draw_schedule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_burn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thin</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1695-L1759"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_draw_schedule" title="Link to this definition">#</a></dt>
 <dd><p>Check a sampler’s draw bookkeeping and return the number of kept draws.</p>
-<p>Every sampler runs <code class="docutils literal notranslate"><span class="pre">n_draws</span></code> sweeps, discards the first <code class="docutils literal notranslate"><span class="pre">n_burn</span></code> and
-keeps every <code class="docutils literal notranslate"><span class="pre">thin</span></code>-th of the rest. The checks refuse the schedules that
-would otherwise run and return something other than what was asked for:
-a negative burn-in, which indexes past the kept arrays, and a thinning
-interval longer than the post-burn run, which keeps a single draw.</p>
+<p>Every sampler runs <code class="docutils literal notranslate"><span class="pre">n_draws</span></code> sweeps, discards the first <code class="docutils literal notranslate"><span class="pre">n_burn</span></code>
+and keeps every <code class="docutils literal notranslate"><span class="pre">thin</span></code>-th of the rest, which leaves</p>
+<div class="math notranslate nohighlight">
+\[\Bigl\lceil \frac{n_{\text{draws}} - n_{\text{burn}}}
+{\text{thin}} \Bigr\rceil\]</div>
+<p>draws. The checks refuse the schedules that would otherwise run and
+return something other than what was asked for: a negative burn-in,
+which indexes past the kept arrays, and a thinning interval longer
+than the post-burn run, which keeps a single draw.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1981,15 +1986,35 @@ interval longer than the post-burn run, which keeps a single draw.</p>
 <dd class="field-odd"><p>The number of kept draws, <code class="docutils literal notranslate"><span class="pre">ceil((n_draws</span> <span class="pre">-</span> <span class="pre">n_burn)</span> <span class="pre">/</span> <span class="pre">thin)</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">n_burn</span></code> is negative, <code class="docutils literal notranslate"><span class="pre">n_draws</span></code> does not
-    exceed <code class="docutils literal notranslate"><span class="pre">n_burn</span></code>, <code class="docutils literal notranslate"><span class="pre">thin</span></code> is below one, or <code class="docutils literal notranslate"><span class="pre">thin</span></code> exceeds
-    the post-burn run.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">n_burn</span></code> is negative, <code class="docutils literal notranslate"><span class="pre">n_draws</span></code> does
+    not exceed <code class="docutils literal notranslate"><span class="pre">n_burn</span></code>, <code class="docutils literal notranslate"><span class="pre">thin</span></code> is below one, or <code class="docutils literal notranslate"><span class="pre">thin</span></code>
+    exceeds the post-burn run.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The arguments are compared, not type-checked: a float schedule is
+accepted and returns a float count. A thinning interval equal to
+the post-burn run passes and keeps one draw. Every caller at
+present calls for the check alone and does not read the count.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_order.html#cultivars_engine._core._validators._validate_order" title="cultivars_engine._core._validators._validate_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_order()</span></code></a> – the integer check the schedule does
+not apply.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._chains._ParticleMarginalChain.html#cultivars_engine._internals._chains._ParticleMarginalChain" title="cultivars_engine._internals._chains._ParticleMarginalChain"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ParticleMarginalChain</span></code></a>
+– one of the samplers that check their schedule with it.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.stochastic_volatility.SV.html#cultivars.univariate.stochastic_volatility.SV" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SV</span></code></a> – one
+of the public models whose <code class="docutils literal notranslate"><span class="pre">sample</span></code> passes its schedule here.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_draw_schedule</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 <span class="go">200</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_draw_schedule</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="go">3</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_draw_schedule</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
 <span class="gt">Traceback (most recent call last):</span>
 <span class="w">    </span><span class="o">...</span>
@@ -2227,7 +2252,7 @@ interval longer than the post-burn run, which keeps a single draw.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

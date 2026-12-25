@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_bridge_sampling &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._bridge_sampling.c839faa5-61b6-414d-aaa8-2eabd38f1a05.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._bridge_sampling.9f1cdb34-21f7-4ef9-8650-fd4fc67ab014.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._bridge_sampling';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,11 +1960,26 @@
 <h1>_bridge_sampling<a class="headerlink" href="#bridge-sampling" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._bridge_sampling">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_bridge_sampling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_kernel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_proposal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">_BRIDGE_MAX_ITER</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">_BRIDGE_TOL</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L684-L775"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._bridge_sampling" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_bridge_sampling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_kernel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_proposal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">_BRIDGE_MAX_ITER</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">_BRIDGE_TOL</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1432-L1583"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._bridge_sampling" title="Link to this definition">#</a></dt>
 <dd><p>Meng-Wong bridge-sampling estimate of the log evidence.</p>
-<p>The draws are split in half: the first half fits the Gaussian
-proposal, the second half enters the bridge, so the proposal is not
-tuned to the same draws it is bridged against (Gronau et al., 2017).</p>
+<p>With <span class="math notranslate nohighlight">\(k\)</span> the posterior kernel, <span class="math notranslate nohighlight">\(q\)</span> a normalized proposal,
+<span class="math notranslate nohighlight">\(N_1\)</span> proposal draws <span class="math notranslate nohighlight">\(\tilde\theta_i\)</span> and <span class="math notranslate nohighlight">\(N_2\)</span>
+posterior draws <span class="math notranslate nohighlight">\(\theta_j\)</span>, the evidence satisfies a fixed-point
+equation in which draws from both distributions take part,</p>
+<div class="math notranslate nohighlight">
+\[\hat p(y) = \frac{\frac{1}{N_1} \sum_i
+\dfrac{l(\tilde\theta_i)}{s_1 l(\tilde\theta_i) + s_2 \hat p(y)}}
+{\frac{1}{N_2} \sum_j
+\dfrac{1}{s_1 l(\theta_j) + s_2 \hat p(y)}},
+\qquad l = \frac{k}{q}, \quad s_i = \frac{N_i}{N_1 + N_2},\]</div>
+<p>which is iterated from the median of <span class="math notranslate nohighlight">\(l\)</span> over the posterior
+draws. The bridge is optimal in the sense that it minimizes the
+relative mean-squared error among such estimators, and unlike a
+harmonic-mean estimate it stays well behaved when the proposal’s tails
+are thinner or thicker than the posterior’s. The draws are split in
+half: the first half fits the Gaussian proposal, the second half
+enters the bridge, so the proposal is not tuned to the same draws it
+is bridged against (Gronau et al., 2017).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1982,25 +1998,68 @@ draws entering the bridge.</p></li>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(log_evidence,</span> <span class="pre">mcse,</span> <span class="pre">n_iter)</span></code>. The error is the Frühwirth-
-Schnatter (2004) approximation, which treats the posterior half as
-independent draws scaled by their effective sample size.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(log_evidence,</span> <span class="pre">mcse,</span> <span class="pre">n_iter)</span></code>. The error is the
+Frühwirth-Schnatter (2004) approximation, which treats the
+posterior half as independent draws scaled by their effective
+sample size.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the recursion fails to converge or the kernel
-    returns non-finite values at the proposal points.</p>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the draws and kernel values do not match.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If there are too few draws or fewer than
+    eight proposal draws.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the recursion fails to converge or the kernel
+    returns non-finite values at the proposal points.</p></li>
+</ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The kernel is called once per proposal draw, in a Python loop, so
+the cost is that many likelihood evaluations. A kernel that
+returns <code class="docutils literal notranslate"><span class="pre">-inf</span></code> where the prior has no support is refused, which
+rules out a Gaussian proposal for a posterior that sits against a
+boundary; such a parameter has to be transformed to the real line
+first. The two arguments must describe one kernel: <code class="docutils literal notranslate"><span class="pre">log_kernel</span></code>
+and <code class="docutils literal notranslate"><span class="pre">kernel</span></code> are not compared.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._modified_harmonic_mean.html#cultivars_engine._core._estimators._modified_harmonic_mean" title="cultivars_engine._core._estimators._modified_harmonic_mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">_modified_harmonic_mean()</span></code></a> – the estimator that needs no
+new kernel evaluations.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._gaussian_envelope.html#cultivars_engine._core._estimators._gaussian_envelope" title="cultivars_engine._core._estimators._gaussian_envelope"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gaussian_envelope()</span></code></a> – the proposal.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._ess_mean.html#cultivars_engine._core._estimators._ess_mean" title="cultivars_engine._core._estimators._ess_mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ess_mean()</span></code></a> – the effective size behind the error.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.evidence.bridge_sampling.html#cultivars.bayes.evidence.bridge_sampling" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">bridge_sampling()</span></code></a> – the public
+function.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Meng, X.-L., &amp; Wong, W. H. (1996). Simulating ratios of normalizing
+constants via a simple identity: A theoretical exploration.
+<em>Statistica Sinica</em>, 6(4), 831-860.</p>
+<p>Gronau, Q. F., Sarafoglou, A., Matzke, D., Ly, A., Boehm, U.,
+Marsman, M., Leslie, D. S., Forster, J. J., Wagenmakers, E.-J., &amp;
+Steingroever, H. (2017). A tutorial on bridge sampling. <em>Journal of
+Mathematical Psychology</em>, 81, 80-97.</p>
+<p>Frühwirth-Schnatter, S. (2004). Estimating marginal likelihoods for
+mixture and Markov switching models using bridge sampling
+techniques. <em>Econometrics Journal</em>, 7(1), 143-167.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>The same kernel as for the harmonic mean, with a standard error an
+order of magnitude smaller:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">z</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">4000</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">logk</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">x</span> <span class="o">@</span> <span class="n">x</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">value</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">n_iter</span> <span class="o">=</span> <span class="n">_bridge_sampling</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">z</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">z</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">logk</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<span class="go">1.8</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">value</span> <span class="o">-</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="go">(1.8, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">error</span> <span class="o">&lt;</span> <span class="mf">0.002</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">n_iter</span> <span class="o">&lt;</span> <span class="mi">20</span><span class="p">)</span>
+<span class="go">(True, True)</span>
 </pre></div>
 </div>
 </div>
@@ -2234,7 +2293,7 @@ independent draws scaled by their effective sample size.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

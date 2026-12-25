@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._validators.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Input validation primitives. Every public constructor routes its argument checking through this module, so a malformed input produces the same exception type and the same message shape regardless of which model raised it. Functions:" />
+<meta property="og:description" content="Input validation primitives: one place where arguments are checked and coerced. The public constructors and functions route their argument checking through this module, so a malformed input produces the same exception type and the same message shape regardless of which model raised it. Each failu..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Input validation primitives. Every public constructor routes its argument checking through this module, so a malformed input produces the same exception type and the same message shape regardless of which model raised it. Functions:" />
+<meta name="description" content="Input validation primitives: one place where arguments are checked and coerced. The public constructors and functions route their argument checking through this module, so a malformed input produces the same exception type and the same message shape regardless of which model raised it. Each failu..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>cultivars_engine._core._validators &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators.6810cf0a-c559-4774-bc5d-1ce66d6a5a15.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators.72058e61-4f37-46c5-8516-f67c0b22b86d.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,10 +1956,82 @@
                   
   <section id="module-cultivars_engine._core._validators">
 <span id="cultivars-engine-core-validators"></span><h1>cultivars_engine._core._validators<a class="headerlink" href="#module-cultivars_engine._core._validators" title="Link to this heading">#</a></h1>
-<p>Input validation primitives.</p>
-<p>Every public constructor routes its argument checking through this module,
-so a malformed input produces the same exception type and the same message
-shape regardless of which model raised it.</p>
+<p>Input validation primitives: one place where arguments are checked and coerced.</p>
+<p>The public constructors and functions route their argument checking
+through this module, so a malformed input produces the same exception
+type and the same message shape regardless of which model raised it.
+Each failure is one of three kinds, and the exception says which:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><code class="xref py py-class docutils literal notranslate"><span class="pre">DimensionError</span></code></a> – the geometry
+is wrong: a rank, a shape, two arrays that do not align.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><code class="xref py py-class docutils literal notranslate"><span class="pre">NumericalError</span></code></a> – the values
+are not usable numbers: a <code class="docutils literal notranslate"><span class="pre">nan</span></code> or an infinity where data are
+expected, a design without full rank.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpecificationError</span></code></a> – the
+request does not describe a model: an order that is not an integer,
+an option that is not offered, a parameter outside its range, a
+sample too short for what is asked of it.</p></li>
+</ul>
+<p>Two commitments shape the module. First, a validator returns the
+object the caller should go on to use: the array as <code class="docutils literal notranslate"><span class="pre">float64</span></code> with
+the promised rank, the order as an <code class="docutils literal notranslate"><span class="pre">int</span></code>, a declaration compiled to
+indices. Checking and coercing are one step, so the thing that was
+checked is the thing that is used. Nothing is copied when the input
+already has the right type, so the result may be the argument itself.
+Second, a message names the argument, states the requirement and
+shows what was received, and where a wrong input would have run and
+meant something else it says what: a weight matrix with a non-zero
+diagonal, a panel that looks transposed. The checks run in a fixed
+order, shape, then finiteness, then meaning, so the first error
+reported is the most basic one.</p>
+<p>The validators differ on purpose in what they accept, and the
+difference is the reason there are several for arrays of the same
+rank. A vector autoregression refuses a panel with more columns than
+rows; a factor model’s informational panel and a sample of curves are
+routinely wider than they are long; a mixed-frequency panel has
+missing values by construction. Each docstring states its rule and
+why it differs from its neighbours.</p>
+<p>Layout. Data: <a class="reference internal" href="cultivars_engine._core._validators._validate_endog.html#cultivars_engine._core._validators._validate_endog" title="cultivars_engine._core._validators._validate_endog"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_endog()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_endog_matrix.html#cultivars_engine._core._validators._validate_endog_matrix" title="cultivars_engine._core._validators._validate_endog_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_endog_matrix()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_exog.html#cultivars_engine._core._validators._validate_exog" title="cultivars_engine._core._validators._validate_exog"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_exog()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_exog_matrix.html#cultivars_engine._core._validators._validate_exog_matrix" title="cultivars_engine._core._validators._validate_exog_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_exog_matrix()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_aligned.html#cultivars_engine._core._validators._validate_aligned" title="cultivars_engine._core._validators._validate_aligned"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_aligned()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_observed.html#cultivars_engine._core._validators._validate_observed" title="cultivars_engine._core._validators._validate_observed"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_observed()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_panel.html#cultivars_engine._core._validators._validate_panel" title="cultivars_engine._core._validators._validate_panel"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_panel()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_wide_panel.html#cultivars_engine._core._validators._validate_wide_panel" title="cultivars_engine._core._validators._validate_wide_panel"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_wide_panel()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_curves.html#cultivars_engine._core._validators._validate_curves" title="cultivars_engine._core._validators._validate_curves"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_curves()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_regression.html#cultivars_engine._core._validators._validate_regression" title="cultivars_engine._core._validators._validate_regression"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_regression()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_seasonal.html#cultivars_engine._core._validators._validate_seasonal" title="cultivars_engine._core._validators._validate_seasonal"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_seasonal()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_semiparametric.html#cultivars_engine._core._validators._validate_semiparametric" title="cultivars_engine._core._validators._validate_semiparametric"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_semiparametric()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_spectrum_panel.html#cultivars_engine._core._validators._validate_spectrum_panel" title="cultivars_engine._core._validators._validate_spectrum_panel"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_spectrum_panel()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._validators._validate_specification.html#cultivars_engine._core._validators._validate_specification" title="cultivars_engine._core._validators._validate_specification"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_specification()</span></code></a>.
+Scalars and options: <a class="reference internal" href="cultivars_engine._core._validators._validate_order.html#cultivars_engine._core._validators._validate_order" title="cultivars_engine._core._validators._validate_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_order()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_order_tuple.html#cultivars_engine._core._validators._validate_order_tuple" title="cultivars_engine._core._validators._validate_order_tuple"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_order_tuple()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_named_order_tuple.html#cultivars_engine._core._validators._validate_named_order_tuple" title="cultivars_engine._core._validators._validate_named_order_tuple"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_named_order_tuple()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_choice.html#cultivars_engine._core._validators._validate_choice" title="cultivars_engine._core._validators._validate_choice"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_choice()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_open_interval.html#cultivars_engine._core._validators._validate_open_interval" title="cultivars_engine._core._validators._validate_open_interval"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_open_interval()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_band.html#cultivars_engine._core._validators._validate_band" title="cultivars_engine._core._validators._validate_band"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_band()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._bandwidth.html#cultivars_engine._core._validators._bandwidth" title="cultivars_engine._core._validators._bandwidth"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bandwidth()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_quantiles.html#cultivars_engine._core._validators._validate_quantiles" title="cultivars_engine._core._validators._validate_quantiles"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_quantiles()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_hyperparameter_pair.html#cultivars_engine._core._validators._validate_hyperparameter_pair" title="cultivars_engine._core._validators._validate_hyperparameter_pair"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_hyperparameter_pair()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._validators._validate_draw_schedule.html#cultivars_engine._core._validators._validate_draw_schedule" title="cultivars_engine._core._validators._validate_draw_schedule"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_draw_schedule()</span></code></a>. Structural declarations:
+<a class="reference internal" href="cultivars_engine._core._validators._validate_ordering.html#cultivars_engine._core._validators._validate_ordering" title="cultivars_engine._core._validators._validate_ordering"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_ordering()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_sign_patterns.html#cultivars_engine._core._validators._validate_sign_patterns" title="cultivars_engine._core._validators._validate_sign_patterns"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_sign_patterns()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_impact_pattern.html#cultivars_engine._core._validators._validate_impact_pattern" title="cultivars_engine._core._validators._validate_impact_pattern"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_impact_pattern()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_narrative_events.html#cultivars_engine._core._validators._validate_narrative_events" title="cultivars_engine._core._validators._validate_narrative_events"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_narrative_events()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_regimes.html#cultivars_engine._core._validators._validate_regimes" title="cultivars_engine._core._validators._validate_regimes"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_regimes()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_transition.html#cultivars_engine._core._validators._validate_transition" title="cultivars_engine._core._validators._validate_transition"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_transition()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._validators._validate_weights.html#cultivars_engine._core._validators._validate_weights" title="cultivars_engine._core._validators._validate_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_weights()</span></code></a>. Inputs to evaluation and to Bayesian
+summaries: <a class="reference internal" href="cultivars_engine._core._validators._validate_posterior_draws.html#cultivars_engine._core._validators._validate_posterior_draws" title="cultivars_engine._core._validators._validate_posterior_draws"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_posterior_draws()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_log_density_matrix.html#cultivars_engine._core._validators._validate_log_density_matrix" title="cultivars_engine._core._validators._validate_log_density_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_log_density_matrix()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_statistics.html#cultivars_engine._core._validators._validate_statistics" title="cultivars_engine._core._validators._validate_statistics"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_statistics()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_replications.html#cultivars_engine._core._validators._validate_replications" title="cultivars_engine._core._validators._validate_replications"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_replications()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_conditions.html#cultivars_engine._core._validators._validate_conditions" title="cultivars_engine._core._validators._validate_conditions"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_conditions()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_aligned_series.html#cultivars_engine._core._validators._validate_aligned_series" title="cultivars_engine._core._validators._validate_aligned_series"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_aligned_series()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_predictive.html#cultivars_engine._core._validators._validate_predictive" title="cultivars_engine._core._validators._validate_predictive"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_predictive()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._validators._validate_names.html#cultivars_engine._core._validators._validate_names" title="cultivars_engine._core._validators._validate_names"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_names()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._validators._validate_chronology.html#cultivars_engine._core._validators._validate_chronology" title="cultivars_engine._core._validators._validate_chronology"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_chronology()</span></code></a>.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The three kinds of failure on one argument, and the coercion a
+successful check performs:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_endog</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="go">array([1., 2., 3.])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_endog</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]])</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.DimensionError</span>: <span class="n">endog must be one-dimensional; got ...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_endog</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">])</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">endog contains non-finite values.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_order</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="s2">"lags"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">lags must be an integer; got 2.0.</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1980,10 +2052,10 @@ shape regardless of which model raised it.</p>
 <td><p>Check a categorical specification against its permitted values.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_chronology.html#cultivars_engine._core._validators._validate_chronology" title="cultivars_engine._core._validators._validate_chronology"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_chronology</span></code></a>(value)</p></td>
-<td><p>Coerce a binary chronology: booleans as given, probabilities thresholded at one half.</p></td>
+<td><p>Coerce a binary chronology: booleans as given, probabilities cut at one half.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_conditions.html#cultivars_engine._core._validators._validate_conditions" title="cultivars_engine._core._validators._validate_conditions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_conditions</span></code></a>(conditions, names, steps)</p></td>
-<td><p>Lay stated future values on a <code class="docutils literal notranslate"><span class="pre">(steps,</span> <span class="pre">k)</span></code> grid, <code class="docutils literal notranslate"><span class="pre">nan</span></code> where a cell is free.</p></td>
+<td><p>Lay stated future values on a <code class="docutils literal notranslate"><span class="pre">(steps,</span> <span class="pre">k)</span></code> grid, <code class="docutils literal notranslate"><span class="pre">nan</span></code> where free.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_curves.html#cultivars_engine._core._validators._validate_curves" title="cultivars_engine._core._validators._validate_curves"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_curves</span></code></a>(curves)</p></td>
 <td><p>Coerce and check a panel of discretized curves.</p></td>
@@ -2004,7 +2076,7 @@ shape regardless of which model raised it.</p>
 <td><p>Coerce a required exogenous regressor block and align it to a time index.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_hyperparameter_pair.html#cultivars_engine._core._validators._validate_hyperparameter_pair" title="cultivars_engine._core._validators._validate_hyperparameter_pair"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_hyperparameter_pair</span></code></a>(value, *, ...)</p></td>
-<td><p>Check a two-number prior hyperparameter such as <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">variance)</span></code> or <code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code>.</p></td>
+<td><p>Check a two-number prior hyperparameter.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_impact_pattern.html#cultivars_engine._core._validators._validate_impact_pattern" title="cultivars_engine._core._validators._validate_impact_pattern"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_impact_pattern</span></code></a>(pattern, *, size, label)</p></td>
 <td><p>Split a contemporaneous-restriction pattern into fixed values and free cells.</p></td>
@@ -2016,7 +2088,7 @@ shape regardless of which model raised it.</p>
 <td><p>Check integral order terms and name the argument in arity errors.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_names.html#cultivars_engine._core._validators._validate_names" title="cultivars_engine._core._validators._validate_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_names</span></code></a>(names, fallback, *[, label])</p></td>
-<td><p>Resolve optional labels against a default, requiring the count to match and no repeats.</p></td>
+<td><p>Resolve optional labels against a default, distinct and of the right count.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_narrative_events.html#cultivars_engine._core._validators._validate_narrative_events" title="cultivars_engine._core._validators._validate_narrative_events"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_narrative_events</span></code></a>(shock_signs, ...)</p></td>
 <td><p>Compile narrative restrictions into index form against one sample.</p></td>
@@ -2025,7 +2097,7 @@ shape regardless of which model raised it.</p>
 <td><p>Coerce a panel in which missing entries are meaningful rather than errors.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_open_interval.html#cultivars_engine._core._validators._validate_open_interval" title="cultivars_engine._core._validators._validate_open_interval"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_open_interval</span></code></a>(value, label, *, ...)</p></td>
-<td><p>Check that a float lies strictly inside <code class="docutils literal notranslate"><span class="pre">(low,</span> <span class="pre">high)</span></code>.</p></td>
+<td><p>Check that a float lies strictly inside an open interval.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_order.html#cultivars_engine._core._validators._validate_order" title="cultivars_engine._core._validators._validate_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_order</span></code></a>(value, label, *[, minimum])</p></td>
 <td><p>Check a single integral order term.</p></td>
@@ -2040,25 +2112,25 @@ shape regardless of which model raised it.</p>
 <td><p>Coerce a collection of per-unit series into a tuple of aligned matrices.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_posterior_draws.html#cultivars_engine._core._validators._validate_posterior_draws" title="cultivars_engine._core._validators._validate_posterior_draws"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_posterior_draws</span></code></a>(draws, log_kernel)</p></td>
-<td><p>Coerce draws to <code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">d)</span></code> and kernel values to <code class="docutils literal notranslate"><span class="pre">(S,)</span></code>.</p></td>
+<td><p>Coerce posterior draws and their log-kernel values for an evidence estimate.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_predictive.html#cultivars_engine._core._validators._validate_predictive" title="cultivars_engine._core._validators._validate_predictive"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_predictive</span></code></a>(results, *[, minimum, ...])</p></td>
-<td><p>Check that every result simulates its predictive and that there are enough of them.</p></td>
+<td><p>Check that every result simulates its predictive and that there are enough.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_quantiles.html#cultivars_engine._core._validators._validate_quantiles" title="cultivars_engine._core._validators._validate_quantiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_quantiles</span></code></a>(quantiles)</p></td>
-<td><p>Coerce probability levels to floats and require each to lie in <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">1)</span></code>.</p></td>
+<td><p>Coerce probability levels to floats, each strictly inside the unit interval.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_regimes.html#cultivars_engine._core._validators._validate_regimes" title="cultivars_engine._core._validators._validate_regimes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_regimes</span></code></a>(regimes, *, nobs)</p></td>
 <td><p>Coerce a per-period regime assignment over one effective sample.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_regression.html#cultivars_engine._core._validators._validate_regression" title="cultivars_engine._core._validators._validate_regression"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_regression</span></code></a>(endog, exog, trend)</p></td>
-<td><p>Coerce a target and its regression design: deterministic terms, then regressors.</p></td>
+<td><p>Coerce a target and its design: deterministic terms, then regressors.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_replications.html#cultivars_engine._core._validators._validate_replications" title="cultivars_engine._core._validators._validate_replications"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_replications</span></code></a>(observed, replicated, ...)</p></td>
 <td><p>Check an observed panel against its replications.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_seasonal.html#cultivars_engine._core._validators._validate_seasonal" title="cultivars_engine._core._validators._validate_seasonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_seasonal</span></code></a>(endog, period)</p></td>
-<td><p>Coerce the series and check the period against it.</p></td>
+<td><p>Coerce the series and check the seasonal period against it.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_semiparametric.html#cultivars_engine._core._validators._validate_semiparametric" title="cultivars_engine._core._validators._validate_semiparametric"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_semiparametric</span></code></a>(endog, m, exponent, ...)</p></td>
 <td><p>Coerce a series for a frequency-domain estimator and resolve its bandwidth.</p></td>
@@ -2070,7 +2142,7 @@ shape regardless of which model raised it.</p>
 <td><p>Refuse an order or delay the series cannot carry.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_spectrum_panel.html#cultivars_engine._core._validators._validate_spectrum_panel" title="cultivars_engine._core._validators._validate_spectrum_panel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_spectrum_panel</span></code></a>(data, detrend, ...)</p></td>
-<td><p>Coerce a panel for a frequency-domain estimate and resolve its detrending and labels.</p></td>
+<td><p>Coerce a panel for a spectrum estimate and resolve its detrending and labels.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._validators._validate_statistics.html#cultivars_engine._core._validators._validate_statistics" title="cultivars_engine._core._validators._validate_statistics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validate_statistics</span></code></a>(statistics, *, known, ...)</p></td>
 <td><p>Resolve the discrepancy statistics a predictive check computes.</p></td>
@@ -2317,7 +2389,7 @@ shape regardless of which model raised it.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

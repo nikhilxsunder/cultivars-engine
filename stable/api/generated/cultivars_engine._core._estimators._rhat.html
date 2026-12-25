@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_rhat &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._rhat.13f8c50f-69ed-4f94-83aa-0d48440906b7.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._rhat.41875c96-6937-4e22-99fd-42ca8c31cd7c.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._rhat';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1960,15 @@
 <h1>_rhat<a class="headerlink" href="#rhat" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._rhat">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_rhat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L938-L963"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._rhat" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_rhat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1930-L1997"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._rhat" title="Link to this definition">#</a></dt>
 <dd><p>Rank-normalized split-R-hat with folding.</p>
+<p>Each chain is split in half, so a chain that is still moving is caught
+by its own two halves; the draws are replaced by the normal scores of
+their pooled ranks, so the statistic exists for any posterior, heavy
+tails included; and the computation is repeated on the folded draws
+<span class="math notranslate nohighlight">\(|\theta - \operatorname{med}(\theta)|\)</span>, which turns a
+difference in scale between chains into a difference in location that
+the statistic can see. The result is the larger of the two.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>draws</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">(N,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">N)</span></code> kept draws of one quantity.</p>
@@ -1969,18 +1977,56 @@
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The larger of the rank-normalized R-hat and the folded rank-normalized
-R-hat; <code class="docutils literal notranslate"><span class="pre">nan</span></code> for a constant chain.</p>
+<dd class="field-odd"><p>The larger of the rank-normalized R-hat and the folded
+rank-normalized R-hat; <code class="docutils literal notranslate"><span class="pre">nan</span></code> for a constant chain.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">draws</span></code> is not one- or two-dimensional.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If a chain has fewer draws than the minimum.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If a draw is not finite.</p></li>
+</ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Values above about 1.01 are the usual sign that the chains have
+not mixed. A single chain is still informative, through the
+comparison of its halves, but cannot reveal a mode it never
+visited.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._potential_scale_reduction.html#cultivars_engine._core._estimators._potential_scale_reduction" title="cultivars_engine._core._estimators._potential_scale_reduction"><code class="xref py py-func docutils literal notranslate"><span class="pre">_potential_scale_reduction()</span></code></a> – the statistic applied to
+the transformed chains.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._transforms._split_chains.html#cultivars_engine._core._transforms._split_chains" title="cultivars_engine._core._transforms._split_chains"><code class="xref py py-func docutils literal notranslate"><span class="pre">_split_chains()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._transforms._rank_normalize.html#cultivars_engine._core._transforms._rank_normalize" title="cultivars_engine._core._transforms._rank_normalize"><code class="xref py py-func docutils literal notranslate"><span class="pre">_rank_normalize()</span></code></a> –
+the two transforms.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._ess_bulk.html#cultivars_engine._core._estimators._ess_bulk" title="cultivars_engine._core._estimators._ess_bulk"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ess_bulk()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._ess_tail.html#cultivars_engine._core._estimators._ess_tail" title="cultivars_engine._core._estimators._ess_tail"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ess_tail()</span></code></a> – the companion sizes.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.chains.rhat.html#cultivars.bayes.chains.rhat" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">rhat()</span></code></a> – the public function.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., &amp; Bürkner,
+P.-C. (2021). Rank-normalization, folding, and localization: An
+improved <span class="math notranslate nohighlight">\(\widehat{R}\)</span> for assessing convergence of MCMC.
+<em>Bayesian Analysis</em>, 16(2), 667-718.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>Two chains from one distribution, two that differ in location,
+and two that differ only in scale, which the folded statistic
+catches:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">mixed</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">400</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">_rhat</span><span class="p">(</span><span class="n">mixed</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.02</span>
 <span class="go">True</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">apart</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">mixed</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">mixed</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">5.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">apart</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.stack.html#numpy.stack" title="numpy.stack"><span class="n">np</span><span class="o">.</span><span class="n">stack</span></a><span class="p">([</span><span class="n">mixed</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">mixed</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">5.0</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">_rhat</span><span class="p">(</span><span class="n">apart</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1.5</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">spread</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.stack.html#numpy.stack" title="numpy.stack"><span class="n">np</span><span class="o">.</span><span class="n">stack</span></a><span class="p">([</span><span class="n">mixed</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mf">5.0</span> <span class="o">*</span> <span class="n">mixed</span><span class="p">[</span><span class="mi">1</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_rhat</span><span class="p">(</span><span class="n">spread</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1.1</span>
 <span class="go">True</span>
 </pre></div>
 </div>
@@ -2215,7 +2261,7 @@ R-hat; <code class="docutils literal notranslate"><span class="pre">nan</span></
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

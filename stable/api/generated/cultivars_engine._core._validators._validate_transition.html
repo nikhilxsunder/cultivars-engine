@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_transition &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_transition.2ea4af44-3cf7-40de-9dbb-724ac45bae7e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_transition.4d194fdc-194d-42e2-8b87-e83d3709b25b.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_transition';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1960,17 @@
 <h1>_validate_transition<a class="headerlink" href="#validate-transition" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_transition">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_transition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transition</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_regimes</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L295-L323"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_transition" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_transition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transition</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_regimes</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L573-L636"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_transition" title="Link to this definition">#</a></dt>
 <dd><p>Check a row-stochastic Markov transition matrix.</p>
+<div class="math notranslate nohighlight">
+\[P = [p_{ij}], \qquad
+p_{ij} = \Pr(s_{t+1} = j \mid s_t = i), \qquad
+p_{ij} \ge 0, \quad \sum_{j} p_{ij} = 1 .\]</div>
+<p>Row <span class="math notranslate nohighlight">\(i\)</span> is the distribution of next period’s regime given that
+this period’s is <span class="math notranslate nohighlight">\(i\)</span>. The convention matters because the
+transpose of a transition matrix is usually not one, and a filter run
+with a column-stochastic matrix read as row-stochastic returns numbers
+that look like probabilities and are not.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1978,12 +1988,40 @@
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the shape is not <code class="docutils literal notranslate"><span class="pre">(K,</span> <span class="pre">K)</span></code>.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the matrix contains non-finite values.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If any entry is negative or any row does not sum to 1.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If any entry is negative or any row does not
+    sum to 1, within
+    <a class="reference internal" href="cultivars_engine._core._defaults._ROW_SUM_ATOL.html#cultivars_engine._core._defaults._ROW_SUM_ATOL" title="cultivars_engine._core._defaults._ROW_SUM_ATOL"><code class="xref py py-data docutils literal notranslate"><span class="pre">_ROW_SUM_ATOL</span></code></a>.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Any negative entry is refused, however small, so a matrix built
+by subtraction may need clipping first. The rows are not
+renormalized: a matrix within tolerance is used as it is.
+Irreducibility is not checked, so an absorbing regime passes.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hamilton_filter()</span></code></a>
+and <a class="reference internal" href="cultivars_engine._internals._smoothers._kim_smoother.html#cultivars_engine._internals._smoothers._kim_smoother" title="cultivars_engine._internals._smoothers._kim_smoother"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kim_smoother()</span></code></a>
+– which check their transition matrix with it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_weights.html#cultivars_engine._core._validators._validate_weights" title="cultivars_engine._core._validators._validate_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_weights()</span></code></a> – the other row-normalized matrix.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A matrix whose columns sum to one is refused:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_transition</span><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]],</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[[0.9, 0.1], [0.2, 0.8]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_transition</span><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]],</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">transition rows must each sum to 1.</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2213,7 +2251,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

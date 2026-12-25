@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_curves &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_curves.a3999803-c07d-4dd0-a9d6-4882fc0176b9.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_curves.a34c3db6-db3a-487c-9d8e-a0129ec9021b.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_curves';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,12 +1959,13 @@
 <h1>_validate_curves<a class="headerlink" href="#validate-curves" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_curves">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_curves</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">curves</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L639-L669"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_curves" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_curves</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">curves</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1081-L1134"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_curves" title="Link to this definition">#</a></dt>
 <dd><p>Coerce and check a panel of discretized curves.</p>
-<p>Deliberately not <code class="xref py py-func docutils literal notranslate"><span class="pre">validate_endog_matrix()</span></code>: that validator rejects a
-panel with more columns than rows, which for a VAR is the right guard and
-for curves is wrong on its face – a daily yield curve observed at thirty
-maturities over twenty days is a perfectly good functional sample.</p>
+<p>Deliberately not <a class="reference internal" href="cultivars_engine._core._validators._validate_endog_matrix.html#cultivars_engine._core._validators._validate_endog_matrix" title="cultivars_engine._core._validators._validate_endog_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_endog_matrix()</span></code></a>: that validator rejects
+a panel with more columns than rows, which for a VAR is the right
+guard and for curves is wrong on its face – a daily yield curve
+observed at thirty maturities over twenty days is a perfectly good
+functional sample.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>curves</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">n_points)</span></code> panel, one curve per row.</p>
@@ -1977,14 +1978,42 @@ maturities over twenty days is a perfectly good functional sample.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the input is not two-dimensional or has fewer than
-    two rows or two columns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the input is not two-dimensional or has fewer
+    than two rows or two columns.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If any entry is non-finite.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The grid the curves are observed on is not part of the check; the
+columns are taken to share one grid, in order. The rule is the
+same as that of <a class="reference internal" href="cultivars_engine._core._validators._validate_wide_panel.html#cultivars_engine._core._validators._validate_wide_panel" title="cultivars_engine._core._validators._validate_wide_panel"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_wide_panel()</span></code></a>, with messages that
+speak of curves.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_wide_panel.html#cultivars_engine._core._validators._validate_wide_panel" title="cultivars_engine._core._validators._validate_wide_panel"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_wide_panel()</span></code></a> – the same rule for an
+informational panel.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._polynomials._projection_scores.html#cultivars_engine._core._polynomials._projection_scores" title="cultivars_engine._core._polynomials._projection_scores"><code class="xref py py-func docutils literal notranslate"><span class="pre">_projection_scores()</span></code></a>
+– which projects the curves on a basis.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.functional.FunctionalVAR.html#cultivars.multivariate.reduced_form.functional.FunctionalVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FunctionalVAR</span></code></a>
+– the model that takes its data through it.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_curves</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">)))</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(20, 30)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_curves</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">30</span><span class="p">))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.DimensionError</span>: <span class="n">curves must be 2-D with one curve per ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2214,7 +2243,7 @@ maturities over twenty days is a perfectly good functional sample.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

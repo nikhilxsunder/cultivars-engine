@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_hyperparameter_pair &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_hyperparameter_pair.8ec27b2c-597b-4365-b6fd-6af1b32ce2ed.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_hyperparameter_pair.6c65ac76-a580-4883-8aac-029f2943598d.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_hyperparameter_pair';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,15 +1959,21 @@
 <h1>_validate_hyperparameter_pair<a class="headerlink" href="#validate-hyperparameter-pair" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_hyperparameter_pair">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_hyperparameter_pair</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">positive_first</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1287-L1319"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_hyperparameter_pair" title="Link to this definition">#</a></dt>
-<dd><p>Check a two-number prior hyperparameter such as <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">variance)</span></code> or <code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_hyperparameter_pair</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">positive_first</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L2263-L2322"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_hyperparameter_pair" title="Link to this definition">#</a></dt>
+<dd><p>Check a two-number prior hyperparameter.</p>
+<p>The priors of the volatility models are stated as pairs: a Gaussian as
+<code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">variance)</span></code>, an inverse-gamma as <code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code>, a Beta as
+<code class="docutils literal notranslate"><span class="pre">(a,</span> <span class="pre">b)</span></code>. The second entry is a variance, a rate or a Beta parameter
+and must be positive in every case; the first is positive except when
+it is a mean.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>value</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – The pair as given.</p></li>
 <li><p><strong>name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Argument name, for error messages.</p></li>
-<li><p><strong>positive_first</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether the first entry must be positive as well as
-the second (a shape or a Beta parameter, as opposed to a mean).</p></li>
+<li><p><strong>positive_first</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether the first entry must be positive as well
+as the second (a shape or a Beta parameter, as opposed to a
+mean).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1981,10 +1987,34 @@ the second (a shape or a Beta parameter, as opposed to a mean).</p></li>
     required entry is not positive.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Any iterable of two things that convert to float is a pair. A
+two-character digit string is one, read digit by digit, so
+<code class="docutils literal notranslate"><span class="pre">"25"</span></code> is accepted as <code class="docutils literal notranslate"><span class="pre">(2.0,</span> <span class="pre">5.0)</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._priors._VolatilityPrior.html#cultivars_engine._internals._priors._VolatilityPrior" title="cultivars_engine._internals._priors._VolatilityPrior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VolatilityPrior</span></code></a>
+and
+<a class="reference internal" href="cultivars_engine._internals._priors._RandomWalkVolatilityPrior.html#cultivars_engine._internals._priors._RandomWalkVolatilityPrior" title="cultivars_engine._internals._priors._RandomWalkVolatilityPrior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_RandomWalkVolatilityPrior</span></code></a>
+– the two records that check their fields with it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_volatility_parameters.html#cultivars_engine._core._samplers._draw_volatility_parameters" title="cultivars_engine._core._samplers._draw_volatility_parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_volatility_parameters()</span></code></a>
+– which reads the validated pairs.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_hyperparameter_pair</span><span class="p">((</span><span class="mi">20</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"phi"</span><span class="p">,</span> <span class="n">positive_first</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="go">(20.0, 1.5)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_hyperparameter_pair</span><span class="p">((</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"mu"</span><span class="p">,</span> <span class="n">positive_first</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="go">(-1.0, 10.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_hyperparameter_pair</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"sigma2"</span><span class="p">,</span> <span class="n">positive_first</span><span class="o">=</span><span class="kc">True</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">the second entry of sigma2 must be ...</span>
 </pre></div>
 </div>
 </div>
@@ -2218,7 +2248,7 @@ the second (a shape or a Beta parameter, as opposed to a mean).</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

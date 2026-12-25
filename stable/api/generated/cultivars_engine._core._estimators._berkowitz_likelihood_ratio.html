@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_berkowitz_likelihood_ratio &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._berkowitz_likelihood_ratio.f93516af-e846-4b55-96bc-99e15a04c5ab.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._berkowitz_likelihood_ratio.763a6423-7210-4159-b58e-9924b30a52d0.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._berkowitz_likelihood_ratio';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,12 +1960,25 @@
 <h1>_berkowitz_likelihood_ratio<a class="headerlink" href="#berkowitz-likelihood-ratio" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._berkowitz_likelihood_ratio">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_berkowitz_likelihood_ratio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transformed</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1298-L1328"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._berkowitz_likelihood_ratio" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_berkowitz_likelihood_ratio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transformed</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L2753-L2830"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._berkowitz_likelihood_ratio" title="Link to this definition">#</a></dt>
 <dd><p>Berkowitz’s (2001) likelihood ratio on the normal-quantile transforms of PITs.</p>
-<p>The unrestricted model is a Gaussian AR(1) with free mean, slope, and
-variance, estimated by exact conditional maximum likelihood; the null
-restricts to zero mean, zero slope, unit variance – what a calibrated,
-independent PIT series must look like on this scale.</p>
+<p>If density forecasts are correct, their probability integral
+transforms are independent uniforms, and the normal quantiles
+<span class="math notranslate nohighlight">\(z_t = \Phi^{-1}(u_t)\)</span> are independent standard normals. The
+test embeds that null in a Gaussian AR(1),</p>
+<div class="math notranslate nohighlight">
+\[z_t = \mu + \rho\, z_{t-1} + \varepsilon_t,
+\quad \varepsilon_t \sim \mathcal{N}(0, \sigma^2),
+\qquad
+H_0:\ \mu = 0,\ \rho = 0,\ \sigma^2 = 1,\]</div>
+<p>so the unrestricted model is a Gaussian AR(1) with free mean, slope,
+and variance, estimated by conditional maximum likelihood; the null
+restricts to zero mean, zero slope, unit variance – what a
+calibrated, independent PIT series must look like on this scale. The
+statistic is <span class="math notranslate nohighlight">\(2(\ell_1 - \ell_0)\)</span>, chi-squared with three
+degrees of freedom. Working on the normal scale lets a likelihood
+ratio do the work of a nonparametric uniformity test, with far more
+power in the small samples forecast evaluation has.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>transformed</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> normal quantiles of the PITs.</p>
@@ -1976,12 +1990,44 @@ independent PIT series must look like on this scale.</p>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(statistic,</span> <span class="pre">df,</span> <span class="pre">pvalue)</span></code> with <code class="docutils literal notranslate"><span class="pre">df</span> <span class="pre">=</span> <span class="pre">3</span></code>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The test has power against a wrong mean, a wrong variance and
+first-order dependence, and none against departures that leave
+those three alone, a wrong shape with the right first two moments
+for one. Both likelihoods condition on the first observation, so
+<span class="math notranslate nohighlight">\(T - 1\)</span> terms enter. The series must hold at least three
+values for the regression to leave a residual; a series of one
+divides by zero.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._scores._pit_from_draws.html#cultivars_engine._core._scores._pit_from_draws" title="cultivars_engine._core._scores._pit_from_draws"><code class="xref py py-func docutils literal notranslate"><span class="pre">_pit_from_draws()</span></code></a> – the
+transforms, clipped so that their normal quantiles are finite.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.calibration.Calibration.html#cultivars.forecast.calibration.Calibration" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibration</span></code></a> – which
+reports the test.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Berkowitz, J. (2001). Testing density forecasts, with applications
+to risk management. <em>Journal of Business &amp; Economic Statistics</em>,
+19(4), 465-474.</p>
+<p>Diebold, F. X., Gunther, T. A., &amp; Tay, A. S. (1998). Evaluating
+density forecasts with applications to financial risk management.
+<em>International Economic Review</em>, 39(4), 863-883.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>Standard normal transforms pass; a forecast that is biased by half
+a standard deviation does not:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">stat</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">_berkowitz_likelihood_ratio</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">500</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.01</span><span class="p">)</span>
 <span class="go">(3, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">_berkowitz_likelihood_ratio</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">500</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">)</span>
+<span class="go">True</span>
 </pre></div>
 </div>
 </div>
@@ -2215,7 +2261,7 @@ independent PIT series must look like on this scale.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

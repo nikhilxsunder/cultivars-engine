@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_bandwidth &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._bandwidth.ec8f5149-f911-4e13-98ef-bbc1fdac1390.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._bandwidth.21afba7b-613b-45a0-9d6b-688b55286cba.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._bandwidth';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,14 +1960,22 @@
 <h1>_bandwidth<a class="headerlink" href="#bandwidth" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._bandwidth">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_bandwidth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exponent</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1128-L1153"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._bandwidth" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_bandwidth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exponent</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1999-L2057"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._bandwidth" title="Link to this definition">#</a></dt>
 <dd><p>Resolve the number of Fourier frequencies for a semiparametric estimator.</p>
+<p>A semiparametric estimate of long memory uses only the lowest
+<span class="math notranslate nohighlight">\(m\)</span> Fourier frequencies, where the spectrum is governed by the
+memory parameter alone. The bandwidth is a bias-variance choice: more
+frequencies lower the variance, of order <span class="math notranslate nohighlight">\(1/m\)</span>, and admit
+short-run dynamics that bias the estimate. The default rule is</p>
+<div class="math notranslate nohighlight">
+\[m = \lfloor n^{\alpha} \rfloor, \qquad 0 &lt; \alpha &lt; 1,\]</div>
+<p>which grows with the sample and more slowly than it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Series length.</p></li>
+<li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Series length <span class="math notranslate nohighlight">\(n\)</span>.</p></li>
 <li><p><strong>m</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Explicit bandwidth, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to derive it from <code class="docutils literal notranslate"><span class="pre">exponent</span></code>.</p></li>
-<li><p><strong>exponent</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Exponent in the default rule <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">floor(n</span> <span class="pre">**</span> <span class="pre">exponent)</span></code>.</p></li>
+<li><p><strong>exponent</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Exponent <span class="math notranslate nohighlight">\(\alpha\)</span> in the default rule.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1976,14 +1985,39 @@
 <dd class="field-odd"><p>The bandwidth, never below 2.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If an explicit <code class="docutils literal notranslate"><span class="pre">m</span></code> is below 2, or <code class="docutils literal notranslate"><span class="pre">exponent</span></code>
-    does not lie in <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">1)</span></code>.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If an explicit <code class="docutils literal notranslate"><span class="pre">m</span></code> is below 2, or
+    <code class="docutils literal notranslate"><span class="pre">exponent</span></code> does not lie in <span class="math notranslate nohighlight">\((0, 1)\)</span>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>An explicit <code class="docutils literal notranslate"><span class="pre">m</span></code> is returned as given: the exponent is then not
+looked at, a fractional value is truncated toward zero, and no
+upper bound is applied here. <a class="reference internal" href="cultivars_engine._core._validators._validate_semiparametric.html#cultivars_engine._core._validators._validate_semiparametric" title="cultivars_engine._core._validators._validate_semiparametric"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_semiparametric()</span></code></a> adds
+the bound of <span class="math notranslate nohighlight">\(n/2\)</span> frequencies.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_semiparametric.html#cultivars_engine._core._validators._validate_semiparametric" title="cultivars_engine._core._validators._validate_semiparametric"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_semiparametric()</span></code></a> – which checks the series and
+bounds the bandwidth.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._local_whittle_d.html#cultivars_engine._core._estimators._local_whittle_d" title="cultivars_engine._core._estimators._local_whittle_d"><code class="xref py py-func docutils literal notranslate"><span class="pre">_local_whittle_d()</span></code></a> –
+the estimator that also resolves its bandwidth here.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.long_memory.gph.html#cultivars.diagnostics.long_memory.gph" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">gph()</span></code></a> – one of the
+public estimators.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_bandwidth</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
 <span class="go">20</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_bandwidth</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">0.65</span><span class="p">)</span>
+<span class="go">49</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_bandwidth</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mf">0.65</span><span class="p">)</span>
+<span class="go">30</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_bandwidth</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">bandwidth_exponent must lie in (0, ...</span>
 </pre></div>
 </div>
 </div>
@@ -2217,7 +2251,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

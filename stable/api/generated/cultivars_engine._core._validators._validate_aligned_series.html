@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_aligned_series &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_aligned_series.67de150c-3ea9-417d-a201-6ae1c5d7a628.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_aligned_series.bf58da16-284f-4f3c-9fb3-8ec22c3586dc.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_aligned_series';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1960,17 @@
 <h1>_validate_aligned_series<a class="headerlink" href="#validate-aligned-series" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_aligned_series">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_aligned_series</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minimum</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1408-L1456"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_aligned_series" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_aligned_series</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minimum</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L2471-L2554"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_aligned_series" title="Link to this definition">#</a></dt>
 <dd><p>Check origin-aligned evaluation series for a comparison at one horizon.</p>
+<p>Tests of predictive ability compare series indexed by forecast origin:
+outcomes against forecasts, one model’s losses against another’s. They
+need the series to be of one length and finite, enough origins for the
+asymptotics to be worth quoting, and a horizon <span class="math notranslate nohighlight">\(h\)</span> that is short
+next to the window, because an <span class="math notranslate nohighlight">\(h\)</span>-step forecast error is
+serially correlated to order <span class="math notranslate nohighlight">\(h - 1\)</span> and the variance estimate
+has to absorb that:</p>
+<div class="math notranslate nohighlight">
+\[T \ge \text{minimum}, \qquad 1 \le h &lt; \lfloor T/2 \rfloor .\]</div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1986,13 +1996,40 @@ losses – aligned origin by origin.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Each series is flattened before the lengths are compared, so a
+two-dimensional array passes as a series of all its entries and
+can match a one-dimensional one of the same size. A single series
+is accepted; none at all raises <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>. Alignment is by
+position: that entry <code class="docutils literal notranslate"><span class="pre">t</span></code> of every series belongs to the same
+origin cannot be checked.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.comparison.giacomini_white.html#cultivars.forecast.comparison.giacomini_white" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">giacomini_white()</span></code></a>,
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.comparison.clark_west.html#cultivars.forecast.comparison.clark_west" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">clark_west()</span></code></a>,
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.comparison.encompassing.html#cultivars.forecast.comparison.encompassing" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">encompassing()</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.comparison.mincer_zarnowitz.html#cultivars.forecast.comparison.mincer_zarnowitz" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">mincer_zarnowitz()</span></code></a> – the
+tests that start with it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_aligned.html#cultivars_engine._core._validators._validate_aligned" title="cultivars_engine._core._validators._validate_aligned"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_aligned()</span></code></a> – alignment of one covariate with a
+sample.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">blocks</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="n">_validate_aligned_series</span><span class="p">(</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">blocks</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="n">_validate_aligned_series</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="s2">"losses"</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#len"><span class="nb">len</span></a><span class="p">(</span><span class="n">blocks</span><span class="p">),</span> <span class="n">count</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">blocks</span><span class="p">),</span> <span class="n">count</span>
 <span class="go">(2, 20)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_aligned_series</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="s2">"losses"</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">a horizon of 10 needs more than 20 ...</span>
 </pre></div>
 </div>
 </div>
@@ -2226,7 +2263,7 @@ losses – aligned origin by origin.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_clark_west &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._clark_west.c8e41099-5321-4dc0-b78a-469729a3dca9.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._clark_west.e72e62fd-270d-47aa-a1e2-a0661d3087c5.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._clark_west';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,15 +1960,20 @@
 <h1>_clark_west<a class="headerlink" href="#clark-west" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._clark_west">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_clark_west</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">realized</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">restricted</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unrestricted</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1358-L1402"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._clark_west" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_clark_west</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">realized</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">restricted</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unrestricted</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L2904-L2991"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._clark_west" title="Link to this definition">#</a></dt>
 <dd><p>Clark and West’s (2007) adjusted MSPE test of a nested forecast.</p>
-<p>Under the null that the restricted model is true, the unrestricted
-model’s forecast carries estimation noise the restricted one does not,
-so its MSPE is <em>expected</em> to be larger; the adjustment removes that
-noise term, <code class="docutils literal notranslate"><span class="pre">(f_r</span> <span class="pre">-</span> <span class="pre">f_u)**2</span></code>, and tests whether what remains –
-<code class="docutils literal notranslate"><span class="pre">e_r**2</span> <span class="pre">-</span> <span class="pre">e_u**2</span> <span class="pre">+</span> <span class="pre">(f_r</span> <span class="pre">-</span> <span class="pre">f_u)**2</span></code> – has a positive mean, with the
-Bartlett long-run variance through <code class="docutils literal notranslate"><span class="pre">horizon</span> <span class="pre">-</span> <span class="pre">1</span></code> lags and a one-sided
-standard normal reference.</p>
+<p>When one model nests another, the larger one estimates parameters
+that are zero under the null. Under the null that the restricted model
+is true, the unrestricted model’s forecast carries estimation noise
+the restricted one does not, so its MSPE is <em>expected</em> to be larger;
+the adjustment removes that noise term, <span class="math notranslate nohighlight">\((f_r - f_u)^2\)</span>, and
+tests whether what remains,</p>
+<div class="math notranslate nohighlight">
+\[\hat d_t = e_{r,t}^2 - e_{u,t}^2 + (f_{r,t} - f_{u,t})^2,
+\qquad
+t = \frac{\bar d}{\sqrt{\hat\omega^2 / T}},\]</div>
+<p>has a positive mean, with the Bartlett long-run variance through
+<code class="docutils literal notranslate"><span class="pre">horizon</span> <span class="pre">-</span> <span class="pre">1</span></code> lags and a one-sided standard normal reference.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1986,13 +1992,49 @@ statistic, its upper-tail p-value, and the mean of the adjusted
 loss differential.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The test is one-sided: the alternative is that the larger model
+predicts better, and a negative statistic is not evidence for the
+smaller one. The normal reference is an approximation that Clark
+and West show to be slightly conservative. The test is for nested
+models estimated on a rolling or recursive window; for non-nested
+forecasts the unadjusted Diebold-Mariano comparison applies.
+Identical forecasts give a statistic of zero and a p-value of one
+half.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._bartlett_long_run_variance.html#cultivars_engine._core._estimators._bartlett_long_run_variance" title="cultivars_engine._core._estimators._bartlett_long_run_variance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bartlett_long_run_variance()</span></code></a> – the variance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._forecast_encompassing.html#cultivars_engine._core._estimators._forecast_encompassing" title="cultivars_engine._core._estimators._forecast_encompassing"><code class="xref py py-func docutils literal notranslate"><span class="pre">_forecast_encompassing()</span></code></a> – the related test on the
+forecast errors.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.comparison.clark_west.html#cultivars.forecast.comparison.clark_west" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">clark_west()</span></code></a> – the public
+function.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Clark, T. E., &amp; West, K. D. (2007). Approximately normal tests for
+equal predictive accuracy in nested models. <em>Journal of
+Econometrics</em>, 138(1), 291-311.</p>
+<p>Clark, T. E., &amp; McCracken, M. W. (2001). Tests of equal forecast
+accuracy and encompassing for nested models. <em>Journal of
+Econometrics</em>, 105(1), 85-110.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>The outcome is noise. A larger model that only adds noise to a
+forecast of zero does not pass; one that carries a real signal
+does:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_clark_west</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_clark_west</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">200</span><span class="p">),</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.05</span><span class="p">)</span>
 <span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">signal</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">gain</span> <span class="o">=</span> <span class="n">_clark_west</span><span class="p">(</span><span class="n">signal</span> <span class="o">+</span> <span class="n">y</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">200</span><span class="p">),</span> <span class="n">signal</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p</span> <span class="o">&lt;</span> <span class="mf">0.001</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">gain</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="go">(True, True)</span>
 </pre></div>
 </div>
 </div>
@@ -2226,7 +2268,7 @@ loss differential.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

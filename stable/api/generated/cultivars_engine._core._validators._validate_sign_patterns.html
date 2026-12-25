@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_sign_patterns &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_sign_patterns.8f976b69-1b9d-4f8f-a944-038a6dfe39c7.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_sign_patterns.28cdb4db-ec67-4053-bcee-f1bfd12d27eb.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_sign_patterns';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,13 +1959,19 @@
 <h1>_validate_sign_patterns<a class="headerlink" href="#validate-sign-patterns" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_sign_patterns">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_sign_patterns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">restrictions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L695-L738"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_sign_patterns" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_sign_patterns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">restrictions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1195-L1272"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_sign_patterns" title="Link to this definition">#</a></dt>
 <dd><p>Compile declared sign patterns into per-column (variable, sign) pairs.</p>
+<p>Sign identification names a shock by what it does: a demand shock
+raises output and prices, a supply shock raises output and lowers
+prices. Each declared shock becomes one column of the impact matrix
+and its pattern the list of cells whose sign is restricted. The
+declaration is compiled to indices so the acceptance step of the
+sampler compares numbers, not strings.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>restrictions</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span>) – Mapping from shock label to its pattern, itself a mapping
-from variable name to <code class="docutils literal notranslate"><span class="pre">&quot;+&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;-&quot;</span></code>.</p></li>
+<li><p><strong>restrictions</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span>) – Mapping from shock label to its pattern, itself a
+mapping from variable name to <code class="docutils literal notranslate"><span class="pre">"+"</span></code> or <code class="docutils literal notranslate"><span class="pre">"-"</span></code>.</p></li>
 <li><p><strong>names</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span>) – The result’s variable labels.</p></li>
 </ul>
 </dd>
@@ -1973,17 +1979,50 @@ from variable name to <code class="docutils literal notranslate"><span class="pr
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>One tuple of <code class="docutils literal notranslate"><span class="pre">(variable</span> <span class="pre">index,</span> <span class="pre">+-1.0)</span></code> pairs per restricted column,
-in declaration order.</p>
+<dd class="field-odd"><p>One tuple of <code class="docutils literal notranslate"><span class="pre">(variable</span> <span class="pre">index,</span> <span class="pre">+-1.0)</span></code> pairs per restricted
+column, in declaration order.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the declaration is empty, names more shocks than
-    the system has, restricts a shock with no signs, references an
-    unknown variable, or uses a symbol other than <code class="docutils literal notranslate"><span class="pre">&quot;+&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;-&quot;</span></code>.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the declaration is empty, names more shocks
+    than the system has, restricts a shock with no signs,
+    references an unknown variable, or uses a symbol other than
+    <code class="docutils literal notranslate"><span class="pre">"+"</span></code> or <code class="docutils literal notranslate"><span class="pre">"-"</span></code>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The shock labels are not returned; the caller keeps them, in the
+same order. Two shocks with the same pattern are accepted,
+although the signs then cannot tell them apart. The horizons the
+signs apply at are not part of the declaration and are handled by
+the caller.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_narrative_events.html#cultivars_engine._core._validators._validate_narrative_events" title="cultivars_engine._core._validators._validate_narrative_events"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_narrative_events()</span></code></a> – the restrictions on
+particular dates that can be added to these.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._rotations._accepted_rotations.html#cultivars_engine._core._rotations._accepted_rotations" title="cultivars_engine._core._rotations._accepted_rotations"><code class="xref py py-func docutils literal notranslate"><span class="pre">_accepted_rotations()</span></code></a> –
+which reads the compiled patterns.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.sign_restrictions.SignRestrictedSVAR.html#cultivars.multivariate.structural.sign_restrictions.SignRestrictedSVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignRestrictedSVAR</span></code></a>
+and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.set_identification.SetIdentifiedSVAR.html#cultivars.multivariate.structural.set_identification.SetIdentifiedSVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SetIdentifiedSVAR</span></code></a>
+– the models that take the declaration.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"gdp"</span><span class="p">,</span> <span class="s2">"cpi"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">declared</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"demand"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"gdp"</span><span class="p">:</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"cpi"</span><span class="p">:</span> <span class="s2">"+"</span><span class="p">},</span> <span class="s2">"supply"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"gdp"</span><span class="p">:</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"cpi"</span><span class="p">:</span> <span class="s2">"-"</span><span class="p">}}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_sign_patterns</span><span class="p">(</span><span class="n">declared</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+<span class="go">(((0, 1.0), (1, 1.0)), ((0, 1.0), (1, -1.0)))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_sign_patterns</span><span class="p">({</span><span class="s2">"demand"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"gdp"</span><span class="p">:</span> <span class="s2">"up"</span><span class="p">}},</span> <span class="n">names</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">sign for 'gdp' in shock 'demand' must be ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2213,7 +2252,7 @@ in declaration order.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

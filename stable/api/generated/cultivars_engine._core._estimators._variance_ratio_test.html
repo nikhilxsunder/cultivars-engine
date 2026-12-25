@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_variance_ratio_test &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._variance_ratio_test.67cd26fa-f322-4ecd-ab2a-82e8c9234293.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._variance_ratio_test.41ca3f14-3eb4-466e-b8d6-f2dfa9215a87.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._variance_ratio_test';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,25 +1960,32 @@
 <h1>_variance_ratio_test<a class="headerlink" href="#variance-ratio-test" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._variance_ratio_test">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_variance_ratio_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shocks</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_blocks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L547-L611"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._variance_ratio_test" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_variance_ratio_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shocks</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_blocks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1147-L1264"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._variance_ratio_test" title="Link to this definition">#</a></dt>
 <dd><p>Test, pair by pair, whether two shocks’ variance ratio moves over time.</p>
 <p>The identifying condition of volatility-based schemes is that the
 shocks’ variance paths are not proportional. Whatever the common path
 does, under proportionality the <em>ratio</em> of two shocks’ variances is
-constant, so its block-by-block log estimate scatters only by
-sampling noise. The statistic is the precision-weighted dispersion of
-the block log-ratios, with each block’s precision <code class="docutils literal notranslate"><span class="pre">n_eff</span> <span class="pre">/</span> <span class="pre">4</span></code> read
-off a smoothed proxy of the pair’s common variance so that a
-volatile common path does not masquerade as a moving ratio; under the
-null it is chi-squared with <code class="docutils literal notranslate"><span class="pre">n_blocks</span> <span class="pre">-</span> <span class="pre">1</span></code> degrees of freedom.
-Calibration on Gaussian and proportional-SV draws puts the size at
-the nominal level, and the direction of any miscalibration is toward
-calling identification weak rather than strong.</p>
+constant, so its block-by-block log estimate scatters only by sampling
+noise. With the sample cut into <span class="math notranslate nohighlight">\(B\)</span> blocks and</p>
+<div class="math notranslate nohighlight">
+\[r_b = \log \frac{\overline{\varepsilon_i^2}_{(b)}}
+{\overline{\varepsilon_j^2}_{(b)}},
+\qquad
+\bar r = \frac{\sum_b \omega_b r_b}{\sum_b \omega_b},
+\qquad
+Q = \sum_{b=1}^{B} \omega_b\, (r_b - \bar r)^2,\]</div>
+<p>the statistic is the precision-weighted dispersion of the block
+log-ratios, with each block’s precision
+<span class="math notranslate nohighlight">\(\omega_b = n^{\text{eff}}_b / 4\)</span> read off a smoothed proxy of
+the pair’s common variance so that a volatile common path does not
+masquerade as a moving ratio; under the null it is chi-squared with
+<span class="math notranslate nohighlight">\(B - 1\)</span> degrees of freedom. The direction of any miscalibration
+is toward calling identification weak rather than strong.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>shocks</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">k)</span></code> structural shocks.</p></li>
-<li><p><strong>n_blocks</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Contiguous sample blocks; at least 3.</p></li>
+<li><p><strong>n_blocks</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Contiguous sample blocks <span class="math notranslate nohighlight">\(B\)</span>; at least 3.</p></li>
 <li><p><strong>window</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Length of the centered moving average used as the
 common-variance proxy; odd and at least 1.</p></li>
 </ul>
@@ -1994,8 +2002,54 @@ common-variance proxy; odd and at least 1.</p></li>
     or the sample is too short for them.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A small p-value is evidence for identification: the null is the
+case in which the scheme does not identify the pair. The pairs are
+tested one at a time with no adjustment for their number, and the
+shocks are estimates, whose sampling error the reference
+distribution ignores. In simulation at 400 observations the test
+rejected in about 3.5% of samples at a nominal 5%, both for
+constant variances and for a common stochastic-volatility path.
+A shock that is identically zero gives <code class="docutils literal notranslate"><span class="pre">nan</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.stochastic_volatility.StochasticVolatilitySVAR.html#cultivars.multivariate.structural.stochastic_volatility.StochasticVolatilitySVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">StochasticVolatilitySVAR</span></code></a>
+– the model whose result reports it as <code class="docutils literal notranslate"><span class="pre">identification_test</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_structural_rows.html#cultivars_engine._core._samplers._draw_structural_rows" title="cultivars_engine._core._samplers._draw_structural_rows"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_structural_rows()</span></code></a>
+– the sampler whose identification the test speaks to.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Lewis, D. J. (2021). Identifying shocks via time-varying volatility.
+<em>Review of Economic Studies</em>, 88(6), 3086-3124.</p>
+<p>Bertsche, D., &amp; Braun, R. (2022). Identification of structural
+vector autoregressions by stochastic volatility. <em>Journal of
+Business &amp; Economic Statistics</em>, 40(1), 328-341.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Three shocks. The first two share one volatility path, so their
+ratio is constant; the third has constant variance, so its ratio
+to either of the others moves:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">path</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="mf">0.15</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">600</span><span class="p">)))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shocks</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">600</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shocks</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">*=</span> <span class="n">path</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">statistics</span><span class="p">,</span> <span class="n">p_values</span> <span class="o">=</span> <span class="n">_variance_ratio_test</span><span class="p">(</span><span class="n">shocks</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">statistics</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">p_values</span><span class="o">.</span><span class="n">diagonal</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">((3, 3), [1.0, 1.0, 1.0])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">p_values</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.01</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">p_values</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">p_values</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="go">(True, True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_variance_ratio_test</span><span class="p">(</span><span class="n">shocks</span><span class="p">[:</span><span class="mi">40</span><span class="p">])</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">40 observations cannot support 10 ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2225,7 +2279,7 @@ common-variance proxy; odd and at least 1.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

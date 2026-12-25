@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_weights &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_weights.685b60b7-b0d8-47d9-908f-8741919f0f9f.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_weights.760dfbb5-afca-4b6e-ad40-dcef36186e9f.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_weights';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,21 +1960,26 @@
 <h1>_validate_weights<a class="headerlink" href="#validate-weights" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_weights">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">weights</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_units</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'weights'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L520-L590"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_weights" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">weights</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_units</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'weights'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L904-L1003"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_weights" title="Link to this definition">#</a></dt>
 <dd><p>Coerce and check a cross-unit weight matrix.</p>
-<p>Row <code class="docutils literal notranslate"><span class="pre">i</span></code> says how unit <code class="docutils literal notranslate"><span class="pre">i</span></code> sees the rest of the world: <code class="docutils literal notranslate"><span class="pre">w_ij</span></code> is the
-share unit <code class="docutils literal notranslate"><span class="pre">j</span></code> contributes to unit <code class="docutils literal notranslate"><span class="pre">i</span></code>’s foreign aggregate. Three
-properties are checked rather than assumed, because each failure produces a
-model that estimates cleanly and means something different from what was
-intended.</p>
-<p>A non-zero diagonal makes a unit part of its own foreign aggregate, which
-puts the dependent variable on both sides of the equation and destroys the
-weak exogeneity the whole construction rests on. Rows that do not sum to one
-silently rescale the foreign variables, so a coefficient on them is no
-longer the elasticity anyone thinks it is. Negative weights are not
-obviously wrong – a net-position matrix can carry them – but they are
-unusual enough that passing one by accident is far more likely than passing
-one on purpose, so they are refused unless asked for.</p>
+<p>A global model links its units through weighted aggregates of the
+others,</p>
+<div class="math notranslate nohighlight">
+\[x^{*}_{it} = \sum_{j \ne i} w_{ij}\, x_{jt},
+\qquad w_{ii} = 0, \quad w_{ij} \ge 0, \quad \sum_j w_{ij} = 1 .\]</div>
+<p>Row <code class="docutils literal notranslate"><span class="pre">i</span></code> says how unit <code class="docutils literal notranslate"><span class="pre">i</span></code> sees the rest of the world: <code class="docutils literal notranslate"><span class="pre">w_ij</span></code> is
+the share unit <code class="docutils literal notranslate"><span class="pre">j</span></code> contributes to unit <code class="docutils literal notranslate"><span class="pre">i</span></code>’s foreign aggregate.
+Three properties are checked rather than assumed, because each failure
+produces a model that estimates cleanly and means something different
+from what was intended.</p>
+<p>A non-zero diagonal makes a unit part of its own foreign aggregate,
+which puts the dependent variable on both sides of the equation and
+destroys the weak exogeneity the whole construction rests on. Rows
+that do not sum to one silently rescale the foreign variables, so a
+coefficient on them is no longer the elasticity anyone thinks it is.
+Negative weights are not obviously wrong – a net-position matrix can
+carry them – but they are unusual enough that passing one by accident
+is far more likely than passing one on purpose, so they are refused.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1992,15 +1998,40 @@ one on purpose, so they are refused unless asked for.</p>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the matrix is not square of the expected size.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If it contains non-finite values.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the diagonal is non-zero, a row does not sum to
-    one, or any weight is negative.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the diagonal is non-zero, a row does not
+    sum to one, or any weight is negative.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The tolerances are <code class="docutils literal notranslate"><span class="pre">1e-12</span></code> on the diagonal and on the sign and
+<code class="docutils literal notranslate"><span class="pre">1e-8</span></code> on the row sums. The matrix need not be symmetric: trade
+shares are not. There is no option to admit negative weights. A
+single unit cannot pass, since its only weight has to be zero and
+its row has to sum to one.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._polynomials._star_variables.html#cultivars_engine._core._polynomials._star_variables" title="cultivars_engine._core._polynomials._star_variables"><code class="xref py py-func docutils literal notranslate"><span class="pre">_star_variables()</span></code></a> –
+the aggregates the weights define.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_panel.html#cultivars_engine._core._validators._validate_panel" title="cultivars_engine._core._validators._validate_panel"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_panel()</span></code></a> – the per-unit data.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_transition.html#cultivars_engine._core._validators._validate_transition" title="cultivars_engine._core._validators._validate_transition"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_transition()</span></code></a> – the other row-normalized matrix.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.closed_global.GVAR.html#cultivars.multivariate.reduced_form.closed_global.GVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GVAR</span></code></a>
+– the model that checks its weights with it.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_weights</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]],</span> <span class="n">n_units</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">(2, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_weights</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]],</span> <span class="n">n_units</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">weights must have a zero diagonal; ...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_weights</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]],</span> <span class="n">n_units</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">every row of weights must sum to one; ...</span>
 </pre></div>
 </div>
 </div>
@@ -2234,7 +2265,7 @@ one on purpose, so they are refused unless asked for.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

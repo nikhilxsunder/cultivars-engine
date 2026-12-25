@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_bartlett_long_run_variance &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._bartlett_long_run_variance.ee83f92b-d4e0-44a3-b770-559e29f09b82.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._bartlett_long_run_variance.25747cd3-c707-4368-be52-0f0334c53a26.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._bartlett_long_run_variance';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,16 +1960,24 @@
 <h1>_bartlett_long_run_variance<a class="headerlink" href="#bartlett-long-run-variance" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._bartlett_long_run_variance">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_bartlett_long_run_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">centered</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1331-L1355"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._bartlett_long_run_variance" title="Link to this definition">#</a></dt>
-<dd><p>Long-run variance of a demeaned series with Bartlett weights through <code class="docutils literal notranslate"><span class="pre">horizon</span> <span class="pre">-</span> <span class="pre">1</span></code> lags.</p>
-<p>The variance an <code class="docutils literal notranslate"><span class="pre">h</span></code>-step forecast-error functional needs: mechanically
-an MA(<code class="docutils literal notranslate"><span class="pre">h</span> <span class="pre">-</span> <span class="pre">1</span></code>), so autocovariances through lag <code class="docutils literal notranslate"><span class="pre">h</span> <span class="pre">-</span> <span class="pre">1</span></code> enter, and
-the Bartlett taper keeps the estimate positive.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_bartlett_long_run_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">centered</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L2833-L2901"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._bartlett_long_run_variance" title="Link to this definition">#</a></dt>
+<dd><p>Long-run variance of a demeaned series, Bartlett weights to lag <code class="docutils literal notranslate"><span class="pre">h</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
+<div class="math notranslate nohighlight">
+\[\hat\omega^2 = \hat\gamma_0 + 2 \sum_{j=1}^{h-1}
+\Bigl(1 - \frac{j}{h}\Bigr) \hat\gamma_j,
+\qquad
+\hat\gamma_j = \frac{1}{T} \sum_{t=j+1}^{T} z_t z_{t-j} .\]</div>
+<p>The variance an <span class="math notranslate nohighlight">\(h\)</span>-step forecast-error functional needs:
+mechanically an MA(<span class="math notranslate nohighlight">\(h - 1\)</span>), so autocovariances through lag
+<span class="math notranslate nohighlight">\(h - 1\)</span> enter, and the Bartlett taper keeps the estimate
+positive. The variance of the sample mean is then
+<span class="math notranslate nohighlight">\(\hat\omega^2 / T\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>centered</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series with its mean removed.</p></li>
-<li><p><strong>horizon</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The forecast horizon behind the series.</p></li>
+<li><p><strong>horizon</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The forecast horizon <span class="math notranslate nohighlight">\(h\)</span> behind the series, at
+least one.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1978,11 +1987,46 @@ the Bartlett taper keeps the estimate positive.</p>
 <dd class="field-odd"><p>The long-run variance, floored at a tiny positive number.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The truncation lag is tied to the horizon and is not chosen from
+the data. That is right under the null of an optimal forecast,
+whose errors are uncorrelated beyond lag <span class="math notranslate nohighlight">\(h - 1\)</span>, but the
+taper down-weights the autocovariances that are there, so the
+estimate is biased toward zero at multi-step horizons and tests
+built on it over-reject in short samples. The series is taken as
+centered and is not centered again. A horizon of one, or below,
+returns the variance alone.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._clark_west.html#cultivars_engine._core._estimators._clark_west" title="cultivars_engine._core._estimators._clark_west"><code class="xref py py-func docutils literal notranslate"><span class="pre">_clark_west()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._forecast_encompassing.html#cultivars_engine._core._estimators._forecast_encompassing" title="cultivars_engine._core._estimators._forecast_encompassing"><code class="xref py py-func docutils literal notranslate"><span class="pre">_forecast_encompassing()</span></code></a> – which
+studentize a mean with it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._long_run_variance.html#cultivars_engine._core._estimators._long_run_variance" title="cultivars_engine._core._estimators._long_run_variance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_long_run_variance()</span></code></a> – the estimator with a data-driven
+bandwidth, used by the unit-root tests.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.comparison.ForecastComparison.html#cultivars.forecast.comparison.ForecastComparison" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ForecastComparison</span></code></a> –
+which uses it for the Diebold-Mariano statistic.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Newey, W. K., &amp; West, K. D. (1987). A simple, positive
+semi-definite, heteroskedasticity and autocorrelation consistent
+covariance matrix. <em>Econometrica</em>, 55(3), 703-708.</p>
+<p>Diebold, F. X., &amp; Mariano, R. S. (1995). Comparing predictive
+accuracy. <em>Journal of Business &amp; Economic Statistics</em>, 13(3),
+253-263.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">])</span>
+<p>An alternating series has variance one and a lag-one
+autocovariance of <span class="math notranslate nohighlight">\(-3/4\)</span>, which at horizon two enters with
+weight one half:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">z</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">_bartlett_long_run_variance</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="go">1.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_bartlett_long_run_variance</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="go">0.25</span>
 </pre></div>
 </div>
 </div>
@@ -2216,7 +2260,7 @@ the Bartlett taper keeps the estimate positive.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

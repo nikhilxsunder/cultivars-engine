@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_model_confidence_set &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._model_confidence_set.643c3b22-91e6-41a0-92b8-aed190b437cc.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._model_confidence_set.55221eb2-f289-4122-ac55-46f8608ebb90.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._model_confidence_set';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,26 +1960,41 @@
 <h1>_model_confidence_set<a class="headerlink" href="#model-confidence-set" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._model_confidence_set">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_model_confidence_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">losses</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_bootstrap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">statistic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1440-L1541"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._model_confidence_set" title="Link to this definition">#</a></dt>
-<dd><p>Hansen, Lunde and Nason’s (2011) model confidence set by sequential elimination.</p>
-<p>Starting from every model, the equivalence hypothesis <code class="docutils literal notranslate"><span class="pre">E[d_ij]</span> <span class="pre">=</span> <span class="pre">0</span></code>
-for all pairs in the current set is tested with the range statistic
-(largest studentized pairwise differential) or the max statistic
-(largest studentized deviation from the set average), its null
-distribution taken from a stationary bootstrap of the loss panel; the
-worst model is eliminated and the test repeated until it no longer
-rejects. Each model’s MCS p-value is the running maximum of the
-elimination p-values up to its own, which makes the set at level
-<code class="docutils literal notranslate"><span class="pre">alpha</span></code> exactly the models with p-value at least <code class="docutils literal notranslate"><span class="pre">alpha</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_model_confidence_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">losses</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_bootstrap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_length</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">statistic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3065-L3219"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._model_confidence_set" title="Link to this definition">#</a></dt>
+<dd><p>Hansen, Lunde and Nason’s (2011) model confidence set, by elimination.</p>
+<p>The set is to models what a confidence interval is to a parameter:
+the collection that contains the best model with a stated
+probability, without assuming that any model is true. With
+<span class="math notranslate nohighlight">\(d_{ij,t}\)</span> the loss differential of models <span class="math notranslate nohighlight">\(i\)</span> and
+<span class="math notranslate nohighlight">\(j\)</span>, the two statistics are</p>
+<div class="math notranslate nohighlight">
+\[T_R = \max_{i,j} \frac{|\bar d_{ij}|}
+{\sqrt{\widehat{\operatorname{var}}(\bar d_{ij})}},
+\qquad
+T_{\max} = \max_i \frac{\bar d_{i\cdot}}
+{\sqrt{\widehat{\operatorname{var}}(\bar d_{i\cdot})}},\]</div>
+<p>with <span class="math notranslate nohighlight">\(\bar d_{i\cdot}\)</span> the mean loss of model <span class="math notranslate nohighlight">\(i\)</span> less the
+average over the set. Starting from every model, the equivalence
+hypothesis <span class="math notranslate nohighlight">\(\mathbb{E}[d_{ij}] = 0\)</span> for all pairs in the current
+set is tested with the range statistic (largest studentized pairwise
+differential) or the max statistic (largest studentized deviation
+from the set average), its null distribution taken from a stationary
+bootstrap of the loss panel; the worst model is eliminated and the
+test repeated until one model is left. Each model’s MCS p-value is the
+running maximum of the elimination p-values up to its own, which makes
+the set at level <span class="math notranslate nohighlight">\(\alpha\)</span> exactly the models with p-value at
+least <span class="math notranslate nohighlight">\(\alpha\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>losses</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code> losses, one column per model, negatively
 oriented.</p></li>
-<li><p><strong>alpha</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Level of the set.</p></li>
+<li><p><strong>alpha</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Level of the set. Not used in the computation; see the
+note.</p></li>
 <li><p><strong>n_bootstrap</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Bootstrap replications.</p></li>
 <li><p><strong>block_length</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Expected block length of the stationary bootstrap.</p></li>
-<li><p><strong>statistic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"range"</span></code> for <code class="docutils literal notranslate"><span class="pre">T_R</span></code> or <code class="docutils literal notranslate"><span class="pre">"max"</span></code> for <code class="docutils literal notranslate"><span class="pre">T_max</span></code>.</p></li>
+<li><p><strong>statistic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"range"</span></code> for <span class="math notranslate nohighlight">\(T_R\)</span> or <code class="docutils literal notranslate"><span class="pre">"max"</span></code> for
+<span class="math notranslate nohighlight">\(T_{\max}\)</span>.</p></li>
 <li><p><strong>rng</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a></span>) – Random generator.</p></li>
 </ul>
 </dd>
@@ -1994,16 +2010,53 @@ the best), and each model’s MCS p-value indexed by model.</p>
     too small.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The elimination always runs to the last model and the p-values do
+not depend on <code class="docutils literal notranslate"><span class="pre">alpha</span></code>: the argument is accepted and ignored, and
+the caller forms the set by comparing the p-values with its level.
+The model removed at each step is the one with the largest
+studentized deviation from the set average under either
+statistic. One set of bootstrap indices is drawn up front and
+reused at every step. The p-values have a resolution of
+<code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">n_bootstrap</span></code>, and the set is only as sharp as the data: with
+few origins it keeps almost everything. Zero replications raise
+NumPy’s <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._stationary_bootstrap_indices.html#cultivars_engine._core._estimators._stationary_bootstrap_indices" title="cultivars_engine._core._estimators._stationary_bootstrap_indices"><code class="xref py py-func docutils literal notranslate"><span class="pre">_stationary_bootstrap_indices()</span></code></a> – the resampling scheme.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_names.html#cultivars_engine._core._validators._validate_names" title="cultivars_engine._core._validators._validate_names"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_names()</span></code></a> –
+the model labels.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.confidence_set.model_confidence_set.html#cultivars.forecast.confidence_set.model_confidence_set" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">model_confidence_set()</span></code></a>
+– the public function.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Hansen, P. R., Lunde, A., &amp; Nason, J. M. (2011). The model
+confidence set. <em>Econometrica</em>, 79(2), 453-497.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>Three models, the third with a loss higher by one on average. It
+is eliminated first with a p-value near zero, and the surviving
+model has a p-value of one:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">base</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">150</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">base</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">1.0</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">order</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">_model_confidence_set</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">base</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">block_length</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">statistic</span><span class="o">=</span><span class="s2">"range"</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#int"><span class="nb">int</span></a><span class="p">(</span><span class="n">order</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">int</span><span class="p">(</span><span class="n">order</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">)</span>
 <span class="go">(2, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">order</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">order</span><span class="p">])</span> <span class="o">&gt;=</span> <span class="mf">0.0</span><span class="p">))</span>
+<span class="go">(1.0, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_model_confidence_set</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">base</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">block_length</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">statistic</span><span class="o">=</span><span class="s2">"t"</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">statistic must be 'range' or 'max'; ...</span>
 </pre></div>
 </div>
 </div>
@@ -2237,7 +2290,7 @@ the best), and each model’s MCS p-value indexed by model.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

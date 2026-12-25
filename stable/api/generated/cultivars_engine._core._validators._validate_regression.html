@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_regression &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_regression.412c2a0c-9fa4-4b14-8bc7-cf703a982cdb.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_regression.32f00b5b-ca3a-4c2e-82f1-ef63ac7b7a36.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_regression';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1960,14 @@
 <h1>_validate_regression<a class="headerlink" href="#validate-regression" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_regression">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_regression</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1371-L1405"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_regression" title="Link to this definition">#</a></dt>
-<dd><p>Coerce a target and its regression design: deterministic terms, then regressors.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_regression</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L2403-L2468"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_regression" title="Link to this definition">#</a></dt>
+<dd><p>Coerce a target and its design: deterministic terms, then regressors.</p>
+<p>The structural-break tests work on a regression
+<span class="math notranslate nohighlight">\(y_t = x_t^\top \beta + u_t\)</span> whose design is the deterministic
+terms the trend code asks for followed by any regressors. The design
+is assembled here and checked for the one property the tests cannot
+do without: full column rank, so that the coefficients whose stability
+is being tested are defined.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1973,7 +1980,8 @@
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">design)</span></code> with <code class="docutils literal notranslate"><span class="pre">design</span></code> of shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">q)</span></code>, <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code>.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">design)</span></code> with <code class="docutils literal notranslate"><span class="pre">design</span></code> of shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">q)</span></code>, <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code>,
+the deterministic columns first.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
@@ -1986,11 +1994,38 @@
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The rank is computed by NumPy at its default tolerance, so a
+design that is collinear only to rounding may pass. A design with
+more columns than rows is reported as rank deficient. Full rank
+over the whole sample does not carry over to the sub-samples a
+break test splits it into.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_endog.html#cultivars_engine._core._validators._validate_endog" title="cultivars_engine._core._validators._validate_endog"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_endog()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._validators._validate_exog.html#cultivars_engine._core._validators._validate_exog" title="cultivars_engine._core._validators._validate_exog"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_exog()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._validators._validate_choice.html#cultivars_engine._core._validators._validate_choice" title="cultivars_engine._core._validators._validate_choice"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_choice()</span></code></a> – the three checks it composes.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._matrices._deterministic_columns.html#cultivars_engine._core._matrices._deterministic_columns" title="cultivars_engine._core._matrices._deterministic_columns"><code class="xref py py-func docutils literal notranslate"><span class="pre">_deterministic_columns()</span></code></a>
+– the deterministic block.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.breaks.sup_wald.html#cultivars.diagnostics.breaks.sup_wald" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">sup_wald()</span></code></a>,
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.breaks.bai_perron.html#cultivars.diagnostics.breaks.bai_perron" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">bai_perron()</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.breaks.cusum.html#cultivars.diagnostics.breaks.cusum" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">cusum()</span></code></a> – the tests that
+start with it.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">y</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="n">_validate_regression</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="s2">"c"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span><span class="o">.</span><span class="n">shape</span>
-<span class="go">(4, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[[1.0, 0.0], [1.0, 1.0], [1.0, 0.0], [1.0, 1.0]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_regression</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="s2">"c"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">the regression design is rank deficient.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_regression</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">the regression has no coefficients: ...</span>
 </pre></div>
 </div>
 </div>
@@ -2224,7 +2259,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

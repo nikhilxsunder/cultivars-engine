@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_forecast_encompassing &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._forecast_encompassing.0cbb9427-0cbe-4fa0-a253-100287e87bfd.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._forecast_encompassing.d2d4fff9-156c-484a-8dbb-c6895189b291.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._forecast_encompassing';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,19 +1960,27 @@
 <h1>_forecast_encompassing<a class="headerlink" href="#forecast-encompassing" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._forecast_encompassing">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_forecast_encompassing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">errors_a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors_b</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1612-L1658"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._forecast_encompassing" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_forecast_encompassing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">errors_a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">errors_b</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3331-L3424"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._forecast_encompassing" title="Link to this definition">#</a></dt>
 <dd><p>Harvey, Leybourne and Newbold’s (1998) test that forecast A encompasses B.</p>
-<p>Forecast A encompasses B when the optimal combination puts zero weight
-on B, which is <code class="docutils literal notranslate"><span class="pre">E[e_A</span> <span class="pre">(e_A</span> <span class="pre">-</span> <span class="pre">e_B)]</span> <span class="pre">=</span> <span class="pre">0</span></code>. The statistic is the
-Diebold-Mariano machinery on <code class="docutils literal notranslate"><span class="pre">d_t</span> <span class="pre">=</span> <span class="pre">e_A,t</span> <span class="pre">(e_A,t</span> <span class="pre">-</span> <span class="pre">e_B,t)</span></code> with the
-Bartlett long-run variance through <code class="docutils literal notranslate"><span class="pre">horizon</span> <span class="pre">-</span> <span class="pre">1</span></code> lags and the HLN
-small-sample correction, referred to a <code class="docutils literal notranslate"><span class="pre">t</span></code> distribution one-sided:
-a positive mean says B carries information A lacks.</p>
+<p>Forecast A encompasses B when the optimal combination
+<span class="math notranslate nohighlight">\((1 - \lambda) f_A + \lambda f_B\)</span> puts zero weight on B, which
+is <span class="math notranslate nohighlight">\(\mathbb{E}[e_A (e_A - e_B)] = 0\)</span>. The statistic is the
+Diebold-Mariano machinery on</p>
+<div class="math notranslate nohighlight">
+\[d_t = e_{A,t}\,(e_{A,t} - e_{B,t}),
+\qquad
+t = \frac{\bar d}{\sqrt{\hat\omega^2 / T}}\;
+\sqrt{\frac{T + 1 - 2h + h(h - 1)/T}{T}},\]</div>
+<p>with the Bartlett long-run variance through <code class="docutils literal notranslate"><span class="pre">horizon</span> <span class="pre">-</span> <span class="pre">1</span></code> lags and
+the HLN small-sample correction, referred to a <span class="math notranslate nohighlight">\(t\)</span> distribution
+with <span class="math notranslate nohighlight">\(T - 1\)</span> degrees of freedom one-sided: a positive mean says
+B carries information A lacks.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>errors_a</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> errors of the forecast claimed to encompass.</p></li>
-<li><p><strong>errors_b</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> errors of the forecast claimed to be encompassed.</p></li>
+<li><p><strong>errors_b</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> errors of the forecast claimed to be
+encompassed.</p></li>
 <li><p><strong>horizon</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The forecast horizon behind the series.</p></li>
 </ul>
 </dd>
@@ -1979,22 +1988,58 @@ a positive mean says B carries information A lacks.</p>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(statistic,</span> <span class="pre">pvalue,</span> <span class="pre">weight)</span></code> – the corrected statistic, its
-upper-tail p-value, and the least-squares combination weight on B,
-<code class="docutils literal notranslate"><span class="pre">mean(e_A</span> <span class="pre">(e_A</span> <span class="pre">-</span> <span class="pre">e_B))</span> <span class="pre">/</span> <span class="pre">mean((e_A</span> <span class="pre">-</span> <span class="pre">e_B)**2)</span></code>.</p>
+<dd class="field-odd"><p><p><code class="docutils literal notranslate"><span class="pre">(statistic,</span> <span class="pre">pvalue,</span> <span class="pre">weight)</span></code> – the corrected statistic, its
+upper-tail p-value, and the least-squares combination weight on B,</p>
+<div class="math notranslate nohighlight">
+\[\hat\lambda = \frac{\overline{e_A (e_A - e_B)}}
+{\overline{(e_A - e_B)^2}} .\]</div>
+</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the two forecasts are numerically identical.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the two forecasts are numerically
+    identical.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The test is not symmetric: that A encompasses B says nothing about
+whether B encompasses A, and both directions have to be run. Both
+can be rejected, in which case each forecast adds to the other and
+a combination beats either. The weight is an estimate with no
+constraint to <span class="math notranslate nohighlight">\([0, 1]\)</span>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._bartlett_long_run_variance.html#cultivars_engine._core._estimators._bartlett_long_run_variance" title="cultivars_engine._core._estimators._bartlett_long_run_variance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bartlett_long_run_variance()</span></code></a> – the variance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._clark_west.html#cultivars_engine._core._estimators._clark_west" title="cultivars_engine._core._estimators._clark_west"><code class="xref py py-func docutils literal notranslate"><span class="pre">_clark_west()</span></code></a> – the test for nested models.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.comparison.encompassing.html#cultivars.forecast.comparison.encompassing" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">encompassing()</span></code></a> – the
+public function.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Harvey, D. I., Leybourne, S. J., &amp; Newbold, P. (1998). Tests for
+forecast encompassing. <em>Journal of Business &amp; Economic
+Statistics</em>, 16(2), 254-259.</p>
+<p>Harvey, D., Leybourne, S., &amp; Newbold, P. (1997). Testing the
+equality of prediction mean squared errors. <em>International Journal
+of Forecasting</em>, 13(2), 281-291.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>B is A plus noise, so A encompasses B and B does not encompass A:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">e_a</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">e_b</span> <span class="o">=</span> <span class="n">e_a</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">_forecast_encompassing</span><span class="p">(</span><span class="n">e_a</span><span class="p">,</span> <span class="n">e_b</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.05</span> <span class="ow">and</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.05</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.2</span><span class="p">)</span>
 <span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">_forecast_encompassing</span><span class="p">(</span><span class="n">e_b</span><span class="p">,</span> <span class="n">e_a</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">p</span> <span class="o">&lt;</span> <span class="mf">0.001</span> <span class="ow">and</span> <span class="n">w</span> <span class="o">&gt;</span> <span class="mf">0.8</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_forecast_encompassing</span><span class="p">(</span><span class="n">e_a</span><span class="p">,</span> <span class="n">e_a</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">the two forecasts are numerically ...</span>
 </pre></div>
 </div>
 </div>
@@ -2228,7 +2273,7 @@ upper-tail p-value, and the least-squares combination weight on B,
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

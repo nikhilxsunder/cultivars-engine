@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_narrative_events &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_narrative_events.78c6fa42-8cb5-4e9d-9793-b6b7e0a925c3.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_narrative_events.61852423-2241-409e-99e0-96604874acab.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_narrative_events';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,17 +1959,24 @@
 <h1>_validate_narrative_events<a class="headerlink" href="#validate-narrative-events" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_narrative_events">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_narrative_events</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shock_signs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contributions</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L791-L880"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_narrative_events" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_narrative_events</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shock_signs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contributions</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1357-L1503"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_narrative_events" title="Link to this definition">#</a></dt>
 <dd><p>Compile narrative restrictions into index form against one sample.</p>
+<p>Narrative identification adds what is known about particular dates to
+a set of sign restrictions: that a named shock was positive or
+negative in a given period, or that it was the main driver of a
+variable’s unexpected movement then. Each event is checked against the
+shock labels, the variable names and the sample, and the periods the
+events mention are collected once, so the sampler evaluates structural
+shocks and historical contributions at those dates only.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>shock_signs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span>) – Declared shock-sign events, each <code class="docutils literal notranslate"><span class="pre">(shock</span> <span class="pre">label,</span> <span class="pre">period,</span>
-<span class="pre">sign)</span></code> with the period indexing the effective sample – one row
-per residual row of the result being identified.</p></li>
+<li><p><strong>shock_signs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span>) – Declared shock-sign events, each <code class="docutils literal notranslate"><span class="pre">(shock</span> <span class="pre">label,</span>
+<span class="pre">period,</span> <span class="pre">sign)</span></code> with the period indexing the effective sample
+– one row per residual row of the result being identified.</p></li>
 <li><p><strong>contributions</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span>) – Declared contribution events, each <code class="docutils literal notranslate"><span class="pre">(shock</span> <span class="pre">label,</span>
-<span class="pre">variable,</span> <span class="pre">period,</span> <span class="pre">kind)</span></code> with <code class="docutils literal notranslate"><span class="pre">kind</span></code> one of <code class="docutils literal notranslate"><span class="pre">&quot;most&quot;</span></code> or
-<code class="docutils literal notranslate"><span class="pre">&quot;overwhelming&quot;</span></code>.</p></li>
+<span class="pre">variable,</span> <span class="pre">period,</span> <span class="pre">kind)</span></code> with <code class="docutils literal notranslate"><span class="pre">kind</span></code> one of <code class="docutils literal notranslate"><span class="pre">"most"</span></code> or
+<code class="docutils literal notranslate"><span class="pre">"overwhelming"</span></code>.</p></li>
 <li><p><strong>labels</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span>) – The shock labels, one per column, in column order.</p></li>
 <li><p><strong>names</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span>) – The result’s variable labels.</p></li>
 <li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Rows of the effective sample the periods index.</p></li>
@@ -1979,19 +1986,71 @@ per residual row of the result being identified.</p></li>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Per-column shock-sign requirements as <code class="docutils literal notranslate"><span class="pre">(event</span> <span class="pre">index,</span> <span class="pre">+-1.0)</span></code> pairs;
-contribution requirements as <code class="docutils literal notranslate"><span class="pre">(column,</span> <span class="pre">variable</span> <span class="pre">index,</span> <span class="pre">event</span> <span class="pre">index,</span>
-<span class="pre">overwhelming?)</span></code>; and the unique periods the events reference, which
-is what the event indices index into.</p>
+<dd class="field-odd"><p>Per-column shock-sign requirements as <code class="docutils literal notranslate"><span class="pre">(event</span> <span class="pre">index,</span> <span class="pre">+-1.0)</span></code>
+pairs; contribution requirements as <code class="docutils literal notranslate"><span class="pre">(column,</span> <span class="pre">variable</span> <span class="pre">index,</span>
+<span class="pre">event</span> <span class="pre">index,</span> <span class="pre">overwhelming?)</span></code>; and the unique periods the events
+reference, in order of first mention, which is what the event
+indices index into.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If an event references an unknown shock label or
-    variable, a period outside the effective sample, or an
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If an event references an unknown shock label
+    or variable, a period outside the effective sample, or an
     unrecognized sign or kind.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Periods count rows of the effective sample from zero, not dates
+and not rows of the original data: the lags burned at the start
+shift them. A period is converted with <code class="docutils literal notranslate"><span class="pre">int</span></code>, so a fractional
+one is truncated. Events are not compared with one another: the
+same event stated twice is kept twice, and two events that
+contradict each other, a shock both positive and negative in one
+period, are both kept, which leaves the sampler with nothing it
+can accept. With no event at all the result is empty and nothing
+is raised.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_sign_patterns.html#cultivars_engine._core._validators._validate_sign_patterns" title="cultivars_engine._core._validators._validate_sign_patterns"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_sign_patterns()</span></code></a> – the sign restrictions the
+events are added to.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._rotations._narrative_rotations.html#cultivars_engine._core._rotations._narrative_rotations" title="cultivars_engine._core._rotations._narrative_rotations"><code class="xref py py-func docutils literal notranslate"><span class="pre">_narrative_rotations()</span></code></a>
+– which reads the compiled events.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.sign_restrictions.NarrativeSignRestrictedSVAR.html#cultivars.multivariate.structural.sign_restrictions.NarrativeSignRestrictedSVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">NarrativeSignRestrictedSVAR</span></code></a>
+– the model that takes the declaration.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Antolín-Díaz, J., &amp; Rubio-Ramírez, J. F. (2018). Narrative sign
+restrictions for SVARs. <em>American Economic Review</em>, 108(10),
+2802-2829.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A tightening in period 10, and a period 40 in which demand fell
+and policy eased, with policy the main driver of the rate in
+period 10:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">labels</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"demand"</span><span class="p">,</span> <span class="s2">"supply"</span><span class="p">,</span> <span class="s2">"policy"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"gdp"</span><span class="p">,</span> <span class="s2">"cpi"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">signs</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"policy"</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"demand"</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"policy"</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shares</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"policy"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"most"</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">per_shock</span><span class="p">,</span> <span class="n">driven</span><span class="p">,</span> <span class="n">periods</span> <span class="o">=</span> <span class="n">_validate_narrative_events</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">signs</span><span class="p">,</span> <span class="n">shares</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="n">names</span><span class="p">,</span> <span class="n">nobs</span><span class="o">=</span><span class="mi">100</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">periods</span>
+<span class="go">(10, 40)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">per_shock</span>
+<span class="go">(((1, -1.0),), (), ((0, 1.0), (1, -1.0)))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">driven</span>
+<span class="go">((2, 2, 0, False),)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_narrative_events</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[(</span><span class="s2">"policy"</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">)],</span> <span class="p">[],</span> <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="n">names</span><span class="p">,</span> <span class="n">nobs</span><span class="o">=</span><span class="mi">100</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">shock-sign event on 'policy' references ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2221,7 +2280,7 @@ is what the event indices index into.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

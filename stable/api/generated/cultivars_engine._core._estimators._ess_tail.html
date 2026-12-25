@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_ess_tail &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._ess_tail.84d21cd5-4674-40ee-9d33-309e4e66d35b.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._ess_tail.a706134c-070b-4dc7-9972-29bab6fd9e86.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._ess_tail';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,11 +1960,16 @@
 <h1>_ess_tail<a class="headerlink" href="#ess-tail" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._ess_tail">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_ess_tail</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L988-L1015"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._ess_tail" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_ess_tail</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L2051-L2105"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._ess_tail" title="Link to this definition">#</a></dt>
 <dd><p>Tail effective sample size: the lesser of the 5% and 95% quantile sizes.</p>
 <p>Each is the effective sample size of the indicator that a draw lies
-below the corresponding pooled quantile, which is the quantity whose
-Monte Carlo error governs a credible-interval endpoint.</p>
+below the corresponding pooled quantile,
+<span class="math notranslate nohighlight">\(\mathbf{1}\{\theta \le \hat q_{0.05}\}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{1}\{\theta \le \hat q_{0.95}\}\)</span>, which is the quantity
+whose Monte Carlo error governs a credible-interval endpoint. A chain
+can explore the centre of a posterior well and visit its tails
+rarely, so this size is often the smaller one and the one that limits
+how far out an interval can be read.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>draws</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">(N,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">N)</span></code> kept draws of one quantity.</p>
@@ -1975,10 +1981,37 @@ Monte Carlo error governs a credible-interval endpoint.</p>
 <dd class="field-odd"><p>Effective draws for the interval endpoints; <code class="docutils literal notranslate"><span class="pre">nan</span></code> for a constant
 chain.</p>
 </dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">draws</span></code> is not one- or two-dimensional.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If a chain has fewer draws than the minimum.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If a draw is not finite.</p></li>
+</ul>
+</dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The two levels are fixed at 5% and 95%. An interval read further
+out, at 0.5% say, has a smaller effective size than this number
+reports.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._ess_bulk.html#cultivars_engine._core._estimators._ess_bulk" title="cultivars_engine._core._estimators._ess_bulk"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ess_bulk()</span></code></a> – the size for central quantities.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._effective_sample_size.html#cultivars_engine._core._estimators._effective_sample_size" title="cultivars_engine._core._estimators._effective_sample_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">_effective_sample_size()</span></code></a> – the estimator.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.chains.ess_tail.html#cultivars.bayes.chains.ess_tail" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">ess_tail()</span></code></a> – the public function.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., &amp; Bürkner,
+P.-C. (2021). Rank-normalization, folding, and localization: An
+improved <span class="math notranslate nohighlight">\(\widehat{R}\)</span> for assessing convergence of MCMC.
+<em>Bayesian Analysis</em>, 16(2), 667-718.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="mi">900</span> <span class="o">&lt;</span> <span class="n">_ess_tail</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">2000</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mi">2600</span>
 <span class="go">True</span>
 </pre></div>
@@ -2214,7 +2247,7 @@ chain.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

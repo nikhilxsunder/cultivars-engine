@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_order_tuple &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_order_tuple.671e0ebf-fe08-43d9-b68e-b648ba68757f.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_order_tuple.71bfd192-e47a-40a3-bece-68a6f24514de.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_order_tuple';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1959,11 @@
 <h1>_validate_order_tuple<a class="headerlink" href="#validate-order-tuple" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_order_tuple">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_order_tuple</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">minimum</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L187-L207"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_order_tuple" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_order_tuple</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">minimum</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L372-L415"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_order_tuple" title="Link to this definition">#</a></dt>
 <dd><p>Check a tuple of integral order terms such as <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">d,</span> <span class="pre">q)</span></code>.</p>
+<p>The arity is checked first, against the number of labels, so a tuple
+that is too short is reported as such and not as a bad element; each
+element then goes through <a class="reference internal" href="cultivars_engine._core._validators._validate_order.html#cultivars_engine._core._validators._validate_order" title="cultivars_engine._core._validators._validate_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_order()</span></code></a> under its own name.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1976,13 +1979,36 @@
 <dd class="field-odd"><p>The validated orders as a tuple of <code class="docutils literal notranslate"><span class="pre">int</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the arity is wrong or any element is invalid.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the arity is wrong or any element is
+    invalid.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The argument is called <code class="docutils literal notranslate"><span class="pre">order</span></code> in an arity message;
+<a class="reference internal" href="cultivars_engine._core._validators._validate_named_order_tuple.html#cultivars_engine._core._validators._validate_named_order_tuple" title="cultivars_engine._core._validators._validate_named_order_tuple"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_named_order_tuple()</span></code></a> takes the name. Something
+without a length, such as a bare integer, raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_named_order_tuple.html#cultivars_engine._core._validators._validate_named_order_tuple" title="cultivars_engine._core._validators._validate_named_order_tuple"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_named_order_tuple()</span></code></a> – the same check under
+another argument name.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.box_jenkins.ARMA.html#cultivars.univariate.box_jenkins.ARMA" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARMA</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.moving_average.VARMA.html#cultivars.multivariate.reduced_form.moving_average.VARMA" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">VARMA</span></code></a>
+– which check their <code class="docutils literal notranslate"><span class="pre">order</span></code> with it.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_order_tuple</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">,</span> <span class="s2">"q"</span><span class="p">))</span>
 <span class="go">(1, 0, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_order_tuple</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">,</span> <span class="s2">"q"</span><span class="p">))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">order must have 3 elements ('p', ...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_order_tuple</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">,</span> <span class="s2">"q"</span><span class="p">))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">d must be &gt;= 0; got -1.</span>
 </pre></div>
 </div>
 </div>
@@ -2216,7 +2242,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_local_whittle_d &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._local_whittle_d.465b81a0-1fc0-4f52-940e-2f338371b8a6.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._local_whittle_d.4f95bda7-2fc6-40a6-bec8-bc56c0a3a305.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._local_whittle_d';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,14 +1960,27 @@
 <h1>_local_whittle_d<a class="headerlink" href="#local-whittle-d" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._local_whittle_d">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_local_whittle_d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exponent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.65</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L220-L257"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._local_whittle_d" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_local_whittle_d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exponent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.65</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L340-L445"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._local_whittle_d" title="Link to this definition">#</a></dt>
 <dd><p>Local Whittle estimate of the fractional differencing parameter.</p>
+<p>Near frequency zero the spectral density of a long-memory process is
+<span class="math notranslate nohighlight">\(f(\lambda) \approx G \lambda^{-2d}\)</span>, whatever its short-run
+dynamics. The local Whittle estimator fits that power law to the
+lowest <span class="math notranslate nohighlight">\(m\)</span> periodogram ordinates by a Gaussian likelihood in the
+frequency domain; concentrating out <span class="math notranslate nohighlight">\(G\)</span> leaves</p>
+<div class="math notranslate nohighlight">
+\[\hat d = \arg\min_d\;
+\log\Bigl(\frac{1}{m} \sum_{j=1}^{m} \lambda_j^{2d}\, I(\lambda_j)
+\Bigr) - \frac{2d}{m} \sum_{j=1}^{m} \log \lambda_j ,\]</div>
+<p>minimized over a bounded interval. It is consistent without a model
+for the short-run dynamics and asymptotically normal with variance
+<span class="math notranslate nohighlight">\(1/(4m)\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The series.</p></li>
 <li><p><strong>m</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Explicit bandwidth, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for the default rule.</p></li>
-<li><p><strong>exponent</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Exponent in the default bandwidth rule.</p></li>
+<li><p><strong>exponent</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Exponent in the default bandwidth rule
+<span class="math notranslate nohighlight">\(m = \lfloor n^{\alpha} \rfloor\)</span>.</p></li>
 <li><p><strong>bounds</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Search interval; <code class="docutils literal notranslate"><span class="pre">None</span></code> confines it to the stationary
 range <code class="docutils literal notranslate"><span class="pre">(-_D_MAX,</span> <span class="pre">_D_MAX)</span></code> an ARFIMA start value needs.</p></li>
 </ul>
@@ -1975,11 +1989,64 @@ range <code class="docutils literal notranslate"><span class="pre">(-_D_MAX,</sp
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A tuple <code class="docutils literal notranslate"><span class="pre">(d_hat,</span> <span class="pre">m_eff)</span></code>.</p>
+<dd class="field-odd"><p>A tuple <code class="docutils literal notranslate"><span class="pre">(d_hat,</span> <span class="pre">m_eff)</span></code> – the estimate and the bandwidth used,
+which is the requested one capped at the number of positive
+Fourier frequencies.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the series has fewer than two
+    observations, or the bandwidth or its exponent is not
+    admissible.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The search is bounded, and an estimate at a bound is returned like
+any other: a random walk comes back as <code class="docutils literal notranslate"><span class="pre">0.499</span></code> under the default
+interval, and so does a constant series, for which the objective
+is flat. A caller that tests for a unit root has to widen the
+bounds or difference first. The estimator assumes
+<span class="math notranslate nohighlight">\(|d| &lt; 1/2\)</span> for its asymptotics; <a class="reference internal" href="cultivars_engine._core._estimators._exact_local_whittle.html#cultivars_engine._core._estimators._exact_local_whittle" title="cultivars_engine._core._estimators._exact_local_whittle"><code class="xref py py-func docutils literal notranslate"><span class="pre">_exact_local_whittle()</span></code></a>
+is the version that remains valid beyond.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._periodogram.html#cultivars_engine._core._estimators._periodogram" title="cultivars_engine._core._estimators._periodogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">_periodogram()</span></code></a> – the ordinates.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._bandwidth.html#cultivars_engine._core._validators._bandwidth" title="cultivars_engine._core._validators._bandwidth"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bandwidth()</span></code></a> – the
+bandwidth rule.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._gph.html#cultivars_engine._core._estimators._gph" title="cultivars_engine._core._estimators._gph"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gph()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._exact_local_whittle.html#cultivars_engine._core._estimators._exact_local_whittle" title="cultivars_engine._core._estimators._exact_local_whittle"><code class="xref py py-func docutils literal notranslate"><span class="pre">_exact_local_whittle()</span></code></a> – the other two
+semiparametric estimators.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.long_memory.local_whittle.html#cultivars.diagnostics.long_memory.local_whittle" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">local_whittle()</span></code></a> – the
+public function.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Künsch, H. R. (1987). Statistical aspects of self-similar processes.
+In <em>Proceedings of the First World Congress of the Bernoulli
+Society</em> (Vol. 1, pp. 67-74). VNU Science Press.</p>
+<p>Robinson, P. M. (1995). Gaussian semiparametric estimation of long
+range dependence. <em>Annals of Statistics</em>, 23(5), 1630-1661.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>White noise fractionally integrated to <span class="math notranslate nohighlight">\(d = 0.3\)</span>, and a
+random walk that stops at the upper bound:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._transforms.html#module-cultivars_engine._core._transforms"><span class="nn">cultivars_engine._core._transforms</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._transforms._fractional_difference.html#cultivars_engine._core._transforms._fractional_difference" title="cultivars_engine._core._transforms._fractional_difference"><span class="n">_fractional_difference</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._transforms._fractional_difference.html#cultivars_engine._core._transforms._fractional_difference" title="cultivars_engine._core._transforms._fractional_difference"><span class="n">_fractional_difference</span></a><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">4000</span><span class="p">),</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d_hat</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="n">_local_whittle_d</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">m</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">d_hat</span> <span class="o">-</span> <span class="mf">0.3</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">2.0</span> <span class="o">/</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sqrt.html#numpy.sqrt" title="numpy.sqrt"><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span></a><span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">m</span><span class="p">))</span>
+<span class="go">(219, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">walk</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.cumsum.html#numpy.cumsum" title="numpy.cumsum"><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span></a><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">2000</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">_local_whittle_d</span><span class="p">(</span><span class="n">walk</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">2</span><span class="p">)</span>
+<span class="go">0.5</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">_local_whittle_d</span><span class="p">(</span><span class="n">walk</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.15</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2209,7 +2276,7 @@ range <code class="docutils literal notranslate"><span class="pre">(-_D_MAX,</sp
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

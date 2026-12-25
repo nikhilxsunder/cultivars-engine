@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_exog &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_exog.563147b9-c2d2-41fa-88b3-d91ac13933b2.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_exog.ce6f3e91-57db-4f39-bccf-8cf43daefaa7.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_exog';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,9 +1959,12 @@
 <h1>_validate_exog<a class="headerlink" href="#validate-exog" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_exog">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_exog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L109-L134"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_exog" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_exog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L219-L270"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_exog" title="Link to this definition">#</a></dt>
 <dd><p>Coerce optional exogenous regressors to a <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code> matrix.</p>
-<p>A 1-D input is promoted to a single column.</p>
+<p>A univariate family may or may not carry regressors, so absence is a
+valid input here: <code class="docutils literal notranslate"><span class="pre">None</span></code> becomes a matrix with <code class="docutils literal notranslate"><span class="pre">nobs</span></code> rows and no
+columns, which stacks and multiplies like any other and spares the
+caller a branch. A 1-D input is promoted to a single column.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1973,7 +1976,8 @@
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code> float array, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<dd class="field-odd"><p>A <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code> float array; <code class="docutils literal notranslate"><span class="pre">k</span></code> is zero when <code class="docutils literal notranslate"><span class="pre">exog</span></code> is
+<code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
@@ -1982,8 +1986,36 @@
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The return is never <code class="docutils literal notranslate"><span class="pre">None</span></code>. Collinearity among the columns, or
+with a constant, is not examined here;
+<a class="reference internal" href="cultivars_engine._core._validators._validate_regression.html#cultivars_engine._core._validators._validate_regression" title="cultivars_engine._core._validators._validate_regression"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_regression()</span></code></a> checks the rank of a full design.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_exog_matrix.html#cultivars_engine._core._validators._validate_exog_matrix" title="cultivars_engine._core._validators._validate_exog_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_exog_matrix()</span></code></a> – the counterpart for models that
+require regressors.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_regression.html#cultivars_engine._core._validators._validate_regression" title="cultivars_engine._core._validators._validate_regression"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_regression()</span></code></a> – which joins the result to the
+deterministic terms.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_aligned.html#cultivars_engine._core._validators._validate_aligned" title="cultivars_engine._core._validators._validate_aligned"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_aligned()</span></code></a> – for a single covariate that must
+stay one-dimensional.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_exog</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(4, 0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_exog</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(3, 1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_exog</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.DimensionError</span>: <span class="n">exog must have shape (3, k); got (2, 1).</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2213,7 +2245,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

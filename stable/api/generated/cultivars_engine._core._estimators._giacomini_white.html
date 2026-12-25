@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_giacomini_white &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._giacomini_white.329e4c2e-d962-47ad-bc02-7aa0ec627b07.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._giacomini_white.f87e1299-3143-43aa-8964-ee7e6ab4b20e.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._giacomini_white';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,28 @@
 <h1>_giacomini_white<a class="headerlink" href="#giacomini-white" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._giacomini_white">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_giacomini_white</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">differential</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instruments</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1661-L1731"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._giacomini_white" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_giacomini_white</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">differential</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instruments</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3427-L3543"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._giacomini_white" title="Link to this definition">#</a></dt>
 <dd><p>Giacomini and White’s (2006) conditional predictive ability Wald statistic.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">d_t</span></code> the loss differential of a forecast made at origin <code class="docutils literal notranslate"><span class="pre">t</span></code>
-and <code class="docutils literal notranslate"><span class="pre">h_t</span></code> the <code class="docutils literal notranslate"><span class="pre">q</span></code> instruments known at that origin, the null of
-equal conditional predictive ability is <code class="docutils literal notranslate"><span class="pre">E[d_t</span> <span class="pre">|</span> <span class="pre">F_t]</span> <span class="pre">=</span> <span class="pre">0</span></code>, which
-implies <code class="docutils literal notranslate"><span class="pre">E[h_t</span> <span class="pre">d_t]</span> <span class="pre">=</span> <span class="pre">0</span></code>. The statistic is <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">zbar'</span> <span class="pre">Omega^{-1}</span>
-<span class="pre">zbar</span></code> for <code class="docutils literal notranslate"><span class="pre">z_t</span> <span class="pre">=</span> <span class="pre">h_t</span> <span class="pre">d_t</span></code>, chi-squared with <code class="docutils literal notranslate"><span class="pre">q</span></code> degrees of
-freedom, where <code class="docutils literal notranslate"><span class="pre">Omega</span></code> is the uncentered sample covariance of
-<code class="docutils literal notranslate"><span class="pre">z_t</span></code> at one step – the paper’s <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">R**2</span></code> form – and its HAC
-version with Bartlett weights through <code class="docutils literal notranslate"><span class="pre">horizon</span> <span class="pre">-</span> <span class="pre">1</span></code> lags beyond,
-since an <code class="docutils literal notranslate"><span class="pre">h</span></code>-step differential is mechanically an MA(<code class="docutils literal notranslate"><span class="pre">h</span> <span class="pre">-</span> <span class="pre">1</span></code>).</p>
-<p>The OLS coefficients of <code class="docutils literal notranslate"><span class="pre">d_t</span></code> on <code class="docutils literal notranslate"><span class="pre">h_t</span></code> come back alongside: they
-are the paper’s decision rule, whose fitted sign at a fresh <code class="docutils literal notranslate"><span class="pre">h_t</span></code>
-says which forecaster to use next.</p>
+<p>With <span class="math notranslate nohighlight">\(d_t\)</span> the loss differential of a forecast made at origin
+<span class="math notranslate nohighlight">\(t\)</span> and <span class="math notranslate nohighlight">\(h_t\)</span> the <span class="math notranslate nohighlight">\(q\)</span> instruments known at that
+origin, the null of equal conditional predictive ability is
+<span class="math notranslate nohighlight">\(\mathbb{E}[d_t \mid \mathcal{F}_t] = 0\)</span>, which implies
+<span class="math notranslate nohighlight">\(\mathbb{E}[h_t d_t] = 0\)</span>. The statistic is</p>
+<div class="math notranslate nohighlight">
+\[W = T\, \bar z^\top \hat\Omega^{-1} \bar z,
+\qquad z_t = h_t d_t,\]</div>
+<p>chi-squared with <span class="math notranslate nohighlight">\(q\)</span> degrees of freedom, where
+<span class="math notranslate nohighlight">\(\hat\Omega\)</span> is the uncentered sample covariance of <span class="math notranslate nohighlight">\(z_t\)</span>
+at one step – the paper’s <span class="math notranslate nohighlight">\(T R^2\)</span> form – and its HAC version
+with Bartlett weights through <code class="docutils literal notranslate"><span class="pre">horizon</span> <span class="pre">-</span> <span class="pre">1</span></code> lags beyond, since an
+<span class="math notranslate nohighlight">\(h\)</span>-step differential is mechanically an MA(<span class="math notranslate nohighlight">\(h - 1\)</span>).
+Where a Diebold-Mariano test asks which forecast was better on
+average, this one asks whether the difference can be predicted, so it
+can reject when two forecasts are equally good on average and each is
+better in identifiable circumstances.</p>
+<p>The OLS coefficients of <span class="math notranslate nohighlight">\(d_t\)</span> on <span class="math notranslate nohighlight">\(h_t\)</span> come back
+alongside: they are the paper’s decision rule, whose fitted sign at a
+fresh <span class="math notranslate nohighlight">\(h_t\)</span> says which forecaster to use next.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1990,18 +1999,55 @@ unconditional test a special case.</p></li>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(statistic,</span> <span class="pre">pvalue,</span> <span class="pre">coefficients)</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the instruments are collinear or the moment
-    covariance is singular.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the instruments are collinear, the moment
+    covariance is singular, or it is not positive definite at
+    this horizon.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The Bartlett-weighted covariance is positive semi-definite by
+construction but can be nearly singular when the window is short
+relative to the horizon, which is what the last error reports.
+The theory covers forecasts from a rolling window of fixed length;
+with an expanding window the null is a different one. Timing is
+the caller’s: row <span class="math notranslate nohighlight">\(t\)</span> of the instruments must have been
+known when forecast <span class="math notranslate nohighlight">\(t\)</span> was made. The instruments must be
+two-dimensional; a bare vector fails on unpacking.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._clark_west.html#cultivars_engine._core._estimators._clark_west" title="cultivars_engine._core._estimators._clark_west"><code class="xref py py-func docutils literal notranslate"><span class="pre">_clark_west()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._forecast_encompassing.html#cultivars_engine._core._estimators._forecast_encompassing" title="cultivars_engine._core._estimators._forecast_encompassing"><code class="xref py py-func docutils literal notranslate"><span class="pre">_forecast_encompassing()</span></code></a> – the
+unconditional tests.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.comparison.giacomini_white.html#cultivars.forecast.comparison.giacomini_white" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">giacomini_white()</span></code></a> – the
+public function.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.comparison.ForecastComparison.html#cultivars.forecast.comparison.ForecastComparison" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ForecastComparison</span></code></a> –
+which runs it with a constant and the lagged differential.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Giacomini, R., &amp; White, H. (2006). Tests of conditional predictive
+ability. <em>Econometrica</em>, 74(6), 1545-1578.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>A differential that is noise passes. One whose sign follows an
+instrument has a zero mean, so it passes the unconditional test
+with a constant alone, and fails once the instrument is included:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">199</span><span class="p">),</span> <span class="n">d</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html#numpy.column_stack" title="numpy.column_stack"><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">199</span><span class="p">),</span> <span class="n">d</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">beta</span> <span class="o">=</span> <span class="n">_giacomini_white</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">h</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.05</span><span class="p">),</span> <span class="n">beta</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">(True, (2,))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">state</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">switching</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">state</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span><span class="p">,</span> <span class="n">p_mean</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_giacomini_white</span><span class="p">(</span><span class="n">switching</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">((</span><span class="mi">200</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">both</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html#numpy.column_stack" title="numpy.column_stack"><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">200</span><span class="p">),</span> <span class="n">state</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span><span class="p">,</span> <span class="n">p_conditional</span><span class="p">,</span> <span class="n">rule</span> <span class="o">=</span> <span class="n">_giacomini_white</span><span class="p">(</span><span class="n">switching</span><span class="p">,</span> <span class="n">both</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p_mean</span> <span class="o">&gt;</span> <span class="mf">0.05</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p_conditional</span> <span class="o">&lt;</span> <span class="mf">0.001</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">rule</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.3</span><span class="p">)</span>
+<span class="go">(True, True, True)</span>
 </pre></div>
 </div>
 </div>
@@ -2235,7 +2281,7 @@ unconditional test a special case.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

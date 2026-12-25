@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_discrepancy_statistics &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._discrepancy_statistics.c73a22c5-5ffa-41ce-be5a-b7f33eeba2e5.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._discrepancy_statistics.e3e0fe64-cecd-41fc-ab74-6a89cdc7835e.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._discrepancy_statistics';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1960,13 @@
 <h1>_discrepancy_statistics<a class="headerlink" href="#discrepancy-statistics" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._discrepancy_statistics">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_discrepancy_statistics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">statistics</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1241-L1268"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._discrepancy_statistics" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_discrepancy_statistics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">statistics</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L2628-L2687"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._discrepancy_statistics" title="Link to this definition">#</a></dt>
 <dd><p>Evaluate named discrepancy statistics on one <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code> panel.</p>
+<p>A predictive check compares <span class="math notranslate nohighlight">\(T(y)\)</span> with <span class="math notranslate nohighlight">\(T(y^{\text{rep}})\)</span>
+for statistics <span class="math notranslate nohighlight">\(T\)</span> chosen to probe what a model may get wrong:
+location, spread, extremes, asymmetry, tails, persistence and
+volatility clustering. The same function is applied to the data and
+to every replication.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1972,18 +1978,47 @@
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>An <code class="docutils literal notranslate"><span class="pre">(m,</span> <span class="pre">k)</span></code> array, one row per statistic.</p>
+<dd class="field-odd"><p>An <code class="docutils literal notranslate"><span class="pre">(m,</span> <span class="pre">k)</span></code> array, one row per statistic, in the order asked
+for.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If a name is unknown.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A statistic is informative only about features the model was not
+fitted to match: a model with a free mean reproduces the mean of
+the data by construction, and its p-value for <code class="docutils literal notranslate"><span class="pre">mean</span></code> sits near
+one half whatever else is wrong. The shape statistics are <code class="docutils literal notranslate"><span class="pre">nan</span></code>
+for a constant column.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._DISCREPANCY_NAMES.html#cultivars_engine._core._estimators._DISCREPANCY_NAMES" title="cultivars_engine._core._estimators._DISCREPANCY_NAMES"><code class="xref py py-data docutils literal notranslate"><span class="pre">_DISCREPANCY_NAMES</span></code></a> – the names on offer.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._predictive_pvalues.html#cultivars_engine._core._estimators._predictive_pvalues" title="cultivars_engine._core._estimators._predictive_pvalues"><code class="xref py py-func docutils literal notranslate"><span class="pre">_predictive_pvalues()</span></code></a> – which compares the two sets of
+statistics.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.checks.replication_check.html#cultivars.bayes.checks.replication_check" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">replication_check()</span></code></a> – the public
+function.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Gelman, A., Meng, X.-L., &amp; Stern, H. (1996). Posterior predictive
+assessment of model fitness via realized discrepancies. <em>Statistica
+Sinica</em>, 6(4), 733-760.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">6.0</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">6</span><span class="p">)])</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">6.0</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">6</span><span class="p">)])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">_discrepancy_statistics</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"sd"</span><span class="p">])</span>
 <span class="go">array([[2.5       , 1.        ],</span>
 <span class="go">       [1.87082869, 0.        ]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_discrepancy_statistics</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="n">_DISCREPANCY_NAMES</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(8, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_discrepancy_statistics</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="p">[</span><span class="s2">"mode"</span><span class="p">])</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">unknown discrepancy statistic(s) ...</span>
 </pre></div>
 </div>
 </div>
@@ -2217,7 +2252,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

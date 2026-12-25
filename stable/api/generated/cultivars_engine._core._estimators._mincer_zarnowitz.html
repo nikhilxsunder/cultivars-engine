@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_mincer_zarnowitz &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._mincer_zarnowitz.0ee473ce-b872-443d-81b3-85372887cbe0.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._mincer_zarnowitz.09bed608-87d1-4d9d-956e-8b19d1136612.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._mincer_zarnowitz';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,17 +1960,20 @@
 <h1>_mincer_zarnowitz<a class="headerlink" href="#mincer-zarnowitz" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._mincer_zarnowitz">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_mincer_zarnowitz</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">realized</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forecast</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L1544-L1609"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._mincer_zarnowitz" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_mincer_zarnowitz</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">realized</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forecast</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3222-L3328"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._mincer_zarnowitz" title="Link to this definition">#</a></dt>
 <dd><p>Mincer and Zarnowitz’s (1969) efficiency regression with a HAC Wald test.</p>
-<p><code class="docutils literal notranslate"><span class="pre">y_t</span> <span class="pre">=</span> <span class="pre">a</span> <span class="pre">+</span> <span class="pre">b</span> <span class="pre">f_t</span> <span class="pre">+</span> <span class="pre">u_t</span></code>; an unbiased and efficient forecast has
-<code class="docutils literal notranslate"><span class="pre">(a,</span> <span class="pre">b)</span> <span class="pre">=</span> <span class="pre">(0,</span> <span class="pre">1)</span></code>. The joint restriction is tested with a Wald
-statistic whose covariance is the Bartlett long-run covariance of the
-regressor-scaled residuals through <code class="docutils literal notranslate"><span class="pre">horizon</span> <span class="pre">-</span> <span class="pre">1</span></code> lags with the
-<code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">/</span> <span class="pre">(T</span> <span class="pre">-</span> <span class="pre">2)</span></code> degrees-of-freedom scaling, referred to <code class="docutils literal notranslate"><span class="pre">F(2,</span> <span class="pre">T</span> <span class="pre">-</span> <span class="pre">2)</span></code>
-as <code class="docutils literal notranslate"><span class="pre">W</span> <span class="pre">/</span> <span class="pre">2</span></code>. At one step the size is close to nominal from 100
-origins on; at multi-step horizons the truncated kernel understates
-the long-run variance and the test over-rejects (about 13% at nominal
-5% for a four-step horizon on 100 origins), which the caller is told.</p>
+<div class="math notranslate nohighlight">
+\[y_t = a + b f_t + u_t, \qquad H_0:\ (a, b) = (0, 1) .\]</div>
+<p>An unbiased and efficient forecast has <span class="math notranslate nohighlight">\((a, b) = (0, 1)\)</span>: the
+forecast error cannot be predicted from the forecast itself. The joint
+restriction is tested with a Wald statistic whose covariance is the
+Bartlett long-run covariance of the regressor-scaled residuals through
+<code class="docutils literal notranslate"><span class="pre">horizon</span> <span class="pre">-</span> <span class="pre">1</span></code> lags with the <span class="math notranslate nohighlight">\(T/(T - 2)\)</span> degrees-of-freedom
+scaling, referred to <span class="math notranslate nohighlight">\(F(2, T - 2)\)</span> as <span class="math notranslate nohighlight">\(W/2\)</span>. At one step
+the size is close to nominal from 100 origins on; at multi-step
+horizons the truncated kernel understates the long-run variance and
+the test over-rejects (about 13% at nominal 5% for a four-step horizon
+on 100 origins), which the caller is told.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1982,21 +1986,58 @@ the long-run variance and the test over-rejects (about 13% at nominal
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(intercept,</span> <span class="pre">slope,</span> <span class="pre">statistic,</span> <span class="pre">pvalue,</span> <span class="pre">r_squared)</span></code>, the statistic
-on the chi-squared scale.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(intercept,</span> <span class="pre">slope,</span> <span class="pre">statistic,</span> <span class="pre">pvalue,</span> <span class="pre">r_squared)</span></code>, the
+statistic on the chi-squared scale and the p-value from the
+<span class="math notranslate nohighlight">\(F\)</span> reference.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the forecasts are constant or the covariance
     degenerates.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <span class="math notranslate nohighlight">\(R^2\)</span> is that of the regression and measures how much
+of the outcome the forecast explains; it plays no part in the
+test. Rejection says the forecast can be improved by a linear
+correction; it does not say by which model. Two origins divide by
+zero in the degrees-of-freedom scaling.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._forecast_encompassing.html#cultivars_engine._core._estimators._forecast_encompassing" title="cultivars_engine._core._estimators._forecast_encompassing"><code class="xref py py-func docutils literal notranslate"><span class="pre">_forecast_encompassing()</span></code></a> – efficiency relative to a
+second forecast.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_aligned_series.html#cultivars_engine._core._validators._validate_aligned_series" title="cultivars_engine._core._validators._validate_aligned_series"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_aligned_series()</span></code></a>
+– the check on the inputs.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.comparison.mincer_zarnowitz.html#cultivars.forecast.comparison.mincer_zarnowitz" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">mincer_zarnowitz()</span></code></a> – the
+public function.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Mincer, J. A., &amp; Zarnowitz, V. (1969). The evaluation of economic
+forecasts. In J. A. Mincer (Ed.), <em>Economic Forecasts and
+Expectations</em> (pp. 3-46). NBER.</p>
+<p>Newey, W. K., &amp; West, K. D. (1987). A simple, positive
+semi-definite, heteroskedasticity and autocorrelation consistent
+covariance matrix. <em>Econometrica</em>, 55(3), 703-708.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>An efficient forecast passes; the same forecast doubled has a
+slope of one half and does not:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">f</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">r2</span> <span class="o">=</span> <span class="n">_mincer_zarnowitz</span><span class="p">(</span><span class="n">f</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span> <span class="n">f</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.15</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.05</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">f</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">r2</span> <span class="o">=</span> <span class="n">_mincer_zarnowitz</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.15</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.05</span><span class="p">)</span>
 <span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">r2</span> <span class="o">=</span> <span class="n">_mincer_zarnowitz</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">f</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">p</span> <span class="o">&lt;</span> <span class="mf">0.001</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_mincer_zarnowitz</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">the forecasts are constant; the efficiency ...</span>
 </pre></div>
 </div>
 </div>
@@ -2230,7 +2271,7 @@ on the chi-squared scale.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_ordering &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_ordering.f42cf7ce-39bb-4a66-952c-13732c06bac3.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_ordering.965aa299-9ad0-499a-9f68-4be94d9bd61d.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_ordering';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1959,14 @@
 <h1>_validate_ordering<a class="headerlink" href="#validate-ordering" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_ordering">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_ordering</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L672-L692"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_ordering" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_ordering</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1137-L1192"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_ordering" title="Link to this definition">#</a></dt>
 <dd><p>Map a declared variable ordering onto column indices.</p>
+<p>Recursive identification depends on the order of the variables: the
+first is taken not to respond within the period to any shock but its
+own, the second to the first two, and so on. The ordering is declared
+by name, so it does not depend on how the columns of the data happen
+to be arranged, and compiled here to the permutation the factorization
+is applied in.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1972,14 +1978,48 @@
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A permutation of <code class="docutils literal notranslate"><span class="pre">range(k)</span></code>.</p>
+<dd class="field-odd"><p>A permutation of <code class="docutils literal notranslate"><span class="pre">range(k)</span></code> – entry <code class="docutils literal notranslate"><span class="pre">i</span></code> is the column of the
+variable ordered <code class="docutils literal notranslate"><span class="pre">i</span></code>-th.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">order</span></code> is not a permutation of <code class="docutils literal notranslate"><span class="pre">names</span></code>.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">order</span></code> is not a permutation of
+    <code class="docutils literal notranslate"><span class="pre">names</span></code>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The names are trusted to be distinct. With a repeated name the
+declaration can pass the comparison and the result is then not a
+permutation, because every occurrence maps to the first column of
+that name. The entries of <code class="docutils literal notranslate"><span class="pre">order</span></code> are converted to strings, and
+a bare string is read as one name per character.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_names.html#cultivars_engine._core._validators._validate_names" title="cultivars_engine._core._validators._validate_names"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_names()</span></code></a> – which enforces distinct labels.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.zero_restrictions.RecursiveSVAR.html#cultivars.multivariate.structural.zero_restrictions.RecursiveSVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RecursiveSVAR</span></code></a>
+and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.zero_restrictions.LongRunSVAR.html#cultivars.multivariate.structural.zero_restrictions.LongRunSVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">LongRunSVAR</span></code></a>
+– the models that take an ordering.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._matrices._lower_cholesky.html#cultivars_engine._core._matrices._lower_cholesky" title="cultivars_engine._core._matrices._lower_cholesky"><code class="xref py py-func docutils literal notranslate"><span class="pre">_lower_cholesky()</span></code></a> – the
+factorization the permutation is applied around.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"gdp"</span><span class="p">,</span> <span class="s2">"cpi"</span><span class="p">,</span> <span class="s2">"rate"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_ordering</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="go">(0, 1, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_ordering</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="p">[</span><span class="s2">"rate"</span><span class="p">,</span> <span class="s2">"gdp"</span><span class="p">,</span> <span class="s2">"cpi"</span><span class="p">])</span>
+<span class="go">(2, 0, 1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_ordering</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="p">[</span><span class="s2">"rate"</span><span class="p">,</span> <span class="s2">"gdp"</span><span class="p">])</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">order must be a permutation of the ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2209,7 +2249,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

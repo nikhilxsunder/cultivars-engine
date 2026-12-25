@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_validate_spectrum_panel &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_spectrum_panel.8e712645-dd90-458c-bc5d-a8d7fec1049e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._validators._validate_spectrum_panel.3f29c296-8903-49b2-a06b-7bbee0a96a6c.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._validators._validate_spectrum_panel';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,15 +1959,19 @@
 <h1>_validate_spectrum_panel<a class="headerlink" href="#validate-spectrum-panel" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._validators._validate_spectrum_panel">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_spectrum_panel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detrend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">minimum</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L1196-L1235"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_spectrum_panel" title="Link to this definition">#</a></dt>
-<dd><p>Coerce a panel for a frequency-domain estimate and resolve its detrending and labels.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._validators.</span></span><span class="sig-name descname"><span class="pre">_validate_spectrum_panel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detrend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">minimum</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_validators.py#L2123-L2186"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._validators._validate_spectrum_panel" title="Link to this definition">#</a></dt>
+<dd><p>Coerce a panel for a spectrum estimate and resolve its detrending and labels.</p>
+<p>The shared front door of the nonparametric spectrum estimators. The
+panel is checked as a vector model’s would be, the detrending code is
+checked against the three the estimators offer, the sample is held to
+a minimum length, and each series gets a label.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>data</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">k)</span></code> panel or one-dimensional series.</p></li>
 <li><p><strong>detrend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"n"</span></code>, <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p></li>
 <li><p><strong>names</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Series labels, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to read them from the source or
-fall back to <code class="docutils literal notranslate"><span class="pre">y1</span> <span class="pre">..</span> <span class="pre">yk</span></code>.</p></li>
+fall back to numbered defaults.</p></li>
 <li><p><strong>minimum</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Fewest observations accepted.</p></li>
 </ul>
 </dd>
@@ -1987,13 +1991,36 @@ detrending itself is a transform, applied by the caller.</p>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The labels are counted and not compared: two series may be given
+the same name, unlike in <a class="reference internal" href="cultivars_engine._core._validators._validate_names.html#cultivars_engine._core._validators._validate_names" title="cultivars_engine._core._validators._validate_names"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_names()</span></code></a>. A bare string
+is read as one label per character.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_endog_matrix.html#cultivars_engine._core._validators._validate_endog_matrix" title="cultivars_engine._core._validators._validate_endog_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_endog_matrix()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._validators._validate_choice.html#cultivars_engine._core._validators._validate_choice" title="cultivars_engine._core._validators._validate_choice"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_choice()</span></code></a> –
+the first two checks.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._converters._variable_names.html#cultivars_engine._core._converters._variable_names" title="cultivars_engine._core._converters._variable_names"><code class="xref py py-func docutils literal notranslate"><span class="pre">_variable_names()</span></code></a> –
+the default labels.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._transforms._ols_detrend.html#cultivars_engine._core._transforms._ols_detrend" title="cultivars_engine._core._transforms._ols_detrend"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ols_detrend()</span></code></a> – the
+detrending the caller applies next.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.periodogram.WelchSpectrum.html#cultivars.spectral.periodogram.WelchSpectrum" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">WelchSpectrum</span></code></a> – one of
+the three estimators that start with it.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="p">,</span> <span class="n">trend</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">_validate_spectrum_panel</span><span class="p">(</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="p">,</span> <span class="n">trend</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">_validate_spectrum_panel</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">40</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="s2">"c"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">32</span>
 <span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">trend</span><span class="p">,</span> <span class="n">labels</span>
 <span class="go">((40, 2), 'c', ('y1', 'y2'))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_spectrum_panel</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">20</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="s2">"c"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">minimum</span><span class="o">=</span><span class="mi">32</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">a nonparametric spectrum needs at least ...</span>
 </pre></div>
 </div>
 </div>
@@ -2227,7 +2254,7 @@ detrending itself is a transform, applied by the caller.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

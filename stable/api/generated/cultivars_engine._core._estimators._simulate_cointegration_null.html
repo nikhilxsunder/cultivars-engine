@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
     <title>_simulate_cointegration_null &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._simulate_cointegration_null.a5965812-03ec-41c4-bef1-08d99c23c2fe.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._simulate_cointegration_null.a8198b39-221a-4a3f-b265-631a746b8c28.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._simulate_cointegration_null';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,42 +1962,54 @@
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._simulate_cointegration_null">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_simulate_cointegration_null</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_exog</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">simulations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">25_000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20260819</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cultivars_engine._core._estimators._simulate_cointegration_null" title="Link to this definition">#</a></dt>
 <dd><p>Draw from the asymptotic null distribution of the Johansen rank statistics.</p>
-<p>Both statistics converge to functionals of an <code class="docutils literal notranslate"><span class="pre">n</span></code>-dimensional Brownian
-motion, where <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">=</span> <span class="pre">k</span> <span class="pre">-</span> <span class="pre">r</span></code> is the number of common trends under the null.
-The limit has no closed form and depends on which deterministic terms the
-specification carries, so it is obtained here by simulating the functional
-directly on a discretized path.</p>
-<p>Simulating rather than tabulating is a deliberate choice. The published
-route is MacKinnon, Haug and Michelis (1999), who fit a two-moment gamma
-response surface so that a printed table can be compressed to three
-coefficients per cell; the approximation is excellent to the upper decile
-and drifts by most of a point by the 99.5th percentile. Having the draws in
-hand removes the reason for that compression – the empirical distribution
-is exact up to Monte Carlo error, extends to any <code class="docutils literal notranslate"><span class="pre">n</span></code> without a new table,
-and reports its own resolution through <code class="docutils literal notranslate"><span class="pre">simulations</span></code>.</p>
-<p>Results are memoized on the full argument tuple, so a model that tests
-several ranks pays for each <code class="docutils literal notranslate"><span class="pre">n</span></code> once.</p>
-<p>A conditional specification shifts the distribution rather than leaving it
-alone. When <code class="docutils literal notranslate"><span class="pre">n_exog</span></code> weakly exogenous integrated regressors enter without
-equations of their own, they widen the process being projected onto while
-contributing no innovations of their own to project, so the statistic grows
-and the critical values with it – at five percent and one modelled common
-trend, from 8.2 with no exogenous block to 11.3 with one. Reading a
-conditional statistic against the unconditional table would over-reject
-badly, which is why this is an argument rather than a footnote.</p>
+<p>Both statistics converge to functionals of an <span class="math notranslate nohighlight">\(n\)</span>-dimensional
+Brownian motion, where <span class="math notranslate nohighlight">\(n = k - r\)</span> is the number of common
+trends under the null:</p>
+<div class="math notranslate nohighlight">
+\[\mathcal{M} = \int_0^1 dB\, F^\top
+\Bigl(\int_0^1 F F^\top du\Bigr)^{-1}
+\int_0^1 F\, dB^\top,
+\qquad
+\text{trace} \Rightarrow \operatorname{tr} \mathcal{M},
+\quad
+\lambda_{\max} \Rightarrow \text{largest eigenvalue of } \mathcal{M},\]</div>
+<p>with <span class="math notranslate nohighlight">\(F\)</span> the process of <a class="reference internal" href="cultivars_engine._core._estimators._null_functional.html#cultivars_engine._core._estimators._null_functional" title="cultivars_engine._core._estimators._null_functional"><code class="xref py py-func docutils literal notranslate"><span class="pre">_null_functional()</span></code></a>. The limit has
+no closed form and depends on which deterministic terms the
+specification carries, so it is obtained here by simulating the
+functional directly on a discretized path.</p>
+<p>Simulating rather than tabulating is a deliberate choice. The
+published route is MacKinnon, Haug and Michelis (1999), who fit a
+two-moment gamma response surface so that a printed table can be
+compressed to three coefficients per cell; the approximation is
+excellent to the upper decile and drifts by most of a point by the
+99.5th percentile. Having the draws in hand removes the reason for
+that compression – the empirical distribution is exact up to Monte
+Carlo error, extends to any <span class="math notranslate nohighlight">\(n\)</span> without a new table, and reports
+its own resolution through <code class="docutils literal notranslate"><span class="pre">simulations</span></code>.</p>
+<p>A conditional specification shifts the distribution rather than
+leaving it alone. When <code class="docutils literal notranslate"><span class="pre">n_exog</span></code> weakly exogenous integrated
+regressors enter without equations of their own, they widen the
+process being projected onto while contributing no innovations of
+their own to project, so the statistic grows and the critical values
+with it – under <code class="docutils literal notranslate"><span class="pre">"constant"</span></code>, at five percent and one modelled
+common trend, from 8.0 with no exogenous block to 11.3 with one.
+Reading a conditional statistic against the unconditional table would
+over-reject badly, which is why this is an argument rather than a
+footnote.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>n</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of <em>modelled</em> common trends under the null. For a closed
-system that is <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">-</span> <span class="pre">r</span></code>; for a conditional one it is <code class="docutils literal notranslate"><span class="pre">k_y</span> <span class="pre">-</span> <span class="pre">r</span></code>,
-counting only the equations that were estimated.</p></li>
-<li><p><strong>case</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine.typing.CointegrationTrend.html#cultivars_engine.typing.CointegrationTrend" title="cultivars_engine.typing.CointegrationTrend"><code class="xref py py-type docutils literal notranslate"><span class="pre">CointegrationTrend</span></code></a></span>) – One of <code class="xref py py-data docutils literal notranslate"><span class="pre">CointegrationTrend</span></code>.</p></li>
+system that is <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">-</span> <span class="pre">r</span></code>; for a conditional one it is
+<code class="docutils literal notranslate"><span class="pre">k_y</span> <span class="pre">-</span> <span class="pre">r</span></code>, counting only the equations that were estimated.</p></li>
+<li><p><strong>case</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine.typing.CointegrationTrend.html#cultivars_engine.typing.CointegrationTrend" title="cultivars_engine.typing.CointegrationTrend"><code class="xref py py-type docutils literal notranslate"><span class="pre">CointegrationTrend</span></code></a></span>) – One of
+<a class="reference internal" href="cultivars_engine._core._types.CointegrationTrend.html#cultivars_engine._core._types.CointegrationTrend" title="cultivars_engine._core._types.CointegrationTrend"><code class="xref py py-data docutils literal notranslate"><span class="pre">CointegrationTrend</span></code></a>.</p></li>
 <li><p><strong>n_exog</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Weakly exogenous integrated regressors carried without
 equations. Zero recovers the standard Johansen distribution.</p></li>
 <li><p><strong>simulations</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Replications. Tail resolution is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">simulations</span></code>.</p></li>
 <li><p><strong>steps</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Discretization of the unit interval. Coarse grids bias the
-statistic downward; 500 places the five percent point within about
-a tenth of a unit of the published value.</p></li>
+statistic downward; 500 places the five percent point within
+about two tenths of a unit of the published value.</p></li>
 <li><p><strong>seed</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Fixed so that a p-value is reproducible.</p></li>
 </ul>
 </dd>
@@ -2004,16 +2017,83 @@ a tenth of a unit of the published value.</p></li>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Sorted trace and maximum-eigenvalue draws.</p>
+<dd class="field-odd"><p>Sorted trace and maximum-eigenvalue draws, each <code class="docutils literal notranslate"><span class="pre">(simulations,)</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">n</span></code> is not positive, <code class="docutils literal notranslate"><span class="pre">n_exog</span></code> is negative,
-    the case is unrecognized, or the simulation controls are not
-    positive.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">n</span></code> is not positive, <code class="docutils literal notranslate"><span class="pre">n_exog</span></code> is
+    negative, the case is unrecognized, or the simulation controls
+    are not positive.</p>
 </dd>
 </dl>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Under <code class="docutils literal notranslate"><span class="pre">"constant"</span></code> and <code class="docutils literal notranslate"><span class="pre">"trend"</span></code> the draws are from the
+distribution that holds when the data have no drift (no quadratic
+trend). For data that do drift the statistic has a different
+limit with lower critical values: at one common trend the five
+percent point of the trace is 3.84 (MacKinnon, Haug and Michelis,
+case 3) against 8.0 here, and at two it is 15.5 against 17.9. A
+test read against these draws is then conservative; in simulation
+a nominal five percent test of rank one against two rejected in
+under one percent of drifting samples. The two restricted cases
+and <code class="docutils literal notranslate"><span class="pre">"none"</span></code> are not affected.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Results are memoized on the full argument tuple, so a model that
+tests several ranks pays for each <span class="math notranslate nohighlight">\(n\)</span> once. The cache hands
+back the same arrays on every call: they must not be modified in
+place.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._null_functional.html#cultivars_engine._core._estimators._null_functional" title="cultivars_engine._core._estimators._null_functional"><code class="xref py py-func docutils literal notranslate"><span class="pre">_null_functional()</span></code></a> – the process <span class="math notranslate nohighlight">\(F\)</span> by case.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._VectorErrorCorrectionModel.html#cultivars_engine._internals._models._VectorErrorCorrectionModel" title="cultivars_engine._internals._models._VectorErrorCorrectionModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorErrorCorrectionModel</span></code></a>
+– whose <code class="docutils literal notranslate"><span class="pre">rank_test</span></code> reads p-values off the draws.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._tests._JohansenRankTest.html#cultivars_engine._internals._tests._JohansenRankTest" title="cultivars_engine._internals._tests._JohansenRankTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_JohansenRankTest</span></code></a> –
+the record of the test.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.error_correction.VECM.html#cultivars.multivariate.reduced_form.error_correction.VECM" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">VECM</span></code></a>
+– the public model.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Johansen, S. (1991). Estimation and hypothesis testing of
+cointegration vectors in Gaussian vector autoregressive models.
+<em>Econometrica</em>, 59(6), 1551-1580.</p>
+<p>Johansen, S. (1995). <em>Likelihood-Based Inference in Cointegrated
+Vector Autoregressive Models</em>. Oxford University Press.</p>
+<p>MacKinnon, J. G., Haug, A. A., &amp; Michelis, L. (1999). Numerical
+distribution functions of likelihood ratio tests for cointegration.
+<em>Journal of Applied Econometrics</em>, 14(5), 563-577.</p>
+<p>Harbo, I., Johansen, S., Nielsen, B., &amp; Rahbek, A. (1998).
+Asymptotic inference on cointegrating rank in partial systems.
+<em>Journal of Business &amp; Economic Statistics</em>, 16(4), 388-399.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>With one common trend the two statistics coincide. The five
+percent point with a restricted constant is close to the published
+9.16, an exogenous regressor raises it, and a second call returns
+the cached arrays:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">controls</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"simulations"</span><span class="p">:</span> <span class="mi">4000</span><span class="p">,</span> <span class="s2">"steps"</span><span class="p">:</span> <span class="mi">200</span><span class="p">}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trace</span><span class="p">,</span> <span class="n">maximum</span> <span class="o">=</span> <span class="n">_simulate_cointegration_null</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"restricted_constant"</span><span class="p">,</span> <span class="o">**</span><span class="n">controls</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trace</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">trace</span><span class="p">,</span> <span class="n">maximum</span><span class="p">))</span>
+<span class="go">((4000,), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html#numpy.quantile" title="numpy.quantile"><span class="n">np</span><span class="o">.</span><span class="n">quantile</span></a><span class="p">(</span><span class="n">trace</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">)</span> <span class="o">-</span> <span class="mf">9.16</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">wider</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_simulate_cointegration_null</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"restricted_constant"</span><span class="p">,</span> <span class="n">n_exog</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">controls</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html#numpy.quantile" title="numpy.quantile"><span class="n">np</span><span class="o">.</span><span class="n">quantile</span></a><span class="p">(</span><span class="n">wider</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">)</span> <span class="o">&gt;</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.quantile.html#numpy.quantile" title="numpy.quantile"><span class="n">np</span><span class="o">.</span><span class="n">quantile</span></a><span class="p">(</span><span class="n">trace</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_simulate_cointegration_null</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"restricted_constant"</span><span class="p">,</span> <span class="o">**</span><span class="n">controls</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">trace</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_simulate_cointegration_null</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"constant"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">n must be at least 1; got 0.</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2243,7 +2323,7 @@ a tenth of a unit of the published value.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
