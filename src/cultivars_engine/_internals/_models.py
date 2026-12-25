@@ -49,6 +49,7 @@ the type checker statically, with no import edge in either direction.
 
 from __future__ import annotations
 
+import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
 from dataclasses import replace
@@ -64,6 +65,7 @@ from scipy.special import gammaln
 from .._core._defaults import (
     _ADAPTIVE_PILOT_RIDGE,
     _ADAPTIVE_WEIGHT_FLOOR,
+    _AR_ROOT_WARNING,
     _D_MAX,
     _DEFAULT_GRID,
     _DEFAULT_MAX_ITER,
@@ -78,6 +80,8 @@ from .._core._defaults import (
     _NS_MIN_DATES,
     _NS_MIN_MATURITIES,
     _NU_PRIOR_RATE,
+    _PERSISTENCE_MAX,
+    _STABILITY_WARNING_TOL,
     _STUDENT_DF_GRID,
     _STUDENT_DF_START,
     _TINY,
@@ -100,6 +104,9 @@ from .._core._mappings import (
 from .._core._matrices import (
     _conditional_design,
     _n_deterministic,
+)
+from .._core._polynomials import (
+    _expand_ar,
 )
 from .._core._protocols import (
     ClosedSystemResult,
@@ -157,6 +164,7 @@ from .._core._validators import (
     _validate_wide_panel,
 )
 from ..exceptions import DimensionError, NumericalError, SpecificationError
+from ..warnings import StabilityWarning
 from ._assessments import _StabilityAssessment
 from ._chains import _ParticleMarginalChain
 from ._emitters import (
@@ -302,7 +310,30 @@ __all__ = [
     "_VectorErrorCorrectionModel",
     "_VolatilityBayesianVectorAutoRegressionModel",
     "_VolatilityIdentificationModel",
+    "_warn_if_ar_root_exceeds_boundary",
 ]
+
+
+def _warn_if_ar_root_exceeds_boundary(ar_coeffs: npt.NDArray[np.float64]) -> None:
+    """Emit a ``StabilityWarning`` when a companion root exceeds the warning level.
+
+    Args:
+        ar_coeffs: Autoregressive coefficients in the companion convention, with
+            a seasonal block already expanded into one polynomial; may be empty.
+
+    Warns:
+        StabilityWarning: If the largest companion-root modulus is above
+            :data:`~cultivars_engine._core._defaults._AR_ROOT_WARNING`.
+    """
+    max_modulus = _StabilityAssessment.assess_stability(ar_coeffs).max_modulus
+    if max_modulus > _AR_ROOT_WARNING:
+        warnings.warn(
+            f"AR companion root modulus {max_modulus:.4f} exceeds {_AR_ROOT_WARNING}; "
+            "the fit sits near the boundary of the stationary region, so forecasts and "
+            "impulse responses computed from it may not mean what their names promise.",
+            StabilityWarning,
+            stacklevel=3,
+        )
 
 
 class _BaseModel[R](ABC):
@@ -501,8 +532,14 @@ class _AutoRegressionModel[R](_UnivariateModel[R]):
         )
 
     def _fit_family(self) -> _AutoRegressionFit:
-        """Dispatch to the estimator this specification selected."""
-        return self._fit_css() if self._method == "css" else self._fit_exact()
+        """Dispatch to the estimator this specification selected.
+
+        Returns:
+            The packed fit.
+        """
+        fit = self._fit_css() if self._method == "css" else self._fit_exact()
+        _warn_if_ar_root_exceeds_boundary(fit.ar_params)
+        return fit
 
 
 class _FractionalIntegrationModel[R](_UnivariateModel[R]):
@@ -601,6 +638,15 @@ class _FractionalIntegrationModel[R](_UnivariateModel[R]):
         y, p, q, estimate_mean = self.endog, self._p, self._q, self._const
         objective = self._build_objective()
         parameters, llf = _maximize_likelihood(objective)
+        if abs(parameters.d) >= _D_MAX - _STABILITY_WARNING_TOL:
+            warnings.warn(
+                f"fractional integration order |d|={abs(parameters.d):.4f} is within "
+                f"{_STABILITY_WARNING_TOL:g} of the boundary {_D_MAX}; forecasts and impulse "
+                "responses computed from this fit may not mean what their names promise.",
+                StabilityWarning,
+                stacklevel=2,
+            )
+        _warn_if_ar_root_exceeds_boundary(parameters.ar_params)
         w = objective.differenced(parameters)
         fitted = objective.state_space(parameters).filter(w).predicted_state[:, 0]
         return _FractionalIntegrationFit(
@@ -759,6 +805,9 @@ class _BoxJenkinsModel[R](_UnivariateModel[R]):
         order, seasonal_order = self._order, self._seasonal
         objective = self._build_objective()
         parameters, llf = _maximize_likelihood(objective)
+        _warn_if_ar_root_exceeds_boundary(
+            _expand_ar(parameters.ar_params, parameters.seasonal_ar_params, seasonal_order[3])
+        )
         intercept = objective.obs_intercept(parameters)
         state_space = objective.state_space(parameters)
         fitted = state_space.filter(objective.w).predicted_state[:, 0] + intercept
@@ -1007,6 +1056,16 @@ class _ShortMemoryVarianceModel[R](_ConditionalVarianceModel[R]):
         p, o, q = self._p, self._o, self._q
         objective = self._build_objective()
         parameters, llf = _maximize_likelihood(objective)
+        persistence = objective.persistence(parameters)
+        if persistence >= _PERSISTENCE_MAX - _STABILITY_WARNING_TOL:
+            warnings.warn(
+                f"{vol} variance persistence {persistence:.4f} is within "
+                f"{_STABILITY_WARNING_TOL:g} of the boundary {_PERSISTENCE_MAX}; the fitted "
+                "variance is nearly integrated, so forecasts of it may not mean what their "
+                "names promise.",
+                StabilityWarning,
+                stacklevel=2,
+            )
         fitted = objective.fitted(parameters)
         resid = objective.residuals(parameters)
         coefficients = objective.mean.unpack(parameters.mean)

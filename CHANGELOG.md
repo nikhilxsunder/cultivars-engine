@@ -11,6 +11,22 @@ recorded at the top of each entry.
 
 ## [Unreleased]
 
+### Added
+
+- `_AR_ROOT_WARNING` and `_STABILITY_WARNING_TOL` in `_core._defaults`, the
+  thresholds behind `StabilityWarning` (#87).
+
+### Fixed
+
+- A fit at the boundary of the stationary region now emits `StabilityWarning`
+  instead of passing silently (#87): an ARMA companion root modulus above
+  `0.99`, an ARFIMA `|d|` within `1e-3` of `_D_MAX` (`0.499`), and a
+  conditional-variance persistence within `1e-3` of `_PERSISTENCE_MAX`
+  (`0.999`).
+- `_core._converters._check_equal_length` raises `DimensionError` instead of
+  a bare `ValueError`, and `_ConditionalSystemMixin.__init_subclass__` raises
+  `SpecificationError` instead of a bare `TypeError` (#87).
+
 ## [0.0.7] - 2026-12-22
 
 Pinned by cultivars 1.0.0a10.

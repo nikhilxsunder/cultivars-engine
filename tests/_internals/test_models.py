@@ -55,10 +55,12 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from cultivars_engine._core._defaults import _D_MAX
 from cultivars_engine._core._types import CointegrationTrend, Trend
 from cultivars_engine._internals._fits import (
     _AutoRegressionFit,
     _BoxJenkinsFit,
+    _FractionalIntegrationFit,
     _MarkovSwitchingFit,
     _NeuralThresholdFit,
     _ShortMemoryVarianceFit,
@@ -73,6 +75,7 @@ from cultivars_engine._internals._fits import (
 from cultivars_engine._internals._models import (
     _AutoRegressionModel,
     _BoxJenkinsModel,
+    _FractionalIntegrationModel,
     _MarkovSwitchingModel,
     _NeuralThresholdModel,
     _ShortMemoryVarianceModel,
@@ -84,12 +87,17 @@ from cultivars_engine._internals._models import (
     _VectorAutoRegressionModel,
     _VectorErrorCorrectionModel,
 )
+from cultivars_engine._internals._parameters import (
+    _ConditionalVarianceParameters,
+    _FractionalIntegrationParameters,
+)
 from cultivars_engine._internals._priors import _VolatilityPrior
 from cultivars_engine._internals._simulators import (
     _simulate_conditional_variance,
     _simulate_stochastic_volatility,
 )
 from cultivars_engine.exceptions import SpecificationError
+from cultivars_engine.warnings import StabilityWarning
 
 _CASES: tuple[CointegrationTrend, ...] = (
     "none",
@@ -119,6 +127,38 @@ class _SARIMAX(_BoxJenkinsModel[_BoxJenkinsFit]):
             The maximum-likelihood fit record.
         """
         return self._fit_family()
+
+
+class _ARFIMA(_FractionalIntegrationModel[_FractionalIntegrationFit]):
+    """Concrete ARFIMA that returns the engine fit record."""
+
+    def fit(self) -> _FractionalIntegrationFit:
+        """Return the family fit.
+
+        Returns:
+            The maximum-likelihood fit record.
+        """
+        return self._fit_family()
+
+
+def _persistent_ar_series(
+    nobs: int = 500, phi: float = 0.999, seed: int = 1
+) -> npt.NDArray[np.float64]:
+    """Simulate an AR(1) series with a root near the unit circle.
+
+    Args:
+        nobs: Observations.
+        phi: Autoregressive coefficient.
+        seed: Generator seed.
+
+    Returns:
+        A ``(nobs,)`` series.
+    """
+    eps = np.random.default_rng(seed).standard_normal(nobs)
+    y = np.zeros(nobs)
+    for t in range(1, nobs):
+        y[t] = phi * y[t - 1] + 0.02 * eps[t]
+    return y
 
 
 class _VAR(_VectorAutoRegressionModel[_VectorAutoRegressionFit]):
@@ -168,6 +208,43 @@ def test_box_jenkins_names_malformed_seasonal_order() -> None:
             order=(0, 0, 0),
             seasonal_order=(0, 0, 0),
         )
+
+
+def test_box_jenkins_warns_when_an_ar_root_exceeds_the_boundary() -> None:
+    """An AR(1) fit with a companion root above 0.99 emits ``StabilityWarning``."""
+    y = _persistent_ar_series()
+    with pytest.warns(StabilityWarning, match=r"root modulus .* exceeds 0\.99"):
+        fit = _SARIMAX(y, order=(1, 0, 0), trend="c").fit()
+    assert fit.ar_params[0] > 0.99
+
+
+def test_autoregression_warns_when_an_ar_root_exceeds_the_boundary() -> None:
+    """The plain AR family emits the same ``StabilityWarning`` as the ARMA fit."""
+    y = _persistent_ar_series()
+    with pytest.warns(StabilityWarning, match=r"root modulus .* exceeds 0\.99"):
+        fit = _AR(y, order=1, trend="c").fit()
+    assert fit.ar_params[0] > 0.99
+
+
+def test_arfima_warns_when_the_fractional_order_is_at_the_boundary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A fitted ``|d|`` at the 0.499 cap emits ``StabilityWarning``."""
+    parameters = _FractionalIntegrationParameters(
+        mean=0.0,
+        d=_D_MAX,
+        ar_params=np.zeros(0),
+        ma_params=np.zeros(0),
+        sigma2=1.0,
+    )
+    monkeypatch.setattr(
+        "cultivars_engine._internals._models._maximize_likelihood",
+        lambda _objective: (parameters, -1.0),
+    )
+    y = np.random.default_rng(0).standard_normal(200)
+    with pytest.warns(StabilityWarning, match=r"\|d\|=0\.4990 is within"):
+        fit = _ARFIMA(y, order=(0, 0), trend="n").fit()
+    assert fit.d == _D_MAX
 
 
 @settings(max_examples=60, deadline=None)
@@ -233,12 +310,12 @@ class _AR(_AutoRegressionModel[_AutoRegressionFit]):
     """Concrete AR that returns the engine fit record."""
 
     def fit(self) -> _AutoRegressionFit:
-        """Return the conditional least-squares fit.
+        """Return the family fit.
 
         Returns:
             The fit record.
         """
-        return self._fit_css()
+        return self._fit_family()
 
 
 class _SETAR(_ThresholdModel[_ThresholdFit]):
@@ -590,6 +667,27 @@ def test_variance_model_start_is_admissible_for_every_order(vol: str) -> None:
         for o in (1, 2) if vol != "GARCH" else (0,):
             objective = _Variance(y, vol=vol, p=p, o=o, q=q, mean="zero")._build_objective()
             assert objective(objective.starts()[0]) < 1e9, (vol, p, o, q)
+
+
+def test_garch_warns_when_persistence_is_at_the_boundary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A fitted variance persistence at the 0.999 cap emits ``StabilityWarning``."""
+    parameters = _ConditionalVarianceParameters(
+        mean=np.zeros(0),
+        omega=0.05,
+        alpha=np.array([0.05]),
+        gamma=np.zeros(0),
+        beta=np.array([0.949]),
+    )
+    monkeypatch.setattr(
+        "cultivars_engine._internals._models._maximize_likelihood",
+        lambda _objective: (parameters, -1.0),
+    )
+    y = np.random.default_rng(0).standard_normal(200)
+    with pytest.warns(StabilityWarning, match=r"GARCH variance persistence 0\.9990 is within"):
+        fit = _Variance(y, vol="GARCH", p=1, o=0, q=1, mean="zero").fit()
+    assert float(fit.alpha.sum() + fit.beta.sum()) == pytest.approx(0.999)
 
 
 # -- threshold network: regime share -----------------------------------------

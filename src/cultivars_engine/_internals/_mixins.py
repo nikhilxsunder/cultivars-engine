@@ -1453,8 +1453,8 @@ class _ConditionalSystemMixin:
         """Verify this family accounts for every propagation member.
 
         Raises:
-            TypeError: If the propagation mixin has grown a member with no
-                refusal here.
+            SpecificationError: If the propagation mixin has grown a member
+                with no refusal here.
         """
         super().__init_subclass__(**kwargs)
         missing = sorted(
@@ -1463,7 +1463,7 @@ class _ConditionalSystemMixin:
             if not any(name in vars(base) for base in cls.__mro__)
         )
         if missing:
-            raise TypeError(
+            raise SpecificationError(
                 f"{cls.__name__} mixes in _ConditionalSystemMixin but does not account "
                 f"for {missing}; every member of _VectorPropagationMixin needs either an "
                 "implementation or a refusal here."

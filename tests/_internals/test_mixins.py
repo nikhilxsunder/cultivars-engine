@@ -25,6 +25,9 @@ The Ljung-Box statistic over ``lags`` autocovariances of a ``k``-variable
 system has ``k * k * lags`` terms, less ``k`` for every regressor per equation
 charged against it. The charge is the design width by default and a result
 may state a smaller one.
+
+An incomplete conditional result is also refused at class creation with the
+package ``SpecificationError`` rather than a bare ``TypeError``.
 """
 
 from __future__ import annotations
@@ -36,7 +39,7 @@ import numpy as np
 import numpy.typing as npt
 import pytest
 
-from cultivars_engine._internals._mixins import _VectorInferenceMixin
+from cultivars_engine._internals._mixins import _ConditionalSystemMixin, _VectorInferenceMixin
 from cultivars_engine._internals._results import _VectorResult
 from cultivars_engine.exceptions import SpecificationError
 
@@ -111,3 +114,11 @@ def test_portmanteau_charges_only_what_the_result_states() -> None:
     assert test.df == 2 * 2 * 4 - 2 * 2
     assert test.statistic == pytest.approx(plain.portmanteau_test(10).statistic, rel=10.0)
     assert 0.0 <= test.pvalue <= 1.0
+
+
+def test_conditional_system_mixin_refuses_an_unaccounted_member() -> None:
+    """An incomplete conditional result fails at class creation with SpecificationError."""
+    with pytest.raises(SpecificationError, match=r"_Incomplete mixes in _ConditionalSystemMixin"):
+
+        class _Incomplete(_ConditionalSystemMixin):
+            """A conditional result that supplies none of the propagation refusals."""
