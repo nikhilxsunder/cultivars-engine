@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._reparams.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Unconstrained reparameterization of stationary autoregressive coefficients. Optimizers work on the real line; stationarity is a constraint on the companion eigenvalues. The Monahan mapping resolves this: any vector in R**p maps through tanh to partial autocorrelations in(-1, 1), and the Durbin-Le..." />
+<meta property="og:description" content="Unconstrained reparameterizations: stationary lags, positive scales, unit-interval weights. Optimizers work on the real line; the parameters of a time series model do not. A variance is positive, a mixing weight lies between zero and one, and the coefficients of a stationary autoregression lie in..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Unconstrained reparameterization of stationary autoregressive coefficients. Optimizers work on the real line; stationarity is a constraint on the companion eigenvalues. The Monahan mapping resolves this: any vector in R**p maps through tanh to partial autocorrelations in(-1, 1), and the Durbin-Le..." />
+<meta name="description" content="Unconstrained reparameterizations: stationary lags, positive scales, unit-interval weights. Optimizers work on the real line; the parameters of a time series model do not. A variance is positive, a mixing weight lies between zero and one, and the coefficients of a stationary autoregression lie in..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>cultivars_engine._core._reparams &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._reparams.bf682d71-bb25-420b-bd28-9aa7d13d5531.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._reparams.6d9f4357-6876-430f-a5bc-3298773d5871.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._reparams';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,25 +1957,81 @@
                   
   <section id="module-cultivars_engine._core._reparams">
 <span id="cultivars-engine-core-reparams"></span><h1>cultivars_engine._core._reparams<a class="headerlink" href="#module-cultivars_engine._core._reparams" title="Link to this heading">#</a></h1>
-<p>Unconstrained reparameterization of stationary autoregressive coefficients.</p>
-<p>Optimizers work on the real line; stationarity is a constraint on the
-companion eigenvalues. The Monahan mapping resolves this: any vector in
-<code class="docutils literal notranslate"><span class="pre">R**p</span></code> maps through <code class="docutils literal notranslate"><span class="pre">tanh</span></code> to partial autocorrelations in <code class="docutils literal notranslate"><span class="pre">(-1,</span> <span class="pre">1)</span></code>,
-and the Durbin-Levinson recursion maps those to AR coefficients that are
-stationary by construction. The optimizer therefore never proposes an
-explosive parameter vector, and no penalty term is needed.</p>
+<p>Unconstrained reparameterizations: stationary lags, positive scales, unit-interval weights.</p>
+<p>Optimizers work on the real line; the parameters of a time series model
+do not. A variance is positive, a mixing weight lies between zero and
+one, and the coefficients of a stationary autoregression lie in a region
+with a curved boundary that no box constraint describes. This module
+holds the maps that let an unconstrained search cover exactly the
+admissible set. For the autoregression the map is Monahan’s: any vector
+<span class="math notranslate nohighlight">\(\psi \in \mathbb{R}^p\)</span> is sent through</p>
+<div class="math notranslate nohighlight">
+\[r_k = \tanh \psi_k, \qquad
+\phi_{k,k} = r_k, \qquad
+\phi_{k,j} = \phi_{k-1,j} - r_k\, \phi_{k-1,k-j}
+\quad (j = 1, \dots, k - 1),\]</div>
+<p>to partial autocorrelations <span class="math notranslate nohighlight">\(r_k \in (-1, 1)\)</span> and, by the
+Durbin-Levinson recursion, to coefficients
+<span class="math notranslate nohighlight">\(\phi_j = \phi_{p,j}\)</span> that are stationary by construction. The
+correspondence between stationary coefficient vectors and partial
+autocorrelations in the open cube is one-to-one, so nothing admissible
+is lost and nothing inadmissible is reachable: the optimizer never
+proposes an explosive parameter vector, and no penalty term is needed.
+The scalar maps are the softplus, <span class="math notranslate nohighlight">\(\ln(1 + e^x)\)</span>, onto the
+positive half-line and the logistic function onto the unit interval.</p>
+<p>Two commitments shape the module. First, every map comes with the
+inverse the caller needs: a model starts its search from estimates in
+the natural parameters, packs them, optimizes, and unpacks at every
+evaluation, so the pair must round-trip. Second, the maps are total.
+They accept any real input and return a finite value in range, with the
+clipping that makes that true stated where it happens; the price is
+that the round trip is exact only away from the boundary, which is
+where an estimate should not be anyway.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._core._reparams._unpack_stationary.html#cultivars_engine._core._reparams._unpack_stationary" title="cultivars_engine._core._reparams._unpack_stationary"><code class="xref py py-func docutils literal notranslate"><span class="pre">_unpack_stationary()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._reparams._pack_stationary.html#cultivars_engine._core._reparams._pack_stationary" title="cultivars_engine._core._reparams._pack_stationary"><code class="xref py py-func docutils literal notranslate"><span class="pre">_pack_stationary()</span></code></a> are the
+pair the objectives use, built on <a class="reference internal" href="cultivars_engine._core._reparams._pacf_to_coeffs.html#cultivars_engine._core._reparams._pacf_to_coeffs" title="cultivars_engine._core._reparams._pacf_to_coeffs"><code class="xref py py-func docutils literal notranslate"><span class="pre">_pacf_to_coeffs()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._reparams._coeffs_to_pacf.html#cultivars_engine._core._reparams._coeffs_to_pacf" title="cultivars_engine._core._reparams._coeffs_to_pacf"><code class="xref py py-func docutils literal notranslate"><span class="pre">_coeffs_to_pacf()</span></code></a>. <a class="reference internal" href="cultivars_engine._core._reparams._softplus.html#cultivars_engine._core._reparams._softplus" title="cultivars_engine._core._reparams._softplus"><code class="xref py py-func docutils literal notranslate"><span class="pre">_softplus()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._reparams._inv_softplus.html#cultivars_engine._core._reparams._inv_softplus" title="cultivars_engine._core._reparams._inv_softplus"><code class="xref py py-func docutils literal notranslate"><span class="pre">_inv_softplus()</span></code></a>
+are the positive pair and <a class="reference internal" href="cultivars_engine._core._reparams._sigmoid.html#cultivars_engine._core._reparams._sigmoid" title="cultivars_engine._core._reparams._sigmoid"><code class="xref py py-func docutils literal notranslate"><span class="pre">_sigmoid()</span></code></a> the unit-interval map. The
+clip applied before the inverse hyperbolic tangent is
+<a class="reference internal" href="cultivars_engine._core._defaults._PACF_CLIP.html#cultivars_engine._core._defaults._PACF_CLIP" title="cultivars_engine._core._defaults._PACF_CLIP"><code class="xref py py-data docutils literal notranslate"><span class="pre">_PACF_CLIP</span></code></a>.</p>
+<p class="rubric">References</p>
+<p>Monahan, J. F. (1984). A note on enforcing stationarity in ARMA
+models. <em>Biometrika</em>, 71(2), 403-404.</p>
+<p>Barndorff-Nielsen, O., &amp; Schou, G. (1973). On the parametrization of
+autoregressive models by partial autocorrelations. <em>Journal of
+Multivariate Analysis</em>, 3(4), 408-419.</p>
+<p>Durbin, J. (1960). The fitting of time-series models. <em>Revue de
+l’Institut International de Statistique</em>, 28(3), 233-244.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Arbitrary real vectors unpack to stationary coefficients, and the
+pair round-trips:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._matrices.html#module-cultivars_engine._core._matrices"><span class="nn">cultivars_engine._core._matrices</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._matrices._companion_spectral_radius.html#cultivars_engine._core._matrices._companion_spectral_radius" title="cultivars_engine._core._matrices._companion_spectral_radius"><span class="n">_companion_spectral_radius</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">radii</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">200</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">phi</span> <span class="o">=</span> <span class="n">_unpack_stationary</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="n">radii</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._matrices._companion_spectral_radius.html#cultivars_engine._core._matrices._companion_spectral_radius" title="cultivars_engine._core._matrices._companion_spectral_radius"><span class="n">_companion_spectral_radius</span></a><span class="p">(</span><span class="n">phi</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#max"><span class="nb">max</span></a><span class="p">(</span><span class="n">radii</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">phi</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">_unpack_stationary</span><span class="p">(</span><span class="n">_pack_stationary</span><span class="p">(</span><span class="n">phi</span><span class="p">)),</span> <span class="n">phi</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._reparams._coeffs_to_pacf.html#cultivars_engine._core._reparams._coeffs_to_pacf" title="cultivars_engine._core._reparams._coeffs_to_pacf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_coeffs_to_pacf</span></code></a>(coeffs)</p></td>
-<td><p>Map AR coefficients back to partial autocorrelations (inverse recursion).</p></td>
+<td><p>Map AR coefficients back to partial autocorrelations.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._reparams._inv_softplus.html#cultivars_engine._core._reparams._inv_softplus" title="cultivars_engine._core._reparams._inv_softplus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_inv_softplus</span></code></a>(x)</p></td>
 <td><p>Inverse of <a class="reference internal" href="cultivars_engine._core._reparams._softplus.html#cultivars_engine._core._reparams._softplus" title="cultivars_engine._core._reparams._softplus"><code class="xref py py-func docutils literal notranslate"><span class="pre">_softplus()</span></code></a>, for constructing starting values.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._reparams._pacf_to_coeffs.html#cultivars_engine._core._reparams._pacf_to_coeffs" title="cultivars_engine._core._reparams._pacf_to_coeffs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_pacf_to_coeffs</span></code></a>(pacf)</p></td>
-<td><p>Map partial autocorrelations to AR coefficients (Durbin-Levinson).</p></td>
+<td><p>Map partial autocorrelations to AR coefficients by Durbin-Levinson.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._reparams._pack_stationary.html#cultivars_engine._core._reparams._pack_stationary" title="cultivars_engine._core._reparams._pack_stationary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_pack_stationary</span></code></a>(coeffs)</p></td>
 <td><p>Map stationary AR coefficients to unconstrained optimizer coordinates.</p></td>
@@ -2221,7 +2278,7 @@ explosive parameter vector, and no penalty term is needed.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_require_optional &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._loaders._require_optional.cbf1d1ec-601e-4afc-87a9-c2c60c46c630.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._loaders._require_optional.d2e1ac50-761f-4fcb-a0e9-8876d13f38f9.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._loaders._require_optional';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1959,11 @@
 <h1>_require_optional<a class="headerlink" href="#require-optional" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._loaders._require_optional">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._loaders.</span></span><span class="sig-name descname"><span class="pre">_require_optional</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">module</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_loaders.py#L31-L55"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._loaders._require_optional" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._loaders.</span></span><span class="sig-name descname"><span class="pre">_require_optional</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">module</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_loaders.py#L64-L115"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._loaders._require_optional" title="Link to this definition">#</a></dt>
 <dd><p>Import an optional frame backend, or explain how to install it.</p>
+<p>A thin wrapper over <a class="reference external" href="https://docs.python.org/3/library/importlib.html#importlib.import_module" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">importlib.import_module()</span></code></a> whose only purpose
+is the error: a missing module is turned from <code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError</span></code>
+into an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> that names the feature and the install command.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>module</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Top-level module name, <code class="docutils literal notranslate"><span class="pre">"pandas"</span></code> or <code class="docutils literal notranslate"><span class="pre">"polars"</span></code>.</p>
@@ -1969,17 +1972,44 @@
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/types.html#types.ModuleType" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModuleType</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The imported module.</p>
+<dd class="field-odd"><p>The imported module. A module that is already imported is returned
+from the import cache, so repeated calls cost a dictionary lookup.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If the module is not installed, naming the extra that
-    provides it.</p>
+    provides it. The original <code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError</span></code> is chained.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The message gives the extra on the <code class="docutils literal notranslate"><span class="pre">cultivars</span></code> distribution
+(<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">cultivars[pandas]</span></code>), which is how a user of the
+public package installs it; <code class="docutils literal notranslate"><span class="pre">cultivars-engine</span></code> declares extras of
+the same names. A name that is not in
+<a class="reference internal" href="cultivars_engine._core._defaults._EXTRA.html#cultivars_engine._core._defaults._EXTRA" title="cultivars_engine._core._defaults._EXTRA"><code class="xref py py-data docutils literal notranslate"><span class="pre">_EXTRA</span></code></a> is used as its own
+extra, which is correct for no distribution, so the function is for
+the two frame backends only. An <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> raised <em>inside</em> an
+installed module is not caught and propagates unchanged.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._EXTRA.html#cultivars_engine._core._defaults._EXTRA" title="cultivars_engine._core._defaults._EXTRA"><code class="xref py py-data docutils literal notranslate"><span class="pre">_EXTRA</span></code></a> – module name
+to extra.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._converters._to_pandas_frame.html#cultivars_engine._core._converters._to_pandas_frame" title="cultivars_engine._core._converters._to_pandas_frame"><code class="xref py py-func docutils literal notranslate"><span class="pre">_to_pandas_frame()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._converters._to_polars_frame.html#cultivars_engine._core._converters._to_polars_frame" title="cultivars_engine._core._converters._to_polars_frame"><code class="xref py py-func docutils literal notranslate"><span class="pre">_to_polars_frame()</span></code></a> –
+the frame builders that call it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._containers._SummaryTable.html#cultivars_engine._core._containers._SummaryTable" title="cultivars_engine._core._containers._SummaryTable"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SummaryTable</span></code></a> –
+whose renderers call it.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_require_optional</span><span class="p">(</span><span class="s2">"numpy"</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
 <span class="go">'numpy'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_require_optional</span><span class="p">(</span><span class="s2">"not_a_frame_library"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">ImportError</span>: <span class="n">not_a_frame_library is required for this conversion but is not installed; ...</span>
 </pre></div>
 </div>
 </div>
@@ -2213,7 +2243,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

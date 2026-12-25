@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._spectra.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Frequency-domain primitives: grids, transfer functions, spectral matrices. Stated once so no two frequency-domain consumers can disagree about a convention. The conventions are: frequencies live on[0, pi] in radians per observation (the process is real, so the negative half-circle is the conjugat..." />
+<meta property="og:description" content="Frequency-domain primitives: grids, transfer functions, spectral estimates. Stated once so no two frequency-domain consumers can disagree about a convention. A stationary process with moving-average representation y_t = \Psi(L) u_t has the spectral density matrix f(\omega) = \frac{1}{2\pi}\, \Psi..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Frequency-domain primitives: grids, transfer functions, spectral matrices. Stated once so no two frequency-domain consumers can disagree about a convention. The conventions are: frequencies live on[0, pi] in radians per observation (the process is real, so the negative half-circle is the conjugat..." />
+<meta name="description" content="Frequency-domain primitives: grids, transfer functions, spectral estimates. Stated once so no two frequency-domain consumers can disagree about a convention. A stationary process with moving-average representation y_t = \Psi(L) u_t has the spectral density matrix f(\omega) = \frac{1}{2\pi}\, \Psi..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>cultivars_engine._core._spectra &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra.eb82bfde-6a2c-42db-a88c-abff734a92a0.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra.ef68c816-573e-4544-8e31-485be46115e2.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._spectra';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,61 +1957,117 @@
                   
   <section id="module-cultivars_engine._core._spectra">
 <span id="cultivars-engine-core-spectra"></span><h1>cultivars_engine._core._spectra<a class="headerlink" href="#module-cultivars_engine._core._spectra" title="Link to this heading">#</a></h1>
-<p>Frequency-domain primitives: grids, transfer functions, spectral matrices.</p>
+<p>Frequency-domain primitives: grids, transfer functions, spectral estimates.</p>
 <p>Stated once so no two frequency-domain consumers can disagree about a
-convention. The conventions are: frequencies live on <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">pi]</span></code> in radians
-per observation (the process is real, so the negative half-circle is the
-conjugate mirror and reporting it would be decoration); the transfer
-function uses <code class="docutils literal notranslate"><span class="pre">e**(-i</span> <span class="pre">omega</span> <span class="pre">l)</span></code> for lag <code class="docutils literal notranslate"><span class="pre">l</span></code>; and the spectral density
-carries the <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">pi)</span></code> normalization, so integrating it over
-<code class="docutils literal notranslate"><span class="pre">[-pi,</span> <span class="pre">pi]</span></code> – twice its real part over <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">pi]</span></code> – returns the
-autocovariance at lag zero. Everything here is a closed-form map from a
-fitted model’s <code class="docutils literal notranslate"><span class="pre">(coefficients,</span> <span class="pre">sigma_u)</span></code>; nothing touches data.</p>
+convention. A stationary process with moving-average representation
+<span class="math notranslate nohighlight">\(y_t = \Psi(L) u_t\)</span> has the spectral density matrix</p>
+<div class="math notranslate nohighlight">
+\[f(\omega) = \frac{1}{2\pi}\, \Psi(e^{-i\omega})\, \Sigma_u\,
+\Psi(e^{-i\omega})^{*},
+\qquad
+\Gamma(0) = \int_{-\pi}^{\pi} f(\omega)\, d\omega ,\]</div>
+<p>and the module computes it two ways: in closed form from a fitted
+model’s coefficients, and by smoothing the periodogram of the data. It
+also holds the frequency grids both read, and the closed-form weights
+and penalties of the filters in <a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.html#module-cultivars.spectral" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.spectral</span></code></a>.</p>
+<p>Two commitments shape the module. First, the conventions are fixed
+here and nowhere else: frequencies live on <span class="math notranslate nohighlight">\([0, \pi]\)</span> in radians
+per observation (the process is real, so the negative half-circle is
+the conjugate mirror and reporting it would be decoration); the
+transfer function uses <span class="math notranslate nohighlight">\(e^{-i\omega l}\)</span> for lag <span class="math notranslate nohighlight">\(l\)</span>; and
+the spectral density carries the <span class="math notranslate nohighlight">\(1/(2\pi)\)</span> normalization, so
+integrating it over <span class="math notranslate nohighlight">\([-\pi, \pi]\)</span> – twice its real part over
+<span class="math notranslate nohighlight">\([0, \pi]\)</span> – returns the autocovariance at lag zero. The
+parametric and the nonparametric estimates obey the same
+normalization, so the two can be drawn on one axis. Second, the two
+kinds of function are kept apart and labelled. The parametric ones are
+closed-form maps from <code class="docutils literal notranslate"><span class="pre">(coefficients,</span> <span class="pre">sigma_u)</span></code> and never touch
+data, so a number from them is a statement about the fitted model; the
+nonparametric ones take data that the caller has already demeaned or
+detrended, and return their equivalent degrees of freedom with the
+estimate so an interval can be attached.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._core._spectra._frequency_grid.html#cultivars_engine._core._spectra._frequency_grid" title="cultivars_engine._core._spectra._frequency_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">_frequency_grid()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._spectra._fourier_frequencies.html#cultivars_engine._core._spectra._fourier_frequencies" title="cultivars_engine._core._spectra._fourier_frequencies"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fourier_frequencies()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._spectra._seasonal_frequencies.html#cultivars_engine._core._spectra._seasonal_frequencies" title="cultivars_engine._core._spectra._seasonal_frequencies"><code class="xref py py-func docutils literal notranslate"><span class="pre">_seasonal_frequencies()</span></code></a> are the grids. <a class="reference internal" href="cultivars_engine._core._spectra._transfer_function.html#cultivars_engine._core._spectra._transfer_function" title="cultivars_engine._core._spectra._transfer_function"><code class="xref py py-func docutils literal notranslate"><span class="pre">_transfer_function()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._spectra._spectral_matrix.html#cultivars_engine._core._spectra._spectral_matrix" title="cultivars_engine._core._spectra._spectral_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_spectral_matrix()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._spectra._pairwise_measure.html#cultivars_engine._core._spectra._pairwise_measure" title="cultivars_engine._core._spectra._pairwise_measure"><code class="xref py py-func docutils literal notranslate"><span class="pre">_pairwise_measure()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._spectra._fractional_spectrum.html#cultivars_engine._core._spectra._fractional_spectrum" title="cultivars_engine._core._spectra._fractional_spectrum"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fractional_spectrum()</span></code></a> are parametric. <a class="reference internal" href="cultivars_engine._core._spectra._cross_periodogram.html#cultivars_engine._core._spectra._cross_periodogram" title="cultivars_engine._core._spectra._cross_periodogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">_cross_periodogram()</span></code></a>
+is the raw estimate that <a class="reference internal" href="cultivars_engine._core._spectra._daniell_density.html#cultivars_engine._core._spectra._daniell_density" title="cultivars_engine._core._spectra._daniell_density"><code class="xref py py-func docutils literal notranslate"><span class="pre">_daniell_density()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._spectra._multitaper_density.html#cultivars_engine._core._spectra._multitaper_density" title="cultivars_engine._core._spectra._multitaper_density"><code class="xref py py-func docutils literal notranslate"><span class="pre">_multitaper_density()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._spectra._welch_density.html#cultivars_engine._core._spectra._welch_density" title="cultivars_engine._core._spectra._welch_density"><code class="xref py py-func docutils literal notranslate"><span class="pre">_welch_density()</span></code></a> smooth.
+<a class="reference internal" href="cultivars_engine._core._spectra._ideal_weights.html#cultivars_engine._core._spectra._ideal_weights" title="cultivars_engine._core._spectra._ideal_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ideal_weights()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._spectra._butterworth_penalty.html#cultivars_engine._core._spectra._butterworth_penalty" title="cultivars_engine._core._spectra._butterworth_penalty"><code class="xref py py-func docutils literal notranslate"><span class="pre">_butterworth_penalty()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._spectra._penalty_cutoff_period.html#cultivars_engine._core._spectra._penalty_cutoff_period" title="cultivars_engine._core._spectra._penalty_cutoff_period"><code class="xref py py-func docutils literal notranslate"><span class="pre">_penalty_cutoff_period()</span></code></a> are filter constants.</p>
+<p class="rubric">References</p>
+<p>Hamilton, J. D. (1994). <em>Time Series Analysis</em>, chapter 6. Princeton
+University Press.</p>
+<p>Percival, D. B., &amp; Walden, A. T. (1993). <em>Spectral Analysis for
+Physical Applications</em>. Cambridge University Press.</p>
+<p>Geweke, J. (1982). Measurement of linear dependence and feedback
+between multiple time series. <em>Journal of the American Statistical
+Association</em>, 77(378), 304-313.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The normalization, checked both ways on an AR(1) with coefficient
+one half: twice the integral of the model’s density over
+<span class="math notranslate nohighlight">\([0, \pi]\)</span> is the model’s variance <span class="math notranslate nohighlight">\(4/3\)</span>, and twice the
+integral of a periodogram is the sample variance.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">grid</span> <span class="o">=</span> <span class="n">_frequency_grid</span><span class="p">(</span><span class="mi">2001</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">transfer</span> <span class="o">=</span> <span class="n">_transfer_function</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[[</span><span class="mf">0.5</span><span class="p">]]]),</span> <span class="n">grid</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">density</span> <span class="o">=</span> <span class="n">_spectral_matrix</span><span class="p">(</span><span class="n">transfer</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">]]))[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">real</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.trapezoid.html#numpy.trapezoid" title="numpy.trapezoid"><span class="n">np</span><span class="o">.</span><span class="n">trapezoid</span></a><span class="p">(</span><span class="n">density</span><span class="p">,</span> <span class="n">grid</span><span class="p">)</span> <span class="o">-</span> <span class="mf">4.0</span> <span class="o">/</span> <span class="mf">3.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">raw</span> <span class="o">=</span> <span class="n">_cross_periodogram</span><span class="p">(</span><span class="n">x</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">real</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">step</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">/</span> <span class="mi">400</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">step</span> <span class="o">*</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">raw</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">+</span> <span class="n">raw</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">raw</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="n">x</span><span class="o">.</span><span class="n">var</span><span class="p">()))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._butterworth_penalty.html#cultivars_engine._core._spectra._butterworth_penalty" title="cultivars_engine._core._spectra._butterworth_penalty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_butterworth_penalty</span></code></a>(period, order)</p></td>
-<td><p>Penalty of the Butterworth sine filter with cutoff <code class="docutils literal notranslate"><span class="pre">period</span></code> and <code class="docutils literal notranslate"><span class="pre">order</span></code> differences.</p></td>
+<td><p>Smoothing penalty of a Butterworth sine filter with a given cutoff.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._cross_periodogram.html#cultivars_engine._core._spectra._cross_periodogram" title="cultivars_engine._core._spectra._cross_periodogram"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_cross_periodogram</span></code></a>(block[, taper])</p></td>
-<td><p>Tapered cross-periodogram matrix of a <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">k)</span></code> block on the Fourier frequencies.</p></td>
+<td><p>Tapered cross-periodogram matrix of a block on the Fourier frequencies.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._daniell_density.html#cultivars_engine._core._spectra._daniell_density" title="cultivars_engine._core._spectra._daniell_density"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_daniell_density</span></code></a>(panel, span)</p></td>
-<td><p>Periodogram smoothed with the modified Daniell kernel of half-width <code class="docutils literal notranslate"><span class="pre">span</span></code>.</p></td>
+<td><p>Periodogram smoothed with a modified Daniell kernel.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._fourier_frequencies.html#cultivars_engine._core._spectra._fourier_frequencies" title="cultivars_engine._core._spectra._fourier_frequencies"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_fourier_frequencies</span></code></a>(length)</p></td>
-<td><p>Fourier frequencies <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">pi</span> <span class="pre">j</span> <span class="pre">/</span> <span class="pre">N</span></code> for <a href="#id1"><span class="problematic" id="id2">``</span></a>j = 0 .</p></td>
+<td><p>The Fourier frequencies of a sample, on <span class="math notranslate nohighlight">\([0, \pi]\)</span>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._fractional_spectrum.html#cultivars_engine._core._spectra._fractional_spectrum" title="cultivars_engine._core._spectra._fractional_spectrum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_fractional_spectrum</span></code></a>(freqs, *, d, sigma2[, phi])</p></td>
-<td><p>Spectral density of an ARFIMA(1, d, 0) process at the given frequencies.</p></td>
+<td><p>Spectral density of an ARFIMA(1, d, 0) process at given frequencies.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._frequency_grid.html#cultivars_engine._core._spectra._frequency_grid" title="cultivars_engine._core._spectra._frequency_grid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_frequency_grid</span></code></a>(n_frequencies)</p></td>
-<td><p>An inclusive uniform grid on <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">pi]</span></code>.</p></td>
+<td><p>An inclusive uniform grid on <span class="math notranslate nohighlight">\([0, \pi]\)</span>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._ideal_weights.html#cultivars_engine._core._spectra._ideal_weights" title="cultivars_engine._core._spectra._ideal_weights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ideal_weights</span></code></a>(count, low, high)</p></td>
-<td><p>The ideal band-pass filter's weights at lags <a href="#id3"><span class="problematic" id="id4">``</span></a>0 .</p></td>
+<td><p>The ideal band-pass filter's weights at lags zero to <code class="docutils literal notranslate"><span class="pre">count</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._multitaper_density.html#cultivars_engine._core._spectra._multitaper_density" title="cultivars_engine._core._spectra._multitaper_density"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_multitaper_density</span></code></a>(panel, bandwidth, n_tapers)</p></td>
-<td><p>Thomson's multitaper estimate with <code class="docutils literal notranslate"><span class="pre">n_tapers</span></code> Slepian sequences of time-bandwidth <code class="docutils literal notranslate"><span class="pre">NW</span></code>.</p></td>
+<td><p>Thomson's multitaper estimate with Slepian sequences.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._pairwise_measure.html#cultivars_engine._core._spectra._pairwise_measure" title="cultivars_engine._core._spectra._pairwise_measure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_pairwise_measure</span></code></a>(transfer, sigma)</p></td>
-<td><p>Geweke's bivariate measure from an innovation representation.</p></td>
+<td><p>Geweke's bivariate measure of causality at each frequency.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._penalty_cutoff_period.html#cultivars_engine._core._spectra._penalty_cutoff_period" title="cultivars_engine._core._spectra._penalty_cutoff_period"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_penalty_cutoff_period</span></code></a>(penalty, order)</p></td>
-<td><p>Cutoff period at which the penalized smoother's gain is one half; the inverse of the above.</p></td>
+<td><p>Cutoff period at which a penalized smoother's gain is one half.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._seasonal_frequencies.html#cultivars_engine._core._spectra._seasonal_frequencies" title="cultivars_engine._core._spectra._seasonal_frequencies"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_seasonal_frequencies</span></code></a>(period)</p></td>
-<td><p>Harmonic seasonal frequencies <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">pi</span> <span class="pre">k</span> <span class="pre">/</span> <span class="pre">s</span></code> for <a href="#id5"><span class="problematic" id="id6">``</span></a>k = 1 .</p></td>
+<td><p>Harmonic seasonal frequencies strictly between zero and Nyquist.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._spectral_matrix.html#cultivars_engine._core._spectra._spectral_matrix" title="cultivars_engine._core._spectra._spectral_matrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_spectral_matrix</span></code></a>(transfer, sigma_u)</p></td>
-<td><p>The spectral density matrix <code class="docutils literal notranslate"><span class="pre">Psi</span> <span class="pre">Sigma</span> <span class="pre">Psi*</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">pi)</span></code>.</p></td>
+<td><p>The spectral density matrix of a fitted linear system.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._transfer_function.html#cultivars_engine._core._spectra._transfer_function" title="cultivars_engine._core._spectra._transfer_function"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_transfer_function</span></code></a>(coefficients, frequencies)</p></td>
-<td><p>The moving-average transfer function <code class="docutils literal notranslate"><span class="pre">Psi(omega)</span></code> of a lag stack.</p></td>
+<td><p>The moving-average transfer function of a lag stack.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._spectra._welch_density.html#cultivars_engine._core._spectra._welch_density" title="cultivars_engine._core._spectra._welch_density"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_welch_density</span></code></a>(panel, segment)</p></td>
-<td><p>Welch's averaged periodogram over Hann-tapered segments with half overlap.</p></td>
+<td><p>Welch's averaged periodogram over Hann-tapered half-overlapped segments.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2245,7 +2302,7 @@ fitted model’s <code class="docutils literal notranslate"><span class="pre">(c
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

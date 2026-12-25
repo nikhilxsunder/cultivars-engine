@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_modwt_variance &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._wavelets._modwt_variance.c6ff336a-1a46-4231-aeaf-d1869e4aa18f.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._wavelets._modwt_variance.515bb6d3-6573-49a6-96be-70a8ba806189.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._wavelets._modwt_variance';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,28 +1960,79 @@
 <h1>_modwt_variance<a class="headerlink" href="#modwt-variance" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._wavelets._modwt_variance">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._wavelets.</span></span><span class="sig-name descname"><span class="pre">_modwt_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">details</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelet</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_wavelets.py#L171-L203"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._wavelets._modwt_variance" title="Link to this definition">#</a></dt>
-<dd><p>Unbiased wavelet variance per level with Percival and Walden’s <code class="docutils literal notranslate"><span class="pre">eta_3</span></code> degrees of freedom.</p>
-<p>Coefficients within <code class="docutils literal notranslate"><span class="pre">L_j</span> <span class="pre">-</span> <span class="pre">1</span> <span class="pre">=</span> <span class="pre">(2^j</span> <span class="pre">-</span> <span class="pre">1)(L</span> <span class="pre">-</span> <span class="pre">1)</span></code> of the start are
-boundary-affected under periodic treatment and are dropped; the
-variance is the mean square of the remainder, and the equivalent
-chi-squared degrees of freedom is <code class="docutils literal notranslate"><span class="pre">max(M_j</span> <span class="pre">/</span> <span class="pre">2^j,</span> <span class="pre">1)</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._wavelets.</span></span><span class="sig-name descname"><span class="pre">_modwt_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">details</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelet</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_wavelets.py#L429-L512"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._wavelets._modwt_variance" title="Link to this definition">#</a></dt>
+<dd><p>Unbiased wavelet variance per level, with equivalent degrees of freedom.</p>
+<p>The wavelet variance at level <span class="math notranslate nohighlight">\(j\)</span> is the variance of the
+coefficients at that level, and the levels decompose the variance of
+the series by scale,
+<span class="math notranslate nohighlight">\(\operatorname{var}(y) = \sum_j \nu^2_j\)</span>, as a spectrum
+decomposes it by frequency. Coefficients within
+<span class="math notranslate nohighlight">\(L_j - 1 = (2^j - 1)(L - 1)\)</span> of the start are boundary-affected
+under periodic treatment and are dropped; the variance is the mean
+square of the remainder,</p>
+<div class="math notranslate nohighlight">
+\[\hat\nu^2_j = \frac{1}{M_j} \sum_{t = L_j - 1}^{T - 1}
+\tilde W_{j,t}^2,
+\qquad M_j = T - L_j + 1,\]</div>
+<p>and the equivalent chi-squared degrees of freedom is
+<span class="math notranslate nohighlight">\(\eta_3 = \max(M_j / 2^j,\ 1)\)</span>, Percival and Walden’s
+conservative choice, which assumes only that the spectrum is roughly
+flat within the level’s octave.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span></p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>details</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(J,</span> <span class="pre">T)</span></code> wavelet coefficients by level.</p></li>
+<li><p><strong>wavelet</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The wavelet they were computed with, which fixes the
+filter width <span class="math notranslate nohighlight">\(L\)</span>.</p></li>
+</ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(variance,</span> <span class="pre">degrees_of_freedom)</span></code> each <code class="docutils literal notranslate"><span class="pre">(J,)</span></code>; a level with no
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(variance,</span> <span class="pre">degrees_of_freedom)</span></code> each <code class="docutils literal notranslate"><span class="pre">(J,)</span></code>; a level with no
 interior coefficient reports <code class="docutils literal notranslate"><span class="pre">nan</span></code> and zero degrees of freedom.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Because the wavelet filter differences the data, the estimate is
+well defined for a series with a unit root or a polynomial trend
+of low order, where the sample variance is not. A confidence
+interval follows from
+<span class="math notranslate nohighlight">\(\eta\, \hat\nu^2_j / \nu^2_j \sim \chi^2_\eta\)</span>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._wavelets._modwt.html#cultivars_engine._core._wavelets._modwt" title="cultivars_engine._core._wavelets._modwt"><code class="xref py py-func docutils literal notranslate"><span class="pre">_modwt()</span></code></a> – which supplies the coefficients.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.wavelets.MODWTResult.html#cultivars.spectral.wavelets.MODWTResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MODWTResult</span></code></a> – whose
+<code class="docutils literal notranslate"><span class="pre">variance_interval</span></code> reads both outputs.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Percival, D. B., &amp; Walden, A. T. (2000). <em>Wavelet Methods for Time
+Series Analysis</em>, chapter 8. Cambridge University Press.</p>
+<p>Percival, D. B. (1995). On estimation of the wavelet variance.
+<em>Biometrika</em>, 82(3), 619-631.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>White noise with unit variance has wavelet variance <span class="math notranslate nohighlight">\(2^{-j}\)</span>
+at level <span class="math notranslate nohighlight">\(j\)</span>, so three levels hold seven eighths of it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">W</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_modwt</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">512</span><span class="p">),</span> <span class="s2">"haar"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">v</span><span class="p">,</span> <span class="n">nu</span> <span class="o">=</span> <span class="n">_modwt_variance</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="s2">"haar"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">-</span> <span class="mf">0.875</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">),</span> <span class="n">nu</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 <span class="go">(True, [256.0, 127.0, 63.0])</span>
+</pre></div>
+</div>
+<p>With a wide filter and a short sample the deepest level has no
+coefficient clear of the boundary:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">W</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_modwt</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">64</span><span class="p">),</span> <span class="s2">"la8"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">v</span><span class="p">,</span> <span class="n">nu</span> <span class="o">=</span> <span class="n">_modwt_variance</span><span class="p">(</span><span class="n">W</span><span class="p">,</span> <span class="s2">"la8"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">3</span><span class="p">])),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">nu</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+<span class="go">(True, 0.0)</span>
 </pre></div>
 </div>
 </div>
@@ -2214,7 +2266,7 @@ interior coefficient reports <code class="docutils literal notranslate"><span cl
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

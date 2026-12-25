@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_arch_infinity_variance &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._recursions._arch_infinity_variance.684f607b-0b91-4b54-9245-67e86e65ce9f.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._recursions._arch_infinity_variance.19fd6dfa-f00d-4333-9f24-1efc902f8aec.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._recursions._arch_infinity_variance';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,31 +1960,87 @@
 <h1>_arch_infinity_variance<a class="headerlink" href="#arch-infinity-variance" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._recursions._arch_infinity_variance">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._recursions.</span></span><span class="sig-name descname"><span class="pre">_arch_infinity_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backcast</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncation</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_recursions.py#L160-L199"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._recursions._arch_infinity_variance" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._recursions.</span></span><span class="sig-name descname"><span class="pre">_arch_infinity_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backcast</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncation</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_recursions.py#L445-L539"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._recursions._arch_infinity_variance" title="Link to this definition">#</a></dt>
 <dd><p>Variance path from the infinite-order representation, truncated.</p>
-<p>Weights beyond the available history are applied to <code class="docutils literal notranslate"><span class="pre">backcast</span></code>, so the
-truncation tail contributes a constant rather than being silently dropped.</p>
+<p>The path is</p>
+<div class="math notranslate nohighlight">
+\[\sigma_t^2 = \frac{\omega}{1 - \beta}
++ \sum_{i=1}^{M} \lambda_i\, \varepsilon_{t-i}^2 ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(M\)</span> the truncation and the <span class="math notranslate nohighlight">\(\lambda_i\)</span> from
+<a class="reference internal" href="cultivars_engine._core._recursions._arch_infinity_weights.html#cultivars_engine._core._recursions._arch_infinity_weights" title="cultivars_engine._core._recursions._arch_infinity_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_arch_infinity_weights()</span></code></a>. Weights beyond the available history
+are applied to <code class="docutils literal notranslate"><span class="pre">backcast</span></code>, so early in the sample the missing lags
+contribute a constant rather than being silently dropped.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>resid</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Mean residuals.</p></li>
-<li><p><strong>omega</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Variance intercept.</p></li>
+<li><p><strong>resid</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> mean residuals <span class="math notranslate nohighlight">\(\varepsilon_t\)</span>.</p></li>
+<li><p><strong>omega</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Variance intercept <span class="math notranslate nohighlight">\(\omega\)</span>.</p></li>
 <li><p><strong>phi</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The short-memory numerator weight.</p></li>
 <li><p><strong>d</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Fractional integration order.</p></li>
-<li><p><strong>beta</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The denominator weight.</p></li>
+<li><p><strong>beta</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The denominator weight; it must differ from one.</p></li>
 <li><p><strong>backcast</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Pre-sample variance.</p></li>
-<li><p><strong>truncation</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of weights retained.</p></li>
+<li><p><strong>truncation</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of weights retained, <span class="math notranslate nohighlight">\(M\)</span>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The conditional-variance path.</p>
+<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> conditional-variance path.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The weights after the truncation point are dropped, not backcast.
+Because the weights of a fractional filter sum to one only in the
+limit, and at the rate <span class="math notranslate nohighlight">\(M^{-d}\)</span>, the dropped tail lowers the
+level of the path by its mass times the typical squared residual.
+With <span class="math notranslate nohighlight">\((\phi, \beta) = (0.2, 0.5)\)</span> a truncation of one
+thousand retains 0.93 of the mass at <span class="math notranslate nohighlight">\(d = 0.4\)</span> and 0.65 at
+<span class="math notranslate nohighlight">\(d = 0.2\)</span>.
+Nothing is checked: <code class="docutils literal notranslate"><span class="pre">beta</span> <span class="pre">=</span> <span class="pre">1</span></code> raises <code class="docutils literal notranslate"><span class="pre">ZeroDivisionError</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._recursions._arch_infinity_weights.html#cultivars_engine._core._recursions._arch_infinity_weights" title="cultivars_engine._core._recursions._arch_infinity_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_arch_infinity_weights()</span></code></a> – the weights.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._recursions._linear_variance_recursion.html#cultivars_engine._core._recursions._linear_variance_recursion" title="cultivars_engine._core._recursions._linear_variance_recursion"><code class="xref py py-func docutils literal notranslate"><span class="pre">_linear_variance_recursion()</span></code></a> – the short-memory filter it
+reduces to at <span class="math notranslate nohighlight">\(d = 0\)</span>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._DEFAULT_TRUNCATION.html#cultivars_engine._core._defaults._DEFAULT_TRUNCATION" title="cultivars_engine._core._defaults._DEFAULT_TRUNCATION"><code class="xref py py-data docutils literal notranslate"><span class="pre">_DEFAULT_TRUNCATION</span></code></a> –
+the truncation the models use.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.conditional_variance.FIGARCH.html#cultivars.univariate.conditional_variance.FIGARCH" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FIGARCH</span></code></a> –
+the public model.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Baillie, R. T., Bollerslev, T., &amp; Mikkelsen, H. O. (1996).
+Fractionally integrated generalized autoregressive conditional
+heteroskedasticity. <em>Journal of Econometrics</em>, 74(1), 3-30.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>At <span class="math notranslate nohighlight">\(d = 0\)</span> the filter is a GARCH(1,1) with
+<span class="math notranslate nohighlight">\(\alpha = \phi - \beta\)</span>, and the two paths agree once the
+geometric weights have died out:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resid</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">filtered</span> <span class="o">=</span> <span class="n">_arch_infinity_variance</span><span class="p">(</span><span class="n">resid</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">garch</span> <span class="o">=</span> <span class="n">_linear_variance_recursion</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">resid</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.2</span><span class="p">]),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">]),</span> <span class="mf">1.0</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">filtered</span><span class="p">[</span><span class="mi">100</span><span class="p">:],</span> <span class="n">garch</span><span class="p">[</span><span class="mi">100</span><span class="p">:]))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>The first variance is the intercept plus the backcast times the sum
+of the retained weights:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">weights</span> <span class="o">=</span> <span class="n">_arch_infinity_weights</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">path</span> <span class="o">=</span> <span class="n">_arch_infinity_variance</span><span class="p">(</span><span class="n">resid</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">path</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mf">0.1</span> <span class="o">/</span> <span class="mf">0.5</span> <span class="o">+</span> <span class="n">weights</span><span class="o">.</span><span class="n">sum</span><span class="p">())),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2213,7 +2270,7 @@ truncation tail contributes a constant rather than being silently dropped.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_morlet_transform &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._wavelets._morlet_transform.d89e13ca-1757-4576-8f86-feb2801dcdc3.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._wavelets._morlet_transform.02ae214b-bedc-40ea-83af-1fe36c529e5d.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._wavelets._morlet_transform';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,18 +1960,31 @@
 <h1>_morlet_transform<a class="headerlink" href="#morlet-transform" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._wavelets._morlet_transform">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._wavelets.</span></span><span class="sig-name descname"><span class="pre">_morlet_transform</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scales</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_wavelets.py#L206-L244"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._wavelets._morlet_transform" title="Link to this definition">#</a></dt>
-<dd><p>Continuous Morlet wavelet transform on the given scales, via the FFT.</p>
-<p><code class="docutils literal notranslate"><span class="pre">W(s,</span> <span class="pre">t)</span> <span class="pre">=</span> <span class="pre">sum_k</span> <span class="pre">Y_k</span> <span class="pre">Psi*(s</span> <span class="pre">w_k)</span> <span class="pre">e^{i</span> <span class="pre">w_k</span> <span class="pre">t}</span></code> with the Fourier
-Morlet <code class="docutils literal notranslate"><span class="pre">Psi(s</span> <span class="pre">w)</span> <span class="pre">=</span> <span class="pre">pi^(-1/4)</span> <span class="pre">sqrt(2</span> <span class="pre">pi</span> <span class="pre">s</span> <span class="pre">/</span> <span class="pre">dt)</span> <span class="pre">e^{-(s</span> <span class="pre">w</span> <span class="pre">-</span> <span class="pre">w0)^2</span> <span class="pre">/</span> <span class="pre">2}</span></code>
-for <code class="docutils literal notranslate"><span class="pre">w</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>, Torrence and Compo’s normalization, so that <code class="docutils literal notranslate"><span class="pre">|W|^2</span></code>
-is comparable across scales.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._wavelets.</span></span><span class="sig-name descname"><span class="pre">_morlet_transform</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scales</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_wavelets.py#L515-L600"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._wavelets._morlet_transform" title="Link to this definition">#</a></dt>
+<dd><p>Continuous Morlet wavelet transform on given scales, via the FFT.</p>
+<p>The Morlet wavelet is a complex sinusoid under a Gaussian envelope,
+<span class="math notranslate nohighlight">\(\psi(\eta) = \pi^{-1/4} e^{i\omega_0 \eta} e^{-\eta^2/2}\)</span>. The
+transform is evaluated in the frequency domain,</p>
+<div class="math notranslate nohighlight">
+\[W(s, t) = \frac{1}{N} \sum_{k} Y_k\, \hat\psi^{*}(s \omega_k)\,
+e^{i\omega_k t},
+\qquad
+\hat\psi(s\omega) = \pi^{-1/4} \sqrt{2\pi s}\;
+e^{-(s\omega - \omega_0)^2/2} \ \text{ for } \omega &gt; 0,\]</div>
+<p>with <span class="math notranslate nohighlight">\(Y_k\)</span> the discrete Fourier transform of the demeaned series
+and <span class="math notranslate nohighlight">\(\hat\psi\)</span> zero at non-positive frequencies. This is
+Torrence and Compo’s normalization, so that <span class="math notranslate nohighlight">\(|W|^2\)</span> is
+comparable across scales. The modulus at <span class="math notranslate nohighlight">\((s, t)\)</span> measures the
+strength of a cycle of scale <span class="math notranslate nohighlight">\(s\)</span> around date <span class="math notranslate nohighlight">\(t\)</span>, and the
+argument its phase.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series, zero-padded to the next power of two inside.</p></li>
+<li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series, demeaned and zero-padded to the next power of
+two inside.</p></li>
 <li><p><strong>scales</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(S,)</span></code> scales in observations.</p></li>
-<li><p><strong>omega0</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Morlet centre frequency; 6 is the standard choice.</p></li>
+<li><p><strong>omega0</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Morlet centre frequency <span class="math notranslate nohighlight">\(\omega_0\)</span>; 6 is the standard
+choice, which makes the wavelet approximately admissible.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1980,12 +1994,45 @@ is comparable across scales.</p>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">T)</span></code> complex coefficients.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Scale is not period. A sinusoid of period <span class="math notranslate nohighlight">\(P\)</span> peaks at the
+scale <span class="math notranslate nohighlight">\(s = P (\omega_0 + \sqrt{2 + \omega_0^2}) / (4\pi)\)</span>,
+so at <span class="math notranslate nohighlight">\(\omega_0 = 6\)</span> the Fourier period is about
+<span class="math notranslate nohighlight">\(1.033\, s\)</span>. Coefficients within <span class="math notranslate nohighlight">\(\sqrt2\, s\)</span> of either
+end are contaminated by the padding; <a class="reference internal" href="cultivars_engine._core._wavelets._cone_of_influence.html#cultivars_engine._core._wavelets._cone_of_influence" title="cultivars_engine._core._wavelets._cone_of_influence"><code class="xref py py-func docutils literal notranslate"><span class="pre">_cone_of_influence()</span></code></a>
+marks them. Resolution is a fixed trade: fine in time at small
+scales and fine in frequency at large ones.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._wavelets._morlet_scales.html#cultivars_engine._core._wavelets._morlet_scales" title="cultivars_engine._core._wavelets._morlet_scales"><code class="xref py py-func docutils literal notranslate"><span class="pre">_morlet_scales()</span></code></a> – the scale grid.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._wavelets._wavelet_coherence.html#cultivars_engine._core._wavelets._wavelet_coherence" title="cultivars_engine._core._wavelets._wavelet_coherence"><code class="xref py py-func docutils literal notranslate"><span class="pre">_wavelet_coherence()</span></code></a> – which combines two transforms.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._wavelets._cone_of_influence.html#cultivars_engine._core._wavelets._cone_of_influence" title="cultivars_engine._core._wavelets._cone_of_influence"><code class="xref py py-func docutils literal notranslate"><span class="pre">_cone_of_influence()</span></code></a> – the edge mask.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Torrence, C., &amp; Compo, G. P. (1998). A practical guide to wavelet
+analysis. <em>Bulletin of the American Meteorological Society</em>, 79(1),
+61-78.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">256.0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">W</span> <span class="o">=</span> <span class="n">_morlet_transform</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mi">16</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">16.0</span><span class="p">,</span> <span class="mf">32.0</span><span class="p">]),</span> <span class="mf">6.0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">W</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#int"><span class="nb">int</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">W</span><span class="p">[:,</span> <span class="mi">128</span><span class="p">])))</span>
+<p>A sine of period 16 is strongest at scale 16 of the three offered,
+adding a constant changes nothing, and a cosine leads the sine by a
+quarter cycle:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">256.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">scales</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">16.0</span><span class="p">,</span> <span class="mf">32.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sine</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sin.html#numpy.sin" title="numpy.sin"><span class="n">np</span><span class="o">.</span><span class="n">sin</span></a><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mi">16</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">W</span> <span class="o">=</span> <span class="n">_morlet_transform</span><span class="p">(</span><span class="n">sine</span><span class="p">,</span> <span class="n">scales</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">W</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#int"><span class="nb">int</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.argmax.html#numpy.argmax" title="numpy.argmax"><span class="n">np</span><span class="o">.</span><span class="n">argmax</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">W</span><span class="p">[:,</span> <span class="mi">128</span><span class="p">])))</span>
 <span class="go">((3, 256), 1)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">_morlet_transform</span><span class="p">(</span><span class="n">sine</span> <span class="o">+</span> <span class="mf">5.0</span><span class="p">,</span> <span class="n">scales</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">),</span> <span class="n">W</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cosine</span> <span class="o">=</span> <span class="n">_morlet_transform</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.cos.html#numpy.cos" title="numpy.cos"><span class="n">np</span><span class="o">.</span><span class="n">cos</span></a><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mi">16</span><span class="p">),</span> <span class="n">scales</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.angle.html#numpy.angle" title="numpy.angle"><span class="n">np</span><span class="o">.</span><span class="n">angle</span></a><span class="p">(</span><span class="n">cosine</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">128</span><span class="p">]</span> <span class="o">/</span> <span class="n">W</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">128</span><span class="p">])),</span> <span class="mi">6</span><span class="p">)</span>
+<span class="go">1.570796</span>
 </pre></div>
 </div>
 </div>
@@ -2219,7 +2266,7 @@ is comparable across scales.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

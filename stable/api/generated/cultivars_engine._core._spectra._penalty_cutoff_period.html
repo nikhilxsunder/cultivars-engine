@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_penalty_cutoff_period &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._penalty_cutoff_period.552d9761-8052-45e5-8f89-1db513c32f0e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._penalty_cutoff_period.1189f736-d48d-4f25-8372-10cad8fd4cd0.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._spectra._penalty_cutoff_period';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,56 @@
 <h1>_penalty_cutoff_period<a class="headerlink" href="#penalty-cutoff-period" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._spectra._penalty_cutoff_period">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_penalty_cutoff_period</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">penalty</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L210-L217"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._penalty_cutoff_period" title="Link to this definition">#</a></dt>
-<dd><p>Cutoff period at which the penalized smoother’s gain is one half; the inverse of the above.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_penalty_cutoff_period</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">penalty</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L537-L579"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._penalty_cutoff_period" title="Link to this definition">#</a></dt>
+<dd><p>Cutoff period at which a penalized smoother’s gain is one half.</p>
+<p>The inverse of <a class="reference internal" href="cultivars_engine._core._spectra._butterworth_penalty.html#cultivars_engine._core._spectra._butterworth_penalty" title="cultivars_engine._core._spectra._butterworth_penalty"><code class="xref py py-func docutils literal notranslate"><span class="pre">_butterworth_penalty()</span></code></a>:</p>
+<div class="math notranslate nohighlight">
+\[P = \frac{\pi}{\arcsin\bigl(\tfrac12\, \lambda^{-1/(2n)}\bigr)} .\]</div>
+<p>It turns a penalty chosen by convention into a statement in time
+units: cycles longer than <span class="math notranslate nohighlight">\(P\)</span> observations go mostly to the
+trend and shorter ones mostly to the cycle.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>penalty</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The smoothing weight <span class="math notranslate nohighlight">\(\lambda\)</span>, positive.</p></li>
+<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Differences penalized <span class="math notranslate nohighlight">\(n\)</span>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The period <span class="math notranslate nohighlight">\(P\)</span> in observations.</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The gain reaches one half somewhere on <span class="math notranslate nohighlight">\([0, \pi]\)</span> only when
+<span class="math notranslate nohighlight">\(\lambda \ge 2^{-2n}\)</span>. Below that the smoother passes more
+than half of every frequency, the arcsine has no real value, and
+the result is <code class="docutils literal notranslate"><span class="pre">nan</span></code> with a NumPy warning.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._butterworth_penalty.html#cultivars_engine._core._spectra._butterworth_penalty" title="cultivars_engine._core._spectra._butterworth_penalty"><code class="xref py py-func docutils literal notranslate"><span class="pre">_butterworth_penalty()</span></code></a> – the forward map.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.filters.DecompositionFilterResult.html#cultivars.spectral.filters.DecompositionFilterResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DecompositionFilterResult</span></code></a> –
+which reports the period beside the penalty.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Gomez, V. (2001). The use of Butterworth filters for trend and cycle
+estimation in economic time series. <em>Journal of Business &amp; Economic
+Statistics</em>, 19(3), 365-373.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">_penalty_cutoff_period</span><span class="p">(</span><span class="mf">1600.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
 <span class="go">39.7</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">_penalty_cutoff_period</span><span class="p">(</span><span class="n">_butterworth_penalty</span><span class="p">(</span><span class="mf">32.0</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">9</span><span class="p">)</span>
+<span class="go">32.0</span>
 </pre></div>
 </div>
 </div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
-</dd>
-</dl>
 </dd></dl>
 </section>
 
@@ -2203,7 +2240,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

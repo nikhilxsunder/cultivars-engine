@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_aggregation_weights &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._polynomials._aggregation_weights.707b32c6-dd66-45bd-9d6b-037c237a0d29.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._polynomials._aggregation_weights.6356d354-0f45-4137-9625-d974386a098d.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._polynomials._aggregation_weights';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,18 +1960,28 @@
 <h1>_aggregation_weights<a class="headerlink" href="#aggregation-weights" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._polynomials._aggregation_weights">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._polynomials.</span></span><span class="sig-name descname"><span class="pre">_aggregation_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kind</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_polynomials.py#L166-L212"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._polynomials._aggregation_weights" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._polynomials.</span></span><span class="sig-name descname"><span class="pre">_aggregation_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kind</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_polynomials.py#L405-L503"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._polynomials._aggregation_weights" title="Link to this definition">#</a></dt>
 <dd><p>Sub-period weights a single low-frequency reading places on the latent path.</p>
+<p>A series observed once every <span class="math notranslate nohighlight">\(m\)</span> sub-periods is a linear function
+of the latent high-frequency path,</p>
+<div class="math notranslate nohighlight">
+\[y^{L}_t = \sum_{j=0}^{m-1} \omega_j\, x_{t-j},\]</div>
+<p>and the kind of series decides the weights: a stock, or a series that
+is observed every sub-period, reads the latest value, and a flow
+averages the <span class="math notranslate nohighlight">\(m\)</span> sub-periods. The weights are what the
+measurement equation of a mixed-frequency state space places on the
+stacked state.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>kind</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine.typing.Frequency.html#cultivars_engine.typing.Frequency" title="cultivars_engine.typing.Frequency"><code class="xref py py-type docutils literal notranslate"><span class="pre">Frequency</span></code></a></span>) – One of <code class="xref py py-data docutils literal notranslate"><span class="pre">Frequency</span></code>. <code class="docutils literal notranslate"><span class="pre">"high"</span></code> and <code class="docutils literal notranslate"><span class="pre">"stock"</span></code> observe the
-latest sub-period; <code class="docutils literal notranslate"><span class="pre">"flow"</span></code> averages the <code class="docutils literal notranslate"><span class="pre">period</span></code> sub-periods.</p></li>
-<li><p><strong>period</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Sub-periods per low-frequency period, at least one.</p></li>
-<li><p><strong>weights</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Explicit flow weights, newest sub-period first; overrides the
-default for any kind. A series in log-differences needs the
-Mariano-Murasawa triangular weights rather than the default simple
-average, because summing growth rates is not averaging levels.</p></li>
+<li><p><strong>kind</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine.typing.Frequency.html#cultivars_engine.typing.Frequency" title="cultivars_engine.typing.Frequency"><code class="xref py py-type docutils literal notranslate"><span class="pre">Frequency</span></code></a></span>) – One of <a class="reference internal" href="cultivars_engine.typing.Frequency.html#cultivars_engine.typing.Frequency" title="cultivars_engine.typing.Frequency"><code class="xref py py-data docutils literal notranslate"><span class="pre">Frequency</span></code></a>. <code class="docutils literal notranslate"><span class="pre">"high"</span></code>
+and <code class="docutils literal notranslate"><span class="pre">"stock"</span></code> observe the latest sub-period; <code class="docutils literal notranslate"><span class="pre">"flow"</span></code>
+averages the <code class="docutils literal notranslate"><span class="pre">period</span></code> sub-periods.</p></li>
+<li><p><strong>period</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Sub-periods per low-frequency period <span class="math notranslate nohighlight">\(m\)</span>, at least
+one.</p></li>
+<li><p><strong>weights</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Explicit weights, newest sub-period first, which replace
+the default for any kind. They are returned as given, without
+normalization.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1980,16 +1991,57 @@ average, because summing growth rates is not averaging levels.</p></li>
 <dd class="field-odd"><p>A vector of length <code class="docutils literal notranslate"><span class="pre">period</span></code>, newest sub-period first.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the kind or period is unrecognized, or explicit
-    weights have the wrong length or are not finite.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the kind or period is unrecognized, or
+    explicit weights do not have exactly <code class="docutils literal notranslate"><span class="pre">period</span></code> entries or are
+    not finite.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The window is one low-frequency period long. A series in
+log-differences aggregates with the Mariano-Murasawa triangular
+weights, which span <span class="math notranslate nohighlight">\(2m - 1\)</span> sub-periods
+(<span class="math notranslate nohighlight">\(\tfrac13, \tfrac23, 1, \tfrac23, \tfrac13\)</span> for months in a
+quarter); a vector of that length is refused here, so that case
+cannot be expressed through <code class="docutils literal notranslate"><span class="pre">weights</span></code> and the default simple
+average of a flow is not a substitute for it, because summing
+growth rates is not averaging levels.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._polynomials._midas_weights.html#cultivars_engine._core._polynomials._midas_weights" title="cultivars_engine._core._polynomials._midas_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_midas_weights()</span></code></a> – the parametric weights of the regression
+approach to the same problem.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearGaussianStateSpace</span></code></a>
+– whose <code class="docutils literal notranslate"><span class="pre">mixed_frequency_state_space</span></code> writes these weights into
+the design matrix.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.mixed_frequency.MFVAR.html#cultivars.multivariate.reduced_form.mixed_frequency.MFVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MFVAR</span></code></a>
+– the public model.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Mariano, R. S., &amp; Murasawa, Y. (2003). A new coincident index of business
+cycles based on monthly and quarterly series. <em>Journal of Applied
+Econometrics</em>, 18(4), 427-443.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_aggregation_weights</span><span class="p">(</span><span class="s2">"flow"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="go">array([0.33333333, 0.33333333, 0.33333333])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">_aggregation_weights</span><span class="p">(</span><span class="s2">"stock"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="go">array([1., 0., 0.])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_aggregation_weights</span><span class="p">(</span><span class="s2">"flow"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.5, 0.3, 0.2]</span>
+</pre></div>
+</div>
+<p>The triangular weights of a quarterly growth rate have five entries
+and are refused:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">triangular</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_aggregation_weights</span><span class="p">(</span><span class="s2">"flow"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">triangular</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">weights must have one entry per ...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_aggregation_weights</span><span class="p">(</span><span class="s2">"monthly"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">kind must be one of ('high', 'stock', ...</span>
 </pre></div>
 </div>
 </div>
@@ -2223,7 +2275,7 @@ average, because summing growth rates is not averaging levels.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

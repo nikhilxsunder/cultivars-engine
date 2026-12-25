@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_pairwise_measure &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._pairwise_measure.510a0c18-62e4-4c03-8d60-d9a0e8d16db8.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._pairwise_measure.ee660afc-7b2d-4883-ac15-2cf947adb150.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._spectra._pairwise_measure';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,14 +1960,31 @@
 <h1>_pairwise_measure<a class="headerlink" href="#pairwise-measure" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._spectra._pairwise_measure">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_pairwise_measure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transfer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L168-L192"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._pairwise_measure" title="Link to this definition">#</a></dt>
-<dd><p>Geweke’s bivariate measure from an innovation representation.</p>
-<p>Ordering is <code class="docutils literal notranslate"><span class="pre">[effect,</span> <span class="pre">cause]</span></code>. The instantaneous correlation is
-rotated out of the cause’s innovation (equivalently, shared variance is
-attributed to the effect), the effect’s spectrum splits into an
-intrinsic and a causal part, and the measure is the log of total over
-intrinsic – computed in <code class="docutils literal notranslate"><span class="pre">log1p</span></code> form so a zero causal part is an
-exact zero.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_pairwise_measure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transfer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L381-L470"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._pairwise_measure" title="Link to this definition">#</a></dt>
+<dd><p>Geweke’s bivariate measure of causality at each frequency.</p>
+<p>Ordering is <code class="docutils literal notranslate"><span class="pre">[effect,</span> <span class="pre">cause]</span></code>. With <span class="math notranslate nohighlight">\(y\)</span> the effect and
+<span class="math notranslate nohighlight">\(x\)</span> the cause, the instantaneous correlation is rotated out of
+the cause’s innovation (equivalently, shared variance is attributed to
+the effect), which replaces the first row of the transfer function by</p>
+<div class="math notranslate nohighlight">
+\[\tilde\Psi_{yy}(\omega) = \Psi_{yy}(\omega)
++ \frac{\sigma_{xy}}{\sigma_{yy}}\, \Psi_{yx}(\omega) .\]</div>
+<p>The effect’s spectrum then splits into an intrinsic and a causal part,</p>
+<div class="math notranslate nohighlight">
+\[2\pi f_{yy}(\omega)
+= |\tilde\Psi_{yy}(\omega)|^2\, \sigma_{yy}
++ |\Psi_{yx}(\omega)|^2
+  \Bigl(\sigma_{xx} - \frac{\sigma_{xy}^2}{\sigma_{yy}}\Bigr),\]</div>
+<p>and the measure is the log of total over intrinsic,</p>
+<div class="math notranslate nohighlight">
+\[f_{x \to y}(\omega)
+= \log\Bigl(1 + \frac{\text{causal}(\omega)}
+{\text{intrinsic}(\omega)}\Bigr),\]</div>
+<p>computed in <code class="docutils literal notranslate"><span class="pre">log1p</span></code> form so a zero causal part is an exact zero. It
+is non-negative, it is zero at every frequency exactly when <span class="math notranslate nohighlight">\(x\)</span>
+does not Granger-cause <span class="math notranslate nohighlight">\(y\)</span>, and its average over frequency is
+Geweke’s time-domain measure when the system is invertible in the
+required sense.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1981,8 +1999,50 @@ exact zero.</p>
 <dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> measure of cause -&gt; effect.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The measure is defined for a bivariate system. Taking a pair out of
+a larger fitted system and passing its blocks is not the
+conditional measure; that requires refitting or the spectral
+factorization used by
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.causality.ConditionalSpectralCausality.html#cultivars.spectral.causality.ConditionalSpectralCausality" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConditionalSpectralCausality</span></code></a>.
+A zero innovation variance of the effect divides by zero.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._transfer_function.html#cultivars_engine._core._spectra._transfer_function" title="cultivars_engine._core._spectra._transfer_function"><code class="xref py py-func docutils literal notranslate"><span class="pre">_transfer_function()</span></code></a> – the first argument.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.causality.SpectralCausality.html#cultivars.spectral.causality.SpectralCausality" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpectralCausality</span></code></a> – the
+public view, which calls this once per ordered pair.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Geweke, J. (1982). Measurement of linear dependence and feedback
+between multiple time series. <em>Journal of the American Statistical
+Association</em>, 77(378), 304-313.</p>
+<p>Ding, M., Chen, Y., &amp; Bressler, S. L. (2006). Granger causality: Basic
+theory and application to neuroscience. In <em>Handbook of Time Series
+Analysis</em> (pp. 437-460). Wiley.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>In the first system the second variable enters the first one’s
+equation, and the measure is positive and largest at low
+frequencies; in the second it does not, and the measure is exactly
+zero:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">grid</span> <span class="o">=</span> <span class="n">_frequency_grid</span><span class="p">(</span><span class="mi">201</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sigma</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">feeds</span> <span class="o">=</span> <span class="n">_transfer_function</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]]]),</span> <span class="n">grid</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">measure</span> <span class="o">=</span> <span class="n">_pairwise_measure</span><span class="p">(</span><span class="n">feeds</span><span class="p">,</span> <span class="n">sigma</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">measure</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">200</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.0352, 0.0176, 0.0118]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">silent</span> <span class="o">=</span> <span class="n">_transfer_function</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]]]),</span> <span class="n">grid</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">_pairwise_measure</span><span class="p">(</span><span class="n">silent</span><span class="p">,</span> <span class="n">sigma</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+<span class="go">0.0</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2212,7 +2272,7 @@ exact zero.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

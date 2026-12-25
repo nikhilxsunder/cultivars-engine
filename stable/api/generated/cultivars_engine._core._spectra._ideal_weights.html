@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_ideal_weights &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._ideal_weights.5871a497-829a-4ac9-8e51-e1e4451c67cf.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._ideal_weights.9e158b32-30c0-4bac-aac8-6419b6361619.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._spectra._ideal_weights';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,18 +1960,77 @@
 <h1>_ideal_weights<a class="headerlink" href="#ideal-weights" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._spectra._ideal_weights">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_ideal_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">count</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">low</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">high</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L367-L380"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._ideal_weights" title="Link to this definition">#</a></dt>
-<dd><p>The ideal band-pass filter’s weights at lags <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">..</span> <span class="pre">count</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">b_0</span> <span class="pre">=</span> <span class="pre">(b</span> <span class="pre">-</span> <span class="pre">a)</span> <span class="pre">/</span> <span class="pre">pi</span></code> and <code class="docutils literal notranslate"><span class="pre">b_j</span> <span class="pre">=</span> <span class="pre">(sin(j</span> <span class="pre">b)</span> <span class="pre">-</span> <span class="pre">sin(j</span> <span class="pre">a))</span> <span class="pre">/</span> <span class="pre">(pi</span> <span class="pre">j)</span></code>
-with <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">pi</span> <span class="pre">/</span> <span class="pre">high</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">pi</span> <span class="pre">/</span> <span class="pre">low</span></code> the band’s edge
-frequencies.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_ideal_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">count</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">low</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">high</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L934-L1004"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._ideal_weights" title="Link to this definition">#</a></dt>
+<dd><p>The ideal band-pass filter’s weights at lags zero to <code class="docutils literal notranslate"><span class="pre">count</span></code>.</p>
+<p>The filter that passes cycles with periods between <code class="docutils literal notranslate"><span class="pre">low</span></code> and <code class="docutils literal notranslate"><span class="pre">high</span></code>
+unchanged and removes everything else has gain one on
+<span class="math notranslate nohighlight">\([a, b]\)</span> and zero elsewhere, with <span class="math notranslate nohighlight">\(a = 2\pi / \text{high}\)</span>
+and <span class="math notranslate nohighlight">\(b = 2\pi / \text{low}\)</span> the band’s edge frequencies. Its
+symmetric two-sided weights are the Fourier coefficients of that gain,</p>
+<div class="math notranslate nohighlight">
+\[b_0 = \frac{b - a}{\pi},
+\qquad
+b_j = \frac{\sin(j b) - \sin(j a)}{\pi j}, \quad j \ge 1 .\]</div>
+<p>The filter is infinite, so it cannot be applied to a finite sample;
+the approximations differ in how they truncate it.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>count</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The highest lag returned.</p></li>
+<li><p><strong>low</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Shortest period passed, in observations; at least two.</p></li>
+<li><p><strong>high</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Longest period passed, above <code class="docutils literal notranslate"><span class="pre">low</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(count</span> <span class="pre">+</span> <span class="pre">1,)</span></code> weights <span class="math notranslate nohighlight">\(b_0, \dots, b_{\text{count}}\)</span>,
+one side of the symmetric filter.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The full set of weights sums to zero, <span class="math notranslate nohighlight">\(b_0 + 2 \sum_j b_j =
+0\)</span>, which is the zero gain at frequency zero that removes a trend.
+A truncation does not sum to zero and has to be corrected, which is
+the adjustment Baxter and King make and the reason this function
+returns the uncorrected weights. The periods are not checked.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.band_pass.BaxterKingFilter.html#cultivars.spectral.band_pass.BaxterKingFilter" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaxterKingFilter</span></code></a> – which
+truncates symmetrically and re-centers the weights.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.band_pass.ChristianoFitzgeraldFilter.html#cultivars.spectral.band_pass.ChristianoFitzgeraldFilter" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ChristianoFitzgeraldFilter</span></code></a>
+– which truncates asymmetrically, observation by observation.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Baxter, M., &amp; King, R. G. (1999). Measuring business cycles:
+Approximate band-pass filters for economic time series. <em>Review of
+Economics and Statistics</em>, 81(4), 575-593.</p>
+<p>Christiano, L. J., &amp; Fitzgerald, T. J. (2003). The band pass filter.
+<em>International Economic Review</em>, 44(2), 435-465.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The business-cycle band of 6 to 32 quarters. With many lags the
+gain is near zero at frequency zero and near one in the middle of
+the band, here at a period of twelve:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_ideal_weights</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">32.0</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.2708, 0.2136, 0.0769, -0.0589]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">weights</span> <span class="o">=</span> <span class="n">_ideal_weights</span><span class="p">(</span><span class="mi">20000</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">32.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lags</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20001</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">weights</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">weights</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mf">1e-3</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">inside</span> <span class="o">=</span> <span class="n">weights</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">weights</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.cos.html#numpy.cos" title="numpy.cos"><span class="n">np</span><span class="o">.</span><span class="n">cos</span></a><span class="p">(</span><span class="n">lags</span> <span class="o">*</span> <span class="mf">2.0</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">/</span> <span class="mf">12.0</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">inside</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-3</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2200,7 +2260,7 @@ frequencies.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

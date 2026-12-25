@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_penalized_trend &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms._penalized_trend.e9b0f11f-4285-4da7-b72c-1f1d0659d15e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms._penalized_trend.355b4b8c-9164-46b9-854a-8d4095523b3c.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._transforms._penalized_trend';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,33 +1960,91 @@
 <h1>_penalized_trend<a class="headerlink" href="#penalized-trend" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._transforms._penalized_trend">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._transforms.</span></span><span class="sig-name descname"><span class="pre">_penalized_trend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">penalty</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_transforms.py#L312-L351"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._transforms._penalized_trend" title="Link to this definition">#</a></dt>
-<dd><p>The trend minimizing <code class="docutils literal notranslate"><span class="pre">sum</span> <span class="pre">(y</span> <span class="pre">-</span> <span class="pre">tau)^2</span> <span class="pre">+</span> <span class="pre">penalty</span> <span class="pre">*</span> <span class="pre">sum</span> <span class="pre">(Delta^order</span> <span class="pre">tau)^2</span></code>.</p>
-<p>Solves <code class="docutils literal notranslate"><span class="pre">(I</span> <span class="pre">+</span> <span class="pre">penalty</span> <span class="pre">D'D)</span> <span class="pre">tau</span> <span class="pre">=</span> <span class="pre">y</span></code> with <code class="docutils literal notranslate"><span class="pre">D</span></code> the <code class="docutils literal notranslate"><span class="pre">(T</span> <span class="pre">-</span> <span class="pre">order,</span> <span class="pre">T)</span></code>
-difference matrix, a symmetric system of bandwidth <code class="docutils literal notranslate"><span class="pre">order</span></code> solved
-in banded form; <code class="docutils literal notranslate"><span class="pre">order</span> <span class="pre">=</span> <span class="pre">2</span></code> is the Hodrick-Prescott filter, a
-general <code class="docutils literal notranslate"><span class="pre">order</span></code> the Butterworth sine filter of Gomez (2001).
-Columns of a panel are filtered together.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._transforms.</span></span><span class="sig-name descname"><span class="pre">_penalized_trend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">penalty</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_transforms.py#L739-L842"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._transforms._penalized_trend" title="Link to this definition">#</a></dt>
+<dd><p>The smooth trend that solves a penalized least-squares problem.</p>
+<p>The trend minimizes</p>
+<div class="math notranslate nohighlight">
+\[\sum_{t=1}^{T} (y_t - \tau_t)^2
++ \lambda \sum_{t} (\Delta^m \tau_t)^2 ,\]</div>
+<p>a trade between fidelity to the data and smoothness of the trend,
+measured by its <span class="math notranslate nohighlight">\(m\)</span>-th difference. The first-order condition is
+the linear system</p>
+<div class="math notranslate nohighlight">
+\[(I + \lambda D^\top D)\, \tau = y,\]</div>
+<p>with <span class="math notranslate nohighlight">\(D\)</span> the <span class="math notranslate nohighlight">\((T - m) \times T\)</span> difference matrix, a
+symmetric positive-definite system of bandwidth <span class="math notranslate nohighlight">\(m\)</span> solved in
+banded form at a cost linear in <span class="math notranslate nohighlight">\(T\)</span>. Order two is the
+Hodrick-Prescott filter, a general order the Butterworth sine filter of
+Gomez (2001). Columns of a panel are filtered together.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">k)</span></code> data.</p></li>
-<li><p><strong>penalty</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The smoothing weight <code class="docutils literal notranslate"><span class="pre">lambda</span></code>.</p></li>
-<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Differences penalized, at least 1.</p></li>
+<li><p><strong>penalty</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The smoothing weight <span class="math notranslate nohighlight">\(\lambda\)</span>, non-negative.</p></li>
+<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Differences penalized <span class="math notranslate nohighlight">\(m\)</span>, at least 1.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The trend, with the shape of <code class="docutils literal notranslate"><span class="pre">y</span></code>.</p>
+<dd class="field-odd"><p>The trend, with the shape of <code class="docutils literal notranslate"><span class="pre">y</span></code>. The cycle is <code class="docutils literal notranslate"><span class="pre">y</span></code> minus it.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A polynomial of degree <span class="math notranslate nohighlight">\(m - 1\)</span> has a zero <span class="math notranslate nohighlight">\(m\)</span>-th
+difference, so it is its own trend at any penalty; as the penalty
+grows the trend of any series tends to its least-squares polynomial
+of that degree, and at a zero penalty it is the series. The
+residual is therefore orthogonal to polynomials of degree
+<span class="math notranslate nohighlight">\(m - 1\)</span> for every penalty. Nothing is checked: a negative
+penalty makes the system indefinite and raises SciPy’s
+<code class="docutils literal notranslate"><span class="pre">LinAlgError</span></code>, and the end-point behaviour that makes the
+two-sided filter unsuitable for real-time use is a property of the
+problem, not of this solver.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._transforms._ols_detrend.html#cultivars_engine._core._transforms._ols_detrend" title="cultivars_engine._core._transforms._ols_detrend"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ols_detrend()</span></code></a> – the limit of an infinite penalty at
+orders one and two.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.filters.HodrickPrescottFilter.html#cultivars.spectral.filters.HodrickPrescottFilter" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HodrickPrescottFilter</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.filters.ButterworthFilter.html#cultivars.spectral.filters.ButterworthFilter" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ButterworthFilter</span></code></a> – the
+public filters.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Hodrick, R. J., &amp; Prescott, E. C. (1997). Postwar U.S. business
+cycles: An empirical investigation. <em>Journal of Money, Credit and
+Banking</em>, 29(1), 1-16.</p>
+<p>Gomez, V. (2001). The use of Butterworth filters for trend and cycle
+estimation in economic time series. <em>Journal of Business &amp; Economic
+Statistics</em>, 19(3), 365-373.</p>
+<p>Hamilton, J. D. (2018). Why you should never use the Hodrick-Prescott
+filter. <em>Review of Economics and Statistics</em>, 100(5), 831-843.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">50.0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">_penalized_trend</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">t</span><span class="p">,</span> <span class="mf">1600.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mf">2.0</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">t</span><span class="p">))</span>
+<p>A straight line is its own Hodrick-Prescott trend:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">50.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">_penalized_trend</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">t</span><span class="p">,</span> <span class="mf">1600.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mf">2.0</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">t</span><span class="p">))</span>
 <span class="go">True</span>
+</pre></div>
+</div>
+<p>For a line with a cycle on it, the banded solve agrees with the
+dense normal equations, and the cycle left over has no mean and no
+linear trend:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">t</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trend</span> <span class="o">=</span> <span class="n">_penalized_trend</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mf">1600.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">D</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">50</span><span class="p">),</span> <span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">trend</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1600.0</span> <span class="o">*</span> <span class="n">D</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">D</span><span class="p">,</span> <span class="n">y</span><span class="p">)))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cycle</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="n">trend</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">cycle</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">((</span><span class="n">cycle</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_penalized_trend</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">y</span><span class="p">,</span> <span class="n">y</span><span class="p">]),</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(50, 2)</span>
 </pre></div>
 </div>
 </div>
@@ -2219,7 +2278,7 @@ Columns of a panel are filtered together.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

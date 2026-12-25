@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_rank_normalize &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms._rank_normalize.eee38643-df32-41fd-9209-9c8b32d8f143.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms._rank_normalize.725bbbc6-e767-4c96-9a41-db1e4b9463d9.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._transforms._rank_normalize';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,24 +1960,67 @@
 <h1>_rank_normalize<a class="headerlink" href="#rank-normalize" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._transforms._rank_normalize">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._transforms.</span></span><span class="sig-name descname"><span class="pre">_rank_normalize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chains</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_transforms.py#L367-L381"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._transforms._rank_normalize" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._transforms.</span></span><span class="sig-name descname"><span class="pre">_rank_normalize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chains</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_transforms.py#L896-L955"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._transforms._rank_normalize" title="Link to this definition">#</a></dt>
 <dd><p>Replace every draw by the normal score of its rank among all draws.</p>
-<p>Ranks are pooled across chains (ties averaged) and mapped through the
-Blom offset <code class="docutils literal notranslate"><span class="pre">(r</span> <span class="pre">-</span> <span class="pre">3/8)</span> <span class="pre">/</span> <span class="pre">(S</span> <span class="pre">+</span> <span class="pre">1/4)</span></code> before the normal quantile, which
-keeps the scores finite at both extremes.</p>
+<p>With <span class="math notranslate nohighlight">\(r\)</span> the rank of a draw among all <span class="math notranslate nohighlight">\(S\)</span> draws pooled
+across chains, its score is</p>
+<div class="math notranslate nohighlight">
+\[z = \Phi^{-1}\!\Bigl(\frac{r - 3/8}{S + 1/4}\Bigr),\]</div>
+<p>the Blom offset before the normal quantile, which keeps the scores
+finite at both extremes. Ties are given their average rank. The
+transform is monotone, so it preserves the ordering and the dependence
+structure of the draws while replacing their marginal distribution by
+a normal one; a convergence diagnostic computed on the scores is then
+well defined for a posterior with heavy tails or no finite variance,
+where the same diagnostic on the raw draws is not.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>chains</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Draws of any shape, usually <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">N)</span></code>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The normal scores, same shape.</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The ranks are pooled, not computed within each chain, so chains
+located in different places keep different scores, which is what
+the diagnostic is meant to see. The scores of a full sample are
+symmetric about zero.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._transforms._split_chains.html#cultivars_engine._core._transforms._split_chains" title="cultivars_engine._core._transforms._split_chains"><code class="xref py py-func docutils literal notranslate"><span class="pre">_split_chains()</span></code></a> – the step that precedes it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._rhat.html#cultivars_engine._core._estimators._rhat" title="cultivars_engine._core._estimators._rhat"><code class="xref py py-func docutils literal notranslate"><span class="pre">_rhat()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._estimators._ess_bulk.html#cultivars_engine._core._estimators._ess_bulk" title="cultivars_engine._core._estimators._ess_bulk"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ess_bulk()</span></code></a> – which
+are computed on the scores.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., &amp; Bürkner, P.-C.
+(2021). Rank-normalization, folding, and localization: An improved
+<span class="math notranslate nohighlight">\(\widehat{R}\)</span> for assessing convergence of MCMC. <em>Bayesian
+Analysis</em>, 16(2), 667-718.</p>
+<p>Blom, G. (1958). <em>Statistical Estimates and Transformed
+Beta-Variables</em>. Wiley.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">z</span> <span class="o">=</span> <span class="n">_rank_normalize</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">]]))</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">))</span>
-<span class="go">True</span>
+<p>Four distinct draws get four symmetric scores, whatever their
+spacing, and tied draws share one:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_rank_normalize</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">]]))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[[-1.0491, -0.2993, 0.2993, 1.0491]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_rank_normalize</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">900.0</span><span class="p">]]))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[[0.2993, -1.0491], [-0.2993, 1.0491]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_rank_normalize</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]]))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[[-0.3957, -0.3957, 0.8694]]</span>
 </pre></div>
 </div>
 </div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
-</dd>
-</dl>
 </dd></dl>
 </section>
 
@@ -2207,7 +2251,7 @@ keeps the scores finite at both extremes.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

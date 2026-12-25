@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_fractional_difference &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms._fractional_difference.b649e2e9-b682-45e4-b1c4-b513f5cae967.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms._fractional_difference.8a3f1f87-f452-4a66-a9d1-e9dd52089f9b.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._transforms._fractional_difference';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,18 +1960,23 @@
 <h1>_fractional_difference<a class="headerlink" href="#fractional-difference" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._transforms._fractional_difference">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._transforms.</span></span><span class="sig-name descname"><span class="pre">_fractional_difference</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_transforms.py#L250-L287"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._transforms._fractional_difference" title="Link to this definition">#</a></dt>
-<dd><p>Apply the truncated fractional difference <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">-</span> <span class="pre">L)**d</span></code>.</p>
-<p>Uses all available history at each <code class="docutils literal notranslate"><span class="pre">t</span></code>, so the series is not shortened.
-At the sample start the filter is necessarily truncated, inducing a
-transient conditioned on the same way CSS conditions on its first
-observations.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._transforms.</span></span><span class="sig-name descname"><span class="pre">_fractional_difference</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_transforms.py#L588-L669"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._transforms._fractional_difference" title="Link to this definition">#</a></dt>
+<dd><p>Apply the truncated fractional difference <span class="math notranslate nohighlight">\((1 - L)^d\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[w_t = \sum_{k=0}^{\min(t, M) - 1} b_k\, y_{t-k},\]</div>
+<p>with <span class="math notranslate nohighlight">\(b_k\)</span> the coefficients of
+<a class="reference internal" href="cultivars_engine._core._transforms._fractional_difference_weights.html#cultivars_engine._core._transforms._fractional_difference_weights" title="cultivars_engine._core._transforms._fractional_difference_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fractional_difference_weights()</span></code></a> and <span class="math notranslate nohighlight">\(M\)</span> the truncation.
+Uses all available history at each <span class="math notranslate nohighlight">\(t\)</span>, so the series is not
+shortened. At the sample start the filter is necessarily truncated,
+inducing a transient that is conditioned on in the same way a
+conditional sum of squares conditions on its first observations.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – Input series (1-D array-like).</p></li>
-<li><p><strong>d</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Fractional differencing order.</p></li>
-<li><p><strong>truncation</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Maximum filter length; defaults to the series length.</p></li>
+<li><p><strong>d</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Fractional differencing order. A negative order integrates.</p></li>
+<li><p><strong>truncation</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Maximum filter length <span class="math notranslate nohighlight">\(M\)</span>; defaults to the series
+length, which uses every available lag.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1987,10 +1993,49 @@ observations.</p>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The series is treated as zero before the sample, the “type II”
+convention. Under it the operators of orders <span class="math notranslate nohighlight">\(d\)</span> and
+<span class="math notranslate nohighlight">\(-d\)</span> are exact inverses on a finite sample, which is why a
+fit and its simulation agree. The first value is always left
+unchanged, since <span class="math notranslate nohighlight">\(b_0 = 1\)</span>. The cost is a full convolution,
+<span class="math notranslate nohighlight">\(O(n M)\)</span>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._transforms._fractional_difference_weights.html#cultivars_engine._core._transforms._fractional_difference_weights" title="cultivars_engine._core._transforms._fractional_difference_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fractional_difference_weights()</span></code></a> – the coefficients.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._transforms._difference.html#cultivars_engine._core._transforms._difference" title="cultivars_engine._core._transforms._difference"><code class="xref py py-func docutils literal notranslate"><span class="pre">_difference()</span></code></a> – the integer operator, which shortens the
+series instead of truncating the filter.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._FractionalIntegrationObjective.html#cultivars_engine._internals._objectives._FractionalIntegrationObjective" title="cultivars_engine._internals._objectives._FractionalIntegrationObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalIntegrationObjective</span></code></a>
+– which differences the series at each trial order.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.fractional_integration.ARFIMA.html#cultivars.univariate.fractional_integration.ARFIMA" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARFIMA</span></code></a> –
+the public model.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Hosking, J. R. M. (1981). Fractional differencing. <em>Biometrika</em>,
+68(1), 165-176.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">_fractional_difference</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">]),</span> <span class="mf">1.0</span><span class="p">),</span> <span class="mi">4</span><span class="p">)</span>
-<span class="go">array([1., 1., 1., 1.])</span>
+<p>At <span class="math notranslate nohighlight">\(d = 1\)</span> the filter is the first difference, with the
+first observation kept where the integer operator drops it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">7.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_fractional_difference</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="go">array([1., 1., 2., 3.])</span>
+</pre></div>
+</div>
+<p>Differencing and then integrating by the same fractional order
+returns the series:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">back</span> <span class="o">=</span> <span class="n">_fractional_difference</span><span class="p">(</span><span class="n">_fractional_difference</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">),</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">back</span><span class="p">,</span> <span class="n">x</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_fractional_difference</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.DimensionError</span>: <span class="n">y must be one-dimensional; got shape (2, 2).</span>
 </pre></div>
 </div>
 </div>
@@ -2224,7 +2269,7 @@ observations.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

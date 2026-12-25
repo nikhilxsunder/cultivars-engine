@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._transforms.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Stationarity-inducing data transforms and their inverses. Operates on arrays with time along axis=0(the cultivars T x k convention). These transforms require finite inputs; missing-observation handling belongs to the state-space layer, not here. Functions:" />
+<meta property="og:description" content="Data transforms: differencing, detrending, standardizing and rank-normalizing. Most estimators in the package are written for a stationary, centered series, and most data are neither. This module holds the operations that take a series from the one to the other and, where it matters, back again. ..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Stationarity-inducing data transforms and their inverses. Operates on arrays with time along axis=0(the cultivars T x k convention). These transforms require finite inputs; missing-observation handling belongs to the state-space layer, not here. Functions:" />
+<meta name="description" content="Data transforms: differencing, detrending, standardizing and rank-normalizing. Most estimators in the package are written for a stationary, centered series, and most data are neither. This module holds the operations that take a series from the one to the other and, where it matters, back again. ..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>cultivars_engine._core._transforms &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms.e0009fee-318f-434a-8e0e-1c8902e772c3.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms.413dd74c-6d00-4f51-9031-847c0604a351.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._transforms';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,31 +1957,111 @@
                   
   <section id="module-cultivars_engine._core._transforms">
 <span id="cultivars-engine-core-transforms"></span><h1>cultivars_engine._core._transforms<a class="headerlink" href="#module-cultivars_engine._core._transforms" title="Link to this heading">#</a></h1>
-<p>Stationarity-inducing data transforms and their inverses.</p>
-<p>Operates on arrays with time along <code class="docutils literal notranslate"><span class="pre">axis=0</span></code> (the cultivars <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">x</span> <span class="pre">k</span></code>
-convention). These transforms require finite inputs; missing-observation
-handling belongs to the state-space layer, not here.</p>
+<p>Data transforms: differencing, detrending, standardizing and rank-normalizing.</p>
+<p>Most estimators in the package are written for a stationary, centered
+series, and most data are neither. This module holds the operations
+that take a series from the one to the other and, where it matters,
+back again. The differencing family is powers of the lag operator,</p>
+<div class="math notranslate nohighlight">
+\[(1 - L)^d\, (1 - L^s)^D\, y_t,
+\qquad
+(1 - L)^d = \sum_{k=0}^{\infty} b_k L^k,
+\quad b_k = b_{k-1}\, \frac{k - 1 - d}{k},\]</div>
+<p>integer in a Box-Jenkins model and fractional in a long-memory one,
+where the coefficients <span class="math notranslate nohighlight">\(b_k\)</span> no longer terminate. The detrending
+family removes a deterministic or smooth component: a least-squares
+fit, the quasi-differenced fit of Elliott, Rothenberg and Stock, or the
+trend that solves</p>
+<div class="math notranslate nohighlight">
+\[\min_{\tau}\; \sum_t (y_t - \tau_t)^2
++ \lambda \sum_t (\Delta^m \tau_t)^2 ,\]</div>
+<p>which for <span class="math notranslate nohighlight">\(m = 2\)</span> is the Hodrick-Prescott filter. The last group
+serves a different consumer, the convergence diagnostics of a sampler,
+which split chains in half and replace draws by the normal scores of
+their ranks before comparing them.</p>
+<p>Two commitments shape the module. First, time runs along the first
+axis and a transform never reorders, pads or imputes: an output is
+shorter than its input by exactly the observations the operator
+consumes, or the same length where the operator is truncated in place
+of the series, and each docstring says which. Missing values are
+refused where an input is validated at all, because a difference
+across a gap is not a difference; handling them belongs to the
+state-space layer. Second, a transform that a result must undo carries
+what the inverse needs. Differencing is inverted from its anchor
+values and standardizing returns its location and scale with the data,
+so a forecast made on the transformed scale can be reported on the
+original one.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._core._transforms._difference.html#cultivars_engine._core._transforms._difference" title="cultivars_engine._core._transforms._difference"><code class="xref py py-func docutils literal notranslate"><span class="pre">_difference()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._transforms._seasonal_difference.html#cultivars_engine._core._transforms._seasonal_difference" title="cultivars_engine._core._transforms._seasonal_difference"><code class="xref py py-func docutils literal notranslate"><span class="pre">_seasonal_difference()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._transforms._combined_difference.html#cultivars_engine._core._transforms._combined_difference" title="cultivars_engine._core._transforms._combined_difference"><code class="xref py py-func docutils literal notranslate"><span class="pre">_combined_difference()</span></code></a> are the integer operators and
+<a class="reference internal" href="cultivars_engine._core._transforms._undifference.html#cultivars_engine._core._transforms._undifference" title="cultivars_engine._core._transforms._undifference"><code class="xref py py-func docutils literal notranslate"><span class="pre">_undifference()</span></code></a> their inverse; <a class="reference internal" href="cultivars_engine._core._transforms._fractional_difference.html#cultivars_engine._core._transforms._fractional_difference" title="cultivars_engine._core._transforms._fractional_difference"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fractional_difference()</span></code></a>
+applies the coefficients of <a class="reference internal" href="cultivars_engine._core._transforms._fractional_difference_weights.html#cultivars_engine._core._transforms._fractional_difference_weights" title="cultivars_engine._core._transforms._fractional_difference_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fractional_difference_weights()</span></code></a>.
+<a class="reference internal" href="cultivars_engine._core._transforms._ols_detrend.html#cultivars_engine._core._transforms._ols_detrend" title="cultivars_engine._core._transforms._ols_detrend"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ols_detrend()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._transforms._gls_detrend.html#cultivars_engine._core._transforms._gls_detrend" title="cultivars_engine._core._transforms._gls_detrend"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gls_detrend()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._transforms._penalized_trend.html#cultivars_engine._core._transforms._penalized_trend" title="cultivars_engine._core._transforms._penalized_trend"><code class="xref py py-func docutils literal notranslate"><span class="pre">_penalized_trend()</span></code></a>
+remove a trend. <a class="reference internal" href="cultivars_engine._core._transforms._log_transform.html#cultivars_engine._core._transforms._log_transform" title="cultivars_engine._core._transforms._log_transform"><code class="xref py py-func docutils literal notranslate"><span class="pre">_log_transform()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._transforms._standardize.html#cultivars_engine._core._transforms._standardize" title="cultivars_engine._core._transforms._standardize"><code class="xref py py-func docutils literal notranslate"><span class="pre">_standardize()</span></code></a> change
+scale. <a class="reference internal" href="cultivars_engine._core._transforms._split_chains.html#cultivars_engine._core._transforms._split_chains" title="cultivars_engine._core._transforms._split_chains"><code class="xref py py-func docutils literal notranslate"><span class="pre">_split_chains()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._transforms._rank_normalize.html#cultivars_engine._core._transforms._rank_normalize" title="cultivars_engine._core._transforms._rank_normalize"><code class="xref py py-func docutils literal notranslate"><span class="pre">_rank_normalize()</span></code></a> prepare
+sampler output for the diagnostics in
+<a class="reference internal" href="cultivars_engine._core._estimators.html#module-cultivars_engine._core._estimators" title="cultivars_engine._core._estimators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_estimators</span></code></a>. <a class="reference internal" href="cultivars_engine._core._transforms._as_finite.html#cultivars_engine._core._transforms._as_finite" title="cultivars_engine._core._transforms._as_finite"><code class="xref py py-func docutils literal notranslate"><span class="pre">_as_finite()</span></code></a> is the
+finiteness guard the validated transforms share. Three of these,
+<a class="reference internal" href="cultivars_engine._core._transforms._log_transform.html#cultivars_engine._core._transforms._log_transform" title="cultivars_engine._core._transforms._log_transform"><code class="xref py py-func docutils literal notranslate"><span class="pre">_log_transform()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._transforms._standardize.html#cultivars_engine._core._transforms._standardize" title="cultivars_engine._core._transforms._standardize"><code class="xref py py-func docutils literal notranslate"><span class="pre">_standardize()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._transforms._undifference.html#cultivars_engine._core._transforms._undifference" title="cultivars_engine._core._transforms._undifference"><code class="xref py py-func docutils literal notranslate"><span class="pre">_undifference()</span></code></a>,
+have no caller in either distribution at present.</p>
+<p class="rubric">References</p>
+<p>Box, G. E. P., Jenkins, G. M., Reinsel, G. C., &amp; Ljung, G. M.
+(2015). <em>Time Series Analysis: Forecasting and Control</em>, 5th ed.
+Wiley.</p>
+<p>Hosking, J. R. M. (1981). Fractional differencing. <em>Biometrika</em>,
+68(1), 165-176.</p>
+<p>Elliott, G., Rothenberg, T. J., &amp; Stock, J. H. (1996). Efficient tests
+for an autoregressive unit root. <em>Econometrica</em>, 64(4), 813-836.</p>
+<p>Hodrick, R. J., &amp; Prescott, E. C. (1997). Postwar U.S. business
+cycles: An empirical investigation. <em>Journal of Money, Credit and
+Banking</em>, 29(1), 1-16.</p>
+<p>Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., &amp; Bürkner, P.-C.
+(2021). Rank-normalization, folding, and localization: An improved
+<span class="math notranslate nohighlight">\(\widehat{R}\)</span> for assessing convergence of MCMC. <em>Bayesian
+Analysis</em>, 16(2), 667-718.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A quadratic trend is removed by two differences and restored from
+its two anchor values; the fractional operator at an integer order
+is the ordinary difference; and a fractional difference is undone
+by the operator of the opposite order:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">8.0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">twice</span> <span class="o">=</span> <span class="n">_difference</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">twice</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[2.0, 2.0, 2.0, 2.0, 2.0, 2.0]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">anchors</span> <span class="o">=</span> <span class="p">[</span><span class="n">_difference</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array_equal.html#numpy.array_equal" title="numpy.array_equal"><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span></a><span class="p">(</span><span class="n">_undifference</span><span class="p">(</span><span class="n">twice</span><span class="p">,</span> <span class="n">anchors</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">y</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">_fractional_difference</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">_difference</span><span class="p">(</span><span class="n">y</span><span class="p">)))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">back</span> <span class="o">=</span> <span class="n">_fractional_difference</span><span class="p">(</span><span class="n">_fractional_difference</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">),</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">back</span><span class="p">,</span> <span class="n">x</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._as_finite.html#cultivars_engine._core._transforms._as_finite" title="cultivars_engine._core._transforms._as_finite"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_as_finite</span></code></a>(y)</p></td>
-<td><p></p></td>
+<td><p>Convert to a float array and refuse non-finite values.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._combined_difference.html#cultivars_engine._core._transforms._combined_difference" title="cultivars_engine._core._transforms._combined_difference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_combined_difference</span></code></a>(y, d, capital_d, s)</p></td>
 <td><p>Apply non-seasonal then seasonal differencing.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._difference.html#cultivars_engine._core._transforms._difference" title="cultivars_engine._core._transforms._difference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_difference</span></code></a>(y[, d, axis])</p></td>
-<td><p>Apply the <code class="docutils literal notranslate"><span class="pre">d</span></code>-th difference <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">-</span> <span class="pre">L)**d</span></code>.</p></td>
+<td><p>Apply the <code class="docutils literal notranslate"><span class="pre">d</span></code>-th difference <span class="math notranslate nohighlight">\((1 - L)^d\)</span>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._fractional_difference.html#cultivars_engine._core._transforms._fractional_difference" title="cultivars_engine._core._transforms._fractional_difference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_fractional_difference</span></code></a>(y, d, *[, truncation])</p></td>
-<td><p>Apply the truncated fractional difference <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">-</span> <span class="pre">L)**d</span></code>.</p></td>
+<td><p>Apply the truncated fractional difference <span class="math notranslate nohighlight">\((1 - L)^d\)</span>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._fractional_difference_weights.html#cultivars_engine._core._transforms._fractional_difference_weights" title="cultivars_engine._core._transforms._fractional_difference_weights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_fractional_difference_weights</span></code></a>(d, length)</p></td>
-<td><p>Return the first <code class="docutils literal notranslate"><span class="pre">length</span></code> coefficients of the operator <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">-</span> <span class="pre">L)**d</span></code>.</p></td>
+<td><p>Return the first coefficients of the operator <span class="math notranslate nohighlight">\((1 - L)^d\)</span>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._gls_detrend.html#cultivars_engine._core._transforms._gls_detrend" title="cultivars_engine._core._transforms._gls_detrend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_gls_detrend</span></code></a>(y, trend, c_bar)</p></td>
-<td><p>Elliott-Rothenberg-Stock GLS detrending under the local alternative <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">+</span> <span class="pre">c_bar</span> <span class="pre">/</span> <span class="pre">T</span></code>.</p></td>
+<td><p>Elliott-Rothenberg-Stock GLS detrending under a local alternative.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._log_transform.html#cultivars_engine._core._transforms._log_transform" title="cultivars_engine._core._transforms._log_transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_log_transform</span></code></a>(y)</p></td>
 <td><p>Natural logarithm, with an explicit positivity guard.</p></td>
@@ -1989,13 +2070,13 @@ handling belongs to the state-space layer, not here.</p>
 <td><p>Remove the least-squares fit of the deterministic terms from every column.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._penalized_trend.html#cultivars_engine._core._transforms._penalized_trend" title="cultivars_engine._core._transforms._penalized_trend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_penalized_trend</span></code></a>(y, penalty, order)</p></td>
-<td><p>The trend minimizing <code class="docutils literal notranslate"><span class="pre">sum</span> <span class="pre">(y</span> <span class="pre">-</span> <span class="pre">tau)^2</span> <span class="pre">+</span> <span class="pre">penalty</span> <span class="pre">*</span> <span class="pre">sum</span> <span class="pre">(Delta^order</span> <span class="pre">tau)^2</span></code>.</p></td>
+<td><p>The smooth trend that solves a penalized least-squares problem.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._rank_normalize.html#cultivars_engine._core._transforms._rank_normalize" title="cultivars_engine._core._transforms._rank_normalize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_rank_normalize</span></code></a>(chains)</p></td>
 <td><p>Replace every draw by the normal score of its rank among all draws.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._seasonal_difference.html#cultivars_engine._core._transforms._seasonal_difference" title="cultivars_engine._core._transforms._seasonal_difference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_seasonal_difference</span></code></a>(y, s[, capital_d, axis])</p></td>
-<td><p>Apply the seasonal difference <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">-</span> <span class="pre">L**s)**capital_d</span></code>.</p></td>
+<td><p>Apply the seasonal difference <span class="math notranslate nohighlight">\((1 - L^s)^D\)</span>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._split_chains.html#cultivars_engine._core._transforms._split_chains" title="cultivars_engine._core._transforms._split_chains"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_split_chains</span></code></a>(chains)</p></td>
 <td><p>Halve every chain, so <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">N)</span></code> becomes <code class="docutils literal notranslate"><span class="pre">(2C,</span> <span class="pre">N</span> <span class="pre">//</span> <span class="pre">2)</span></code>.</p></td>
@@ -2004,7 +2085,7 @@ handling belongs to the state-space layer, not here.</p>
 <td><p>Center and scale to zero mean and unit standard deviation.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._transforms._undifference.html#cultivars_engine._core._transforms._undifference" title="cultivars_engine._core._transforms._undifference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_undifference</span></code></a>(dx, initials, *[, d])</p></td>
-<td><p>Invert <code class="docutils literal notranslate"><span class="pre">d</span></code>-th differencing along <code class="docutils literal notranslate"><span class="pre">axis=0</span></code> (integration).</p></td>
+<td><p>Invert <code class="docutils literal notranslate"><span class="pre">d</span></code>-th differencing along the first axis.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2239,7 +2320,7 @@ handling belongs to the state-space layer, not here.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

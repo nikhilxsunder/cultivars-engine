@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_fourier_frequencies &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._fourier_frequencies.38edd431-22d0-44a9-a10d-75941e6527ea.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._fourier_frequencies.dfe9700f-ec5b-48bc-a71e-a00caec2f22a.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._spectra._fourier_frequencies';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,45 @@
 <h1>_fourier_frequencies<a class="headerlink" href="#fourier-frequencies" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._spectra._fourier_frequencies">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_fourier_frequencies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">length</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L220-L227"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._fourier_frequencies" title="Link to this definition">#</a></dt>
-<dd><p>Fourier frequencies <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">pi</span> <span class="pre">j</span> <span class="pre">/</span> <span class="pre">N</span></code> for <code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">=</span> <span class="pre">0</span> <span class="pre">..</span> <span class="pre">N</span> <span class="pre">//</span> <span class="pre">2</span></code>, on <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">pi]</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_fourier_frequencies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">length</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L582-L614"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._fourier_frequencies" title="Link to this definition">#</a></dt>
+<dd><p>The Fourier frequencies of a sample, on <span class="math notranslate nohighlight">\([0, \pi]\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\omega_j = \frac{2\pi j}{N}, \qquad j = 0, \dots, \lfloor N/2 \rfloor .\]</div>
+<p>These are the frequencies at which the discrete Fourier transform of
+<span class="math notranslate nohighlight">\(N\)</span> observations is defined and at which periodogram ordinates
+are asymptotically independent. The spacing <span class="math notranslate nohighlight">\(2\pi/N\)</span> is the
+resolution limit of the sample: no estimate can separate two cycles
+closer than that.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>length</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The sample length <span class="math notranslate nohighlight">\(N\)</span>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1,)</span></code> array starting at zero. It ends at <span class="math notranslate nohighlight">\(\pi\)</span>
+when <span class="math notranslate nohighlight">\(N\)</span> is even and one half-step short of it when
+<span class="math notranslate nohighlight">\(N\)</span> is odd.</p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._cross_periodogram.html#cultivars_engine._core._spectra._cross_periodogram" title="cultivars_engine._core._spectra._cross_periodogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">_cross_periodogram()</span></code></a> – defined on this grid.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._frequency_grid.html#cultivars_engine._core._spectra._frequency_grid" title="cultivars_engine._core._spectra._frequency_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">_frequency_grid()</span></code></a> – the free grid of a parametric
+spectrum.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_fourier_frequencies</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="go">array([0.    , 0.7854, 1.5708, 2.3562, 3.1416])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_fourier_frequencies</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="go">array([0.    , 0.8976, 1.7952, 2.6928])</span>
 </pre></div>
 </div>
 </div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
-</dd>
-</dl>
 </dd></dl>
 </section>
 
@@ -2203,7 +2229,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

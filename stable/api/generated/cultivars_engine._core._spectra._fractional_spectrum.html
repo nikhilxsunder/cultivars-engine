@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_fractional_spectrum &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._fractional_spectrum.16916101-db59-4f11-a61a-0a9dc21dc24c.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._fractional_spectrum.12c5a26b-10a6-4feb-bc49-be80d57299e5.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._spectra._fractional_spectrum';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,30 +1960,76 @@
 <h1>_fractional_spectrum<a class="headerlink" href="#fractional-spectrum" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._spectra._fractional_spectrum">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_fractional_spectrum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L383-L406"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._fractional_spectrum" title="Link to this definition">#</a></dt>
-<dd><p>Spectral density of an ARFIMA(1, d, 0) process at the given frequencies.</p>
-<p><code class="docutils literal notranslate"><span class="pre">f(lambda)</span> <span class="pre">=</span> <span class="pre">sigma2</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">pi)</span> <span class="pre">*</span> <span class="pre">|1</span> <span class="pre">-</span> <span class="pre">phi</span> <span class="pre">e^{-i</span> <span class="pre">lambda}|**-2</span> <span class="pre">*</span> <span class="pre">(2</span> <span class="pre">sin(lambda</span> <span class="pre">/</span> <span class="pre">2))**-2d</span></code>,
-the long-memory kernel times a first-order short-memory factor. At
-<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">=</span> <span class="pre">0</span></code> with <code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> the density is infinite; callers that
-include the zero frequency must handle it.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_fractional_spectrum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freqs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L1007-L1075"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._fractional_spectrum" title="Link to this definition">#</a></dt>
+<dd><p>Spectral density of an ARFIMA(1, d, 0) process at given frequencies.</p>
+<div class="math notranslate nohighlight">
+\[f(\lambda) = \frac{\sigma^2}{2\pi}\,
+\bigl|1 - \phi e^{-i\lambda}\bigr|^{-2}\,
+\bigl(2 \sin(\lambda/2)\bigr)^{-2d},\]</div>
+<p>the long-memory kernel times a first-order short-memory factor. Near
+the origin the density behaves like <span class="math notranslate nohighlight">\(\lambda^{-2d}\)</span>: for
+<span class="math notranslate nohighlight">\(d &gt; 0\)</span> it has a pole at zero, the frequency-domain signature of
+autocorrelations that decay hyperbolically and are not summable, and
+for <span class="math notranslate nohighlight">\(d &lt; 0\)</span> it has a zero there. At <span class="math notranslate nohighlight">\(\lambda = 0\)</span> with
+<span class="math notranslate nohighlight">\(d &gt; 0\)</span> the density is infinite; callers that include the zero
+frequency must handle it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>freqs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Frequencies in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">pi]</span></code>.</p></li>
-<li><p><strong>d</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Fractional differencing order, <code class="docutils literal notranslate"><span class="pre">|d|</span> <span class="pre">&lt;</span> <span class="pre">0.5</span></code>.</p></li>
-<li><p><strong>sigma2</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Innovation variance.</p></li>
-<li><p><strong>phi</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Short-memory AR(1) coefficient, <code class="docutils literal notranslate"><span class="pre">|phi|</span> <span class="pre">&lt;</span> <span class="pre">1</span></code>.</p></li>
+<li><p><strong>freqs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Frequencies in <span class="math notranslate nohighlight">\([0, \pi]\)</span>.</p></li>
+<li><p><strong>d</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Fractional differencing order, <span class="math notranslate nohighlight">\(|d| &lt; 1/2\)</span>.</p></li>
+<li><p><strong>sigma2</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Innovation variance <span class="math notranslate nohighlight">\(\sigma^2\)</span>.</p></li>
+<li><p><strong>phi</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Short-memory AR(1) coefficient, <span class="math notranslate nohighlight">\(|\phi| &lt; 1\)</span>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The density at each frequency.</p>
+<dd class="field-odd"><p>The density at each frequency, same shape.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The parameter ranges are not checked. Outside
+<span class="math notranslate nohighlight">\(|d| &lt; 1/2\)</span> the formula still evaluates, but for
+<span class="math notranslate nohighlight">\(d \ge 1/2\)</span> it is not integrable and is the pseudo-spectrum
+of a non-stationary process, not a density.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._transforms._fractional_difference_weights.html#cultivars_engine._core._transforms._fractional_difference_weights" title="cultivars_engine._core._transforms._fractional_difference_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fractional_difference_weights()</span></code></a>
+– the same operator in the time domain.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._WhittleVolatilityObjective.html#cultivars_engine._internals._objectives._WhittleVolatilityObjective" title="cultivars_engine._internals._objectives._WhittleVolatilityObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WhittleVolatilityObjective</span></code></a>
+– which fits it to a periodogram.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.stochastic_volatility.LongMemorySVResult.html#cultivars.multivariate.structural.stochastic_volatility.LongMemorySVResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">LongMemorySVResult</span></code></a>
+– which reads autocorrelations from it.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Granger, C. W. J., &amp; Joyeux, R. (1980). An introduction to
+long-memory time series models and fractional differencing. <em>Journal
+of Time Series Analysis</em>, 1(1), 15-29.</p>
+<p>Hosking, J. R. M. (1981). Fractional differencing. <em>Biometrika</em>,
+68(1), 165-176.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>At <span class="math notranslate nohighlight">\(d = 0\)</span> the density is flat; at <span class="math notranslate nohighlight">\(d = 0.3\)</span> it has a
+pole at zero and a log-log slope of <span class="math notranslate nohighlight">\(-2d\)</span> near it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">flat</span> <span class="o">=</span> <span class="n">_fractional_spectrum</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]),</span> <span class="n">d</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">flat</span><span class="p">,</span> <span class="mf">2.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a><span class="p">)))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_fractional_spectrum</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a><span class="p">]),</span> <span class="n">d</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[inf, 0.105]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">near</span> <span class="o">=</span> <span class="n">_fractional_spectrum</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1e-3</span><span class="p">,</span> <span class="mf">2e-3</span><span class="p">]),</span> <span class="n">d</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="n">near</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">near</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="mf">2.0</span><span class="p">)),</span> <span class="mi">4</span><span class="p">)</span>
+<span class="go">0.6</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2212,7 +2259,7 @@ include the zero frequency must handle it.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

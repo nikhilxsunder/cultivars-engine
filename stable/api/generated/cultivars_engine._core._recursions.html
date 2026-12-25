@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._recursions.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Functions:" />
+<meta property="og:description" content="Variance filters and path recursions: the loops behind the volatility models. A conditional-variance model is a rule that turns a path of residuals into a path of variances, and the likelihood, the standardized residuals, the forecast and the simulation all read that one path. The three rules her..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Functions:" />
+<meta name="description" content="Variance filters and path recursions: the loops behind the volatility models. A conditional-variance model is a rule that turns a path of residuals into a path of variances, and the likelihood, the standardized residuals, the forecast and the simulation all read that one path. The three rules her..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>cultivars_engine._core._recursions &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._recursions.ce0d9f04-261c-407b-a78a-8224f485ab0d.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._recursions.0a48bcd7-77bf-478d-bb9f-7e9713079d0c.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._recursions';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,6 +1957,86 @@
                   
   <section id="module-cultivars_engine._core._recursions">
 <span id="cultivars-engine-core-recursions"></span><h1>cultivars_engine._core._recursions<a class="headerlink" href="#module-cultivars_engine._core._recursions" title="Link to this heading">#</a></h1>
+<p>Variance filters and path recursions: the loops behind the volatility models.</p>
+<p>A conditional-variance model is a rule that turns a path of residuals
+into a path of variances, and the likelihood, the standardized
+residuals, the forecast and the simulation all read that one path. The
+three rules here are the short-memory recursion in levels,</p>
+<div class="math notranslate nohighlight">
+\[\sigma_t^2 = \omega
++ \sum_{i=1}^{p} \alpha_i\, \varepsilon_{t-i}^2
++ \sum_{k=1}^{o} \gamma_k\, \varepsilon_{t-k}^2\,
+  \mathbf{1}[\varepsilon_{t-k} &lt; 0]
++ \sum_{j=1}^{q} \beta_j\, \sigma_{t-j}^2 ,\]</div>
+<p>which is ARCH, GARCH and the sign-asymmetric GJR model; the recursion
+in logs,</p>
+<div class="math notranslate nohighlight">
+\[\ln \sigma_t^2 = \omega
++ \sum_{i=1}^{p} \alpha_i \bigl(\lvert z_{t-i} \rvert
+    - \mathbb{E}\lvert z \rvert\bigr)
++ \sum_{k=1}^{o} \gamma_k\, z_{t-k}
++ \sum_{j=1}^{q} \beta_j \ln \sigma_{t-j}^2,
+\qquad z_t = \varepsilon_t / \sigma_t ,\]</div>
+<p>which is EGARCH; and the infinite-order filter of a fractionally
+integrated model,</p>
+<div class="math notranslate nohighlight">
+\[\sigma_t^2 = \frac{\omega}{1 - \beta}
++ \sum_{i=1}^{\infty} \lambda_i\, \varepsilon_{t-i}^2,
+\qquad
+\lambda(L) = 1 - \frac{(1 - \phi L)(1 - L)^d}{1 - \beta L},\]</div>
+<p>which is FIGARCH. A fourth recursion of the same shape, in vectors,
+turns future structural shocks into future paths through the
+moving-average representation.</p>
+<p>Two commitments shape the module. First, every recursion states what it
+does before the sample starts, because that choice is part of the
+likelihood: lags that reach before the first observation are replaced
+by a <code class="docutils literal notranslate"><span class="pre">backcast</span></code> variance the caller supplies, the asymmetric term
+takes half of it, and the standardized residuals of the log recursion
+take their expectation of zero. Second, the recursions check nothing.
+They are evaluated inside an optimizer loop at parameter vectors the
+objective has already admitted or will penalize, so positivity,
+stationarity and the existence of a finite variance are decided by the
+objectives’ <code class="docutils literal notranslate"><span class="pre">is_admissible</span></code> and not here; a path with negative
+entries is returned as it comes out.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._core._recursions._linear_variance_recursion.html#cultivars_engine._core._recursions._linear_variance_recursion" title="cultivars_engine._core._recursions._linear_variance_recursion"><code class="xref py py-func docutils literal notranslate"><span class="pre">_linear_variance_recursion()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._recursions._log_variance_recursion.html#cultivars_engine._core._recursions._log_variance_recursion" title="cultivars_engine._core._recursions._log_variance_recursion"><code class="xref py py-func docutils literal notranslate"><span class="pre">_log_variance_recursion()</span></code></a> are the two short-memory filters, with
+the same signature. <a class="reference internal" href="cultivars_engine._core._recursions._arch_infinity_weights.html#cultivars_engine._core._recursions._arch_infinity_weights" title="cultivars_engine._core._recursions._arch_infinity_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_arch_infinity_weights()</span></code></a> computes the
+<span class="math notranslate nohighlight">\(\lambda_i\)</span> and <a class="reference internal" href="cultivars_engine._core._recursions._arch_infinity_variance.html#cultivars_engine._core._recursions._arch_infinity_variance" title="cultivars_engine._core._recursions._arch_infinity_variance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_arch_infinity_variance()</span></code></a> applies them.
+<a class="reference internal" href="cultivars_engine._core._recursions._moving_average_paths.html#cultivars_engine._core._recursions._moving_average_paths" title="cultivars_engine._core._recursions._moving_average_paths"><code class="xref py py-func docutils literal notranslate"><span class="pre">_moving_average_paths()</span></code></a> is the vector recursion used by
+conditional forecasts. The centering constant of the log recursion is
+<a class="reference internal" href="cultivars_engine._core._defaults._SQRT_2_OVER_PI.html#cultivars_engine._core._defaults._SQRT_2_OVER_PI" title="cultivars_engine._core._defaults._SQRT_2_OVER_PI"><code class="xref py py-data docutils literal notranslate"><span class="pre">_SQRT_2_OVER_PI</span></code></a>, and the
+fractional weights come from
+<a class="reference internal" href="cultivars_engine._core._transforms._fractional_difference_weights.html#cultivars_engine._core._transforms._fractional_difference_weights" title="cultivars_engine._core._transforms._fractional_difference_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fractional_difference_weights()</span></code></a>.
+The loops are written in plain Python over the observations; their cost
+is linear in the sample and in the lag count.</p>
+<p class="rubric">References</p>
+<p>Bollerslev, T. (1986). Generalized autoregressive conditional
+heteroskedasticity. <em>Journal of Econometrics</em>, 31(3), 307-327.</p>
+<p>Glosten, L. R., Jagannathan, R., &amp; Runkle, D. E. (1993). On the
+relation between the expected value and the volatility of the
+nominal excess return on stocks. <em>Journal of Finance</em>, 48(5),
+1779-1801.</p>
+<p>Nelson, D. B. (1991). Conditional heteroskedasticity in asset
+returns: A new approach. <em>Econometrica</em>, 59(2), 347-370.</p>
+<p>Baillie, R. T., Bollerslev, T., &amp; Mikkelsen, H. O. (1996).
+Fractionally integrated generalized autoregressive conditional
+heteroskedasticity. <em>Journal of Econometrics</em>, 74(1), 3-30.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A GARCH(1,1) filter is its own infinite-order representation, so the
+fractional filter at <span class="math notranslate nohighlight">\(d = 0\)</span> reproduces it once the weights
+have decayed, with <span class="math notranslate nohighlight">\(\alpha = \phi - \beta\)</span>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resid</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">garch</span> <span class="o">=</span> <span class="n">_linear_variance_recursion</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">resid</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.2</span><span class="p">]),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">]),</span> <span class="mf">1.0</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">filtered</span> <span class="o">=</span> <span class="n">_arch_infinity_variance</span><span class="p">(</span><span class="n">resid</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">garch</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">garch</span><span class="p">[</span><span class="mi">100</span><span class="p">:],</span> <span class="n">filtered</span><span class="p">[</span><span class="mi">100</span><span class="p">:]))</span>
+<span class="go">((500,), True)</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1973,7 +2054,7 @@
 <td><p>Linear recursion in the log variance, driven by standardized residuals.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._recursions._moving_average_paths.html#cultivars_engine._core._recursions._moving_average_paths" title="cultivars_engine._core._recursions._moving_average_paths"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_moving_average_paths</span></code></a>(psi, impact, shocks, mean)</p></td>
-<td><p>Future paths <code class="docutils literal notranslate"><span class="pre">mu_h</span> <span class="pre">+</span> <span class="pre">sum_{j&lt;h}</span> <span class="pre">Psi_j</span> <span class="pre">P</span> <span class="pre">eps_{h-j}</span></code> from stacked future shocks.</p></td>
+<td><p>Future paths implied by stacked future shocks.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2208,7 +2289,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

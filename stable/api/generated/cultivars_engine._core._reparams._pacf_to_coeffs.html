@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_pacf_to_coeffs &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._reparams._pacf_to_coeffs.3b5fb1eb-a580-4b92-9fa4-7effbfe57486.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._reparams._pacf_to_coeffs.8591b02e-5918-42c4-bc24-38bb7db81649.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._reparams._pacf_to_coeffs';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,23 +1960,63 @@
 <h1>_pacf_to_coeffs<a class="headerlink" href="#pacf-to-coeffs" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._reparams._pacf_to_coeffs">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._reparams.</span></span><span class="sig-name descname"><span class="pre">_pacf_to_coeffs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pacf</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_reparams.py#L51-L73"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._reparams._pacf_to_coeffs" title="Link to this definition">#</a></dt>
-<dd><p>Map partial autocorrelations to AR coefficients (Durbin-Levinson).</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._reparams.</span></span><span class="sig-name descname"><span class="pre">_pacf_to_coeffs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pacf</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_reparams.py#L113-L178"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._reparams._pacf_to_coeffs" title="Link to this definition">#</a></dt>
+<dd><p>Map partial autocorrelations to AR coefficients by Durbin-Levinson.</p>
+<p>Starting from an empty model, each partial autocorrelation
+<span class="math notranslate nohighlight">\(r_k\)</span> extends an AR(k - 1) to an AR(k):</p>
+<div class="math notranslate nohighlight">
+\[\phi_{k,k} = r_k, \qquad
+\phi_{k,j} = \phi_{k-1,j} - r_k\, \phi_{k-1,k-j},
+\quad j = 1, \dots, k - 1 .\]</div>
+<p>The coefficients returned are <span class="math notranslate nohighlight">\(\phi_{p,1}, \dots, \phi_{p,p}\)</span>.
+The polynomial <span class="math notranslate nohighlight">\(1 - \sum_j \phi_j z^j\)</span> has all its roots outside
+the unit circle if and only if every <span class="math notranslate nohighlight">\(\lvert r_k \rvert &lt; 1\)</span>,
+which is what makes the partial autocorrelations a constraint-free
+coordinate system for the stationary region.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>pacf</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Partial autocorrelations, each in <code class="docutils literal notranslate"><span class="pre">(-1,</span> <span class="pre">1)</span></code>.</p>
+<dd class="field-odd"><p><strong>pacf</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(p,)</span></code> partial autocorrelations <span class="math notranslate nohighlight">\(r_1, \dots, r_p\)</span>,
+each in <span class="math notranslate nohighlight">\((-1, 1)\)</span>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The implied AR coefficients <code class="docutils literal notranslate"><span class="pre">phi_1,</span> <span class="pre">...,</span> <span class="pre">phi_p</span></code>.</p>
+<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(p,)</span></code> implied AR coefficients <span class="math notranslate nohighlight">\(\phi_1, \dots, \phi_p\)</span>.
+The last one equals the last partial autocorrelation.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The range is not checked. A value on the boundary gives a
+polynomial with a root on the unit circle and a value outside it a
+non-stationary one. The recursion costs <span class="math notranslate nohighlight">\(O(p^2)\)</span>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._reparams._coeffs_to_pacf.html#cultivars_engine._core._reparams._coeffs_to_pacf" title="cultivars_engine._core._reparams._coeffs_to_pacf"><code class="xref py py-func docutils literal notranslate"><span class="pre">_coeffs_to_pacf()</span></code></a> – the inverse recursion.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._reparams._unpack_stationary.html#cultivars_engine._core._reparams._unpack_stationary" title="cultivars_engine._core._reparams._unpack_stationary"><code class="xref py py-func docutils literal notranslate"><span class="pre">_unpack_stationary()</span></code></a> – this map composed with the
+hyperbolic tangent.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Barndorff-Nielsen, O., &amp; Schou, G. (1973). On the parametrization of
+autoregressive models by partial autocorrelations. <em>Journal of
+Multivariate Analysis</em>, 3(4), 408-419.</p>
+<p>Durbin, J. (1960). The fitting of time-series models. <em>Revue de
+l’Institut International de Statistique</em>, 28(3), 233-244.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">_pacf_to_coeffs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">])),</span> <span class="mi">4</span><span class="p">)</span>
-<span class="go">array([ 0.65, -0.3 ])</span>
+<p>For two lags the recursion gives <span class="math notranslate nohighlight">\(\phi_1 = r_1 (1 - r_2)\)</span> and
+<span class="math notranslate nohighlight">\(\phi_2 = r_2\)</span>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_pacf_to_coeffs</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">]))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.65, -0.3]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">0.3</span><span class="p">),</span> <span class="mf">0.65</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_pacf_to_coeffs</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.9</span><span class="p">]))</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.9]</span>
 </pre></div>
 </div>
 </div>
@@ -2209,7 +2250,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

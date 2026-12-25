@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_spectral_matrix &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._spectral_matrix.bb1dc7ba-6132-4b0e-a9da-4dbbcff2ba0d.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._spectral_matrix.90cc2b1f-494b-41e1-898c-d02a981ce4d3.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._spectra._spectral_matrix';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,16 +1960,23 @@
 <h1>_spectral_matrix<a class="headerlink" href="#spectral-matrix" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._spectra._spectral_matrix">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_spectral_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transfer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_u</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L135-L165"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._spectral_matrix" title="Link to this definition">#</a></dt>
-<dd><p>The spectral density matrix <code class="docutils literal notranslate"><span class="pre">Psi</span> <span class="pre">Sigma</span> <span class="pre">Psi*</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">pi)</span></code>.</p>
-<p>Hermitian at every frequency by construction, and verified rather than
-assumed, because a broken Hermitian symmetry upstream would silently
-corrupt every coherence and causality number built on top.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_spectral_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transfer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_u</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L303-L378"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._spectral_matrix" title="Link to this definition">#</a></dt>
+<dd><p>The spectral density matrix of a fitted linear system.</p>
+<div class="math notranslate nohighlight">
+\[f(\omega) = \frac{1}{2\pi}\, \Psi(\omega)\, \Sigma_u\,
+\Psi(\omega)^{*} .\]</div>
+<p>The diagonal is the power spectrum of each variable: how its variance
+is distributed over frequency. The off-diagonal is the cross-spectrum,
+whose modulus gives the coherence and whose argument gives the phase
+lead of one variable over another. The matrix is Hermitian at every
+frequency by construction, and verified rather than assumed, because a
+broken Hermitian symmetry upstream would silently corrupt every
+coherence and causality number built on top.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>transfer</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.cdouble" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">cdouble</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k,</span> <span class="pre">k)</span></code> transfer function values.</p></li>
-<li><p><strong>sigma_u</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> innovation covariance.</p></li>
+<li><p><strong>sigma_u</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> innovation covariance, symmetric.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1978,11 +1986,51 @@ corrupt every coherence and causality number built on top.</p>
 <dd class="field-odd"><p>A <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k,</span> <span class="pre">k)</span></code> complex Hermitian array.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the result loses Hermitian symmetry.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the result loses Hermitian symmetry, by more
+    than <code class="docutils literal notranslate"><span class="pre">1e-8</span></code> relative to its largest entry. An asymmetric
+    <code class="docutils literal notranslate"><span class="pre">sigma_u</span></code> is the usual cause.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Positive semi-definiteness of <code class="docutils literal notranslate"><span class="pre">sigma_u</span></code> is not checked; a
+covariance that is symmetric and indefinite passes and gives a
+density with a negative diagonal somewhere.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._transfer_function.html#cultivars_engine._core._spectra._transfer_function" title="cultivars_engine._core._spectra._transfer_function"><code class="xref py py-func docutils literal notranslate"><span class="pre">_transfer_function()</span></code></a> – the first argument.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._cross_periodogram.html#cultivars_engine._core._spectra._cross_periodogram" title="cultivars_engine._core._spectra._cross_periodogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">_cross_periodogram()</span></code></a> – the nonparametric counterpart, in
+the same normalization.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.density.SpectralDensityResult.html#cultivars.spectral.density.SpectralDensityResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpectralDensityResult</span></code></a> –
+which derives coherence, gain and phase from it.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Hamilton, J. D. (1994). <em>Time Series Analysis</em>, chapter 10.
+Princeton University Press.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A bivariate VAR(1): twice the integral of the real part over
+<span class="math notranslate nohighlight">\([0, \pi]\)</span> is the unconditional covariance, the solution of
+<span class="math notranslate nohighlight">\(\Gamma = A \Gamma A^\top + \Sigma_u\)</span>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sigma_u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">grid</span> <span class="o">=</span> <span class="n">_frequency_grid</span><span class="p">(</span><span class="mi">2001</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">density</span> <span class="o">=</span> <span class="n">_spectral_matrix</span><span class="p">(</span><span class="n">_transfer_function</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">grid</span><span class="p">),</span> <span class="n">sigma_u</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gamma</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">trapezoid</span><span class="p">(</span><span class="n">density</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">gamma</span><span class="p">,</span> <span class="n">A</span> <span class="o">@</span> <span class="n">gamma</span> <span class="o">@</span> <span class="n">A</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">sigma_u</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">skewed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_spectral_matrix</span><span class="p">(</span><span class="n">_transfer_function</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">grid</span><span class="p">),</span> <span class="n">skewed</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">the spectral density lost Hermitian symmetry...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2212,7 +2260,7 @@ corrupt every coherence and causality number built on top.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

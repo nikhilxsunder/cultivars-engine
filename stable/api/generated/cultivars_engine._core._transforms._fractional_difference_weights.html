@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_fractional_difference_weights &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms._fractional_difference_weights.4344d671-a100-422e-9ac4-f7db3c39bda8.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms._fractional_difference_weights.4e5413e6-1e95-4b07-8f13-64541b64cec2.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._transforms._fractional_difference_weights';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,33 +1960,77 @@
 <h1>_fractional_difference_weights<a class="headerlink" href="#fractional-difference-weights" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._transforms._fractional_difference_weights">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._transforms.</span></span><span class="sig-name descname"><span class="pre">_fractional_difference_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_transforms.py#L219-L247"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._transforms._fractional_difference_weights" title="Link to this definition">#</a></dt>
-<dd><p>Return the first <code class="docutils literal notranslate"><span class="pre">length</span></code> coefficients of the operator <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">-</span> <span class="pre">L)**d</span></code>.</p>
-<p>The coefficients <code class="docutils literal notranslate"><span class="pre">b_k</span></code> satisfy the recursion <code class="docutils literal notranslate"><span class="pre">b_0</span> <span class="pre">=</span> <span class="pre">1</span></code> and
-<code class="docutils literal notranslate"><span class="pre">b_k</span> <span class="pre">=</span> <span class="pre">b_{k-1}</span> <span class="pre">*</span> <span class="pre">(k</span> <span class="pre">-</span> <span class="pre">1</span> <span class="pre">-</span> <span class="pre">d)</span> <span class="pre">/</span> <span class="pre">k</span></code>, i.e. <code class="docutils literal notranslate"><span class="pre">b_k</span> <span class="pre">=</span> <span class="pre">Gamma(k</span> <span class="pre">-</span> <span class="pre">d)</span> <span class="pre">/</span>
-<span class="pre">(Gamma(-d)</span> <span class="pre">Gamma(k</span> <span class="pre">+</span> <span class="pre">1))</span></code>. For <code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> they are negative for <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code>
-and decay like <code class="docutils literal notranslate"><span class="pre">k**(-d-1)</span></code> — the slow decay that encodes long memory.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._transforms.</span></span><span class="sig-name descname"><span class="pre">_fractional_difference_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_transforms.py#L511-L585"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._transforms._fractional_difference_weights" title="Link to this definition">#</a></dt>
+<dd><p>Return the first coefficients of the operator <span class="math notranslate nohighlight">\((1 - L)^d\)</span>.</p>
+<p>For any real <span class="math notranslate nohighlight">\(d\)</span> the binomial series</p>
+<div class="math notranslate nohighlight">
+\[(1 - L)^d = \sum_{k=0}^{\infty} b_k L^k,
+\qquad
+b_0 = 1, \quad b_k = b_{k-1}\, \frac{k - 1 - d}{k}
+    = \frac{\Gamma(k - d)}{\Gamma(-d)\, \Gamma(k + 1)},\]</div>
+<p>defines the fractional difference. For an integer order the
+coefficients terminate and are the signed binomial coefficients. For
+<span class="math notranslate nohighlight">\(0 &lt; d &lt; 1\)</span> they are negative for <span class="math notranslate nohighlight">\(k \ge 1\)</span> and decay like
+<span class="math notranslate nohighlight">\(k^{-d-1}\)</span> – the slow, hyperbolic decay that encodes long
+memory, against the geometric decay of any ARMA filter.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>d</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The fractional differencing order.</p></li>
-<li><p><strong>length</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of coefficients to return (&gt;= 1).</p></li>
+<li><p><strong>d</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The fractional differencing order; any real number. A negative
+order gives the coefficients of fractional integration.</p></li>
+<li><p><strong>length</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of coefficients to return, at least one.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The coefficients <code class="docutils literal notranslate"><span class="pre">[b_0,</span> <span class="pre">...,</span> <span class="pre">b_{length-1}]</span></code>.</p>
+<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(length,)</span></code> coefficients – math:<cite>[b_0, dots,
+b_{text{length}-1}]</cite>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">length</span> <span class="pre">&lt;</span> <span class="pre">1</span></code>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For <span class="math notranslate nohighlight">\(d &gt; 0\)</span> the coefficients sum to zero in the limit, since
+the operator annihilates a constant, but the partial sums approach
+it only at the rate <span class="math notranslate nohighlight">\(k^{-d}\)</span>: any truncation leaves a small
+positive weight on the level of the series.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._transforms._fractional_difference.html#cultivars_engine._core._transforms._fractional_difference" title="cultivars_engine._core._transforms._fractional_difference"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fractional_difference()</span></code></a> – the filter built from these
+coefficients.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._recursions._arch_infinity_weights.html#cultivars_engine._core._recursions._arch_infinity_weights" title="cultivars_engine._core._recursions._arch_infinity_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_arch_infinity_weights()</span></code></a>
+– which applies them to a variance equation.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._emitters._long_memory_quasi_state_space.html#cultivars_engine._internals._emitters._long_memory_quasi_state_space" title="cultivars_engine._internals._emitters._long_memory_quasi_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_long_memory_quasi_state_space()</span></code></a>
+– which truncates them into an autoregression.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Granger, C. W. J., &amp; Joyeux, R. (1980). An introduction to
+long-memory time series models and fractional differencing. <em>Journal
+of Time Series Analysis</em>, 1(1), 15-29.</p>
+<p>Hosking, J. R. M. (1981). Fractional differencing. <em>Biometrika</em>,
+68(1), 165-176.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">_fractional_difference_weights</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="mi">4</span><span class="p">)</span>
-<span class="go">array([ 1.    , -0.5   , -0.125 , -0.0625])</span>
+<p>Half a difference, a whole one, and the decay rate checked across a
+doubling of the lag:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_fractional_difference_weights</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[1.0, -0.5, -0.125, -0.0625]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">_fractional_difference_weights</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[1.0, -1.0, 0.0, 0.0]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">long</span> <span class="o">=</span> <span class="n">_fractional_difference_weights</span><span class="p">(</span><span class="mf">0.4</span><span class="p">,</span> <span class="mi">4001</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">long</span><span class="p">[</span><span class="mi">2000</span><span class="p">]</span> <span class="o">/</span> <span class="n">long</span><span class="p">[</span><span class="mi">4000</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span><span class="o">**</span><span class="mf">1.4</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_fractional_difference_weights</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">length must be &gt;= 1; got 0.</span>
 </pre></div>
 </div>
 </div>
@@ -2219,7 +2264,7 @@ and decay like <code class="docutils literal notranslate"><span class="pre">k**(
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

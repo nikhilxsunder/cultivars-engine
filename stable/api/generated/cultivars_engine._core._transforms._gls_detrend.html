@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_gls_detrend &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms._gls_detrend.5403a459-84d3-42a4-b8f3-da84aa5dd93a.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._transforms._gls_detrend.f13c4045-7f92-4675-85ce-f501c2d38f7b.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._transforms._gls_detrend';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,31 +1960,75 @@
 <h1>_gls_detrend<a class="headerlink" href="#gls-detrend" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._transforms._gls_detrend">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._transforms.</span></span><span class="sig-name descname"><span class="pre">_gls_detrend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_bar</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_transforms.py#L384-L415"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._transforms._gls_detrend" title="Link to this definition">#</a></dt>
-<dd><p>Elliott-Rothenberg-Stock GLS detrending under the local alternative <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">+</span> <span class="pre">c_bar</span> <span class="pre">/</span> <span class="pre">T</span></code>.</p>
-<p>The series and the deterministic terms are quasi-differenced at
-<code class="docutils literal notranslate"><span class="pre">alpha</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">+</span> <span class="pre">c_bar</span> <span class="pre">/</span> <span class="pre">T</span></code>, the deterministic coefficients estimated
-by least squares on the quasi-differenced pair, and the fitted
-deterministic part removed from the <em>levels</em>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._transforms.</span></span><span class="sig-name descname"><span class="pre">_gls_detrend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_bar</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_transforms.py#L958-L1036"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._transforms._gls_detrend" title="Link to this definition">#</a></dt>
+<dd><p>Elliott-Rothenberg-Stock GLS detrending under a local alternative.</p>
+<p>A unit-root test has little power against a root close to one when the
+deterministic terms are estimated by ordinary least squares. Estimating
+them instead under the local alternative
+<span class="math notranslate nohighlight">\(\bar\alpha = 1 + \bar c / T\)</span> recovers most of it. The series and
+the deterministic terms <span class="math notranslate nohighlight">\(z_t\)</span> are quasi-differenced,</p>
+<div class="math notranslate nohighlight">
+\[\tilde y_1 = y_1, \quad \tilde y_t = y_t - \bar\alpha\, y_{t-1},
+\qquad
+\tilde z_1 = z_1, \quad \tilde z_t = z_t - \bar\alpha\, z_{t-1},\]</div>
+<p>the deterministic coefficients estimated by least squares on the
+quasi-differenced pair, and the fitted deterministic part removed from
+the <em>levels</em>:</p>
+<div class="math notranslate nohighlight">
+\[y^d_t = y_t - z_t^\top \hat\delta .\]</div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series.</p></li>
-<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p></li>
-<li><p><strong>c_bar</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The local-to-unity constant, negative.</p></li>
+<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"c"</span></code> for a constant or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code> for a constant and a
+linear trend.</p></li>
+<li><p><strong>c_bar</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The local-to-unity constant <span class="math notranslate nohighlight">\(\bar c\)</span>, negative. The
+values at which the asymptotic power envelope is tangent at
+one half are <span class="math notranslate nohighlight">\(-7\)</span> for <code class="docutils literal notranslate"><span class="pre">"c"</span></code> and <span class="math notranslate nohighlight">\(-13.5\)</span> for
+<code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The detrended <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series.</p>
+<dd class="field-odd"><p>The detrended <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series, to which a Dickey-Fuller regression
+without deterministic terms is then applied.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">trend</span></code> is not validated: any value other than <code class="docutils literal notranslate"><span class="pre">"c"</span></code>, including
+<code class="docutils literal notranslate"><span class="pre">"n"</span></code>, is treated as <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>. A series that is exactly the
+deterministic terms is removed entirely.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._transforms._ols_detrend.html#cultivars_engine._core._transforms._ols_detrend" title="cultivars_engine._core._transforms._ols_detrend"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ols_detrend()</span></code></a> – the least-squares fit this replaces.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._mappings._GLS_DETREND_C.html#cultivars_engine._core._mappings._GLS_DETREND_C" title="cultivars_engine._core._mappings._GLS_DETREND_C"><code class="xref py py-data docutils literal notranslate"><span class="pre">_GLS_DETREND_C</span></code></a> – the
+constants by trend.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.dfgls.html#cultivars.diagnostics.unit_roots.dfgls" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">dfgls()</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.ng_perron.html#cultivars.diagnostics.unit_roots.ng_perron" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">ng_perron()</span></code></a> – the tests
+built on it.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Elliott, G., Rothenberg, T. J., &amp; Stock, J. H. (1996). Efficient tests
+for an autoregressive unit root. <em>Econometrica</em>, 64(4), 813-836.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">11.0</span><span class="p">)</span>
+<p>A pure linear trend is removed exactly, and with a constant only
+the first observation is the anchor:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">11.0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">_gls_detrend</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="s2">"ct"</span><span class="p">,</span> <span class="o">-</span><span class="mf">13.5</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">walk</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.cumsum.html#numpy.cumsum" title="numpy.cumsum"><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">detrended</span> <span class="o">=</span> <span class="n">_gls_detrend</span><span class="p">(</span><span class="n">walk</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="o">-</span><span class="mf">7.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.diff.html#numpy.diff" title="numpy.diff"><span class="n">np</span><span class="o">.</span><span class="n">diff</span></a><span class="p">(</span><span class="n">detrended</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.diff.html#numpy.diff" title="numpy.diff"><span class="n">np</span><span class="o">.</span><span class="n">diff</span></a><span class="p">(</span><span class="n">walk</span><span class="p">)))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">detrended</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">&gt;</span> <span class="mf">1e-6</span><span class="p">)</span>
 <span class="go">True</span>
 </pre></div>
 </div>
@@ -2218,7 +2263,7 @@ deterministic part removed from the <em>levels</em>.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

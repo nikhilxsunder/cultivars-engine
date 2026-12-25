@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._loaders.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Functions: Type aliases and constants:" />
+<meta property="og:description" content="Optional imports: reaching pandas and polars only when a conversion asks for them. The engine computes on NumPy arrays and depends on nothing else at import time. Dataframes appear in exactly one place, the to_pandas and to_polars renderers of the summary and result records, and the library that ..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Functions: Type aliases and constants:" />
+<meta name="description" content="Optional imports: reaching pandas and polars only when a conversion asks for them. The engine computes on NumPy arrays and depends on nothing else at import time. Dataframes appear in exactly one place, the to_pandas and to_polars renderers of the summary and result records, and the library that ..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>cultivars_engine._core._loaders &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._loaders.295e54a0-752a-41c8-8905-cadc3d9ca53c.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._loaders.dcef2cc5-dc68-483c-805b-4fe93361da34.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._loaders';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,6 +1956,37 @@
                   
   <section id="module-cultivars_engine._core._loaders">
 <span id="cultivars-engine-core-loaders"></span><h1>cultivars_engine._core._loaders<a class="headerlink" href="#module-cultivars_engine._core._loaders" title="Link to this heading">#</a></h1>
+<p>Optional imports: reaching pandas and polars only when a conversion asks for them.</p>
+<p>The engine computes on NumPy arrays and depends on nothing else at
+import time. Dataframes appear in exactly one place, the <code class="docutils literal notranslate"><span class="pre">to_pandas</span></code>
+and <code class="docutils literal notranslate"><span class="pre">to_polars</span></code> renderers of the summary and result records, and the
+library that backs each is imported at the moment the renderer is
+called. This module is that deferred import.</p>
+<p>Two commitments shape the module. First, importing the package never
+imports a dataframe library, so a user who works in arrays pays nothing
+for the renderers, in start-up time or in installed dependencies.
+Second, a missing library is reported as an instruction. The error
+names the module that is missing and the extra that installs it,
+because a bare <code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError</span></code> raised from inside a renderer
+says neither which feature needed it nor what to do.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._core._loaders._require_optional.html#cultivars_engine._core._loaders._require_optional" title="cultivars_engine._core._loaders._require_optional"><code class="xref py py-func docutils literal notranslate"><span class="pre">_require_optional()</span></code></a> is the whole module. The mapping from
+a module name to the extra that provides it is
+<a class="reference internal" href="cultivars_engine._core._defaults._EXTRA.html#cultivars_engine._core._defaults._EXTRA" title="cultivars_engine._core._defaults._EXTRA"><code class="xref py py-data docutils literal notranslate"><span class="pre">_EXTRA</span></code></a>, and the callers are
+the frame builders in <a class="reference internal" href="cultivars_engine._core._converters.html#module-cultivars_engine._core._converters" title="cultivars_engine._core._converters"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_converters</span></code></a> and
+the renderers of
+<a class="reference internal" href="cultivars_engine._core._containers._SummaryTable.html#cultivars_engine._core._containers._SummaryTable" title="cultivars_engine._core._containers._SummaryTable"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SummaryTable</span></code></a>.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A module that is installed is returned as it is, and one that is
+not is refused with the command that would install it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_require_optional</span><span class="p">(</span><span class="s2">"math"</span><span class="p">)</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">4.0</span><span class="p">)</span>
+<span class="go">2.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_require_optional</span><span class="p">(</span><span class="s2">"not_a_frame_library"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">ImportError</span>: <span class="n">not_a_frame_library is required for this conversion but is not installed; ...</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2208,7 +2239,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_midas_weights &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._polynomials._midas_weights.74c3035b-2129-450e-88e8-9d5ad97f264d.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._polynomials._midas_weights.ce5fa43c-01ab-4e57-81b7-f90823cc7a20.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._polynomials._midas_weights';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,19 +1960,26 @@
 <h1>_midas_weights<a class="headerlink" href="#midas-weights" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._polynomials._midas_weights">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._polynomials.</span></span><span class="sig-name descname"><span class="pre">_midas_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_polynomials.py#L215-L256"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._polynomials._midas_weights" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._polynomials.</span></span><span class="sig-name descname"><span class="pre">_midas_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_polynomials.py#L506-L592"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._polynomials._midas_weights" title="Link to this definition">#</a></dt>
 <dd><p>Normalized exponential Almon weights, most recent sub-period first.</p>
-<p>The two-parameter family of Ghysels, Santa-Clara, and Valkanov:
-<code class="docutils literal notranslate"><span class="pre">w_j</span> <span class="pre">proportional</span> <span class="pre">to</span> <span class="pre">exp(theta_1</span> <span class="pre">j</span> <span class="pre">+</span> <span class="pre">theta_2</span> <span class="pre">j^2)</span></code> for <code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">...,</span> <span class="pre">lags</span></code>,
-normalized to sum to one so that the scale of the regressor lives in its
-slope coefficient rather than in the polynomial. The exponent is shifted by
-its maximum before exponentiating, so the normalization is exact for any
+<p>The two-parameter family of Ghysels, Santa-Clara, and Valkanov,</p>
+<div class="math notranslate nohighlight">
+\[w_j(\theta) = \frac{\exp(\theta_1 j + \theta_2 j^2)}
+                   {\sum_{i=1}^{K} \exp(\theta_1 i + \theta_2 i^2)},
+\qquad j = 1, \dots, K,\]</div>
+<p>normalized to sum to one so that the scale of the regressor lives in its
+slope coefficient rather than in the polynomial. Two parameters are
+enough to give flat weights (<span class="math notranslate nohighlight">\(\theta = 0\)</span>), geometrically
+declining ones (<span class="math notranslate nohighlight">\(\theta_2 = 0\)</span>, <span class="math notranslate nohighlight">\(\theta_1 &lt; 0\)</span>), and a hump
+(<span class="math notranslate nohighlight">\(\theta_1 &gt; 0 &gt; \theta_2\)</span>), which is why a window of sixty daily
+lags can be estimated with two numbers. The exponent is shifted by its
+maximum before exponentiating, so the normalization is exact for any
 finite parameters and no clipping is needed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>theta</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The two polynomial parameters <code class="docutils literal notranslate"><span class="pre">(theta_1,</span> <span class="pre">theta_2)</span></code>.</p></li>
-<li><p><strong>lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Window length in sub-periods, at least one.</p></li>
+<li><p><strong>theta</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The two polynomial parameters <span class="math notranslate nohighlight">\((\theta_1, \theta_2)\)</span>.</p></li>
+<li><p><strong>lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Window length <span class="math notranslate nohighlight">\(K\)</span> in sub-periods, at least one.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1979,20 +1987,56 @@ finite parameters and no clipping is needed.</p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Weights of length <code class="docutils literal notranslate"><span class="pre">lags</span></code> summing to one, weight on the most recent
-sub-period first.</p>
+sub-period first. Every weight is non-negative.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">theta</span></code> does not hold exactly two finite
     values, or <code class="docutils literal notranslate"><span class="pre">lags</span></code> is less than one.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The slope and the weights are identified separately only when the
+slope is not zero: at a zero slope the likelihood is flat in
+<span class="math notranslate nohighlight">\(\theta\)</span>. Extreme parameters concentrate the whole weight on
+one lag, to machine precision, without overflow.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._polynomials._midas_windows.html#cultivars_engine._core._polynomials._midas_windows" title="cultivars_engine._core._polynomials._midas_windows"><code class="xref py py-func docutils literal notranslate"><span class="pre">_midas_windows()</span></code></a> – the lag windows these weights compress.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._polynomials._aggregation_weights.html#cultivars_engine._core._polynomials._aggregation_weights" title="cultivars_engine._core._polynomials._aggregation_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_aggregation_weights()</span></code></a> – fixed weights, for the state-space
+treatment of the same data.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._MidasProfileObjective.html#cultivars_engine._internals._objectives._MidasProfileObjective" title="cultivars_engine._internals._objectives._MidasProfileObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MidasProfileObjective</span></code></a>
+– which profiles the regression over <span class="math notranslate nohighlight">\(\theta\)</span>.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.mixed_frequency.MIDASVAR.html#cultivars.multivariate.reduced_form.mixed_frequency.MIDASVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MIDASVAR</span></code></a>
+– the public model.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Ghysels, E., Santa-Clara, P., &amp; Valkanov, R. (2004). The MIDAS touch:
+Mixed data sampling regression models. CIRANO Working Paper 2004s-20.</p>
+<p>Ghysels, E., Sinko, A., &amp; Valkanov, R. (2007). MIDAS regressions: Further
+results and new directions. <em>Econometric Reviews</em>, 26(1), 53-90.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_midas_weights</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span>
+<p>Zero parameters give equal weights and a negative quadratic term a
+monotone decline:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_midas_weights</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span>
 <span class="go">array([0.33333333, 0.33333333, 0.33333333])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">w</span> <span class="o">=</span> <span class="n">_midas_weights</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">],</span> <span class="mi">4</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">w</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">w</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
-<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">w</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">w</span><span class="p">[</span><span class="mi">3</span><span class="p">]),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="mi">12</span><span class="p">)</span>
+<span class="go">(True, 1.0)</span>
+</pre></div>
+</div>
+<p>A parameter that would overflow a plain exponential is handled, and
+the weight collapses onto one lag:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_midas_weights</span><span class="p">([</span><span class="mf">500.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">],</span> <span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.0, 0.0, 0.0, 0.0, 0.0, 1.0]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_midas_weights</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">theta must hold exactly two parameters ...</span>
 </pre></div>
 </div>
 </div>
@@ -2226,7 +2270,7 @@ sub-period first.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

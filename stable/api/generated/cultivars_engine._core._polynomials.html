@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._polynomials.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Functions:" />
+<meta property="og:description" content="Weighting kernels: seasonal lag polynomials, aggregation and MIDAS weights, curve loadings. Several models in the package reach their data through a short vector of weights that a few parameters determine, and this module holds the maps from the parameters to the weights. A seasonal ARMA model mu..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Functions:" />
+<meta name="description" content="Weighting kernels: seasonal lag polynomials, aggregation and MIDAS weights, curve loadings. Several models in the package reach their data through a short vector of weights that a few parameters determine, and this module holds the maps from the parameters to the weights. A seasonal ARMA model mu..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>cultivars_engine._core._polynomials &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._polynomials.dbcfcca9-9833-47c2-9499-a32d50944bac.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._polynomials.96477542-362c-4dc7-b77e-40272eb7b5f5.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._polynomials';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,6 +1957,82 @@
                   
   <section id="module-cultivars_engine._core._polynomials">
 <span id="cultivars-engine-core-polynomials"></span><h1>cultivars_engine._core._polynomials<a class="headerlink" href="#module-cultivars_engine._core._polynomials" title="Link to this heading">#</a></h1>
+<p>Weighting kernels: seasonal lag polynomials, aggregation and MIDAS weights, curve loadings.</p>
+<p>Several models in the package reach their data through a short vector of
+weights that a few parameters determine, and this module holds the maps
+from the parameters to the weights. A seasonal ARMA model multiplies two
+lag polynomials,</p>
+<div class="math notranslate nohighlight">
+\[\phi(L)\, \Phi(L^s)\, y_t = \theta(L)\, \Theta(L^s)\, \varepsilon_t,\]</div>
+<p>and is filtered, simulated and tested for stationarity through the
+single expanded polynomial on each side. A mixed-frequency model
+observes a low-frequency series as a weighted sum of a latent
+high-frequency path, and a MIDAS regression compresses a long
+high-frequency lag window into one regressor with exponential Almon
+weights,</p>
+<div class="math notranslate nohighlight">
+\[w_j(\theta) = \frac{\exp(\theta_1 j + \theta_2 j^2)}
+                   {\sum_{i=1}^{K} \exp(\theta_1 i + \theta_2 i^2)},
+\qquad j = 1, \dots, K .\]</div>
+<p>A yield curve is three factors read through the Nelson-Siegel loadings,
+a functional series is its least-squares coordinates in a basis, and a
+global model averages each variable across the other units.</p>
+<p>Two commitments shape the module. First, the conventions are fixed here
+and nowhere else. An autoregressive polynomial is
+<span class="math notranslate nohighlight">\(1 - \phi_1 L - \cdots\)</span> and a moving-average polynomial is
+<span class="math notranslate nohighlight">\(1 + \theta_1 L + \cdots\)</span>, so the two expansion functions differ
+only in sign; every weight vector over sub-periods runs newest first;
+and the weights of a flow and of a MIDAS window sum to one, so that the
+scale of a regressor lives in its coefficient and not in the kernel.
+Second, a weight vector is always a deterministic function of its
+arguments. Nothing here estimates, draws or holds state, which is what
+lets an objective call these maps inside an optimizer loop and a result
+call them again afterwards and obtain the same numbers.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._core._polynomials._expand_ar.html#cultivars_engine._core._polynomials._expand_ar" title="cultivars_engine._core._polynomials._expand_ar"><code class="xref py py-func docutils literal notranslate"><span class="pre">_expand_ar()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._polynomials._expand_ma.html#cultivars_engine._core._polynomials._expand_ma" title="cultivars_engine._core._polynomials._expand_ma"><code class="xref py py-func docutils literal notranslate"><span class="pre">_expand_ma()</span></code></a> compose the seasonal
+polynomials. <a class="reference internal" href="cultivars_engine._core._polynomials._aggregation_weights.html#cultivars_engine._core._polynomials._aggregation_weights" title="cultivars_engine._core._polynomials._aggregation_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_aggregation_weights()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._polynomials._midas_weights.html#cultivars_engine._core._polynomials._midas_weights" title="cultivars_engine._core._polynomials._midas_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_midas_weights()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._polynomials._midas_windows.html#cultivars_engine._core._polynomials._midas_windows" title="cultivars_engine._core._polynomials._midas_windows"><code class="xref py py-func docutils literal notranslate"><span class="pre">_midas_windows()</span></code></a> serve the mixed-frequency models, the first for
+the state-space form and the other two for the regression form.
+<a class="reference internal" href="cultivars_engine._core._polynomials._nelson_siegel_loadings.html#cultivars_engine._core._polynomials._nelson_siegel_loadings" title="cultivars_engine._core._polynomials._nelson_siegel_loadings"><code class="xref py py-func docutils literal notranslate"><span class="pre">_nelson_siegel_loadings()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._polynomials._projection_scores.html#cultivars_engine._core._polynomials._projection_scores" title="cultivars_engine._core._polynomials._projection_scores"><code class="xref py py-func docutils literal notranslate"><span class="pre">_projection_scores()</span></code></a> serve the
+term-structure and functional models. <a class="reference internal" href="cultivars_engine._core._polynomials._star_variables.html#cultivars_engine._core._polynomials._star_variables" title="cultivars_engine._core._polynomials._star_variables"><code class="xref py py-func docutils literal notranslate"><span class="pre">_star_variables()</span></code></a> builds
+the foreign aggregates of a global system; its matrix counterpart is
+<a class="reference internal" href="cultivars_engine._core._matrices._link_matrix.html#cultivars_engine._core._matrices._link_matrix" title="cultivars_engine._core._matrices._link_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_link_matrix()</span></code></a>. The frequency
+codes are <a class="reference internal" href="cultivars_engine.typing.Frequency.html#cultivars_engine.typing.Frequency" title="cultivars_engine.typing.Frequency"><code class="xref py py-data docutils literal notranslate"><span class="pre">Frequency</span></code></a>.</p>
+<p class="rubric">References</p>
+<p>Box, G. E. P., Jenkins, G. M., Reinsel, G. C., &amp; Ljung, G. M.
+(2015). <em>Time Series Analysis: Forecasting and Control</em>, 5th ed.
+Wiley.</p>
+<p>Ghysels, E., Santa-Clara, P., &amp; Valkanov, R. (2004). The MIDAS touch:
+Mixed data sampling regression models. CIRANO Working Paper 2004s-20.</p>
+<p>Mariano, R. S., &amp; Murasawa, Y. (2003). A new coincident index of business
+cycles based on monthly and quarterly series. <em>Journal of Applied
+Econometrics</em>, 18(4), 427-443.</p>
+<p>Nelson, C. R., &amp; Siegel, A. F. (1987). Parsimonious modeling of yield
+curves. <em>Journal of Business</em>, 60(4), 473-489.</p>
+<p>Pesaran, M. H., Schuermann, T., &amp; Weiner, S. M. (2004). Modeling
+regional interdependencies using a global error-correcting
+macroeconometric model. <em>Journal of Business &amp; Economic Statistics</em>,
+22(2), 129-162.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>One kernel of each kind. A quarterly seasonal autoregression expands
+to five lags with a cross term at lag five; a MIDAS window with a
+negative quadratic term puts most of its weight on the latest
+sub-period; and a yield curve built from three factors is recovered
+from its Nelson-Siegel loadings by projection:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">_expand_ar</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">]),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.4</span><span class="p">]),</span> <span class="mi">4</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.0</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.5, 0.0, 0.0, 0.4, -0.2]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">weights</span> <span class="o">=</span> <span class="n">_midas_weights</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">],</span> <span class="mi">4</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">weights</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="mi">12</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">weights</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.8</span><span class="p">)</span>
+<span class="go">(1.0, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">maturities</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">loadings</span> <span class="o">=</span> <span class="n">_nelson_siegel_loadings</span><span class="p">(</span><span class="n">maturities</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">factors</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">5.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_projection_scores</span><span class="p">(</span><span class="n">factors</span> <span class="o">@</span> <span class="n">loadings</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">loadings</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[[5.0, -2.0, 1.0]]</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1964,10 +2041,10 @@
 <td><p>Sub-period weights a single low-frequency reading places on the latent path.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._polynomials._expand_ar.html#cultivars_engine._core._polynomials._expand_ar" title="cultivars_engine._core._polynomials._expand_ar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_expand_ar</span></code></a>(ar, seasonal_ar, period)</p></td>
-<td><p>Expand the product <code class="docutils literal notranslate"><span class="pre">phi(L)</span> <span class="pre">*</span> <span class="pre">Phi(L**s)</span></code> into a single AR coefficient vector.</p></td>
+<td><p>Expand the seasonal autoregressive product into one coefficient vector.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._polynomials._expand_ma.html#cultivars_engine._core._polynomials._expand_ma" title="cultivars_engine._core._polynomials._expand_ma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_expand_ma</span></code></a>(ma, seasonal_ma, period)</p></td>
-<td><p>Expand the product <code class="docutils literal notranslate"><span class="pre">theta(L)</span> <span class="pre">*</span> <span class="pre">Theta(L**s)</span></code> into a single MA coefficient vector.</p></td>
+<td><p>Expand the seasonal moving-average product into one coefficient vector.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._polynomials._midas_weights.html#cultivars_engine._core._polynomials._midas_weights" title="cultivars_engine._core._polynomials._midas_weights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_midas_weights</span></code></a>(theta, lags)</p></td>
 <td><p>Normalized exponential Almon weights, most recent sub-period first.</p></td>
@@ -2217,7 +2294,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

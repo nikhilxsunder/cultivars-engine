@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_wavelet_coherence &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._wavelets._wavelet_coherence.5fbf4b7c-30a5-496b-9ebf-7259f4fcc250.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._wavelets._wavelet_coherence.5dcf1a73-8911-4ed8-9f20-a310a5c0cab6.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._wavelets._wavelet_coherence';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,25 +1960,87 @@
 <h1>_wavelet_coherence<a class="headerlink" href="#wavelet-coherence" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._wavelets._wavelet_coherence">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._wavelets.</span></span><span class="sig-name descname"><span class="pre">_wavelet_coherence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scales</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">per_octave</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_wavelets.py#L292-L326"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._wavelets._wavelet_coherence" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._wavelets.</span></span><span class="sig-name descname"><span class="pre">_wavelet_coherence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scales</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">per_octave</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_wavelets.py#L733-L828"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._wavelets._wavelet_coherence" title="Link to this definition">#</a></dt>
 <dd><p>Squared wavelet coherence and phase difference of two series.</p>
-<p><code class="docutils literal notranslate"><span class="pre">R^2</span> <span class="pre">=</span> <span class="pre">|S(W_xy</span> <span class="pre">/</span> <span class="pre">s)|^2</span> <span class="pre">/</span> <span class="pre">(S(|W_x|^2</span> <span class="pre">/</span> <span class="pre">s)</span> <span class="pre">S(|W_y|^2</span> <span class="pre">/</span> <span class="pre">s))</span></code> with <code class="docutils literal notranslate"><span class="pre">S</span></code>
-the smoothing of <a class="reference internal" href="cultivars_engine._core._wavelets._wavelet_smooth.html#cultivars_engine._core._wavelets._wavelet_smooth" title="cultivars_engine._core._wavelets._wavelet_smooth"><code class="xref py py-func docutils literal notranslate"><span class="pre">_wavelet_smooth()</span></code></a>; the phase difference is the
-argument of the smoothed cross-wavelet.</p>
+<div class="math notranslate nohighlight">
+\[R^2(s, t) = \frac{\bigl|\mathcal{S}\bigl(s^{-1} W_{xy}(s, t)\bigr)
+\bigr|^2}{\mathcal{S}\bigl(s^{-1} |W_x(s, t)|^2\bigr)\;
+\mathcal{S}\bigl(s^{-1} |W_y(s, t)|^2\bigr)},
+\qquad W_{xy} = W_x W_y^{*},\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathcal{S}\)</span> the smoothing of <a class="reference internal" href="cultivars_engine._core._wavelets._wavelet_smooth.html#cultivars_engine._core._wavelets._wavelet_smooth" title="cultivars_engine._core._wavelets._wavelet_smooth"><code class="xref py py-func docutils literal notranslate"><span class="pre">_wavelet_smooth()</span></code></a>; the
+phase difference is the argument of the smoothed cross-wavelet. The
+coherence is a localized squared correlation: how tightly the two
+series move together at scale <span class="math notranslate nohighlight">\(s\)</span> around date <span class="math notranslate nohighlight">\(t\)</span>,
+whatever their relative amplitude. It lets a relationship be strong at
+business-cycle scales and absent at short ones, or present in one
+decade and gone in the next.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.cdouble" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">cdouble</span></code></a>]]</span></p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> first series.</p></li>
+<li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> second series.</p></li>
+<li><p><strong>scales</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(S,)</span></code> scales in observations.</p></li>
+<li><p><strong>omega0</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Morlet centre frequency.</p></li>
+<li><p><strong>per_octave</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Scales per octave of the grid, for the smoothing.</p></li>
+</ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(coherence,</span> <span class="pre">phase,</span> <span class="pre">cross)</span></code> each <code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">T)</span></code>.</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.cdouble" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">cdouble</span></code></a>]]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(coherence,</span> <span class="pre">phase,</span> <span class="pre">cross)</span></code> each <code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">T)</span></code> – the squared
+coherence in <span class="math notranslate nohighlight">\([0, 1]\)</span>, the phase in <span class="math notranslate nohighlight">\((-\pi, \pi]\)</span> and
+the smoothed complex cross-wavelet.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The phase is that of <span class="math notranslate nohighlight">\(W_x W_y^{*}\)</span>, so it is positive where
+the first series leads the second and negative where it lags; a
+phase near <span class="math notranslate nohighlight">\(\pm\pi\)</span> is an anti-phase relation in which lead
+and lag cannot be told apart. Independent series do not have
+coherence near zero: with this much smoothing two white noises
+average about one half, which is why a level is only read against
+<a class="reference internal" href="cultivars_engine._core._wavelets._coherence_surrogates.html#cultivars_engine._core._wavelets._coherence_surrogates" title="cultivars_engine._core._wavelets._coherence_surrogates"><code class="xref py py-func docutils literal notranslate"><span class="pre">_coherence_surrogates()</span></code></a>. The lengths of the two series are
+not compared.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._wavelets._morlet_transform.html#cultivars_engine._core._wavelets._morlet_transform" title="cultivars_engine._core._wavelets._morlet_transform"><code class="xref py py-func docutils literal notranslate"><span class="pre">_morlet_transform()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._wavelets._wavelet_smooth.html#cultivars_engine._core._wavelets._wavelet_smooth" title="cultivars_engine._core._wavelets._wavelet_smooth"><code class="xref py py-func docutils literal notranslate"><span class="pre">_wavelet_smooth()</span></code></a> – the two
+steps.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._wavelets._coherence_surrogates.html#cultivars_engine._core._wavelets._coherence_surrogates" title="cultivars_engine._core._wavelets._coherence_surrogates"><code class="xref py py-func docutils literal notranslate"><span class="pre">_coherence_surrogates()</span></code></a> – the significance level.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._wavelets._cone_of_influence.html#cultivars_engine._core._wavelets._cone_of_influence" title="cultivars_engine._core._wavelets._cone_of_influence"><code class="xref py py-func docutils literal notranslate"><span class="pre">_cone_of_influence()</span></code></a> – the region where the estimate is
+edge-contaminated.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.wavelets.WaveletCoherence.html#cultivars.spectral.wavelets.WaveletCoherence" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">WaveletCoherence</span></code></a> – the
+public class.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Torrence, C., &amp; Compo, G. P. (1998). A practical guide to wavelet
+analysis. <em>Bulletin of the American Meteorological Society</em>, 79(1),
+61-78.</p>
+<p>Grinsted, A., Moore, J. C., &amp; Jevrejeva, S. (2004). Application of
+the cross wavelet transform and wavelet coherence to geophysical
+time series. <em>Nonlinear Processes in Geophysics</em>, 11, 561-566.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">256.0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mi">16</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">R2</span><span class="p">,</span> <span class="n">phase</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_wavelet_coherence</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">16.0</span><span class="p">,</span> <span class="mf">32.0</span><span class="p">]),</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">R2</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">128</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.99</span><span class="p">)</span>
+<p>A series is perfectly coherent with a copy of itself advanced by a
+quarter cycle, and the phase reports that the second one leads:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">256.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sin.html#numpy.sin" title="numpy.sin"><span class="n">np</span><span class="o">.</span><span class="n">sin</span></a><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mi">16</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ahead</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sin.html#numpy.sin" title="numpy.sin"><span class="n">np</span><span class="o">.</span><span class="n">sin</span></a><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mi">16</span> <span class="o">+</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">scales</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">16.0</span><span class="p">,</span> <span class="mf">32.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">R2</span><span class="p">,</span> <span class="n">phase</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_wavelet_coherence</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ahead</span><span class="p">,</span> <span class="n">scales</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">R2</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">128</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.99</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">phase</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">128</span><span class="p">]),</span> <span class="mi">4</span><span class="p">)</span>
+<span class="go">(True, -1.5708)</span>
+</pre></div>
+</div>
+<p>Two independent noises are far from incoherent by this measure:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">256</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">R2</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_wavelet_coherence</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">scales</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">R2</span><span class="p">[:,</span> <span class="mi">64</span><span class="p">:</span><span class="mi">192</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mf">0.3</span><span class="p">)</span>
 <span class="go">True</span>
 </pre></div>
 </div>
@@ -2212,7 +2275,7 @@ argument of the smoothed cross-wavelet.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

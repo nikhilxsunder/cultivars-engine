@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_welch_density &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._welch_density.768daaed-f485-4ded-a07d-d3ffa872d345.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._welch_density.f5187e3c-9984-40f2-a79b-8920c2417c43.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._spectra._welch_density';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,30 +1960,75 @@
 <h1>_welch_density<a class="headerlink" href="#welch-density" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._spectra._welch_density">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_welch_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">segment</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L334-L364"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._welch_density" title="Link to this definition">#</a></dt>
-<dd><p>Welch’s averaged periodogram over Hann-tapered segments with half overlap.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_welch_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">segment</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L853-L931"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._welch_density" title="Link to this definition">#</a></dt>
+<dd><p>Welch’s averaged periodogram over Hann-tapered half-overlapped segments.</p>
+<p>The sample is cut into segments of length <span class="math notranslate nohighlight">\(L\)</span> that start every
+<span class="math notranslate nohighlight">\(L/2\)</span> observations; each is demeaned, tapered by the Hann window
+<span class="math notranslate nohighlight">\(h_t = \tfrac12 - \tfrac12 \cos(2\pi t / L)\)</span>, and its periodogram
+taken; the estimate is their average,</p>
+<div class="math notranslate nohighlight">
+\[\hat f(\omega_j) = \frac{1}{B} \sum_{b=1}^{B} I_b(\omega_j),
+\qquad \omega_j = \frac{2\pi j}{L} .\]</div>
+<p>Shorter segments give more of them, hence a lower variance, on a
+coarser frequency grid with more bias. The half overlap recovers most
+of the information the taper discards at the segment ends.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>panel</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">k)</span></code> demeaned data.</p></li>
-<li><p><strong>segment</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Segment length <code class="docutils literal notranslate"><span class="pre">L</span></code>; the grid has <code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1</span></code> points.</p></li>
+<li><p><strong>segment</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Segment length <span class="math notranslate nohighlight">\(L\)</span>, at most <span class="math notranslate nohighlight">\(N\)</span>; the grid has
+<code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1</span></code> points.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.cdouble" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">cdouble</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(frequencies,</span> <span class="pre">density,</span> <span class="pre">degrees_of_freedom)</span></code> with the Percival-
-Walden equivalent degrees of freedom <code class="docutils literal notranslate"><span class="pre">36</span> <span class="pre">B</span> <span class="pre">/</span> <span class="pre">19</span></code> for <code class="docutils literal notranslate"><span class="pre">B</span></code>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(frequencies,</span> <span class="pre">density,</span> <span class="pre">degrees_of_freedom)</span></code> with the
+equivalent degrees of freedom <span class="math notranslate nohighlight">\(36 B / 19\)</span> for <span class="math notranslate nohighlight">\(B\)</span>
 half-overlapped Hann segments.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Observations after the last complete segment are not used. The
+degrees of freedom are the large-<span class="math notranslate nohighlight">\(B\)</span> form of the Percival and
+Walden expression <span class="math notranslate nohighlight">\(36 B^2 / (19 B - 1)\)</span>, lower than it by
+under one percent at seven segments. A segment longer than the
+sample leaves no segment to average, and the result is <code class="docutils literal notranslate"><span class="pre">nan</span></code>
+with a NumPy warning.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._cross_periodogram.html#cultivars_engine._core._spectra._cross_periodogram" title="cultivars_engine._core._spectra._cross_periodogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">_cross_periodogram()</span></code></a> – applied once per segment.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._daniell_density.html#cultivars_engine._core._spectra._daniell_density" title="cultivars_engine._core._spectra._daniell_density"><code class="xref py py-func docutils literal notranslate"><span class="pre">_daniell_density()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._spectra._multitaper_density.html#cultivars_engine._core._spectra._multitaper_density" title="cultivars_engine._core._spectra._multitaper_density"><code class="xref py py-func docutils literal notranslate"><span class="pre">_multitaper_density()</span></code></a> – the
+other two estimators.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.periodogram.WelchSpectrum.html#cultivars.spectral.periodogram.WelchSpectrum" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">WelchSpectrum</span></code></a> – the
+public class.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Welch, P. D. (1967). The use of fast Fourier transform for the
+estimation of power spectra: A method based on time averaging over
+short, modified periodograms. <em>IEEE Transactions on Audio and
+Electroacoustics</em>, 15(2), 70-73.</p>
+<p>Percival, D. B., &amp; Walden, A. T. (1993). <em>Spectral Analysis for
+Physical Applications</em>. Cambridge University Press.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">nu</span> <span class="o">=</span> <span class="n">_welch_density</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="mi">100</span><span class="p">)</span>
+<p>Four hundred observations in segments of one hundred give seven
+half-overlapped segments on a grid of fifty-one frequencies:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">nu</span> <span class="o">=</span> <span class="n">_welch_density</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="mi">100</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">nu</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="go">((51,), (51, 1, 1), 13.3)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">nu</span><span class="p">,</span> <span class="mf">36.0</span> <span class="o">*</span> <span class="mi">7</span> <span class="o">/</span> <span class="mf">19.0</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">d</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">real</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="go">True</span>
 </pre></div>
 </div>
 </div>
@@ -2216,7 +2262,7 @@ half-overlapped Hann segments.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

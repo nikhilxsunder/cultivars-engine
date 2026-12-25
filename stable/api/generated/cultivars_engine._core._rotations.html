@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._rotations.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Rotation sampling for set-identified structural models. The engine behind sign restrictions, kept below the model layer for the same reason the Kalman recursions are: the draw-and-accept loop is numerical machinery with no economics in it, and the declaration objects above should read like declar..." />
+<meta property="og:description" content="Rotation sampling for set-identified structural models. A reduced-form covariance\Sigma_u pins the impact matrix of a structural VAR down only up to an orthogonal matrix: with P its Cholesky factor, every B = P Q, \qquad Q^\top Q = I, satisfies B B^\top = \Sigma_u. Sign restrictions do not select..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Rotation sampling for set-identified structural models. The engine behind sign restrictions, kept below the model layer for the same reason the Kalman recursions are: the draw-and-accept loop is numerical machinery with no economics in it, and the declaration objects above should read like declar..." />
+<meta name="description" content="Rotation sampling for set-identified structural models. A reduced-form covariance\Sigma_u pins the impact matrix of a structural VAR down only up to an orthogonal matrix: with P its Cholesky factor, every B = P Q, \qquad Q^\top Q = I, satisfies B B^\top = \Sigma_u. Sign restrictions do not select..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>cultivars_engine._core._rotations &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._rotations.0cb43f7c-c2f6-4ee6-bd9f-4f15bfd35609.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._rotations.00825216-3d06-4adf-be8d-97f89db8d1bd.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._rotations';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,10 +1958,82 @@
   <section id="module-cultivars_engine._core._rotations">
 <span id="cultivars-engine-core-rotations"></span><h1>cultivars_engine._core._rotations<a class="headerlink" href="#module-cultivars_engine._core._rotations" title="Link to this heading">#</a></h1>
 <p>Rotation sampling for set-identified structural models.</p>
-<p>The engine behind sign restrictions, kept below the model layer for the same
-reason the Kalman recursions are: the draw-and-accept loop is numerical
-machinery with no economics in it, and the declaration objects above should
-read like declarations.</p>
+<p>A reduced-form covariance <span class="math notranslate nohighlight">\(\Sigma_u\)</span> pins the impact matrix of a
+structural VAR down only up to an orthogonal matrix: with <span class="math notranslate nohighlight">\(P\)</span> its
+Cholesky factor, every</p>
+<div class="math notranslate nohighlight">
+\[B = P Q, \qquad Q^\top Q = I,\]</div>
+<p>satisfies <span class="math notranslate nohighlight">\(B B^\top = \Sigma_u\)</span>. Sign restrictions do not select
+one <span class="math notranslate nohighlight">\(Q\)</span>; they select a set, and the set is explored by drawing
+<span class="math notranslate nohighlight">\(Q\)</span> from the uniform (Haar) distribution on the orthogonal group
+and keeping the draws whose impulse responses
+<span class="math notranslate nohighlight">\(\Psi_h B\)</span> carry the declared signs. Narrative restrictions add
+conditions on the shocks <span class="math notranslate nohighlight">\(\varepsilon_t = B^{-1} u_t\)</span> recovered
+at named dates. This module is that draw-and-accept loop. It is the
+engine behind sign restrictions, kept below the model layer for the same
+reason the Kalman recursions are: the loop is numerical machinery with
+no economics in it, and the declaration objects above should read like
+declarations.</p>
+<p>Two commitments shape the module. First, a shock’s identity is its
+declared position. A candidate column may be flipped wholesale, because
+a shock and its negative are the same rotation up to a normalization,
+but columns are never permuted to rescue a draw; which column is “the
+monetary shock” is the user’s declaration and not something the sampler
+may reassign. Second, the loop is honest about its budget. It returns
+however many rotations it accepted together with the number it drew, so
+the acceptance rate is always recoverable, and it raises only when it
+accepted none, with a message that says the restrictions are jointly
+unsatisfiable at this reduced form or nearly so.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._core._rotations._haar_rotation.html#cultivars_engine._core._rotations._haar_rotation" title="cultivars_engine._core._rotations._haar_rotation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_haar_rotation()</span></code></a> is one uniform draw.
+<a class="reference internal" href="cultivars_engine._core._rotations._accepted_rotations.html#cultivars_engine._core._rotations._accepted_rotations" title="cultivars_engine._core._rotations._accepted_rotations"><code class="xref py py-func docutils literal notranslate"><span class="pre">_accepted_rotations()</span></code></a> is the loop for traditional sign
+restrictions and <a class="reference internal" href="cultivars_engine._core._rotations._narrative_rotations.html#cultivars_engine._core._rotations._narrative_rotations" title="cultivars_engine._core._rotations._narrative_rotations"><code class="xref py py-func docutils literal notranslate"><span class="pre">_narrative_rotations()</span></code></a> the loop that adds shock
+signs and historical-contribution conditions at event dates. The
+restrictions arrive compiled to index-and-sign pairs by
+<a class="reference internal" href="cultivars_engine._core._validators._validate_sign_patterns.html#cultivars_engine._core._validators._validate_sign_patterns" title="cultivars_engine._core._validators._validate_sign_patterns"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_sign_patterns()</span></code></a>,
+and the factor comes from
+<a class="reference internal" href="cultivars_engine._core._matrices._lower_cholesky.html#cultivars_engine._core._matrices._lower_cholesky" title="cultivars_engine._core._matrices._lower_cholesky"><code class="xref py py-func docutils literal notranslate"><span class="pre">_lower_cholesky()</span></code></a>. The exact
+bounds of the same identified set, for one restricted shock, are
+<a class="reference internal" href="cultivars_engine._core._matrices._sphere_extrema.html#cultivars_engine._core._matrices._sphere_extrema" title="cultivars_engine._core._matrices._sphere_extrema"><code class="xref py py-func docutils literal notranslate"><span class="pre">_sphere_extrema()</span></code></a>.</p>
+<p class="rubric">References</p>
+<p>Uhlig, H. (2005). What are the effects of monetary policy on output?
+Results from an agnostic identification procedure. <em>Journal of
+Monetary Economics</em>, 52(2), 381-419.</p>
+<p>Rubio-Ramírez, J. F., Waggoner, D. F., &amp; Zha, T. (2010). Structural
+vector autoregressions: Theory of identification and algorithms for
+inference. <em>Review of Economic Studies</em>, 77(2), 665-696.</p>
+<p>Antolín-Díaz, J., &amp; Rubio-Ramírez, J. F. (2018). Narrative sign
+restrictions for SVARs. <em>American Economic Review</em>, 108(10),
+2802-2829.</p>
+<p>Baumeister, C., &amp; Hamilton, J. D. (2015). Sign restrictions, structural
+vector autoregressions, and useful prior information. <em>Econometrica</em>,
+83(5), 1963-1999.</p>
+<p>Mezzadri, F. (2007). How to generate random matrices from the classical
+compact groups. <em>Notices of the American Mathematical Society</em>, 54(5),
+592-604.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Two correlated innovations and one declared shock that raises both
+variables on impact. Every accepted impact matrix reproduces the
+covariance and carries the declared signs in its first column, and
+the draw count gives the acceptance rate:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sigma</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">factor</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.cholesky.html#numpy.linalg.cholesky" title="numpy.linalg.cholesky"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cholesky</span></a><span class="p">(</span><span class="n">sigma</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">psi</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)[</span><span class="kc">None</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">compiled</span> <span class="o">=</span> <span class="p">(((</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)),</span> <span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">accepted</span><span class="p">,</span> <span class="n">drawn</span> <span class="o">=</span> <span class="n">_accepted_rotations</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">factor</span><span class="p">,</span> <span class="n">psi</span><span class="p">,</span> <span class="n">compiled</span><span class="p">,</span> <span class="n">draws</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">budget</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">accepted</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">drawn</span> <span class="o">&gt;=</span> <span class="mi">50</span><span class="p">)</span>
+<span class="go">((50, 2, 2), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">accepted</span> <span class="o">@</span> <span class="n">accepted</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">sigma</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">((</span><span class="n">accepted</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">())</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2207,7 +2280,7 @@ read like declarations.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

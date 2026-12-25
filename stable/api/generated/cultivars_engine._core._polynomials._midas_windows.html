@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_midas_windows &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._polynomials._midas_windows.b8038ac2-ff08-4fe7-a4b8-553c7e68e63a.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._polynomials._midas_windows.9d0732d6-5d67-450c-8ded-3ddb4a32cbbe.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._polynomials._midas_windows';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,15 +1960,23 @@
 <h1>_midas_windows<a class="headerlink" href="#midas-windows" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._polynomials._midas_windows">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._polynomials.</span></span><span class="sig-name descname"><span class="pre">_midas_windows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exog_high</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_polynomials.py#L259-L279"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._polynomials._midas_windows" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._polynomials.</span></span><span class="sig-name descname"><span class="pre">_midas_windows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exog_high</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_polynomials.py#L595-L651"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._polynomials._midas_windows" title="Link to this definition">#</a></dt>
 <dd><p>Stack the high-frequency history behind each low-frequency row.</p>
+<p>Low-frequency period <span class="math notranslate nohighlight">\(t\)</span> ends at high-frequency index
+<span class="math notranslate nohighlight">\((t + 1) m - 1\)</span>, with <span class="math notranslate nohighlight">\(m\)</span> sub-periods per period, and the
+window behind it is the <code class="docutils literal notranslate"><span class="pre">lags</span></code> readings up to and including that
+index, newest first. A MIDAS regressor is this window contracted with
+<a class="reference internal" href="cultivars_engine._core._polynomials._midas_weights.html#cultivars_engine._core._polynomials._midas_weights" title="cultivars_engine._core._polynomials._midas_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_midas_weights()</span></code></a> along its second axis.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>exog_high</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(nobs</span> <span class="pre">*</span> <span class="pre">period,</span> <span class="pre">m)</span></code> high-frequency panel, chronological.</p></li>
+<li><p><strong>exog_high</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(nobs</span> <span class="pre">*</span> <span class="pre">period,</span> <span class="pre">m)</span></code> high-frequency panel,
+chronological.</p></li>
 <li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of low-frequency periods the panel spans.</p></li>
 <li><p><strong>period</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Sub-periods per low-frequency period.</p></li>
-<li><p><strong>lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Window length in sub-periods.</p></li>
+<li><p><strong>lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Window length in sub-periods. It may exceed <code class="docutils literal notranslate"><span class="pre">period</span></code>, in
+which case the window reaches into earlier low-frequency
+periods.</p></li>
 <li><p><strong>start</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – First low-frequency row to keep. The caller guarantees the
 window behind it does not reach before the sample.</p></li>
 </ul>
@@ -1981,8 +1990,40 @@ window behind it does not reach before the sample.</p></li>
 period <code class="docutils literal notranslate"><span class="pre">start</span> <span class="pre">+</span> <span class="pre">t</span></code>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Nothing is checked. If the window behind <code class="docutils literal notranslate"><span class="pre">start</span></code> reaches before
+the first observation, the negative indices wrap around and the
+window silently takes values from the end of the sample. The
+smallest safe <code class="docutils literal notranslate"><span class="pre">start</span></code> is <code class="docutils literal notranslate"><span class="pre">ceil(lags</span> <span class="pre">/</span> <span class="pre">period)</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._polynomials._midas_weights.html#cultivars_engine._core._polynomials._midas_weights" title="cultivars_engine._core._polynomials._midas_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_midas_weights()</span></code></a> – the weights applied along the window.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.mixed_frequency.MIDASVAR.html#cultivars.multivariate.reduced_form.mixed_frequency.MIDASVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MIDASVAR</span></code></a>
+– which builds its design and its forecasts from these windows.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Four quarters of monthly data and a window of four months. The
+first quarter has only three months behind it, so the rows start at
+the second:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">months</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">12.0</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">windows</span> <span class="o">=</span> <span class="n">_midas_windows</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="n">nobs</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">lags</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">windows</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">windows</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">((3, 4, 1), [[5.0, 4.0, 3.0, 2.0], [8.0, 7.0, 6.0, 5.0], [11.0, 10.0, 9.0, 8.0]])</span>
+</pre></div>
+</div>
+<p>Contracted with flat weights it is the trailing four-month mean:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">windows</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">@</span> <span class="n">_midas_weights</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="mi">4</span><span class="p">))</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[3.5, 6.5, 9.5]</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2212,7 +2253,7 @@ period <code class="docutils literal notranslate"><span class="pre">start</span>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

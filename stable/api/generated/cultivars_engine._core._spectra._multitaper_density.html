@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_multitaper_density &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._multitaper_density.4617b22d-fee8-4173-8750-490a6772a439.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._multitaper_density.cb698ad2-c5a4-44be-8412-7e3c47d1b63c.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._spectra._multitaper_density';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,33 +1960,76 @@
 <h1>_multitaper_density<a class="headerlink" href="#multitaper-density" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._spectra._multitaper_density">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_multitaper_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bandwidth</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_tapers</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L299-L331"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._multitaper_density" title="Link to this definition">#</a></dt>
-<dd><p>Thomson’s multitaper estimate with <code class="docutils literal notranslate"><span class="pre">n_tapers</span></code> Slepian sequences of time-bandwidth <code class="docutils literal notranslate"><span class="pre">NW</span></code>.</p>
-<p>Each taper gives a nearly leakage-free periodogram; averaging <code class="docutils literal notranslate"><span class="pre">K</span></code>
-of them, weighted by their concentration ratios, trades resolution
-of <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">NW</span> <span class="pre">/</span> <span class="pre">N</span></code> cycles per observation for <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">K</span></code> equivalent degrees
-of freedom without the bias of a single smooth window.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_multitaper_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bandwidth</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_tapers</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L774-L850"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._multitaper_density" title="Link to this definition">#</a></dt>
+<dd><p>Thomson’s multitaper estimate with Slepian sequences.</p>
+<div class="math notranslate nohighlight">
+\[\hat f(\omega) = \sum_{k=1}^{K} \frac{\lambda_k}{\sum_j \lambda_j}\,
+I_k(\omega),\]</div>
+<p>where <span class="math notranslate nohighlight">\(I_k\)</span> is the periodogram of the data tapered by the
+<span class="math notranslate nohighlight">\(k\)</span>-th discrete prolate spheroidal sequence of time-bandwidth
+product <span class="math notranslate nohighlight">\(NW\)</span> and <span class="math notranslate nohighlight">\(\lambda_k\)</span> is that sequence’s
+concentration ratio, the share of its energy inside the band
+<span class="math notranslate nohighlight">\([-W, W]\)</span>. Each taper gives a nearly leakage-free periodogram,
+and the tapers are orthogonal, so the periodograms are nearly
+uncorrelated; averaging <span class="math notranslate nohighlight">\(K\)</span> of them, weighted by their
+concentration ratios, trades resolution of <span class="math notranslate nohighlight">\(2 NW / N\)</span> cycles per
+observation for <span class="math notranslate nohighlight">\(2K\)</span> equivalent degrees of freedom without the
+bias of a single smooth window.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>panel</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(N,</span> <span class="pre">k)</span></code> demeaned data.</p></li>
-<li><p><strong>bandwidth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Time-bandwidth product <code class="docutils literal notranslate"><span class="pre">NW</span></code>; 4 is the usual choice.</p></li>
-<li><p><strong>n_tapers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Tapers <code class="docutils literal notranslate"><span class="pre">K</span></code>, at most <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">NW</span> <span class="pre">-</span> <span class="pre">1</span></code> for good concentration.</p></li>
+<li><p><strong>bandwidth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Time-bandwidth product <span class="math notranslate nohighlight">\(NW\)</span>; 4 is the usual
+choice.</p></li>
+<li><p><strong>n_tapers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Tapers <span class="math notranslate nohighlight">\(K\)</span>, at most <span class="math notranslate nohighlight">\(2 NW - 1\)</span> for good
+concentration.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.cdouble" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">cdouble</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(frequencies,</span> <span class="pre">density,</span> <span class="pre">degrees_of_freedom)</span></code>.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(frequencies,</span> <span class="pre">density,</span> <span class="pre">degrees_of_freedom)</span></code> – the
+<code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1,)</span></code> Fourier frequencies, the <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">//</span> <span class="pre">2</span> <span class="pre">+</span> <span class="pre">1,</span> <span class="pre">k,</span> <span class="pre">k)</span></code>
+Hermitian estimate and <span class="math notranslate nohighlight">\(2K\)</span>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The reported degrees of freedom are the nominal <span class="math notranslate nohighlight">\(2K\)</span>. The
+weights are not equal, so the effective figure is slightly lower,
+and it falls further if tapers beyond <span class="math notranslate nohighlight">\(2NW - 1\)</span> are asked
+for, whose concentration is poor. The weights are fixed, not the
+adaptive ones of Thomson (1982). Neither argument is checked here;
+SciPy raises its own error for an inadmissible pair.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._cross_periodogram.html#cultivars_engine._core._spectra._cross_periodogram" title="cultivars_engine._core._spectra._cross_periodogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">_cross_periodogram()</span></code></a> – applied once per taper.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._daniell_density.html#cultivars_engine._core._spectra._daniell_density" title="cultivars_engine._core._spectra._daniell_density"><code class="xref py py-func docutils literal notranslate"><span class="pre">_daniell_density()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._spectra._welch_density.html#cultivars_engine._core._spectra._welch_density" title="cultivars_engine._core._spectra._welch_density"><code class="xref py py-func docutils literal notranslate"><span class="pre">_welch_density()</span></code></a> – the other
+two estimators.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.periodogram.MultitaperSpectrum.html#cultivars.spectral.periodogram.MultitaperSpectrum" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultitaperSpectrum</span></code></a> –
+the public class.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Thomson, D. J. (1982). Spectrum estimation and harmonic analysis.
+<em>Proceedings of the IEEE</em>, 70(9), 1055-1096.</p>
+<p>Percival, D. B., &amp; Walden, A. T. (1993). <em>Spectral Analysis for
+Physical Applications</em>. Cambridge University Press.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">nu</span> <span class="o">=</span> <span class="n">_multitaper_density</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+<p>Seven tapers at a time-bandwidth of four, on white noise with a
+flat density of <span class="math notranslate nohighlight">\(1/(2\pi)\)</span>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">nu</span> <span class="o">=</span> <span class="n">_multitaper_density</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">f</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">nu</span>
 <span class="go">((201,), (201, 1, 1), 14.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">d</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">real</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="go">True</span>
 </pre></div>
 </div>
 </div>
@@ -2219,7 +2263,7 @@ of freedom without the bias of a single smooth window.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

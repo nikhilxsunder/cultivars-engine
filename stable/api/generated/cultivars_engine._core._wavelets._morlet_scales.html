@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_morlet_scales &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._wavelets._morlet_scales.fa39c645-5793-446f-959d-f361d2c2c612.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._wavelets._morlet_scales.83b4b93c-c6c8-4b63-9dd1-89ffd5677d00.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._wavelets._morlet_scales';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,60 @@
 <h1>_morlet_scales<a class="headerlink" href="#morlet-scales" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._wavelets._morlet_scales">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._wavelets.</span></span><span class="sig-name descname"><span class="pre">_morlet_scales</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">smallest</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">per_octave</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_wavelets.py#L247-L255"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._wavelets._morlet_scales" title="Link to this definition">#</a></dt>
-<dd><p>Dyadic scale grid <code class="docutils literal notranslate"><span class="pre">s_0</span> <span class="pre">2^(k</span> <span class="pre">/</span> <span class="pre">per_octave)</span></code> up to the sample length.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._wavelets.</span></span><span class="sig-name descname"><span class="pre">_morlet_scales</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">smallest</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">per_octave</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_wavelets.py#L603-L649"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._wavelets._morlet_scales" title="Link to this definition">#</a></dt>
+<dd><p>Dyadic scale grid up to the sample length.</p>
+<div class="math notranslate nohighlight">
+\[s_k = s_0\, 2^{k / n_o}, \qquad
+k = 0, \dots, \bigl\lfloor n_o \log_2(N / s_0) \bigr\rfloor ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(n_o\)</span> scales per octave. Scales are spaced evenly in logs
+because the Morlet wavelet has a constant relative bandwidth: a fixed
+number of scales per octave samples every octave equally well.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The sample length <span class="math notranslate nohighlight">\(N\)</span>.</p></li>
+<li><p><strong>smallest</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The smallest scale <span class="math notranslate nohighlight">\(s_0\)</span> in observations; two is
+the finest a sample can resolve.</p></li>
+<li><p><strong>per_octave</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Scales per octave <span class="math notranslate nohighlight">\(n_o\)</span>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The scales in increasing order, the last at most <code class="docutils literal notranslate"><span class="pre">nobs</span></code>.</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The largest scales are in the grid for completeness, not because
+the data inform them: a scale above about a third of the sample
+lies entirely inside the cone of influence. A smallest scale above
+the sample length returns an empty grid.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._wavelets._morlet_transform.html#cultivars_engine._core._wavelets._morlet_transform" title="cultivars_engine._core._wavelets._morlet_transform"><code class="xref py py-func docutils literal notranslate"><span class="pre">_morlet_transform()</span></code></a> – evaluated on the grid.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._SCALES_PER_OCTAVE.html#cultivars_engine._core._defaults._SCALES_PER_OCTAVE" title="cultivars_engine._core._defaults._SCALES_PER_OCTAVE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_SCALES_PER_OCTAVE</span></code></a> –
+the default resolution.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Torrence, C., &amp; Compo, G. P. (1998). A practical guide to wavelet
+analysis. <em>Bulletin of the American Meteorological Society</em>, 79(1),
+61-78.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_morlet_scales</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="n">smallest</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">per_octave</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 <span class="go">[2.0, 4.0, 8.0, 16.0, 32.0, 64.0]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_morlet_scales</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="n">smallest</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">per_octave</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)[:</span><span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[2.0, 2.828, 4.0, 5.657]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_morlet_scales</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">smallest</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">per_octave</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[2.0, 4.0, 8.0, 16.0, 32.0, 64.0]</span>
 </pre></div>
 </div>
 </div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
-</dd>
-</dl>
 </dd></dl>
 </section>
 
@@ -2203,7 +2244,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

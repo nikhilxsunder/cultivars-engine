@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_seasonal_frequencies &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._seasonal_frequencies.26b60b45-54d8-44bc-ac9b-53df45e4f8ee.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._spectra._seasonal_frequencies.61ae5d02-bb88-4d71-b582-efa13d6fe9f6.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._spectra._seasonal_frequencies';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,62 @@
 <h1>_seasonal_frequencies<a class="headerlink" href="#seasonal-frequencies" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._spectra._seasonal_frequencies">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_seasonal_frequencies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">period</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L61-L68"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._seasonal_frequencies" title="Link to this definition">#</a></dt>
-<dd><p>Harmonic seasonal frequencies <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">pi</span> <span class="pre">k</span> <span class="pre">/</span> <span class="pre">s</span></code> for <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">..</span> <span class="pre">s/2</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._spectra.</span></span><span class="sig-name descname"><span class="pre">_seasonal_frequencies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">period</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_spectra.py#L123-L172"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._spectra._seasonal_frequencies" title="Link to this definition">#</a></dt>
+<dd><p>Harmonic seasonal frequencies strictly between zero and Nyquist.</p>
+<div class="math notranslate nohighlight">
+\[\theta_k = \frac{2\pi k}{s}, \qquad k = 1, \dots, \frac{s}{2} - 1,\]</div>
+<p>for a seasonal period <span class="math notranslate nohighlight">\(s\)</span>. A seasonal pattern of period
+<span class="math notranslate nohighlight">\(s\)</span> is a sum of cycles at the harmonics of <span class="math notranslate nohighlight">\(2\pi/s\)</span>; each
+of these frequencies carries a cosine and a sine, that is, a complex
+conjugate pair of roots of <span class="math notranslate nohighlight">\(1 - L^s\)</span>. The two real roots, at
+frequency zero and at the Nyquist frequency <span class="math notranslate nohighlight">\(\pi\)</span>, are not
+included, because every consumer treats them separately.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>period</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The seasonal period <span class="math notranslate nohighlight">\(s\)</span>, even.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The frequencies in increasing order, <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">/</span> <span class="pre">2</span> <span class="pre">-</span> <span class="pre">1</span></code> of them – one for
+quarterly data, five for monthly.</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The count is right for an even period only. For an odd period the
+highest harmonic, <span class="math notranslate nohighlight">\(k = (s - 1)/2\)</span>, is omitted, and there is
+no Nyquist root for the callers to add in its place. The seasonal
+tests therefore refuse an odd period before they reach this
+function, in
+<a class="reference internal" href="cultivars_engine._core._validators._validate_seasonal.html#cultivars_engine._core._validators._validate_seasonal" title="cultivars_engine._core._validators._validate_seasonal"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_seasonal()</span></code></a>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._hegy_regressors.html#cultivars_engine._core._estimators._hegy_regressors" title="cultivars_engine._core._estimators._hegy_regressors"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hegy_regressors()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._estimators._seasonal_trig_columns.html#cultivars_engine._core._estimators._seasonal_trig_columns" title="cultivars_engine._core._estimators._seasonal_trig_columns"><code class="xref py py-func docutils literal notranslate"><span class="pre">_seasonal_trig_columns()</span></code></a>
+– which build a regressor pair per frequency.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._converters._frequency_labels.html#cultivars_engine._core._converters._frequency_labels" title="cultivars_engine._core._converters._frequency_labels"><code class="xref py py-func docutils literal notranslate"><span class="pre">_frequency_labels()</span></code></a> –
+the names the results print for them.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._fourier_frequencies.html#cultivars_engine._core._spectra._fourier_frequencies" title="cultivars_engine._core._spectra._fourier_frequencies"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fourier_frequencies()</span></code></a> – the grid of a periodogram.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">_seasonal_frequencies</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="mi">4</span><span class="p">)</span>
+<p>Quarterly data have one harmonic pair, at a quarter of a cycle per
+observation; monthly data have five:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.round.html#numpy.round" title="numpy.round"><span class="n">np</span><span class="o">.</span><span class="n">round</span></a><span class="p">(</span><span class="n">_seasonal_frequencies</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="mi">4</span><span class="p">)</span>
 <span class="go">array([1.5708])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#len"><span class="nb">len</span></a><span class="p">(</span><span class="n">_seasonal_frequencies</span><span class="p">(</span><span class="mi">12</span><span class="p">))</span>
+<span class="go">5</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">_seasonal_frequencies</span><span class="p">(</span><span class="mi">12</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span> <span class="o">/</span> <span class="mi">6</span><span class="p">))</span>
+<span class="go">True</span>
 </pre></div>
 </div>
 </div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
-</dd>
-</dl>
 </dd></dl>
 </section>
 
@@ -2203,7 +2246,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

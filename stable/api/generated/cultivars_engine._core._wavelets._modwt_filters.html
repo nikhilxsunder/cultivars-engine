@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_modwt_filters &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._wavelets._modwt_filters.71784ff7-7727-48bd-a136-4d45b1af52ef.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._wavelets._modwt_filters.6323b4a3-ec11-4bf0-94b6-54c11db86fec.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._wavelets._modwt_filters';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,23 +1960,63 @@
 <h1>_modwt_filters<a class="headerlink" href="#modwt-filters" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._wavelets._modwt_filters">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._wavelets.</span></span><span class="sig-name descname"><span class="pre">_modwt_filters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wavelet</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_wavelets.py#L56-L77"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._wavelets._modwt_filters" title="Link to this definition">#</a></dt>
-<dd><p>MODWT wavelet and scaling filters <code class="docutils literal notranslate"><span class="pre">(h~,</span> <span class="pre">g~)</span></code> for a named wavelet.</p>
-<p>The DWT scaling filter is rescaled by <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">sqrt</span> <span class="pre">2</span></code>; the wavelet
-filter is its quadrature mirror <code class="docutils literal notranslate"><span class="pre">h_l</span> <span class="pre">=</span> <span class="pre">(-1)^l</span> <span class="pre">g_{L-1-l}</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._wavelets.</span></span><span class="sig-name descname"><span class="pre">_modwt_filters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wavelet</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_wavelets.py#L122-L186"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._wavelets._modwt_filters" title="Link to this definition">#</a></dt>
+<dd><p>MODWT wavelet and scaling filters for a named wavelet.</p>
+<p>The scaling filter <span class="math notranslate nohighlight">\(g\)</span> is a short low-pass filter taken from
+Percival and Walden’s tables, and the wavelet filter is its quadrature
+mirror,</p>
+<div class="math notranslate nohighlight">
+\[h_l = (-1)^l\, g_{L-1-l}, \qquad l = 0, \dots, L - 1,\]</div>
+<p>a high-pass filter of the same width. The maximal-overlap filters are
+both rescaled by <span class="math notranslate nohighlight">\(1/\sqrt{2}\)</span>,
+<span class="math notranslate nohighlight">\(\tilde h = h/\sqrt2\)</span> and <span class="math notranslate nohighlight">\(\tilde g = g/\sqrt2\)</span>, which is
+what makes the undecimated transform preserve energy. They satisfy
+<span class="math notranslate nohighlight">\(\sum \tilde h_l = 0\)</span>, <span class="math notranslate nohighlight">\(\sum \tilde g_l = 1\)</span> and
+<span class="math notranslate nohighlight">\(\sum \tilde h_l^2 = \sum \tilde g_l^2 = 1/2\)</span>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the wavelet is unknown.</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>wavelet</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"haar"</span></code> (width 2), <code class="docutils literal notranslate"><span class="pre">"d4"</span></code> (Daubechies, width 4) or
+<code class="docutils literal notranslate"><span class="pre">"la8"</span></code> (least asymmetric, width 8). A wider filter is a
+better band-pass approximation and loses more coefficients to
+the boundary.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span></p>
 </dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(h,</span> <span class="pre">g)</span></code> – the wavelet filter <span class="math notranslate nohighlight">\(\tilde h\)</span> and the scaling
+filter <span class="math notranslate nohighlight">\(\tilde g\)</span>, each <code class="docutils literal notranslate"><span class="pre">(L,)</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the wavelet is unknown.</p>
+</dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._SCALING_FILTERS.html#cultivars_engine._core._defaults._SCALING_FILTERS" title="cultivars_engine._core._defaults._SCALING_FILTERS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_SCALING_FILTERS</span></code></a> – the
+table of scaling filters.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._wavelets._modwt.html#cultivars_engine._core._wavelets._modwt" title="cultivars_engine._core._wavelets._modwt"><code class="xref py py-func docutils literal notranslate"><span class="pre">_modwt()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._wavelets._modwt_inverse.html#cultivars_engine._core._wavelets._modwt_inverse" title="cultivars_engine._core._wavelets._modwt_inverse"><code class="xref py py-func docutils literal notranslate"><span class="pre">_modwt_inverse()</span></code></a> – which apply them.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Percival, D. B., &amp; Walden, A. T. (2000). <em>Wavelet Methods for Time
+Series Analysis</em>. Cambridge University Press.</p>
+<p>Daubechies, I. (1992). <em>Ten Lectures on Wavelets</em>. SIAM.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">h</span><span class="p">,</span> <span class="n">g</span> <span class="o">=</span> <span class="n">_modwt_filters</span><span class="p">(</span><span class="s2">"haar"</span><span class="p">)</span>
+<p>The Haar pair is a half-difference and a half-sum; the wider pair
+satisfies the same three identities:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span><span class="p">,</span> <span class="n">g</span> <span class="o">=</span> <span class="n">_modwt_filters</span><span class="p">(</span><span class="s2">"haar"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">h</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">g</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 <span class="go">([0.5, -0.5], [0.5, 0.5])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span><span class="p">,</span> <span class="n">g</span> <span class="o">=</span> <span class="n">_modwt_filters</span><span class="p">(</span><span class="s2">"la8"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="mi">10</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.0</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">g</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">h</span> <span class="o">@</span> <span class="n">h</span><span class="p">,</span> <span class="n">h</span> <span class="o">@</span> <span class="n">g</span><span class="p">)]</span>
+<span class="go">[0.0, 1.0, 0.5, 0.0]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_modwt_filters</span><span class="p">(</span><span class="s2">"db9"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">unknown wavelet 'db9'; choose from ...</span>
 </pre></div>
 </div>
 </div>
@@ -2209,7 +2250,7 @@ filter is its quadrature mirror <code class="docutils literal notranslate"><span
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

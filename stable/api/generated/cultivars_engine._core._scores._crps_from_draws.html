@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:07:04+00:00" />
     <title>_crps_from_draws &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._scores._crps_from_draws.5bd0648c-5436-433c-8446-9533158dc67b.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._scores._crps_from_draws.02df45c8-9c97-4d5d-9f65-655259902e30.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._scores._crps_from_draws';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,13 +1960,24 @@
 <h1>_crps_from_draws<a class="headerlink" href="#crps-from-draws" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._scores._crps_from_draws">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._scores.</span></span><span class="sig-name descname"><span class="pre">_crps_from_draws</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">realized</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_scores.py#L73-L106"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._scores._crps_from_draws" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._scores.</span></span><span class="sig-name descname"><span class="pre">_crps_from_draws</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">realized</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_scores.py#L167-L254"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._scores._crps_from_draws" title="Link to this definition">#</a></dt>
 <dd><p>The continuous ranked probability score, exactly, per column.</p>
-<p>The empirical-distribution form <code class="docutils literal notranslate"><span class="pre">E|X</span> <span class="pre">-</span> <span class="pre">y|</span> <span class="pre">-</span> <span class="pre">E|X</span> <span class="pre">-</span> <span class="pre">X'|</span> <span class="pre">/</span> <span class="pre">2</span></code> evaluated
-by the sorted identity, so the pairwise term costs a sort rather than a
-quadratic sweep. Strictly proper for distributions with finite mean;
-negatively oriented; in the units of the variable, which is why it is
-the headline score for a single series.</p>
+<p>The score of a predictive distribution <span class="math notranslate nohighlight">\(F\)</span> at an outcome
+<span class="math notranslate nohighlight">\(y\)</span> is the integrated squared distance between <span class="math notranslate nohighlight">\(F\)</span> and the
+step function at <span class="math notranslate nohighlight">\(y\)</span>, which has the energy form</p>
+<div class="math notranslate nohighlight">
+\[\operatorname{CRPS}(F, y)
+= \int_{-\infty}^{\infty} \bigl(F(x) - \mathbf{1}\{x \ge y\}\bigr)^2 dx
+= \mathbb{E}\,|X - y| - \tfrac12\, \mathbb{E}\,|X - X'| .\]</div>
+<p>It is evaluated on the empirical distribution of the draws. The
+pairwise term is computed by the sorted identity</p>
+<div class="math notranslate nohighlight">
+\[\frac{1}{2 n^2} \sum_{i,j} |x_i - x_j|
+= \frac{1}{n^2} \sum_{i=1}^{n} (2i - n - 1)\, x_{(i)},\]</div>
+<p>so it costs a sort rather than a quadratic sweep. The score is strictly
+proper for distributions with finite mean; negatively oriented; in the
+units of the variable, which is why it is the headline score for a
+single series. For a point forecast it reduces to the absolute error.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1978,17 +1990,57 @@ quantity.</p></li>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(m,)</span></code> scores.</p>
+<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(m,)</span></code> scores, non-negative.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the shapes disagree.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If fewer than two draws are offered.</p></li>
+</ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This is the score of the empirical distribution, with the pairwise
+term divided by <span class="math notranslate nohighlight">\(n^2\)</span>. As an estimate of the score of the
+distribution the draws come from it is biased upward by a term of
+order <span class="math notranslate nohighlight">\(1/n\)</span>; the “fair” version divides by
+<span class="math notranslate nohighlight">\(n (n - 1)\)</span> instead. With the draw counts a posterior
+predictive supplies the difference is far below the sampling
+variation of the score across forecast origins.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._scores._energy_score.html#cultivars_engine._core._scores._energy_score" title="cultivars_engine._core._scores._energy_score"><code class="xref py py-func docutils literal notranslate"><span class="pre">_energy_score()</span></code></a> – the multivariate generalization.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._scores._pinball_loss.html#cultivars_engine._core._scores._pinball_loss" title="cultivars_engine._core._scores._pinball_loss"><code class="xref py py-func docutils literal notranslate"><span class="pre">_pinball_loss()</span></code></a> – whose integral over levels is half this
+score.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._scores._kernel_log_score.html#cultivars_engine._core._scores._kernel_log_score" title="cultivars_engine._core._scores._kernel_log_score"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kernel_log_score()</span></code></a> – the local alternative, sensitive to
+the tails where this one is not.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.scoring.DensityScore.html#cultivars.forecast.scoring.DensityScore" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DensityScore</span></code></a> – the public
+class.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Gneiting, T., &amp; Raftery, A. E. (2007). Strictly proper scoring rules,
+prediction, and estimation. <em>Journal of the American Statistical
+Association</em>, 102(477), 359-378.</p>
+<p>Matheson, J. E., &amp; Winkler, R. L. (1976). Scoring rules for
+continuous probability distributions. <em>Management Science</em>,
+22(10), 1087-1096.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>A standard normal sample at its center approaches the closed form,
+and a sample with no spread is scored by its absolute error:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">draws</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">200000</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">value</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">_crps_from_draws</span><span class="p">(</span><span class="n">draws</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">))[</span><span class="mi">0</span><span class="p">])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">theory</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">value</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">_crps_from_draws</span><span class="p">(</span><span class="n">draws</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">))[</span><span class="mi">0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">theory</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sqrt.html#numpy.sqrt" title="numpy.sqrt"><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sqrt.html#numpy.sqrt" title="numpy.sqrt"><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span></a><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">value</span></a> <span class="o">-</span> <span class="n">theory</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">5e-3</span><span class="p">)</span>
 <span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_crps_from_draws</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">2.0</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">3.5</span><span class="p">]))</span>
+<span class="go">array([1.5])</span>
 </pre></div>
 </div>
 </div>
@@ -2222,7 +2274,7 @@ quantity.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
