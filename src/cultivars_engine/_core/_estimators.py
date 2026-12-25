@@ -155,25 +155,61 @@ __all__ = [
 def _ols(
     design: npt.NDArray[np.float64], target: npt.NDArray[np.float64]
 ) -> tuple[npt.NDArray[np.float64], float]:
-    """Least-squares fit returning coefficients and the residual sum of squares.
+    r"""Least-squares fit returning coefficients and the residual sum of squares.
 
-    Uses ``lstsq`` rather than the normal equations so a rank-deficient design
-    yields the minimum-norm solution instead of raising.
+    .. math::
+
+       \hat\beta = \arg\min_\beta \lVert y - X\beta \rVert^2,
+       \qquad
+       \mathrm{SSR} = \lVert y - X\hat\beta \rVert^2 .
+
+    The regression behind most of the tests in this module, which need the
+    coefficients, the residual sum of squares, or both, and compute their
+    own standard errors where they need any. Uses ``lstsq`` rather than
+    the normal equations so a rank-deficient design yields the
+    minimum-norm solution instead of raising.
 
     Args:
-        design: Regressor matrix of shape ``(n, k)``.
-        target: Response vector of shape ``(n,)``.
+        design: Regressor matrix :math:`X` of shape ``(n, k)``.
+        target: Response vector :math:`y` of shape ``(n,)``.
 
     Returns:
-        A tuple ``(beta, ssr)``.
+        A tuple ``(beta, ssr)``: the ``(k,)`` coefficients and the
+        residual sum of squares as a float.
 
     Raises:
-        DimensionError: If the shapes are not conformable.
+        DimensionError: If the design is not two-dimensional or its rows
+            do not match the target.
+
+    Note:
+        With a rank-deficient design the coefficients are not unique and
+        the ones returned are the shortest; the residual sum of squares is
+        still the minimum. Nothing signals the deficiency, so a caller
+        that reads individual coefficients has to check the rank itself.
+        A two-dimensional target is not supported and fails inside NumPy.
+
+    See Also:
+        * :func:`_concentrated_gaussian` -- the likelihood at the
+          residual sum of squares.
+        * :func:`~cultivars_engine._core._validators._validate_regression`
+          -- which checks a design for full rank before it gets here.
+        * :func:`_reset_test`, :func:`_terasvirta_lm` and
+          :func:`_hegy_statistics` -- three of the tests built on it.
 
     Example:
+        A regression on a constant returns the mean, and a duplicated
+        column splits the coefficient without changing the fit:
+
+        >>> import numpy as np
         >>> beta, ssr = _ols(np.ones((5, 1)), np.arange(5.0))
-        >>> round(float(beta[0]), 10)
-        2.0
+        >>> round(float(beta[0]), 10), round(ssr, 10)
+        (2.0, 10.0)
+        >>> beta, ssr = _ols(np.ones((5, 2)), np.arange(5.0))
+        >>> beta.round(10).tolist(), round(ssr, 10)
+        ([1.0, 1.0], 10.0)
+        >>> _ols(np.ones((5, 2)), np.arange(4.0))  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.DimensionError: design (5, 2) is not conformable with ...
     """
     if design.ndim != 2 or design.shape[0] != target.shape[0]:
         raise DimensionError(
@@ -185,7 +221,48 @@ def _ols(
 
 
 def _concentrated_gaussian(ssr: float, nobs: int) -> tuple[float, float]:
-    """Concentrated Gaussian variance and log-likelihood from an SSR."""
+    r"""Concentrated Gaussian variance and log-likelihood from an SSR.
+
+    With Gaussian errors the likelihood of a regression is maximized over
+    the variance in closed form, at
+    :math:`\hat\sigma^2 = \mathrm{SSR}/n`, and what is left is a function
+    of the residual sum of squares alone:
+
+    .. math::
+
+       \ell = -\frac{n}{2} \bigl(\log 2\pi + \log \hat\sigma^2 + 1\bigr) .
+
+    A model fitted by least squares can therefore report a log-likelihood,
+    and with it information criteria, without a separate optimization.
+
+    Args:
+        ssr: Residual sum of squares, positive.
+        nobs: Number of observations :math:`n` the sum runs over.
+
+    Returns:
+        ``(sigma2, llf)``: the maximum-likelihood variance, with divisor
+        :math:`n` and no degrees-of-freedom correction, and the
+        log-likelihood at it.
+
+    Note:
+        A residual sum of squares of zero, a perfect fit, gives a variance
+        of zero and a log-likelihood of ``inf`` with a NumPy warning.
+
+    See Also:
+        * :func:`_ols` -- which supplies the sum of squares.
+        * :func:`_gaussian_negloglik` -- the likelihood when the variance
+          changes over time.
+        * :class:`~cultivars_engine._internals._models._NeuralAutoRegressionModel`
+          -- which reports its likelihood through it.
+
+    Example:
+        >>> import numpy as np
+        >>> sigma2, llf = _concentrated_gaussian(2.0, 10)
+        >>> sigma2, round(float(llf), 6)
+        (0.2, -6.142196)
+        >>> bool(np.isclose(llf, -5.0 * (np.log(2.0 * np.pi) + np.log(0.2) + 1.0)))
+        True
+    """
     sigma2 = ssr / nobs
     return sigma2, -0.5 * nobs * (_LOG_2PI + np.log(sigma2) + 1.0)
 
@@ -193,20 +270,63 @@ def _concentrated_gaussian(ssr: float, nobs: int) -> tuple[float, float]:
 def _periodogram(
     y: npt.NDArray[np.float64],
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    """Positive Fourier frequencies and the periodogram, with the DC term dropped.
+    r"""Positive Fourier frequencies and the periodogram, with the DC term dropped.
+
+    .. math::
+
+       I(\lambda_j) = \frac{1}{n} \Bigl| \sum_{t=1}^{n}
+       (y_t - \bar y)\, e^{-i \lambda_j t} \Bigr|^2,
+       \qquad \lambda_j = \frac{2\pi j}{n}, \quad
+       j = 1, \dots, \lfloor n/2 \rfloor .
 
     The series is mean-centered first, which makes the zero frequency
-    uninformative; it is discarded so that log-periodogram regressions are not
-    anchored by a structurally zero ordinate.
+    uninformative; it is discarded so that log-periodogram regressions are
+    not anchored by a structurally zero ordinate.
 
     Args:
         y: The series, shape ``(n,)``.
 
     Returns:
-        A tuple ``(freqs, ordinates)``, each of length ``floor(n / 2)``.
+        A tuple ``(freqs, ordinates)``, each of length ``floor(n / 2)``,
+        in increasing frequency. For an even ``n`` the last frequency is
+        :math:`\pi`.
 
     Raises:
         SpecificationError: If the series has fewer than two observations.
+
+    Note:
+        The normalization is :math:`1/n`, without the :math:`1/(2\pi)` of
+        a spectral density, so for white noise the ordinates average to
+        the variance and not to :math:`\sigma^2/(2\pi)`. The long-memory
+        estimators that read it use only ratios and logs of ordinates,
+        for which the constant does not matter;
+        :func:`~cultivars_engine._core._spectra._cross_periodogram` is the
+        estimate in the density normalization. No taper is applied.
+
+    See Also:
+        * :func:`_local_whittle_d` and :func:`_gph` -- the estimators that
+          read the lowest ordinates.
+        * :func:`~cultivars_engine._core._spectra._cross_periodogram` --
+          the multivariate periodogram with the :math:`1/(2\pi)` factor.
+        * :class:`~cultivars_engine._internals._objectives._WhittleVolatilityObjective`
+          -- which fits a spectrum to it.
+
+    Example:
+        Sixty-four observations give thirty-two frequencies ending at
+        :math:`\pi`, and the ordinates add up to the sample variance:
+
+        >>> import numpy as np
+        >>> y = np.random.default_rng(0).standard_normal(64)
+        >>> freqs, ordinates = _periodogram(y)
+        >>> freqs.shape, bool(np.isclose(freqs[0], 2.0 * np.pi / 64))
+        ((32,), True)
+        >>> bool(np.isclose(freqs[-1], np.pi))
+        True
+        >>> bool(np.isclose((2.0 * ordinates[:-1].sum() + ordinates[-1]) / 64, y.var()))
+        True
+        >>> _periodogram(np.ones(1))  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: periodogram requires at least 2 ...
     """
     n = y.shape[0]
     if n < 2:
@@ -224,17 +344,84 @@ def _local_whittle_d(
     *,
     bounds: tuple[float, float] | None = None,
 ) -> tuple[float, int]:
-    """Local Whittle estimate of the fractional differencing parameter.
+    r"""Local Whittle estimate of the fractional differencing parameter.
+
+    Near frequency zero the spectral density of a long-memory process is
+    :math:`f(\lambda) \approx G \lambda^{-2d}`, whatever its short-run
+    dynamics. The local Whittle estimator fits that power law to the
+    lowest :math:`m` periodogram ordinates by a Gaussian likelihood in the
+    frequency domain; concentrating out :math:`G` leaves
+
+    .. math::
+
+       \hat d = \arg\min_d\;
+       \log\Bigl(\frac{1}{m} \sum_{j=1}^{m} \lambda_j^{2d}\, I(\lambda_j)
+       \Bigr) - \frac{2d}{m} \sum_{j=1}^{m} \log \lambda_j ,
+
+    minimized over a bounded interval. It is consistent without a model
+    for the short-run dynamics and asymptotically normal with variance
+    :math:`1/(4m)`.
 
     Args:
         y: The series.
         m: Explicit bandwidth, or ``None`` for the default rule.
-        exponent: Exponent in the default bandwidth rule.
+        exponent: Exponent in the default bandwidth rule
+            :math:`m = \lfloor n^{\alpha} \rfloor`.
         bounds: Search interval; ``None`` confines it to the stationary
             range ``(-_D_MAX, _D_MAX)`` an ARFIMA start value needs.
 
     Returns:
-        A tuple ``(d_hat, m_eff)``.
+        A tuple ``(d_hat, m_eff)``: the estimate and the bandwidth used,
+        which is the requested one capped at the number of positive
+        Fourier frequencies.
+
+    Raises:
+        SpecificationError: If the series has fewer than two
+            observations, or the bandwidth or its exponent is not
+            admissible.
+
+    Note:
+        The search is bounded, and an estimate at a bound is returned like
+        any other: a random walk comes back as ``0.499`` under the default
+        interval, and so does a constant series, for which the objective
+        is flat. A caller that tests for a unit root has to widen the
+        bounds or difference first. The estimator assumes
+        :math:`|d| < 1/2` for its asymptotics; :func:`_exact_local_whittle`
+        is the version that remains valid beyond.
+
+    See Also:
+        * :func:`_periodogram` -- the ordinates.
+        * :func:`~cultivars_engine._core._validators._bandwidth` -- the
+          bandwidth rule.
+        * :func:`_gph` and :func:`_exact_local_whittle` -- the other two
+          semiparametric estimators.
+        * :func:`~cultivars.diagnostics.long_memory.local_whittle` -- the
+          public function.
+
+    References:
+        Künsch, H. R. (1987). Statistical aspects of self-similar processes.
+        In *Proceedings of the First World Congress of the Bernoulli
+        Society* (Vol. 1, pp. 67-74). VNU Science Press.
+
+        Robinson, P. M. (1995). Gaussian semiparametric estimation of long
+        range dependence. *Annals of Statistics*, 23(5), 1630-1661.
+
+    Example:
+        White noise fractionally integrated to :math:`d = 0.3`, and a
+        random walk that stops at the upper bound:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._core._transforms import _fractional_difference
+        >>> rng = np.random.default_rng(0)
+        >>> y = _fractional_difference(rng.standard_normal(4000), -0.3)
+        >>> d_hat, m = _local_whittle_d(y)
+        >>> m, bool(abs(d_hat - 0.3) < 2.0 / np.sqrt(4 * m))
+        (219, True)
+        >>> walk = np.cumsum(rng.standard_normal(2000))
+        >>> round(_local_whittle_d(walk)[0], 2)
+        0.5
+        >>> bool(abs(_local_whittle_d(walk, bounds=(-1.0, 2.0))[0] - 1.0) < 0.15)
+        True
     """
     from scipy.optimize import minimize_scalar
 
@@ -248,6 +435,7 @@ def _local_whittle_d(
     log_lam_mean = float(np.log(lam).mean())
 
     def objective(d: float) -> float:
+        """Concentrated local Whittle objective at ``d``; a large constant where it is undefined."""
         g = float(np.mean(lam ** (2.0 * d) * power))
         if not np.isfinite(g) or g <= 0.0:
             return 1e10
@@ -260,15 +448,59 @@ def _local_whittle_d(
 def _ewma_mean_square(
     x: npt.NDArray[np.float64], *, decay: float = 0.94, window: int = 75
 ) -> float:
-    """Exponentially weighted pre-sample variance estimate.
+    r"""Exponentially weighted pre-sample variance estimate.
+
+    A conditional-variance recursion needs a value for the variance before
+    the first observation. The backcast is a weighted mean of the first
+    squared residuals,
+
+    .. math::
+
+       \hat\sigma^2_0 = \sum_{t=0}^{\tau - 1} w_t\, x_t^2,
+       \qquad
+       w_t = \frac{\lambda^t}{\sum_{s=0}^{\tau-1} \lambda^s},
+       \qquad \tau = \min(\text{window}, n),
+
+    with the largest weight on the first observation, the one closest to
+    the pre-sample period, and geometrically less on those after it. It
+    tracks the level of variance at the start of the sample, where the
+    unconditional variance of the whole sample would be wrong whenever
+    volatility has drifted.
 
     Args:
         x: Mean residuals.
-        decay: Exponential decay factor.
+        decay: Exponential decay factor :math:`\lambda`; 0.94 is the
+            RiskMetrics value for daily data.
         window: Number of observations to include in the weighted mean.
 
     Returns:
-        The weighted mean squared residual over the first ``window`` observations of ``x``.
+        The weighted mean squared residual over the first ``window``
+        observations of ``x``.
+
+    Note:
+        The weights fall in time, the reverse of a filter that forecasts
+        forward from the end of a sample. An empty series returns zero,
+        which is not a usable variance. The arguments are not checked.
+
+    See Also:
+        * :func:`~cultivars_engine._core._recursions._linear_variance_recursion`
+          -- which starts from the backcast.
+        * :class:`~cultivars_engine._internals._models._ShortMemoryVarianceModel`
+          and
+          :class:`~cultivars_engine._internals._models._FractionalVarianceModel`
+          -- which compute it.
+
+    Example:
+        A constant residual of two has a mean square of four at any decay,
+        and a single large first observation dominates:
+
+        >>> import numpy as np
+        >>> _ewma_mean_square(np.full(100, 2.0))
+        4.0
+        >>> weights = 0.94 ** np.arange(75)
+        >>> first = _ewma_mean_square(np.r_[10.0, np.zeros(99)])
+        >>> bool(np.isclose(first, 100.0 * weights[0] / weights.sum()))
+        True
     """
     tau = min(window, x.shape[0])
     w = decay ** np.arange(tau)
@@ -279,24 +511,65 @@ def _ewma_mean_square(
 def _ergodic_distribution(
     transition: npt.NDArray[np.float64],
 ) -> npt.NDArray[np.float64]:
-    """Stationary distribution of a row-stochastic Markov transition matrix.
+    r"""Stationary distribution of a row-stochastic Markov transition matrix.
 
-    Solves ``pi' P = pi'`` subject to ``sum(pi) = 1`` as a constrained least
-    squares problem, which stays well behaved when the chain is near-reducible
-    and an eigenvector approach would return a near-degenerate solution.
+    .. math::
+
+       \pi^\top P = \pi^\top, \qquad \sum_k \pi_k = 1 .
+
+    The long-run share of time the chain spends in each regime, and the
+    distribution a regime-switching likelihood starts from when the first
+    regime is not known. Solves the two conditions together as a
+    constrained least-squares problem, which stays well behaved when the
+    chain is near-reducible and an eigenvector approach would return a
+    near-degenerate solution.
 
     Args:
         transition: A ``(K, K)`` row-stochastic matrix.
 
     Returns:
-        The ergodic probabilities, shape ``(K,)``.
+        The ergodic probabilities, shape ``(K,)``, non-negative and
+        summing to one.
 
     Raises:
         NumericalError: If no valid distribution can be recovered.
 
+    Note:
+        The matrix is taken as validated. When the chain is reducible the
+        stationary distribution is not unique and the minimum-norm
+        solution is returned: for the identity that is the uniform
+        distribution, which is one of infinitely many. For a periodic
+        chain the result is its stationary distribution, although the
+        chain does not converge to it. Small negative entries from
+        rounding are clipped to zero before normalizing. A matrix with
+        ``nan`` raises NumPy's ``LinAlgError``.
+
+    See Also:
+        * :func:`~cultivars_engine._core._validators._validate_transition`
+          -- the check on the matrix.
+        * :func:`~cultivars_engine._internals._filters._hamilton_filter`
+          -- which starts from the distribution.
+        * :class:`~cultivars_engine._internals._models._MarkovSwitchingModel`
+          -- which reports it.
+
+    References:
+        Hamilton, J. D. (1989). A new approach to the economic analysis of
+        nonstationary time series and the business cycle. *Econometrica*,
+        57(2), 357-384.
+
     Example:
-        >>> np.round(_ergodic_distribution(np.array([[0.9, 0.1], [0.2, 0.8]])), 4)
+        A regime that is left with probability 0.1 and re-entered with
+        probability 0.2 holds two thirds of the time:
+
+        >>> import numpy as np
+        >>> P = np.array([[0.9, 0.1], [0.2, 0.8]])
+        >>> pi = _ergodic_distribution(P)
+        >>> np.round(pi, 4)
         array([0.6667, 0.3333])
+        >>> bool(np.allclose(pi @ P, pi))
+        True
+        >>> _ergodic_distribution(np.eye(2)).round(4).tolist()
+        [0.5, 0.5]
     """
     k = transition.shape[0]
     augmented = np.vstack([transition.T - np.eye(k), np.ones((1, k))])
@@ -311,15 +584,55 @@ def _ergodic_distribution(
 
 
 def _gaussian_negloglik(resid: npt.NDArray[np.float64], sigma2: npt.NDArray[np.float64]) -> float:
-    """Negative Gaussian log-likelihood given a conditional-variance path.
+    r"""Negative Gaussian log-likelihood given a conditional-variance path.
+
+    .. math::
+
+       -\ell = \frac12 \sum_{t=1}^{T} \Bigl( \log 2\pi + \log \sigma_t^2
+       + \frac{\varepsilon_t^2}{\sigma_t^2} \Bigr),
+
+    the objective a GARCH-type model minimizes. Under Gaussian errors it
+    is the likelihood; under any other error distribution with the mean
+    and variance correctly specified it is a quasi-likelihood whose
+    maximizer is still consistent.
 
     Args:
-        resid: Mean residuals.
-        sigma2: The conditional-variance path, same length as ``resid``.
+        resid: Mean residuals :math:`\varepsilon_t`.
+        sigma2: The conditional-variance path :math:`\sigma_t^2`, same
+            length as ``resid``.
 
     Returns:
-        The negative log-likelihood, or :data:`_PENALTY` if the variance path
-        is non-positive or non-finite anywhere, or the sum overflows.
+        The negative log-likelihood, or
+        :data:`~cultivars_engine._core._defaults._PENALTY` if the variance
+        path is non-positive or non-finite anywhere, or the sum overflows.
+
+    Note:
+        The penalty is how an optimizer is told that a trial parameter
+        vector is inadmissible without an exception: the value is large,
+        finite and the same everywhere outside the admissible region, so
+        the surface there is flat and gives a gradient-based method no
+        direction back. Starting values must be admissible.
+
+    See Also:
+        * :func:`~cultivars_engine._core._recursions._linear_variance_recursion`
+          and
+          :func:`~cultivars_engine._core._recursions._log_variance_recursion`
+          -- which produce the variance path.
+        * :func:`_concentrated_gaussian` -- the constant-variance case.
+        * :class:`~cultivars_engine._internals._objectives._VarianceObjective`
+          -- the objective that calls it.
+
+    References:
+        Bollerslev, T. (1986). Generalized autoregressive conditional
+        heteroskedasticity. *Journal of Econometrics*, 31(3), 307-327.
+
+    Example:
+        >>> import numpy as np
+        >>> value = _gaussian_negloglik(np.array([1.0, -1.0]), np.array([1.0, 1.0]))
+        >>> bool(np.isclose(value, np.log(2.0 * np.pi) + 1.0))
+        True
+        >>> _gaussian_negloglik(np.array([1.0, -1.0]), np.array([1.0, 0.0]))
+        10000000000.0
     """
     if not np.all(np.isfinite(sigma2)) or np.any(sigma2 <= 0.0):
         return _PENALTY
@@ -330,7 +643,63 @@ def _gaussian_negloglik(resid: npt.NDArray[np.float64], sigma2: npt.NDArray[np.f
 def _null_functional(
     walk: npt.NDArray[np.float64], grid: npt.NDArray[np.float64], case: CointegrationTrend
 ) -> npt.NDArray[np.float64]:
-    """Build the regressor process the limiting distribution is written against."""
+    r"""Build the regressor process the limiting distribution is written against.
+
+    The Johansen statistics converge to a functional of a Brownian motion
+    :math:`B` and a process :math:`F` built from it, which depends on the
+    deterministic terms of the model:
+
+    * ``"none"``: :math:`F = B`.
+    * ``"restricted_constant"``: :math:`F = (B^\top, 1)^\top`.
+    * ``"constant"``: :math:`F = B - \bar B`, the demeaned motion.
+    * ``"restricted_trend"``:
+      :math:`F = ((B - \bar B)^\top,\ u - \tfrac12)^\top`.
+    * ``"trend"``: :math:`F` is :math:`B` with a constant and a linear
+      trend projected out.
+
+    Args:
+        walk: ``(reps, steps, n)`` discretized paths of the motion, lagged
+            one step.
+        grid: ``(steps, 1)`` points of the unit interval.
+        case: One of
+            :data:`~cultivars_engine._core._types.CointegrationTrend`.
+
+    Returns:
+        ``(reps, steps, m)`` paths of :math:`F`, with ``m = n`` or
+        ``n + 1`` when a restricted term adds a coordinate.
+
+    Warning:
+        For the two unrestricted cases the functional is the one that
+        holds when the unrestricted term does not put a trend of the next
+        order into the data: no drift under ``"constant"``, no quadratic
+        trend under ``"trend"``. When the data do drift, one direction of
+        :math:`F` is a deterministic trend, not a Brownian motion, and the
+        distribution is the one tabulated as case 3 (or 5) by MacKinnon,
+        Haug and Michelis (1999), whose critical values are lower. See
+        :func:`_simulate_cointegration_null`.
+
+    See Also:
+        * :func:`_simulate_cointegration_null` -- the only caller.
+
+    References:
+        Johansen, S. (1995). *Likelihood-Based Inference in Cointegrated
+        Vector Autoregressive Models*. Oxford University Press.
+
+    Example:
+        >>> import numpy as np
+        >>> walk = np.random.default_rng(0).standard_normal((2, 50, 3)).cumsum(axis=1)
+        >>> grid = (np.arange(1, 51) / 50.0)[:, None]
+        >>> _null_functional(walk, grid, "none") is walk
+        True
+        >>> _null_functional(walk, grid, "restricted_trend").shape
+        (2, 50, 4)
+        >>> demeaned = _null_functional(walk, grid, "constant")
+        >>> bool(np.allclose(demeaned.mean(axis=1), 0.0))
+        True
+        >>> detrended = _null_functional(walk, grid, "trend")
+        >>> bool(np.allclose((detrended * grid).sum(axis=1), 0.0))
+        True
+    """
     reps, steps, _ = walk.shape
     if case == "none":
         return walk
@@ -357,55 +726,134 @@ def _simulate_cointegration_null(
     steps: int = 500,
     seed: int = 20260819,
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    """Draw from the asymptotic null distribution of the Johansen rank statistics.
+    r"""Draw from the asymptotic null distribution of the Johansen rank statistics.
 
-    Both statistics converge to functionals of an ``n``-dimensional Brownian
-    motion, where ``n = k - r`` is the number of common trends under the null.
-    The limit has no closed form and depends on which deterministic terms the
-    specification carries, so it is obtained here by simulating the functional
-    directly on a discretized path.
+    Both statistics converge to functionals of an :math:`n`-dimensional
+    Brownian motion, where :math:`n = k - r` is the number of common
+    trends under the null:
 
-    Simulating rather than tabulating is a deliberate choice. The published
-    route is MacKinnon, Haug and Michelis (1999), who fit a two-moment gamma
-    response surface so that a printed table can be compressed to three
-    coefficients per cell; the approximation is excellent to the upper decile
-    and drifts by most of a point by the 99.5th percentile. Having the draws in
-    hand removes the reason for that compression -- the empirical distribution
-    is exact up to Monte Carlo error, extends to any ``n`` without a new table,
-    and reports its own resolution through ``simulations``.
+    .. math::
 
-    Results are memoized on the full argument tuple, so a model that tests
-    several ranks pays for each ``n`` once.
+       \mathcal{M} = \int_0^1 dB\, F^\top
+       \Bigl(\int_0^1 F F^\top du\Bigr)^{-1}
+       \int_0^1 F\, dB^\top,
+       \qquad
+       \text{trace} \Rightarrow \operatorname{tr} \mathcal{M},
+       \quad
+       \lambda_{\max} \Rightarrow \text{largest eigenvalue of } \mathcal{M},
 
-    A conditional specification shifts the distribution rather than leaving it
-    alone. When ``n_exog`` weakly exogenous integrated regressors enter without
-    equations of their own, they widen the process being projected onto while
-    contributing no innovations of their own to project, so the statistic grows
-    and the critical values with it -- at five percent and one modelled common
-    trend, from 8.2 with no exogenous block to 11.3 with one. Reading a
-    conditional statistic against the unconditional table would over-reject
-    badly, which is why this is an argument rather than a footnote.
+    with :math:`F` the process of :func:`_null_functional`. The limit has
+    no closed form and depends on which deterministic terms the
+    specification carries, so it is obtained here by simulating the
+    functional directly on a discretized path.
+
+    Simulating rather than tabulating is a deliberate choice. The
+    published route is MacKinnon, Haug and Michelis (1999), who fit a
+    two-moment gamma response surface so that a printed table can be
+    compressed to three coefficients per cell; the approximation is
+    excellent to the upper decile and drifts by most of a point by the
+    99.5th percentile. Having the draws in hand removes the reason for
+    that compression -- the empirical distribution is exact up to Monte
+    Carlo error, extends to any :math:`n` without a new table, and reports
+    its own resolution through ``simulations``.
+
+    A conditional specification shifts the distribution rather than
+    leaving it alone. When ``n_exog`` weakly exogenous integrated
+    regressors enter without equations of their own, they widen the
+    process being projected onto while contributing no innovations of
+    their own to project, so the statistic grows and the critical values
+    with it -- under ``"constant"``, at five percent and one modelled
+    common trend, from 8.0 with no exogenous block to 11.3 with one.
+    Reading a conditional statistic against the unconditional table would
+    over-reject badly, which is why this is an argument rather than a
+    footnote.
 
     Args:
         n: Number of *modelled* common trends under the null. For a closed
-            system that is ``k - r``; for a conditional one it is ``k_y - r``,
-            counting only the equations that were estimated.
-        case: One of :data:`CointegrationTrend`.
+            system that is ``k - r``; for a conditional one it is
+            ``k_y - r``, counting only the equations that were estimated.
+        case: One of
+            :data:`~cultivars_engine._core._types.CointegrationTrend`.
         n_exog: Weakly exogenous integrated regressors carried without
             equations. Zero recovers the standard Johansen distribution.
         simulations: Replications. Tail resolution is ``1 / simulations``.
         steps: Discretization of the unit interval. Coarse grids bias the
-            statistic downward; 500 places the five percent point within about
-            a tenth of a unit of the published value.
+            statistic downward; 500 places the five percent point within
+            about two tenths of a unit of the published value.
         seed: Fixed so that a p-value is reproducible.
 
     Returns:
-        Sorted trace and maximum-eigenvalue draws.
+        Sorted trace and maximum-eigenvalue draws, each ``(simulations,)``.
 
     Raises:
-        SpecificationError: If ``n`` is not positive, ``n_exog`` is negative,
-            the case is unrecognized, or the simulation controls are not
-            positive.
+        SpecificationError: If ``n`` is not positive, ``n_exog`` is
+            negative, the case is unrecognized, or the simulation controls
+            are not positive.
+
+    Warning:
+        Under ``"constant"`` and ``"trend"`` the draws are from the
+        distribution that holds when the data have no drift (no quadratic
+        trend). For data that do drift the statistic has a different
+        limit with lower critical values: at one common trend the five
+        percent point of the trace is 3.84 (MacKinnon, Haug and Michelis,
+        case 3) against 8.0 here, and at two it is 15.5 against 17.9. A
+        test read against these draws is then conservative; in simulation
+        a nominal five percent test of rank one against two rejected in
+        under one percent of drifting samples. The two restricted cases
+        and ``"none"`` are not affected.
+
+    Note:
+        Results are memoized on the full argument tuple, so a model that
+        tests several ranks pays for each :math:`n` once. The cache hands
+        back the same arrays on every call: they must not be modified in
+        place.
+
+    See Also:
+        * :func:`_null_functional` -- the process :math:`F` by case.
+        * :class:`~cultivars_engine._internals._models._VectorErrorCorrectionModel`
+          -- whose ``rank_test`` reads p-values off the draws.
+        * :class:`~cultivars_engine._internals._tests._JohansenRankTest` --
+          the record of the test.
+        * :class:`~cultivars.multivariate.reduced_form.error_correction.VECM`
+          -- the public model.
+
+    References:
+        Johansen, S. (1991). Estimation and hypothesis testing of
+        cointegration vectors in Gaussian vector autoregressive models.
+        *Econometrica*, 59(6), 1551-1580.
+
+        Johansen, S. (1995). *Likelihood-Based Inference in Cointegrated
+        Vector Autoregressive Models*. Oxford University Press.
+
+        MacKinnon, J. G., Haug, A. A., & Michelis, L. (1999). Numerical
+        distribution functions of likelihood ratio tests for cointegration.
+        *Journal of Applied Econometrics*, 14(5), 563-577.
+
+        Harbo, I., Johansen, S., Nielsen, B., & Rahbek, A. (1998).
+        Asymptotic inference on cointegrating rank in partial systems.
+        *Journal of Business & Economic Statistics*, 16(4), 388-399.
+
+    Example:
+        With one common trend the two statistics coincide. The five
+        percent point with a restricted constant is close to the published
+        9.16, an exogenous regressor raises it, and a second call returns
+        the cached arrays:
+
+        >>> import numpy as np
+        >>> controls = {"simulations": 4000, "steps": 200}
+        >>> trace, maximum = _simulate_cointegration_null(1, "restricted_constant", **controls)
+        >>> trace.shape, bool(np.allclose(trace, maximum))
+        ((4000,), True)
+        >>> bool(abs(np.quantile(trace, 0.95) - 9.16) < 0.5)
+        True
+        >>> wider, _ = _simulate_cointegration_null(1, "restricted_constant", n_exog=1, **controls)
+        >>> bool(np.quantile(wider, 0.95) > np.quantile(trace, 0.95) + 1.0)
+        True
+        >>> _simulate_cointegration_null(1, "restricted_constant", **controls)[0] is trace
+        True
+        >>> _simulate_cointegration_null(0, "constant")
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: n must be at least 1; got 0.
     """
     if n < 1:
         raise SpecificationError(f"n must be at least 1; got {n}.")
@@ -438,26 +886,76 @@ def _simulate_cointegration_null(
 
 
 def _minnesota_scales(endog: npt.NDArray[np.float64], order: int) -> npt.NDArray[np.float64]:
-    """Per-variable residual scale, from univariate autoregressions.
+    r"""Per-variable residual scale, from univariate autoregressions.
 
-    The ``sigma_i`` every Minnesota variance is written against, and the choice
-    of estimator here is structural rather than conventional. Taking the scales
-    from univariate fits keeps the prior independent of the system it
-    regularizes; taking them from an unrestricted vector autoregression would
-    make the prior depend on an estimate that, for the large systems this prior
-    exists to serve, cannot be computed without it. For ``N`` greater than
-    ``T`` the unrestricted fit does not exist at all, which is precisely the
-    case where the prior is doing the most work.
+    Each variable is regressed on a constant and its own first
+    :math:`p` lags, and the scale is the residual standard deviation with
+    a degrees-of-freedom correction,
+
+    .. math::
+
+       \hat\sigma_i = \sqrt{\frac{\sum_t \hat u_{it}^2}{T - p - (p + 1)}} .
+
+    This is the :math:`\sigma_i` every Minnesota variance is written
+    against, where the ratio :math:`\sigma_i / \sigma_j` puts the lags of
+    variable :math:`j` in equation :math:`i` on a common scale. The choice
+    of estimator here is structural rather than conventional. Taking the
+    scales from univariate fits keeps the prior independent of the system
+    it regularizes; taking them from an unrestricted vector autoregression
+    would make the prior depend on an estimate that, for the large systems
+    this prior exists to serve, cannot be computed without it. For
+    :math:`N` greater than :math:`T` the unrestricted fit does not exist
+    at all, which is precisely the case where the prior is doing the most
+    work.
 
     Args:
         endog: The ``(nobs, k)`` sample.
-        order: Autoregressive order for the univariate fits.
+        order: Autoregressive order :math:`p` for the univariate fits.
 
     Returns:
-        One residual standard deviation per variable.
+        One residual standard deviation per variable, shape ``(k,)``.
 
     Raises:
         DimensionError: If the sample is too short for the order.
+
+    Note:
+        The length check asks for more rows than ``order + 1``, which does
+        not guarantee a positive number of degrees of freedom:
+        ``2 * order + 1`` rows or fewer divide by zero or by a negative
+        number. An order of zero gives the sample standard deviation.
+
+    See Also:
+        * :class:`~cultivars.bayes.priors.MinnesotaPrior` -- the prior
+          whose variances are written against the scales.
+        * :class:`~cultivars_engine._internals._models._VectorAutoRegressionModel`
+          -- which computes them for the prior context.
+
+    References:
+        Litterman, R. B. (1986). Forecasting with Bayesian vector
+        autoregressions: Five years of experience. *Journal of Business &
+        Economic Statistics*, 4(1), 25-38.
+
+        Banbura, M., Giannone, D., & Reichlin, L. (2010). Large Bayesian
+        vector auto regressions. *Journal of Applied Econometrics*, 25(1),
+        71-92.
+
+    Example:
+        Three independent series with standard deviations one, two and
+        three, and a panel with more series than observations:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> y = rng.standard_normal((400, 3)) * np.array([1.0, 2.0, 3.0])
+        >>> scales = _minnesota_scales(y, 2)
+        >>> bool(np.abs(scales / np.array([1.0, 2.0, 3.0]) - 1.0).max() < 0.1)
+        True
+        >>> bool(np.allclose(_minnesota_scales(y, 0), y.std(axis=0, ddof=1)))
+        True
+        >>> _minnesota_scales(rng.standard_normal((10, 40)), 1).shape
+        (40,)
+        >>> _minnesota_scales(y[:3], 2)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.DimensionError: a sample of 3 rows cannot support ...
     """
     rows, size = endog.shape
     if rows <= order + 1:
@@ -480,22 +978,75 @@ def _minnesota_scales(endog: npt.NDArray[np.float64], order: int) -> npt.NDArray
 def _cumulant_slices(
     whitened: npt.NDArray[np.float64],
 ) -> tuple[npt.NDArray[np.float64], ...]:
-    """Third- and fourth-order cumulant slices of a whitened panel.
+    r"""Third- and fourth-order cumulant slices of a whitened panel.
 
-    For mutually independent unit-variance sources every one of these
-    matrices is diagonal, and a rotation of the panel rotates them all
-    congruently -- which is what turns independent-component analysis into
-    joint diagonalization. The third-order slices carry skewness, the
+    For a whitened vector :math:`z` the slices are the matrices
+
+    .. math::
+
+       M_i = \mathbb{E}[z_i\, z z^\top],
+       \qquad
+       Q_{ij} = \mathbb{E}[z_i z_j\, z z^\top] - \delta_{ij} I
+       - E_{ij} - E_{ji},
+
+    with :math:`E_{ij}` the matrix with a one in cell :math:`(i, j)`. For
+    mutually independent unit-variance sources every one of these matrices
+    is diagonal, and a rotation of the panel rotates them all congruently
+    -- which is what turns independent-component analysis into joint
+    diagonalization. The third-order slices carry skewness, the
     fourth-order slices carry excess kurtosis, and including both is what
     identifies a shock that is non-Gaussian through either.
 
     Args:
-        whitened: The ``(nobs, k)`` panel, unit covariance by construction.
+        whitened: The ``(nobs, k)`` panel, unit covariance by
+            construction.
 
     Returns:
-        ``k`` third-order slices ``M_i = E[z_i z z']`` followed by
-        ``k (k + 1) / 2`` fourth-order cumulant slices ``Q_ij = E[z_i z_j z
-        z'] - delta_ij I - E_ij - E_ji``, each symmetrized.
+        ``k`` third-order slices :math:`M_i` followed by
+        ``k (k + 1) / 2`` fourth-order cumulant slices :math:`Q_{ij}` for
+        :math:`i \le j`, each ``(k, k)`` and symmetrized.
+
+    Note:
+        The correction terms of the fourth-order slices assume an identity
+        covariance; the panel is not checked for it, and slices of data
+        that are not whitened are not cumulants. For Gaussian data every
+        slice is zero up to sampling error, which is why a Gaussian system
+        cannot be identified this way. Fourth moments are estimated
+        slowly: the sampling error of a slice falls with
+        :math:`1/\sqrt{T}` and is large for heavy tails.
+
+    See Also:
+        * :class:`~cultivars.multivariate.structural.non_gaussian.NonGaussianSVAR`
+          -- which jointly diagonalizes the slices.
+
+    References:
+        Cardoso, J.-F., & Souloumiac, A. (1993). Blind beamforming for
+        non-Gaussian signals. *IEE Proceedings F*, 140(6), 362-370.
+
+        Comon, P. (1994). Independent component analysis, a new concept?
+        *Signal Processing*, 36(3), 287-314.
+
+    Example:
+        Three independent sources: a skewed one, a heavy-tailed one and a
+        Gaussian one. The first third-order slice has the skewness of the
+        first source in its corner and nothing else of note:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> n = 200000
+        >>> skewed = rng.exponential(1.0, n) - 1.0
+        >>> heavy = rng.standard_t(8, n) / np.sqrt(8.0 / 6.0)
+        >>> sources = np.column_stack([skewed, heavy, rng.standard_normal(n)])
+        >>> slices = _cumulant_slices(sources)
+        >>> len(slices), slices[0].shape
+        (9, (3, 3))
+        >>> bool(abs(slices[0][0, 0] - 2.0) < 0.2)
+        True
+        >>> off_diagonal = slices[0] - np.diag(np.diag(slices[0]))
+        >>> bool(np.abs(off_diagonal).max() < 0.1)
+        True
+        >>> bool(np.allclose(slices[4], slices[4].T))
+        True
     """
     nobs, k = whitened.shape
     identity = np.eye(k)
@@ -520,7 +1071,15 @@ def _cumulant_slices(
 def _principal_components(
     standardized: npt.NDArray[np.float64], count: int
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    """Principal-component scores, loadings, and variance shares of a panel.
+    r"""Principal-component scores, loadings, and variance shares of a panel.
+
+    From the singular value decomposition :math:`X = U S V^\top` of the
+    standardized panel, the first :math:`r` components are
+
+    .. math::
+
+       \Lambda = V_{1:r}, \qquad F = X \Lambda, \qquad
+       \text{share}_j = \frac{s_j^2}{\sum_i s_i^2} .
 
     The normalization is the plain one: loadings are the orthonormal right
     singular vectors, scores are the panel's projection onto them, so
@@ -530,13 +1089,54 @@ def _principal_components(
     pretending the basis is unique.
 
     Args:
-        standardized: The ``(nobs, n_series)`` panel, already standardized.
+        standardized: The ``(nobs, n_series)`` panel, already
+            standardized.
         count: Components to keep, at least one.
 
     Returns:
         ``(scores, loadings, shares)``: the ``(nobs, count)`` scores, the
         ``(n_series, count)`` orthonormal loadings, and the ``(count,)``
         explained-variance shares.
+
+    Note:
+        The scores are mutually uncorrelated and have variance
+        :math:`s_j^2 / T`, not one; a consumer that wants unit-variance
+        factors rescales and moves the scale into the loadings. The sign
+        of each component is arbitrary and is whatever the decomposition
+        returns. The panel is not standardized or centered here, and
+        ``count`` is not checked: a value above the rank returns as many
+        components as there are.
+
+    See Also:
+        * :class:`~cultivars.multivariate.large_dim.dynamic_factor.DFM`
+          and
+          :class:`~cultivars.multivariate.large_dim.factor_augmented.FAVAR`
+          -- which extract their factors with it.
+        * :func:`~cultivars_engine._core._validators._validate_wide_panel`
+          -- the check on the panel.
+
+    References:
+        Stock, J. H., & Watson, M. W. (2002). Forecasting using principal
+        components from a large number of predictors. *Journal of the
+        American Statistical Association*, 97(460), 1167-1179.
+
+        Bai, J., & Ng, S. (2002). Determining the number of factors in
+        approximate factor models. *Econometrica*, 70(1), 191-221.
+
+    Example:
+        >>> import numpy as np
+        >>> panel = np.random.default_rng(0).standard_normal((100, 5))
+        >>> panel = (panel - panel.mean(axis=0)) / panel.std(axis=0)
+        >>> scores, loadings, shares = _principal_components(panel, 2)
+        >>> scores.shape, loadings.shape, shares.shape
+        ((100, 2), (5, 2), (2,))
+        >>> bool(np.allclose(loadings.T @ loadings, np.eye(2)))
+        True
+        >>> bool(abs(np.corrcoef(scores.T)[0, 1]) < 1e-10)
+        True
+        >>> every, basis, all_shares = _principal_components(panel, 5)
+        >>> bool(np.allclose(every @ basis.T, panel)), round(float(all_shares.sum()), 10)
+        (True, 1.0)
     """
     _, singular, vt = np.linalg.svd(standardized, full_matrices=False)
     shares = singular**2 / float(np.sum(singular**2))
@@ -547,24 +1147,34 @@ def _principal_components(
 def _variance_ratio_test(
     shocks: npt.NDArray[np.float64], *, n_blocks: int = 10, window: int = 9
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    """Test, pair by pair, whether two shocks' variance ratio moves over time.
+    r"""Test, pair by pair, whether two shocks' variance ratio moves over time.
 
     The identifying condition of volatility-based schemes is that the
     shocks' variance paths are not proportional. Whatever the common path
     does, under proportionality the *ratio* of two shocks' variances is
-    constant, so its block-by-block log estimate scatters only by
-    sampling noise. The statistic is the precision-weighted dispersion of
-    the block log-ratios, with each block's precision ``n_eff / 4`` read
-    off a smoothed proxy of the pair's common variance so that a
-    volatile common path does not masquerade as a moving ratio; under the
-    null it is chi-squared with ``n_blocks - 1`` degrees of freedom.
-    Calibration on Gaussian and proportional-SV draws puts the size at
-    the nominal level, and the direction of any miscalibration is toward
-    calling identification weak rather than strong.
+    constant, so its block-by-block log estimate scatters only by sampling
+    noise. With the sample cut into :math:`B` blocks and
+
+    .. math::
+
+       r_b = \log \frac{\overline{\varepsilon_i^2}_{(b)}}
+       {\overline{\varepsilon_j^2}_{(b)}},
+       \qquad
+       \bar r = \frac{\sum_b \omega_b r_b}{\sum_b \omega_b},
+       \qquad
+       Q = \sum_{b=1}^{B} \omega_b\, (r_b - \bar r)^2,
+
+    the statistic is the precision-weighted dispersion of the block
+    log-ratios, with each block's precision
+    :math:`\omega_b = n^{\text{eff}}_b / 4` read off a smoothed proxy of
+    the pair's common variance so that a volatile common path does not
+    masquerade as a moving ratio; under the null it is chi-squared with
+    :math:`B - 1` degrees of freedom. The direction of any miscalibration
+    is toward calling identification weak rather than strong.
 
     Args:
         shocks: ``(T, k)`` structural shocks.
-        n_blocks: Contiguous sample blocks; at least 3.
+        n_blocks: Contiguous sample blocks :math:`B`; at least 3.
         window: Length of the centered moving average used as the
             common-variance proxy; odd and at least 1.
 
@@ -575,6 +1185,49 @@ def _variance_ratio_test(
     Raises:
         SpecificationError: If the block or window settings are malformed
             or the sample is too short for them.
+
+    Note:
+        A small p-value is evidence for identification: the null is the
+        case in which the scheme does not identify the pair. The pairs are
+        tested one at a time with no adjustment for their number, and the
+        shocks are estimates, whose sampling error the reference
+        distribution ignores. In simulation at 400 observations the test
+        rejected in about 3.5% of samples at a nominal 5%, both for
+        constant variances and for a common stochastic-volatility path.
+        A shock that is identically zero gives ``nan``.
+
+    See Also:
+        * :class:`~cultivars.multivariate.structural.stochastic_volatility.StochasticVolatilitySVAR`
+          -- the model whose result reports it as ``identification_test``.
+        * :func:`~cultivars_engine._core._samplers._draw_structural_rows`
+          -- the sampler whose identification the test speaks to.
+
+    References:
+        Lewis, D. J. (2021). Identifying shocks via time-varying volatility.
+        *Review of Economic Studies*, 88(6), 3086-3124.
+
+        Bertsche, D., & Braun, R. (2022). Identification of structural
+        vector autoregressions by stochastic volatility. *Journal of
+        Business & Economic Statistics*, 40(1), 328-341.
+
+    Example:
+        Three shocks. The first two share one volatility path, so their
+        ratio is constant; the third has constant variance, so its ratio
+        to either of the others moves:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> path = np.exp(0.5 * np.cumsum(0.15 * rng.standard_normal(600)))
+        >>> shocks = rng.standard_normal((600, 3))
+        >>> shocks[:, :2] *= path[:, None]
+        >>> statistics, p_values = _variance_ratio_test(shocks)
+        >>> statistics.shape, p_values.diagonal().tolist()
+        ((3, 3), [1.0, 1.0, 1.0])
+        >>> bool(p_values[0, 1] > 0.01), bool(p_values[0, 2] < 0.01), bool(p_values[1, 2] < 0.01)
+        (True, True, True)
+        >>> _variance_ratio_test(shocks[:40])  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: 40 observations cannot support 10 ...
     """
     eps = np.asarray(shocks, dtype=np.float64)
     if eps.ndim != 2:
@@ -614,7 +1267,47 @@ def _variance_ratio_test(
 def _gaussian_envelope(
     theta: npt.NDArray[np.float64],
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], float]:
-    """Mean, Cholesky factor of the covariance, and its log determinant."""
+    r"""Mean, Cholesky factor of the covariance, and its log determinant.
+
+    The Gaussian fitted to a set of posterior draws,
+    :math:`\mathcal{N}(\bar\theta, \hat\Sigma)`, in the form the evidence
+    estimators need: the factor :math:`L` with
+    :math:`L L^\top = \hat\Sigma` to whiten draws and to generate
+    proposals, and :math:`\log|\hat\Sigma|` for the density.
+
+    Args:
+        theta: ``(S, d)`` posterior draws.
+
+    Returns:
+        ``(mean, chol, log_det)``: the ``(d,)`` mean, the ``(d, d)`` lower
+        Cholesky factor of the sample covariance and the log determinant
+        of that covariance.
+
+    Raises:
+        NumericalError: If the covariance is not positive definite.
+
+    Note:
+        A ridge of ``1e-12`` times the larger of the trace and one is
+        added to the diagonal first. With it, draws that are constant or
+        exactly collinear factor without an error, and the envelope is
+        then a needle whose evidence estimate is meaningless; the
+        exception is in practice reached only by non-finite draws.
+
+    See Also:
+        * :func:`_modified_harmonic_mean` and :func:`_bridge_sampling` --
+          the two estimators that fit the envelope.
+        * :func:`~cultivars_engine._core._validators._validate_posterior_draws`
+          -- which ensures there are enough draws for the fit.
+
+    Example:
+        >>> import numpy as np
+        >>> draws = np.random.default_rng(0).standard_normal((5000, 2)) * np.array([1.0, 2.0])
+        >>> mean, chol, log_det = _gaussian_envelope(draws)
+        >>> chol.shape, bool(np.allclose(chol, np.tril(chol)))
+        ((2, 2), True)
+        >>> bool(abs(log_det - np.log(4.0)) < 0.1)
+        True
+    """
     mean = theta.mean(axis=0)
     cov = np.atleast_2d(np.cov(theta, rowvar=False))
     cov[np.diag_indices_from(cov)] += 1e-12 * max(float(np.trace(cov)), 1.0)
@@ -629,13 +1322,35 @@ def _gaussian_envelope(
 def _modified_harmonic_mean(
     draws: npt.ArrayLike, log_kernel: npt.ArrayLike, *, tau: float = _MHM_TAU
 ) -> tuple[float, float, float]:
-    """Geweke's truncated-Gaussian harmonic-mean estimate of the log evidence.
+    r"""Geweke's truncated-Gaussian harmonic-mean estimate of the log evidence.
+
+    For any density :math:`f` whose support lies inside the posterior's,
+
+    .. math::
+
+       \frac{1}{p(y)} = \mathbb{E}_{\theta \mid y}\Bigl[
+       \frac{f(\theta)}{p(y \mid \theta)\, p(\theta)} \Bigr],
+
+    so the evidence is estimated by the reciprocal of the average of
+    :math:`f / k` over the draws, with :math:`k` the posterior kernel. The
+    plain harmonic mean takes :math:`f` to be the prior and has infinite
+    variance; Geweke takes :math:`f` to be the Gaussian fitted to the
+    draws, truncated to its :math:`\tau` ellipsoid,
+
+    .. math::
+
+       f(\theta) = \tau^{-1}\, \mathcal{N}(\theta; \bar\theta, \hat\Sigma)\;
+       \mathbf{1}\bigl\{(\theta - \bar\theta)^\top \hat\Sigma^{-1}
+       (\theta - \bar\theta) \le \chi^2_{d,\tau}\bigr\},
+
+    which has thinner tails than the posterior and keeps the ratio
+    bounded.
 
     Args:
         draws: ``(S, d)`` posterior draws.
         log_kernel: ``(S,)`` unnormalized log posterior at each draw.
         tau: Probability mass of the Gaussian envelope retained; draws
-            outside the ``tau`` ellipsoid receive zero weight.
+            outside the :math:`\tau` ellipsoid receive zero weight.
 
     Returns:
         ``(log_evidence, mcse, coverage)`` where ``coverage`` is the share
@@ -643,16 +1358,49 @@ def _modified_harmonic_mean(
         says the posterior is not the Gaussian the envelope assumes.
 
     Raises:
-        SpecificationError: If ``tau`` is not in ``(0, 1)`` or no draw
-            falls inside the region.
+        DimensionError: If the draws and kernel values do not match.
+        SpecificationError: If ``tau`` is not in :math:`(0, 1)`, there are
+            too few draws, or no draw falls inside the region.
+        NumericalError: If a draw or kernel value is not finite.
+
+    Note:
+        The standard error is on the log scale, by the delta method, and
+        uses the effective sample size of the ratio sequence, so serial
+        correlation in the chain is accounted for. It measures simulation
+        noise, not the bias of a poor envelope: for a multimodal or
+        strongly skewed posterior the estimate can be wrong with a small
+        reported error, and ``coverage`` is the only warning. The kernel
+        must include every normalizing constant of the prior and the
+        likelihood, or the result is off by the constants left out.
+
+    See Also:
+        * :func:`_bridge_sampling` -- the estimator that also evaluates
+          the kernel at fresh points, with a lower variance.
+        * :func:`_gaussian_envelope` -- the fitted Gaussian.
+        * :func:`~cultivars.bayes.evidence.modified_harmonic_mean` -- the
+          public function.
+
+    References:
+        Geweke, J. (1999). Using simulation methods for Bayesian
+        econometric models: Inference, development, and communication.
+        *Econometric Reviews*, 18(1), 1-73.
 
     Example:
+        A kernel :math:`e^{-\theta^\top \theta / 2}` in two dimensions
+        integrates to :math:`2\pi`:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> z = rng.standard_normal((4000, 2))
         >>> kernel = -0.5 * (z**2).sum(axis=1)
         >>> value, error, coverage = _modified_harmonic_mean(z, kernel)
-        >>> round(value, 1)
-        1.8
+        >>> round(value, 1), bool(abs(value - np.log(2.0 * np.pi)) < 4.0 * error)
+        (1.8, True)
+        >>> bool(abs(coverage - 0.9) < 0.02)
+        True
+        >>> _modified_harmonic_mean(z, kernel, tau=1.0)
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: tau must lie in (0, 1); got 1.0.
     """
     if not 0.0 < tau < 1.0:
         raise SpecificationError(f"tau must lie in (0, 1); got {tau}.")
@@ -691,11 +1439,29 @@ def _bridge_sampling(
     max_iter: int = _BRIDGE_MAX_ITER,
     tol: float = _BRIDGE_TOL,
 ) -> tuple[float, float, int]:
-    """Meng-Wong bridge-sampling estimate of the log evidence.
+    r"""Meng-Wong bridge-sampling estimate of the log evidence.
 
-    The draws are split in half: the first half fits the Gaussian
-    proposal, the second half enters the bridge, so the proposal is not
-    tuned to the same draws it is bridged against (Gronau et al., 2017).
+    With :math:`k` the posterior kernel, :math:`q` a normalized proposal,
+    :math:`N_1` proposal draws :math:`\tilde\theta_i` and :math:`N_2`
+    posterior draws :math:`\theta_j`, the evidence satisfies a fixed-point
+    equation in which draws from both distributions take part,
+
+    .. math::
+
+       \hat p(y) = \frac{\frac{1}{N_1} \sum_i
+       \dfrac{l(\tilde\theta_i)}{s_1 l(\tilde\theta_i) + s_2 \hat p(y)}}
+       {\frac{1}{N_2} \sum_j
+       \dfrac{1}{s_1 l(\theta_j) + s_2 \hat p(y)}},
+       \qquad l = \frac{k}{q}, \quad s_i = \frac{N_i}{N_1 + N_2},
+
+    which is iterated from the median of :math:`l` over the posterior
+    draws. The bridge is optimal in the sense that it minimizes the
+    relative mean-squared error among such estimators, and unlike a
+    harmonic-mean estimate it stays well behaved when the proposal's tails
+    are thinner or thicker than the posterior's. The draws are split in
+    half: the first half fits the Gaussian proposal, the second half
+    enters the bridge, so the proposal is not tuned to the same draws it
+    is bridged against (Gronau et al., 2017).
 
     Args:
         draws: ``(S, d)`` posterior draws.
@@ -709,23 +1475,64 @@ def _bridge_sampling(
         tol: Relative change in the estimate at which to stop.
 
     Returns:
-        ``(log_evidence, mcse, n_iter)``. The error is the Frühwirth-
-        Schnatter (2004) approximation, which treats the posterior half as
-        independent draws scaled by their effective sample size.
+        ``(log_evidence, mcse, n_iter)``. The error is the
+        Frühwirth-Schnatter (2004) approximation, which treats the
+        posterior half as independent draws scaled by their effective
+        sample size.
 
     Raises:
+        DimensionError: If the draws and kernel values do not match.
+        SpecificationError: If there are too few draws or fewer than
+            eight proposal draws.
         NumericalError: If the recursion fails to converge or the kernel
             returns non-finite values at the proposal points.
 
+    Note:
+        The kernel is called once per proposal draw, in a Python loop, so
+        the cost is that many likelihood evaluations. A kernel that
+        returns ``-inf`` where the prior has no support is refused, which
+        rules out a Gaussian proposal for a posterior that sits against a
+        boundary; such a parameter has to be transformed to the real line
+        first. The two arguments must describe one kernel: ``log_kernel``
+        and ``kernel`` are not compared.
+
+    See Also:
+        * :func:`_modified_harmonic_mean` -- the estimator that needs no
+          new kernel evaluations.
+        * :func:`_gaussian_envelope` -- the proposal.
+        * :func:`_ess_mean` -- the effective size behind the error.
+        * :func:`~cultivars.bayes.evidence.bridge_sampling` -- the public
+          function.
+
+    References:
+        Meng, X.-L., & Wong, W. H. (1996). Simulating ratios of normalizing
+        constants via a simple identity: A theoretical exploration.
+        *Statistica Sinica*, 6(4), 831-860.
+
+        Gronau, Q. F., Sarafoglou, A., Matzke, D., Ly, A., Boehm, U.,
+        Marsman, M., Leslie, D. S., Forster, J. J., Wagenmakers, E.-J., &
+        Steingroever, H. (2017). A tutorial on bridge sampling. *Journal of
+        Mathematical Psychology*, 81, 80-97.
+
+        Frühwirth-Schnatter, S. (2004). Estimating marginal likelihoods for
+        mixture and Markov switching models using bridge sampling
+        techniques. *Econometrics Journal*, 7(1), 143-167.
+
     Example:
+        The same kernel as for the harmonic mean, with a standard error an
+        order of magnitude smaller:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> z = rng.standard_normal((4000, 2))
         >>> logk = lambda x: -0.5 * float(x @ x)
         >>> value, error, n_iter = _bridge_sampling(
         ...     z, -0.5 * (z**2).sum(axis=1), logk, rng=rng
         ... )
-        >>> round(value, 1)
-        1.8
+        >>> round(value, 1), bool(abs(value - np.log(2.0 * np.pi)) < 0.01)
+        (1.8, True)
+        >>> bool(error < 0.002), bool(n_iter < 20)
+        (True, True)
     """
     theta, values = _validate_posterior_draws(draws, log_kernel)
     half = theta.shape[0] // 2
@@ -738,6 +1545,7 @@ def _bridge_sampling(
     proposal = mean + (chol @ rng.standard_normal((d, n_prop))).T
 
     def log_proposal(points: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
+        """Log density of the fitted Gaussian proposal at each row of ``points``."""
         whitened = np.linalg.solve(chol, (points - mean).T).T
         return -0.5 * (d * _LOG_2PI + log_det + (whitened**2).sum(axis=1))
 
@@ -786,13 +1594,25 @@ def _chib_independent_normal_wishart(
     prior_scale: npt.NDArray[np.float64],
     prior_df: float,
 ) -> tuple[float, float]:
-    """Chib's log marginal likelihood for the independent Normal-Wishart VAR.
+    r"""Chib's log marginal likelihood for the independent Normal-Wishart VAR.
 
-    Two blocks, no reduced runs: ``pi(Sigma* | y)`` is the average over the
-    main run's coefficient draws of the inverse-Wishart conditional, and
-    ``pi(beta* | Sigma*, y)`` is a Gaussian density evaluated exactly, both
-    at the posterior mean. The only Monte Carlo error is in the first
-    average.
+    Bayes' rule rearranged holds at any point
+    :math:`(\beta^*, \Sigma^*)`:
+
+    .. math::
+
+       \log p(y) = \log p(y \mid \beta^*, \Sigma^*)
+       + \log p(\beta^*) + \log p(\Sigma^*)
+       - \log \pi(\Sigma^* \mid y)
+       - \log \pi(\beta^* \mid \Sigma^*, y) .
+
+    The first three terms are closed forms; the last two are posterior
+    ordinates. Two blocks, no reduced runs:
+    :math:`\pi(\Sigma^* \mid y)` is the average over the main run's
+    coefficient draws of the inverse-Wishart conditional, and
+    :math:`\pi(\beta^* \mid \Sigma^*, y)` is a Gaussian density evaluated
+    exactly, both at the posterior mean. The only Monte Carlo error is in
+    the first average.
 
     Args:
         target: ``(n, k)`` sample rows of the response.
@@ -800,7 +1620,8 @@ def _chib_independent_normal_wishart(
         beta_draws: ``(S, w, k)`` kept coefficient draws.
         sigma_draws: ``(S, k, k)`` kept covariance draws.
         prior_mean: ``(w, k)`` prior coefficient means.
-        prior_variance: ``(w, k)`` prior coefficient variances.
+        prior_variance: ``(w, k)`` prior coefficient variances, one per
+            coefficient; the prior is independent across coefficients.
         prior_scale: ``(k, k)`` inverse-Wishart scale.
         prior_df: Inverse-Wishart degrees of freedom.
 
@@ -808,8 +1629,60 @@ def _chib_independent_normal_wishart(
         ``(log_marginal_likelihood, mcse)``.
 
     Raises:
-        NumericalError: If a conditional loses positive definiteness at the
-            evaluation point.
+        NumericalError: If a conditional loses positive definiteness at
+            the evaluation point.
+
+    Note:
+        The identity is exact at any point; the posterior mean is chosen
+        because the ordinates are estimated best where the posterior is
+        dense. The result is the marginal likelihood of the sample rows
+        given the pre-sample values the design was built from. The
+        coefficient conditional is a system of :math:`wk` equations
+        solved densely, which is cubic in :math:`wk`. The prior must be
+        proper: the method has no meaning under a flat prior.
+
+    See Also:
+        * :func:`_log_mean_mcse` -- the average of the conditional
+          ordinates and its error.
+        * :func:`_bridge_sampling` -- the estimator for posteriors without
+          conditional densities in closed form.
+        * :class:`~cultivars.bayes.priors.IndependentNormalWishartPrior`
+          -- the prior.
+        * :class:`~cultivars.multivariate.large_dim.gibbs.GibbsBVAR` --
+          the model that reports the estimate.
+
+    References:
+        Chib, S. (1995). Marginal likelihood from the Gibbs output.
+        *Journal of the American Statistical Association*, 90(432),
+        1313-1321.
+
+    Example:
+        A regression with one coefficient and one variance, sampled by a
+        two-block Gibbs sampler; the estimate is finite and its simulation
+        error small:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._core._samplers import _draw_inverse_wishart
+        >>> rng = np.random.default_rng(0)
+        >>> x = rng.standard_normal((30, 1))
+        >>> y = 0.7 * x + 0.5 * rng.standard_normal((30, 1))
+        >>> scale, df, beta, sigma2, kept_beta, kept_sigma = np.eye(1), 3.0, 0.0, 1.0, [], []
+        >>> for sweep in range(1500):
+        ...     precision = float(np.sum(x * x)) / sigma2 + 0.25
+        ...     center = float(np.sum(x * y)) / sigma2 / precision
+        ...     beta = center + rng.standard_normal() / np.sqrt(precision)
+        ...     resid = y - x * beta
+        ...     sigma2 = float(_draw_inverse_wishart(scale + resid.T @ resid, df + 30, rng)[0, 0])
+        ...     if sweep >= 500:
+        ...         kept_beta.append([[beta]])
+        ...         kept_sigma.append([[sigma2]])
+        >>> value, error = _chib_independent_normal_wishart(
+        ...     y, x, np.array(kept_beta), np.array(kept_sigma),
+        ...     prior_mean=np.zeros((1, 1)), prior_variance=np.full((1, 1), 4.0),
+        ...     prior_scale=scale, prior_df=df,
+        ... )
+        >>> bool(np.isfinite(value)), bool(error < 0.01)
+        (True, True)
     """
     n, k = target.shape
     width = design.shape[1]
@@ -861,9 +1734,32 @@ def _chib_independent_normal_wishart(
 
 
 def _autocovariance(chains: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-    """Biased sample autocovariance of every chain, all lags, via the FFT.
+    r"""Biased sample autocovariance of every chain, all lags, via the FFT.
+
+    .. math::
+
+       \hat\gamma_c(k) = \frac{1}{N} \sum_{t=1}^{N-k}
+       (x_{c,t} - \bar x_c)(x_{c,t+k} - \bar x_c),
+       \qquad k = 0, \dots, N - 1 .
+
+    The divisor is :math:`N` at every lag, not :math:`N - k`: the biased
+    estimate is the one whose sequence is positive semi-definite, which
+    the truncation rules of the effective sample size rely on. The
+    transform is zero-padded to a power of two at least twice the chain
+    length, so the circular convolution does not wrap.
+
+    Args:
+        chains: ``(M, N)`` draws, one chain per row.
+
+    Returns:
+        ``(M, N)`` autocovariances, lag zero first. Lag zero is the
+        variance with divisor :math:`N`.
+
+    See Also:
+        * :func:`_effective_sample_size` -- the only caller.
 
     Example:
+        >>> import numpy as np
         >>> acov = _autocovariance(np.array([[1.0, -1.0, 1.0, -1.0]]))
         >>> [round(float(v), 2) for v in acov[0]]
         [1.0, -0.75, 0.5, -0.25]
@@ -877,16 +1773,53 @@ def _autocovariance(chains: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
 
 
 def _potential_scale_reduction(chains: npt.NDArray[np.float64]) -> float:
-    """Classical R-hat over already split (and possibly transformed) chains.
+    r"""Classical R-hat over already split (and possibly transformed) chains.
 
-    ``sqrt(var_hat / W)`` with ``var_hat`` the weighted average of the
-    within-chain variance ``W`` and the between-chain variance ``B``.
-    Returns ``nan`` when the chains carry no within-chain variance.
+    .. math::
+
+       \hat R = \sqrt{\frac{\widehat{\operatorname{var}}^{+}}{W}},
+       \qquad
+       \widehat{\operatorname{var}}^{+} = \frac{N - 1}{N}\, W
+       + \frac{B}{N},
+
+    with :math:`W` the average within-chain variance and :math:`B/N` the
+    variance of the chain means. If the chains have reached one
+    distribution the two estimates of its variance agree and the ratio is
+    near one; if they sit in different places the between-chain term
+    inflates it.
+
+    Args:
+        chains: ``(M, N)`` draws, one chain per row.
+
+    Returns:
+        The ratio. ``nan`` when the chains carry no within-chain variance.
+
+    Note:
+        This is the building block, not the diagnostic to report: it
+        neither splits the chains nor rank-normalizes them, so it misses a
+        trend within a chain and chains that differ in scale, and it is
+        undefined in effect for heavy tails. :func:`_rhat` applies both.
+        With a single chain the between term is zero and the result is
+        slightly below one.
+
+    See Also:
+        * :func:`_rhat` -- the rank-normalized split version with folding.
+
+    References:
+        Gelman, A., & Rubin, D. B. (1992). Inference from iterative
+        simulation using multiple sequences. *Statistical Science*, 7(4),
+        457-472.
 
     Example:
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
-        >>> round(_potential_scale_reduction(rng.standard_normal((4, 500))), 1)
+        >>> chains = rng.standard_normal((4, 500))
+        >>> round(_potential_scale_reduction(chains), 1)
         1.0
+        >>> bool(_potential_scale_reduction(chains + np.arange(4.0)[:, None]) > 1.5)
+        True
+        >>> bool(np.isnan(_potential_scale_reduction(np.ones((2, 10)))))
+        True
     """
     n_chains, n_draws = chains.shape
     within = float(chains.var(axis=1, ddof=1).mean())
@@ -898,21 +1831,80 @@ def _potential_scale_reduction(chains: npt.NDArray[np.float64]) -> float:
 
 
 def _effective_sample_size(chains: npt.NDArray[np.float64]) -> float:
-    """Geyer initial-monotone-sequence effective sample size of ``(M, N)`` chains.
+    r"""Geyer initial-monotone-sequence effective sample size of ``(M, N)`` chains.
 
-    The pooled autocorrelation at each lag is ``1 - (W - mean acov) /
-    var_hat``; consecutive lags are summed in pairs, the sequence is
-    truncated at the first non-positive pair (initial positive sequence)
-    and then forced non-increasing (initial monotone sequence), and the
-    integrated autocorrelation time is ``-1 + 2 * sum of the pairs``. The
-    estimate is capped at ``M N log10(M N)``, since an antithetic chain can
-    otherwise report more effective draws than a bound the estimator's
-    precision supports. Returns ``nan`` for chains without variance.
+    Correlated draws carry less information than independent ones. The
+    number of independent draws with the same variance for the mean is
+
+    .. math::
+
+       \mathrm{ESS} = \frac{M N}{\hat\tau},
+       \qquad
+       \hat\tau = -1 + 2 \sum_{k=0}^{K} \hat P_k,
+       \qquad
+       \hat P_k = \hat\rho_{2k} + \hat\rho_{2k+1},
+
+    with :math:`\hat\tau` the integrated autocorrelation time. The pooled
+    autocorrelation at each lag is
+
+    .. math::
+
+       \hat\rho_t = 1 - \frac{W - \overline{\hat\gamma(t)}}
+       {\widehat{\operatorname{var}}^{+}},
+
+    which uses the between-chain variance as well, so chains that
+    disagree lower the estimate. Consecutive lags are summed in pairs, the
+    sequence is truncated at the first non-positive pair (initial positive
+    sequence) and then forced non-increasing (initial monotone sequence).
+    The estimate is capped at :math:`M N \log_{10}(M N)`, since an
+    antithetic chain can otherwise report more effective draws than a
+    bound the estimator's precision supports.
+
+    Args:
+        chains: ``(M, N)`` draws, one chain per row, already split and
+            transformed as the caller wants.
+
+    Returns:
+        The effective number of draws. ``nan`` for chains without
+        variance.
+
+    Note:
+        For negatively correlated draws the size exceeds the number of
+        draws, which is correct: their mean is more precise than an
+        independent sample's. When the estimated autocorrelation time is
+        not positive, which happens for strongly antithetic chains, the
+        total number of draws is returned in its place.
+
+    See Also:
+        * :func:`_autocovariance` -- the autocovariances.
+        * :func:`_ess_bulk`, :func:`_ess_tail` and :func:`_ess_mean` --
+          the three sizes computed with it.
+        * :func:`_geweke` -- which uses it for a long-run variance.
+
+    References:
+        Geyer, C. J. (1992). Practical Markov chain Monte Carlo.
+        *Statistical Science*, 7(4), 473-483.
+
+        Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., & Bürkner,
+        P.-C. (2021). Rank-normalization, folding, and localization: An
+        improved :math:`\widehat{R}` for assessing convergence of MCMC.
+        *Bayesian Analysis*, 16(2), 667-718.
 
     Example:
+        Independent draws are worth about one each; an AR(1) chain with
+        coefficient 0.9 is worth about :math:`(1 - 0.9)/(1 + 0.9)` each:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> ess = _effective_sample_size(rng.standard_normal((2, 1000)))
         >>> 1400 < ess < 2600
+        True
+        >>> shocks = rng.standard_normal((2, 20000))
+        >>> chain = np.empty_like(shocks)
+        >>> chain[:, 0] = shocks[:, 0]
+        >>> for t in range(1, 20000):
+        ...     chain[:, t] = 0.9 * chain[:, t - 1] + shocks[:, t]
+        >>> bool(abs(_effective_sample_size(chain) / 40000 - 0.1 / 1.9) < 0.02)
         True
     """
     n_chains, n_draws = chains.shape
@@ -936,22 +1928,64 @@ def _effective_sample_size(chains: npt.NDArray[np.float64]) -> float:
 
 
 def _rhat(draws: npt.ArrayLike) -> float:
-    """Rank-normalized split-R-hat with folding.
+    r"""Rank-normalized split-R-hat with folding.
+
+    Each chain is split in half, so a chain that is still moving is caught
+    by its own two halves; the draws are replaced by the normal scores of
+    their pooled ranks, so the statistic exists for any posterior, heavy
+    tails included; and the computation is repeated on the folded draws
+    :math:`|\theta - \operatorname{med}(\theta)|`, which turns a
+    difference in scale between chains into a difference in location that
+    the statistic can see. The result is the larger of the two.
 
     Args:
         draws: ``(N,)`` or ``(C, N)`` kept draws of one quantity.
 
     Returns:
-        The larger of the rank-normalized R-hat and the folded rank-normalized
-        R-hat; ``nan`` for a constant chain.
+        The larger of the rank-normalized R-hat and the folded
+        rank-normalized R-hat; ``nan`` for a constant chain.
+
+    Raises:
+        DimensionError: If ``draws`` is not one- or two-dimensional.
+        SpecificationError: If a chain has fewer draws than the minimum.
+        NumericalError: If a draw is not finite.
+
+    Note:
+        Values above about 1.01 are the usual sign that the chains have
+        not mixed. A single chain is still informative, through the
+        comparison of its halves, but cannot reveal a mode it never
+        visited.
+
+    See Also:
+        * :func:`_potential_scale_reduction` -- the statistic applied to
+          the transformed chains.
+        * :func:`~cultivars_engine._core._transforms._split_chains` and
+          :func:`~cultivars_engine._core._transforms._rank_normalize` --
+          the two transforms.
+        * :func:`_ess_bulk` and :func:`_ess_tail` -- the companion sizes.
+        * :func:`~cultivars.bayes.chains.rhat` -- the public function.
+
+    References:
+        Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., & Bürkner,
+        P.-C. (2021). Rank-normalization, folding, and localization: An
+        improved :math:`\widehat{R}` for assessing convergence of MCMC.
+        *Bayesian Analysis*, 16(2), 667-718.
 
     Example:
+        Two chains from one distribution, two that differ in location,
+        and two that differ only in scale, which the folded statistic
+        catches:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> mixed = rng.standard_normal((2, 400))
         >>> _rhat(mixed) < 1.02
         True
         >>> apart = np.stack([mixed[0], mixed[1] + 5.0])
         >>> _rhat(apart) > 1.5
+        True
+        >>> spread = np.stack([mixed[0], 5.0 * mixed[1]])
+        >>> _rhat(spread) > 1.1
         True
     """
     chains = _as_chains(draws)
@@ -964,16 +1998,45 @@ def _rhat(draws: npt.ArrayLike) -> float:
 
 
 def _ess_bulk(draws: npt.ArrayLike) -> float:
-    """Bulk effective sample size on the rank-normalized split chains.
+    r"""Bulk effective sample size on the rank-normalized split chains.
+
+    The effective sample size of the normal scores of the draws' ranks.
+    It measures how well the centre of the posterior, its mean and
+    median, is determined, and because ranks are used it is defined for
+    posteriors without a finite variance and unchanged by a monotone
+    transformation of the parameter.
 
     Args:
         draws: ``(N,)`` or ``(C, N)`` kept draws of one quantity.
 
     Returns:
-        Effective draws for estimating central posterior quantities; ``nan``
-        for a constant chain.
+        Effective draws for estimating central posterior quantities;
+        ``nan`` for a constant chain.
+
+    Raises:
+        DimensionError: If ``draws`` is not one- or two-dimensional.
+        SpecificationError: If a chain has fewer draws than the minimum.
+        NumericalError: If a draw is not finite.
+
+    Note:
+        A common working rule is at least 100 effective draws per chain
+        before R-hat and the posterior summaries are trusted.
+
+    See Also:
+        * :func:`_ess_tail` -- the size for interval end points.
+        * :func:`_ess_mean` -- the size on the raw draws, for the standard
+          error of the mean.
+        * :func:`_effective_sample_size` -- the estimator.
+        * :func:`~cultivars.bayes.chains.ess_bulk` -- the public function.
+
+    References:
+        Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., & Bürkner,
+        P.-C. (2021). Rank-normalization, folding, and localization: An
+        improved :math:`\widehat{R}` for assessing convergence of MCMC.
+        *Bayesian Analysis*, 16(2), 667-718.
 
     Example:
+        >>> import numpy as np
         >>> rng = np.random.default_rng(1)
         >>> x = rng.standard_normal(2000)
         >>> 1400 < _ess_bulk(x) < 2600
@@ -986,11 +2049,16 @@ def _ess_bulk(draws: npt.ArrayLike) -> float:
 
 
 def _ess_tail(draws: npt.ArrayLike) -> float:
-    """Tail effective sample size: the lesser of the 5% and 95% quantile sizes.
+    r"""Tail effective sample size: the lesser of the 5% and 95% quantile sizes.
 
     Each is the effective sample size of the indicator that a draw lies
-    below the corresponding pooled quantile, which is the quantity whose
-    Monte Carlo error governs a credible-interval endpoint.
+    below the corresponding pooled quantile,
+    :math:`\mathbf{1}\{\theta \le \hat q_{0.05}\}` and
+    :math:`\mathbf{1}\{\theta \le \hat q_{0.95}\}`, which is the quantity
+    whose Monte Carlo error governs a credible-interval endpoint. A chain
+    can explore the centre of a posterior well and visit its tails
+    rarely, so this size is often the smaller one and the one that limits
+    how far out an interval can be read.
 
     Args:
         draws: ``(N,)`` or ``(C, N)`` kept draws of one quantity.
@@ -999,7 +2067,29 @@ def _ess_tail(draws: npt.ArrayLike) -> float:
         Effective draws for the interval endpoints; ``nan`` for a constant
         chain.
 
+    Raises:
+        DimensionError: If ``draws`` is not one- or two-dimensional.
+        SpecificationError: If a chain has fewer draws than the minimum.
+        NumericalError: If a draw is not finite.
+
+    Note:
+        The two levels are fixed at 5% and 95%. An interval read further
+        out, at 0.5% say, has a smaller effective size than this number
+        reports.
+
+    See Also:
+        * :func:`_ess_bulk` -- the size for central quantities.
+        * :func:`_effective_sample_size` -- the estimator.
+        * :func:`~cultivars.bayes.chains.ess_tail` -- the public function.
+
+    References:
+        Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., & Bürkner,
+        P.-C. (2021). Rank-normalization, folding, and localization: An
+        improved :math:`\widehat{R}` for assessing convergence of MCMC.
+        *Bayesian Analysis*, 16(2), 667-718.
+
     Example:
+        >>> import numpy as np
         >>> rng = np.random.default_rng(2)
         >>> 900 < _ess_tail(rng.standard_normal(2000)) < 2600
         True
@@ -1016,13 +2106,37 @@ def _ess_tail(draws: npt.ArrayLike) -> float:
 
 
 def _ess_mean(draws: npt.ArrayLike) -> float:
-    """Effective sample size for the posterior mean, on the raw split chains.
+    r"""Effective sample size for the posterior mean, on the raw split chains.
 
     This is the untransformed size that enters the Monte Carlo standard
-    error of the mean; the rank-normalized bulk size is the one to read for
-    a convergence verdict.
+    error of the mean, :math:`\operatorname{sd}/\sqrt{\mathrm{ESS}}`; the
+    rank-normalized bulk size is the one to read for a convergence
+    verdict. The two agree for a posterior that is close to Gaussian and
+    part company for heavy tails, where the raw size is itself poorly
+    estimated.
+
+    Args:
+        draws: ``(N,)`` or ``(C, N)`` draws of one quantity. Besides
+            posterior draws, the evidence estimators pass sequences of
+            importance ratios.
+
+    Returns:
+        Effective draws for the mean; ``nan`` for a constant sequence.
+
+    Raises:
+        DimensionError: If ``draws`` is not one- or two-dimensional.
+        SpecificationError: If a chain has fewer draws than the minimum.
+        NumericalError: If a draw is not finite.
+
+    See Also:
+        * :func:`_mcse_mean` -- the standard error built on it.
+        * :func:`_ess_bulk` -- the rank-normalized size.
+        * :func:`_log_mean_mcse`, :func:`_bridge_sampling` and
+          :func:`_modified_harmonic_mean` -- which use it for the error of
+          an average of ratios.
 
     Example:
+        >>> import numpy as np
         >>> rng = np.random.default_rng(3)
         >>> 1400 < _ess_mean(rng.standard_normal(2000)) < 2600
         True
@@ -1031,15 +2145,45 @@ def _ess_mean(draws: npt.ArrayLike) -> float:
 
 
 def _mcse_mean(draws: npt.ArrayLike) -> float:
-    """Monte Carlo standard error of the posterior mean.
+    r"""Monte Carlo standard error of the posterior mean.
 
-    ``sd / sqrt(ess_mean)``, with the standard deviation pooled across
-    chains.
+    .. math::
+
+       \mathrm{MCSE} = \frac{s}{\sqrt{\mathrm{ESS}_{\text{mean}}}},
+
+    with the standard deviation :math:`s` pooled across chains. It is the
+    simulation error of the reported posterior mean: how much the number
+    would move if the sampler were run again. It says nothing about
+    posterior uncertainty, which is :math:`s` itself.
+
+    Args:
+        draws: ``(N,)`` or ``(C, N)`` kept draws of one quantity.
+
+    Returns:
+        The standard error; ``nan`` for a constant chain.
+
+    Raises:
+        DimensionError: If ``draws`` is not one- or two-dimensional.
+        SpecificationError: If a chain has fewer draws than the minimum.
+        NumericalError: If a draw is not finite.
+
+    Note:
+        A posterior mean is worth reporting to the digit at which this
+        error starts to matter and no further.
+
+    See Also:
+        * :func:`_ess_mean` -- the effective size.
+        * :func:`~cultivars.bayes.chains.mcse` -- the public function.
 
     Example:
+        Ten thousand independent standard normal draws determine their
+        mean to about 0.01:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(4)
-        >>> round(_mcse_mean(rng.standard_normal(10_000)), 1)
-        0.0
+        >>> error = _mcse_mean(rng.standard_normal(10_000))
+        >>> round(error, 1), bool(abs(error - 0.01) < 0.002)
+        (0.0, True)
     """
     chains = _as_chains(draws)
     ess = _ess_mean(chains)
@@ -1051,10 +2195,19 @@ def _mcse_mean(draws: npt.ArrayLike) -> float:
 def _geweke(
     draws: npt.ArrayLike, *, first: float = 0.1, last: float = 0.5
 ) -> npt.NDArray[np.float64]:
-    """Geweke's early-versus-late mean-difference score, one per chain.
+    r"""Geweke's early-versus-late mean-difference score, one per chain.
 
-    The long-run variance of each segment is its sample variance times the
-    ratio of its length to its effective sample size, so no spectral window
+    .. math::
+
+       z = \frac{\bar\theta_A - \bar\theta_B}
+       {\sqrt{\hat S_A / n_A + \hat S_B / n_B}},
+
+    with :math:`A` the first and :math:`B` the last part of a chain. If
+    the chain was stationary throughout, the two means estimate the same
+    quantity and :math:`z` is approximately standard normal; a large value
+    says the chain was still drifting when the early part was drawn. The
+    long-run variance of each segment, :math:`\hat S / n`, is its sample
+    variance divided by its effective sample size, so no spectral window
     is tuned separately.
 
     Args:
@@ -1066,16 +2219,47 @@ def _geweke(
         ``(C,)`` z-scores, ``nan`` where a segment is constant.
 
     Raises:
+        DimensionError: If ``draws`` is not one- or two-dimensional.
         SpecificationError: If the fractions are not positive, overlap, or
-            leave a segment too short to estimate an autocorrelation.
+            leave a segment too short to estimate an autocorrelation, or a
+            chain has too few draws.
+        NumericalError: If a draw is not finite.
+
+    Note:
+        The score is computed chain by chain and uses no between-chain
+        information, so it complements R-hat and does not replace it. With
+        many parameters some scores exceed two by chance; the pattern
+        across parameters matters more than any one value.
+
+    See Also:
+        * :func:`_effective_sample_size` -- the long-run variance of each
+          segment.
+        * :func:`_rhat` -- the between-chain diagnostic.
+        * :func:`~cultivars.bayes.chains.geweke` -- the public function.
+
+    References:
+        Geweke, J. (1992). Evaluating the accuracy of sampling-based
+        approaches to the calculation of posterior moments. In J. M.
+        Bernardo, J. O. Berger, A. P. Dawid, & A. F. M. Smith (Eds.),
+        *Bayesian Statistics 4* (pp. 169-193). Oxford University Press.
 
     Example:
+        Stationary chains score like standard normals; a chain with a
+        trend does not:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(5)
         >>> z = _geweke(rng.standard_normal((3, 1000)))
         >>> z.shape
         (3,)
         >>> bool(np.all(np.abs(z) < 4.0))
         True
+        >>> drifting = np.linspace(0.0, 3.0, 1000) + rng.standard_normal(1000)
+        >>> bool(abs(_geweke(drifting)[0]) > 4.0)
+        True
+        >>> _geweke(rng.standard_normal(1000), first=0.6, last=0.5)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: first and last must be positive ...
     """
     if not (first > 0.0 and last > 0.0 and first + last <= 1.0):
         raise SpecificationError(
@@ -1106,15 +2290,51 @@ def _geweke(
 
 
 def _log_mean_mcse(log_terms: npt.NDArray[np.float64]) -> tuple[float, float]:
-    """Log of the mean of ``exp(log_terms)`` and its Monte Carlo standard error.
+    r"""Log of the mean of ``exp(log_terms)`` and its Monte Carlo standard error.
+
+    A posterior ordinate is estimated as an average of conditional
+    densities, :math:`\hat\pi = S^{-1} \sum_s \pi_s`, whose terms are
+    available in logs and can differ by hundreds of units. The mean is
+    formed after subtracting the largest term, so nothing underflows, and
+    the standard error of its log follows by the delta method,
+
+    .. math::
+
+       \operatorname{se}(\log \hat\pi) \approx
+       \frac{\operatorname{sd}(\pi_s)}{\hat\pi\, \sqrt{\mathrm{ESS}}} .
 
     The error uses the effective sample size of the term sequence, so a
     correlated chain of terms is not reported as if independent.
 
+    Args:
+        log_terms: ``(S,)`` logs of the terms being averaged.
+
+    Returns:
+        ``(log_mean, mcse)``.
+
+    Note:
+        With fewer than eight terms the error is ``nan``, since no
+        effective sample size can be estimated. With constant terms it is
+        reported as zero. When a few terms dominate the average, the error
+        is itself unreliable and understates the uncertainty.
+
+    See Also:
+        * :func:`_chib_independent_normal_wishart` -- which averages a
+          conditional ordinate with it.
+        * :func:`_ess_mean` -- the effective size.
+
     Example:
+        >>> import numpy as np
         >>> value, error = _log_mean_mcse(np.log(np.full(1000, 2.0)))
         >>> round(value, 6), error
         (0.693147, 0.0)
+
+        For standard normal log terms the mean of the exponentials is
+        :math:`e^{1/2}`:
+
+        >>> value, error = _log_mean_mcse(np.random.default_rng(0).standard_normal(4000))
+        >>> bool(abs(value - 0.5) < 4.0 * error), bool(error < 0.05)
+        (True, True)
     """
     n = log_terms.shape[0]
     shift = float(log_terms.max())
@@ -1133,39 +2353,86 @@ def _log_mean_mcse(log_terms: npt.NDArray[np.float64]) -> tuple[float, float]:
 def _stacking_weights(
     log_density: npt.NDArray[np.float64],
 ) -> tuple[npt.NDArray[np.float64], float]:
-    """Log-score-optimal simplex weights over models' held-out predictive densities.
+    r"""Log-score-optimal simplex weights over models' held-out predictive densities.
 
-    Maximizes ``sum_t log sum_m w_m exp(l_tm)`` over the simplex (Yao,
-    Vehtari, Simpson, and Gelman, 2018): the weights of the mixture of
-    predictive densities that would have scored best on the evaluation
-    origins. The objective is concave in ``w``; it is optimized through the
-    softmax map from ``M - 1`` free coordinates, whose stationary point is
-    the simplex optimum.
+    .. math::
+
+       \hat w = \arg\max_{w \in \Delta^{M-1}}\;
+       \sum_{t=1}^{T} \log \sum_{m=1}^{M} w_m\, e^{l_{tm}},
+
+    with :math:`l_{tm}` the log predictive density of model :math:`m` at
+    origin :math:`t` (Yao, Vehtari, Simpson, and Gelman, 2018): the
+    weights of the mixture of predictive densities that would have scored
+    best on the evaluation origins. Unlike posterior model probabilities,
+    the weights do not assume that one of the models is true, and they do
+    not collapse onto a single model as the sample grows unless that model
+    predicts best everywhere. The objective is concave in :math:`w`; it is
+    optimized through the softmax map from :math:`M - 1` free coordinates,
+    whose stationary point is the simplex optimum.
 
     Args:
         log_density: ``(T, M)`` log predictive densities, one row per
             origin and one column per model.
 
     Returns:
-        ``(weights, score)``: the ``(M,)`` weights and the maximized mean log
-        score per origin.
+        ``(weights, score)``: the ``(M,)`` weights and the maximized mean
+        log score per origin.
 
     Raises:
         NumericalError: If the optimizer fails.
 
+    Note:
+        A weight of exactly zero is a point at infinity of the softmax, so
+        a model that should be excluded comes back with a very small
+        positive weight. Models with identical columns share their weight
+        equally, which is one of a continuum of optima. Failure is
+        reported only when the optimizer both signals it and returns a
+        non-finite objective; a run that stops early with a finite value
+        is returned as it stands. The score is in-sample for the weights
+        and therefore optimistic.
+
+    See Also:
+        * :func:`~cultivars_engine._core._validators._validate_log_density_matrix`
+          -- the check on the input.
+        * :func:`~cultivars_engine._core._samplers._mix_predictive_paths`
+          -- which draws from the mixture the weights define.
+        * :func:`~cultivars.bayes.combination.stacking` -- the public
+          function.
+
+    References:
+        Yao, Y., Vehtari, A., Simpson, D., & Gelman, A. (2018). Using
+        stacking to average Bayesian predictive distributions. *Bayesian
+        Analysis*, 13(3), 917-1007.
+
+        Geweke, J., & Amisano, G. (2011). Optimal prediction pools. *Journal
+        of Econometrics*, 164(1), 130-141.
+
     Example:
+        A model that is worse at every origin gets no weight; two models
+        that are each right for part of the sample share it in proportion:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> better = -0.5 * rng.standard_normal(200) ** 2
         >>> worse = better - 2.0
         >>> weights, score = _stacking_weights(np.column_stack([better, worse]))
         >>> round(float(weights[0]), 2)
         1.0
+        >>> y = np.r_[rng.standard_normal(300), 4.0 + rng.standard_normal(200)]
+        >>> densities = np.column_stack([-0.5 * y**2, -0.5 * (y - 4.0) ** 2])
+        >>> densities -= 0.5 * np.log(2.0 * np.pi)
+        >>> weights, score = _stacking_weights(densities)
+        >>> bool(abs(weights[0] - 0.6) < 0.05), round(float(weights.sum()), 10)
+        (True, 1.0)
+        >>> bool(np.isclose(score, np.log(np.exp(densities) @ weights).mean()))
+        True
     """
     n_origins, n_models = log_density.shape
     shift = log_density.max(axis=1, keepdims=True)
     scaled = np.exp(log_density - shift)
 
     def objective(free: npt.NDArray[np.float64]) -> float:
+        """Negative log score of the mixture whose weights are the softmax of ``free``."""
         z = np.concatenate([free, [0.0]])
         weights = np.exp(z - z.max())
         weights /= weights.sum()
@@ -1183,10 +2450,41 @@ def _stacking_weights(
 
 
 def _standardized(panel: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-    """Each column centered and scaled to unit variance; a constant column becomes ``nan``.
+    r"""Each column centered and scaled to unit variance.
 
-    Every shape statistic is computed on this scale so that a prior
-    replication wandering to ``1e80`` does not overflow its fourth power.
+    .. math::
+
+       z_{tj} = \frac{x_{tj} - \bar x_j}{s_j},
+       \qquad s_j^2 = \frac{1}{n} \sum_t (x_{tj} - \bar x_j)^2 .
+
+    A constant column becomes ``nan``. Every shape statistic is computed
+    on this scale so that a prior replication wandering to ``1e80`` does
+    not overflow its fourth power.
+
+    Args:
+        panel: ``(n, k)`` data, one column per variable.
+
+    Returns:
+        The ``(n, k)`` standardized panel.
+
+    Note:
+        The scale has divisor :math:`n`, so the standardized columns have
+        mean square exactly one. This is the helper of the discrepancy
+        statistics; the transform that keeps the location and scale for
+        inversion is
+        :func:`~cultivars_engine._core._transforms._standardize`.
+
+    See Also:
+        * :func:`_skewness`, :func:`_excess_kurtosis` and
+          :func:`_lag_one_autocorrelation` -- the statistics computed on
+          it.
+
+    Example:
+        >>> import numpy as np
+        >>> panel = np.column_stack([np.arange(6.0), np.ones(6)])
+        >>> z = _standardized(panel)
+        >>> bool(np.isclose((z[:, 0] ** 2).mean(), 1.0)), bool(np.isnan(z[:, 1]).all())
+        (True, True)
     """
     centered = panel - panel.mean(axis=0)
     scale = np.sqrt((centered**2).mean(axis=0))
@@ -1195,18 +2493,107 @@ def _standardized(panel: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
 
 
 def _lag_one_autocorrelation(panel: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-    """Lag-one autocorrelation of each column of an ``(n, k)`` panel."""
+    r"""Lag-one autocorrelation of each column of an ``(n, k)`` panel.
+
+    .. math::
+
+       \hat\rho_1 = \frac{1}{n} \sum_{t=2}^{n} z_t z_{t-1},
+
+    on the standardized columns. As a discrepancy statistic it asks
+    whether a model reproduces the persistence of the data; applied to
+    squared standardized values it asks the same of volatility clustering.
+
+    Args:
+        panel: ``(n, k)`` data, one column per variable.
+
+    Returns:
+        ``(k,)`` autocorrelations; ``nan`` for a constant column.
+
+    See Also:
+        * :func:`_standardized` -- the scale it is computed on.
+        * :data:`_DISCREPANCIES` -- where it is registered as ``acf1``
+          and, on squares, as ``arch1``.
+
+    Example:
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> x = np.zeros(5000)
+        >>> for t in range(1, 5000):
+        ...     x[t] = 0.6 * x[t - 1] + rng.standard_normal()
+        >>> bool(abs(_lag_one_autocorrelation(x[:, None])[0] - 0.6) < 0.05)
+        True
+    """
     z = _standardized(panel)
     return np.asarray((z[1:] * z[:-1]).sum(axis=0) / z.shape[0])
 
 
 def _excess_kurtosis(panel: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-    """Excess kurtosis of each column of an ``(n, k)`` panel."""
+    r"""Excess kurtosis of each column of an ``(n, k)`` panel.
+
+    .. math::
+
+       \hat\kappa = \frac{1}{n} \sum_t z_t^4 - 3,
+
+    on the standardized columns: zero for a normal distribution, positive
+    for tails heavier than normal. As a discrepancy statistic it asks
+    whether a model generates outliers as often as the data contain them.
+
+    Args:
+        panel: ``(n, k)`` data, one column per variable.
+
+    Returns:
+        ``(k,)`` excess kurtoses; ``nan`` for a constant column.
+
+    Note:
+        The moment estimator, with no small-sample correction, and a
+        fourth moment: one extreme observation moves it a long way.
+
+    See Also:
+        * :func:`_skewness` -- the third-moment counterpart.
+        * :data:`_DISCREPANCIES` -- where it is registered as
+          ``kurtosis``.
+
+    Example:
+        A Student-t with eight degrees of freedom has excess kurtosis
+        :math:`6/(8 - 4)`:
+
+        >>> import numpy as np
+        >>> draws = np.random.default_rng(0).standard_t(8, (200000, 1))
+        >>> bool(abs(_excess_kurtosis(draws)[0] - 1.5) < 0.2)
+        True
+    """
     return np.asarray((_standardized(panel) ** 4).mean(axis=0) - 3.0)
 
 
 def _skewness(panel: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-    """Skewness of each column of an ``(n, k)`` panel."""
+    r"""Skewness of each column of an ``(n, k)`` panel.
+
+    .. math::
+
+       \hat\gamma = \frac{1}{n} \sum_t z_t^3,
+
+    on the standardized columns: zero for a symmetric distribution,
+    positive for a long right tail.
+
+    Args:
+        panel: ``(n, k)`` data, one column per variable.
+
+    Returns:
+        ``(k,)`` skewnesses; ``nan`` for a constant column.
+
+    See Also:
+        * :func:`_excess_kurtosis` -- the fourth-moment counterpart.
+        * :data:`_DISCREPANCIES` -- where it is registered as
+          ``skewness``.
+
+    Example:
+        An exponential distribution has skewness two:
+
+        >>> import numpy as np
+        >>> draws = np.random.default_rng(0).exponential(1.0, (200000, 1))
+        >>> bool(abs(_skewness(draws)[0] - 2.0) < 0.1)
+        True
+    """
     return np.asarray((_standardized(panel) ** 3).mean(axis=0))
 
 
@@ -1241,23 +2628,55 @@ of the squared demeaned series).
 def _discrepancy_statistics(
     panel: npt.NDArray[np.float64], statistics: Sequence[str]
 ) -> npt.NDArray[np.float64]:
-    """Evaluate named discrepancy statistics on one ``(n, k)`` panel.
+    r"""Evaluate named discrepancy statistics on one ``(n, k)`` panel.
+
+    A predictive check compares :math:`T(y)` with :math:`T(y^{\text{rep}})`
+    for statistics :math:`T` chosen to probe what a model may get wrong:
+    location, spread, extremes, asymmetry, tails, persistence and
+    volatility clustering. The same function is applied to the data and
+    to every replication.
 
     Args:
         panel: The data set, one column per variable.
         statistics: Names from :data:`_DISCREPANCIES`.
 
     Returns:
-        An ``(m, k)`` array, one row per statistic.
+        An ``(m, k)`` array, one row per statistic, in the order asked
+        for.
 
     Raises:
         SpecificationError: If a name is unknown.
 
+    Note:
+        A statistic is informative only about features the model was not
+        fitted to match: a model with a free mean reproduces the mean of
+        the data by construction, and its p-value for ``mean`` sits near
+        one half whatever else is wrong. The shape statistics are ``nan``
+        for a constant column.
+
+    See Also:
+        * :data:`_DISCREPANCY_NAMES` -- the names on offer.
+        * :func:`_predictive_pvalues` -- which compares the two sets of
+          statistics.
+        * :func:`~cultivars.bayes.checks.replication_check` -- the public
+          function.
+
+    References:
+        Gelman, A., Meng, X.-L., & Stern, H. (1996). Posterior predictive
+        assessment of model fitness via realized discrepancies. *Statistica
+        Sinica*, 6(4), 733-760.
+
     Example:
+        >>> import numpy as np
         >>> panel = np.column_stack([np.arange(6.0), np.ones(6)])
         >>> _discrepancy_statistics(panel, ["mean", "sd"])
         array([[2.5       , 1.        ],
                [1.87082869, 0.        ]])
+        >>> _discrepancy_statistics(panel, _DISCREPANCY_NAMES).shape
+        (8, 2)
+        >>> _discrepancy_statistics(panel, ["mode"])  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: unknown discrepancy statistic(s) ...
     """
     unknown = [name for name in statistics if name not in _DISCREPANCIES]
     if unknown:
@@ -1271,7 +2690,17 @@ def _discrepancy_statistics(
 def _predictive_pvalues(
     observed: npt.NDArray[np.float64], replicated: npt.NDArray[np.float64]
 ) -> npt.NDArray[np.float64]:
-    """Posterior predictive p-values ``P(T(y_rep) >= T(y))`` with a tie correction.
+    r"""Posterior predictive p-values with a tie correction.
+
+    .. math::
+
+       p = \Pr\bigl(T(y^{\text{rep}}) > T(y)\bigr)
+       + \tfrac12 \Pr\bigl(T(y^{\text{rep}}) = T(y)\bigr),
+
+    estimated by the share of replications on each side. A value near
+    zero or one says the data are in a tail of what the model generates
+    for that statistic; a value near one half says the model reproduces
+    it.
 
     Args:
         observed: ``(m, k)`` statistics of the data.
@@ -1282,10 +2711,36 @@ def _predictive_pvalues(
         statistic the model reproduces exactly reads ``0.5`` rather than
         ``1.0``. A statistic undefined on some replication is ``nan``.
 
+    Note:
+        These are not classical p-values: because the same data inform
+        the posterior and the comparison, they are not uniform under a
+        correct model and concentrate around one half. They are read as a
+        measure of surprise, both tails matter, and no threshold has a
+        frequency interpretation. The resolution is :math:`1/R`.
+
+    See Also:
+        * :func:`_discrepancy_statistics` -- which computes both inputs.
+        * :class:`~cultivars.bayes.checks.PredictiveCheckTest` -- the
+          record that reports them.
+
+    References:
+        Rubin, D. B. (1984). Bayesianly justifiable and relevant frequency
+        calculations for the applied statistician. *Annals of Statistics*,
+        12(4), 1151-1172.
+
+        Meng, X.-L. (1994). Posterior predictive p-values. *Annals of
+        Statistics*, 22(3), 1142-1160.
+
     Example:
+        Ten replications taking the values zero to nine: two lie above
+        seven and one ties with it.
+
+        >>> import numpy as np
         >>> rep = np.arange(10.0).reshape(10, 1, 1)
         >>> float(_predictive_pvalues(np.array([[7.0]]), rep)[0, 0])
         0.25
+        >>> float(_predictive_pvalues(np.array([[1.0]]), np.ones((10, 1, 1)))[0, 0])
+        0.5
     """
     above = (replicated > observed[None]).mean(axis=0)
     ties = (replicated == observed[None]).mean(axis=0)
@@ -1296,12 +2751,28 @@ def _predictive_pvalues(
 
 
 def _berkowitz_likelihood_ratio(transformed: npt.NDArray[np.float64]) -> tuple[float, int, float]:
-    """Berkowitz's (2001) likelihood ratio on the normal-quantile transforms of PITs.
+    r"""Berkowitz's (2001) likelihood ratio on the normal-quantile transforms of PITs.
 
-    The unrestricted model is a Gaussian AR(1) with free mean, slope, and
-    variance, estimated by exact conditional maximum likelihood; the null
-    restricts to zero mean, zero slope, unit variance -- what a calibrated,
-    independent PIT series must look like on this scale.
+    If density forecasts are correct, their probability integral
+    transforms are independent uniforms, and the normal quantiles
+    :math:`z_t = \Phi^{-1}(u_t)` are independent standard normals. The
+    test embeds that null in a Gaussian AR(1),
+
+    .. math::
+
+       z_t = \mu + \rho\, z_{t-1} + \varepsilon_t,
+       \quad \varepsilon_t \sim \mathcal{N}(0, \sigma^2),
+       \qquad
+       H_0:\ \mu = 0,\ \rho = 0,\ \sigma^2 = 1,
+
+    so the unrestricted model is a Gaussian AR(1) with free mean, slope,
+    and variance, estimated by conditional maximum likelihood; the null
+    restricts to zero mean, zero slope, unit variance -- what a
+    calibrated, independent PIT series must look like on this scale. The
+    statistic is :math:`2(\ell_1 - \ell_0)`, chi-squared with three
+    degrees of freedom. Working on the normal scale lets a likelihood
+    ratio do the work of a nonparametric uniformity test, with far more
+    power in the small samples forecast evaluation has.
 
     Args:
         transformed: ``(T,)`` normal quantiles of the PITs.
@@ -1309,11 +2780,42 @@ def _berkowitz_likelihood_ratio(transformed: npt.NDArray[np.float64]) -> tuple[f
     Returns:
         ``(statistic, df, pvalue)`` with ``df = 3``.
 
+    Note:
+        The test has power against a wrong mean, a wrong variance and
+        first-order dependence, and none against departures that leave
+        those three alone, a wrong shape with the right first two moments
+        for one. Both likelihoods condition on the first observation, so
+        :math:`T - 1` terms enter. The series must hold at least three
+        values for the regression to leave a residual; a series of one
+        divides by zero.
+
+    See Also:
+        * :func:`~cultivars_engine._core._scores._pit_from_draws` -- the
+          transforms, clipped so that their normal quantiles are finite.
+        * :class:`~cultivars.forecast.calibration.Calibration` -- which
+          reports the test.
+
+    References:
+        Berkowitz, J. (2001). Testing density forecasts, with applications
+        to risk management. *Journal of Business & Economic Statistics*,
+        19(4), 465-474.
+
+        Diebold, F. X., Gunther, T. A., & Tay, A. S. (1998). Evaluating
+        density forecasts with applications to financial risk management.
+        *International Economic Review*, 39(4), 863-883.
+
     Example:
+        Standard normal transforms pass; a forecast that is biased by half
+        a standard deviation does not:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> stat, df, p = _berkowitz_likelihood_ratio(rng.standard_normal(500))
         >>> df, bool(p > 0.01)
         (3, True)
+        >>> _, _, p = _berkowitz_likelihood_ratio(0.5 + rng.standard_normal(500))
+        >>> bool(p < 1e-6)
+        True
     """
     lagged = transformed[:-1]
     current = transformed[1:]
@@ -1329,23 +2831,67 @@ def _berkowitz_likelihood_ratio(transformed: npt.NDArray[np.float64]) -> tuple[f
 
 
 def _bartlett_long_run_variance(centered: npt.NDArray[np.float64], horizon: int) -> float:
-    """Long-run variance of a demeaned series with Bartlett weights through ``horizon - 1`` lags.
+    r"""Long-run variance of a demeaned series, Bartlett weights to lag ``h - 1``.
 
-    The variance an ``h``-step forecast-error functional needs: mechanically
-    an MA(``h - 1``), so autocovariances through lag ``h - 1`` enter, and
-    the Bartlett taper keeps the estimate positive.
+    .. math::
+
+       \hat\omega^2 = \hat\gamma_0 + 2 \sum_{j=1}^{h-1}
+       \Bigl(1 - \frac{j}{h}\Bigr) \hat\gamma_j,
+       \qquad
+       \hat\gamma_j = \frac{1}{T} \sum_{t=j+1}^{T} z_t z_{t-j} .
+
+    The variance an :math:`h`-step forecast-error functional needs:
+    mechanically an MA(:math:`h - 1`), so autocovariances through lag
+    :math:`h - 1` enter, and the Bartlett taper keeps the estimate
+    positive. The variance of the sample mean is then
+    :math:`\hat\omega^2 / T`.
 
     Args:
         centered: ``(T,)`` series with its mean removed.
-        horizon: The forecast horizon behind the series.
+        horizon: The forecast horizon :math:`h` behind the series, at
+            least one.
 
     Returns:
         The long-run variance, floored at a tiny positive number.
 
+    Note:
+        The truncation lag is tied to the horizon and is not chosen from
+        the data. That is right under the null of an optimal forecast,
+        whose errors are uncorrelated beyond lag :math:`h - 1`, but the
+        taper down-weights the autocovariances that are there, so the
+        estimate is biased toward zero at multi-step horizons and tests
+        built on it over-reject in short samples. The series is taken as
+        centered and is not centered again. A horizon of one, or below,
+        returns the variance alone.
+
+    See Also:
+        * :func:`_clark_west` and :func:`_forecast_encompassing` -- which
+          studentize a mean with it.
+        * :func:`_long_run_variance` -- the estimator with a data-driven
+          bandwidth, used by the unit-root tests.
+        * :class:`~cultivars.forecast.comparison.ForecastComparison` --
+          which uses it for the Diebold-Mariano statistic.
+
+    References:
+        Newey, W. K., & West, K. D. (1987). A simple, positive
+        semi-definite, heteroskedasticity and autocorrelation consistent
+        covariance matrix. *Econometrica*, 55(3), 703-708.
+
+        Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive
+        accuracy. *Journal of Business & Economic Statistics*, 13(3),
+        253-263.
+
     Example:
+        An alternating series has variance one and a lag-one
+        autocovariance of :math:`-3/4`, which at horizon two enters with
+        weight one half:
+
+        >>> import numpy as np
         >>> z = np.array([1.0, -1.0, 1.0, -1.0])
         >>> _bartlett_long_run_variance(z, 1)
         1.0
+        >>> _bartlett_long_run_variance(z, 2)
+        0.25
     """
     count = centered.shape[0]
     variance = float(centered @ centered) / count
@@ -1362,15 +2908,23 @@ def _clark_west(
     *,
     horizon: int,
 ) -> tuple[float, float, float]:
-    """Clark and West's (2007) adjusted MSPE test of a nested forecast.
+    r"""Clark and West's (2007) adjusted MSPE test of a nested forecast.
 
-    Under the null that the restricted model is true, the unrestricted
-    model's forecast carries estimation noise the restricted one does not,
-    so its MSPE is *expected* to be larger; the adjustment removes that
-    noise term, ``(f_r - f_u)**2``, and tests whether what remains --
-    ``e_r**2 - e_u**2 + (f_r - f_u)**2`` -- has a positive mean, with the
-    Bartlett long-run variance through ``horizon - 1`` lags and a one-sided
-    standard normal reference.
+    When one model nests another, the larger one estimates parameters
+    that are zero under the null. Under the null that the restricted model
+    is true, the unrestricted model's forecast carries estimation noise
+    the restricted one does not, so its MSPE is *expected* to be larger;
+    the adjustment removes that noise term, :math:`(f_r - f_u)^2`, and
+    tests whether what remains,
+
+    .. math::
+
+       \hat d_t = e_{r,t}^2 - e_{u,t}^2 + (f_{r,t} - f_{u,t})^2,
+       \qquad
+       t = \frac{\bar d}{\sqrt{\hat\omega^2 / T}},
+
+    has a positive mean, with the Bartlett long-run variance through
+    ``horizon - 1`` lags and a one-sided standard normal reference.
 
     Args:
         realized: ``(T,)`` outcomes.
@@ -1383,12 +2937,47 @@ def _clark_west(
         statistic, its upper-tail p-value, and the mean of the adjusted
         loss differential.
 
+    Note:
+        The test is one-sided: the alternative is that the larger model
+        predicts better, and a negative statistic is not evidence for the
+        smaller one. The normal reference is an approximation that Clark
+        and West show to be slightly conservative. The test is for nested
+        models estimated on a rolling or recursive window; for non-nested
+        forecasts the unadjusted Diebold-Mariano comparison applies.
+        Identical forecasts give a statistic of zero and a p-value of one
+        half.
+
+    See Also:
+        * :func:`_bartlett_long_run_variance` -- the variance.
+        * :func:`_forecast_encompassing` -- the related test on the
+          forecast errors.
+        * :func:`~cultivars.forecast.comparison.clark_west` -- the public
+          function.
+
+    References:
+        Clark, T. E., & West, K. D. (2007). Approximately normal tests for
+        equal predictive accuracy in nested models. *Journal of
+        Econometrics*, 138(1), 291-311.
+
+        Clark, T. E., & McCracken, M. W. (2001). Tests of equal forecast
+        accuracy and encompassing for nested models. *Journal of
+        Econometrics*, 105(1), 85-110.
+
     Example:
+        The outcome is noise. A larger model that only adds noise to a
+        forecast of zero does not pass; one that carries a real signal
+        does:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> y = rng.standard_normal(200)
         >>> stat, p, _ = _clark_west(y, np.zeros(200), 0.05 * rng.standard_normal(200), horizon=1)
         >>> bool(p > 0.05)
         True
+        >>> signal = rng.standard_normal(200)
+        >>> stat, p, gain = _clark_west(signal + y, np.zeros(200), signal, horizon=1)
+        >>> bool(p < 0.001), bool(gain > 0.0)
+        (True, True)
     """
     adjusted = (
         (realized - restricted) ** 2
@@ -1407,23 +2996,59 @@ def _stationary_bootstrap_indices(
 ) -> npt.NDArray[np.intp]:
     """Politis and Romano's (1994) stationary bootstrap resampling indices.
 
-    Blocks start at uniform positions and continue with probability
-    ``1 - 1 / expected_block``, wrapping circularly, so that the resample
-    keeps the dependence of a serially correlated series.
+    A resample is built from blocks of consecutive observations. Blocks
+    start at uniform positions and continue with probability
+    :math:`1 - 1/b`, wrapping circularly, so the block lengths are
+    geometric with mean :math:`b` and the resample keeps the dependence of
+    a serially correlated series up to lags of that order. Because the
+    block lengths are random, the resampled series is itself stationary,
+    which a bootstrap with fixed blocks is not.
 
     Args:
         count: Length of the series and of the resample.
-        expected_block: Mean block length, at least one.
+        expected_block: Mean block length :math:`b`, at least one.
         rng: Random generator.
 
     Returns:
         ``(count,)`` indices into the series.
 
+    Raises:
+        SpecificationError: If the expected block length is below one.
+
+    Note:
+        An expected length of one is the ordinary bootstrap of independent
+        observations. The right length grows with the persistence of the
+        series and is the caller's choice; too short a block understates
+        the variance of a persistent series. The same indices are applied
+        to every column of a panel, which preserves the dependence across
+        models at each origin. A count of zero raises NumPy's
+        ``ValueError``.
+
+    See Also:
+        * :func:`_model_confidence_set` -- which resamples a loss panel
+          with it.
+
+    References:
+        Politis, D. N., & Romano, J. P. (1994). The stationary bootstrap.
+        *Journal of the American Statistical Association*, 89(428),
+        1303-1313.
+
     Example:
+        The mean length of the runs of consecutive indices is the expected
+        block length:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> idx = _stationary_bootstrap_indices(10, expected_block=3.0, rng=rng)
         >>> idx.shape, bool(idx.min() >= 0 and idx.max() < 10)
         ((10,), True)
+        >>> long = _stationary_bootstrap_indices(100000, expected_block=5.0, rng=rng)
+        >>> breaks = np.flatnonzero(np.diff(long) % 100000 != 1).size + 1
+        >>> bool(abs(100000 / breaks - 5.0) < 0.2)
+        True
+        >>> _stationary_bootstrap_indices(10, expected_block=0.5, rng=rng)
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: expected_block must be at least 1; got 0.5.
     """
     if expected_block < 1.0:
         raise SpecificationError(f"expected_block must be at least 1; got {expected_block}.")
@@ -1446,25 +3071,43 @@ def _model_confidence_set(
     statistic: str,
     rng: np.random.Generator,
 ) -> tuple[npt.NDArray[np.intp], npt.NDArray[np.float64]]:
-    """Hansen, Lunde and Nason's (2011) model confidence set by sequential elimination.
+    r"""Hansen, Lunde and Nason's (2011) model confidence set, by elimination.
 
-    Starting from every model, the equivalence hypothesis ``E[d_ij] = 0``
-    for all pairs in the current set is tested with the range statistic
-    (largest studentized pairwise differential) or the max statistic
-    (largest studentized deviation from the set average), its null
-    distribution taken from a stationary bootstrap of the loss panel; the
-    worst model is eliminated and the test repeated until it no longer
-    rejects. Each model's MCS p-value is the running maximum of the
-    elimination p-values up to its own, which makes the set at level
-    ``alpha`` exactly the models with p-value at least ``alpha``.
+    The set is to models what a confidence interval is to a parameter:
+    the collection that contains the best model with a stated
+    probability, without assuming that any model is true. With
+    :math:`d_{ij,t}` the loss differential of models :math:`i` and
+    :math:`j`, the two statistics are
+
+    .. math::
+
+       T_R = \max_{i,j} \frac{|\bar d_{ij}|}
+       {\sqrt{\widehat{\operatorname{var}}(\bar d_{ij})}},
+       \qquad
+       T_{\max} = \max_i \frac{\bar d_{i\cdot}}
+       {\sqrt{\widehat{\operatorname{var}}(\bar d_{i\cdot})}},
+
+    with :math:`\bar d_{i\cdot}` the mean loss of model :math:`i` less the
+    average over the set. Starting from every model, the equivalence
+    hypothesis :math:`\mathbb{E}[d_{ij}] = 0` for all pairs in the current
+    set is tested with the range statistic (largest studentized pairwise
+    differential) or the max statistic (largest studentized deviation
+    from the set average), its null distribution taken from a stationary
+    bootstrap of the loss panel; the worst model is eliminated and the
+    test repeated until one model is left. Each model's MCS p-value is the
+    running maximum of the elimination p-values up to its own, which makes
+    the set at level :math:`\alpha` exactly the models with p-value at
+    least :math:`\alpha`.
 
     Args:
         losses: ``(T, M)`` losses, one column per model, negatively
             oriented.
-        alpha: Level of the set.
+        alpha: Level of the set. Not used in the computation; see the
+            note.
         n_bootstrap: Bootstrap replications.
         block_length: Expected block length of the stationary bootstrap.
-        statistic: ``"range"`` for ``T_R`` or ``"max"`` for ``T_max``.
+        statistic: ``"range"`` for :math:`T_R` or ``"max"`` for
+            :math:`T_{\max}`.
         rng: Random generator.
 
     Returns:
@@ -1475,7 +3118,35 @@ def _model_confidence_set(
         SpecificationError: If the statistic is unknown or the panel is
             too small.
 
+    Note:
+        The elimination always runs to the last model and the p-values do
+        not depend on ``alpha``: the argument is accepted and ignored, and
+        the caller forms the set by comparing the p-values with its level.
+        The model removed at each step is the one with the largest
+        studentized deviation from the set average under either
+        statistic. One set of bootstrap indices is drawn up front and
+        reused at every step. The p-values have a resolution of
+        ``1 / n_bootstrap``, and the set is only as sharp as the data: with
+        few origins it keeps almost everything. Zero replications raise
+        NumPy's ``ValueError``.
+
+    See Also:
+        * :func:`_stationary_bootstrap_indices` -- the resampling scheme.
+        * :func:`~cultivars_engine._core._validators._validate_names` --
+          the model labels.
+        * :func:`~cultivars.forecast.confidence_set.model_confidence_set`
+          -- the public function.
+
+    References:
+        Hansen, P. R., Lunde, A., & Nason, J. M. (2011). The model
+        confidence set. *Econometrica*, 79(2), 453-497.
+
     Example:
+        Three models, the third with a loss higher by one on average. It
+        is eliminated first with a p-value near zero, and the surviving
+        model has a p-value of one:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> base = rng.standard_normal((150, 3)) ** 2
         >>> base[:, 2] += 1.0
@@ -1484,6 +3155,13 @@ def _model_confidence_set(
         ... )
         >>> int(order[0]), bool(p[2] < 0.1)
         (2, True)
+        >>> float(p[order[-1]]), bool(np.all(np.diff(p[order]) >= 0.0))
+        (1.0, True)
+        >>> _model_confidence_set(  # doctest: +ELLIPSIS
+        ...     base, alpha=0.1, n_bootstrap=200, block_length=2.0, statistic="t", rng=rng
+        ... )
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: statistic must be 'range' or 'max'; ...
     """
     if statistic not in ("range", "max"):
         raise SpecificationError(f"statistic must be 'range' or 'max'; got {statistic!r}.")
@@ -1544,17 +3222,22 @@ def _model_confidence_set(
 def _mincer_zarnowitz(
     realized: npt.NDArray[np.float64], forecast: npt.NDArray[np.float64], *, horizon: int
 ) -> tuple[float, float, float, float, float]:
-    """Mincer and Zarnowitz's (1969) efficiency regression with a HAC Wald test.
+    r"""Mincer and Zarnowitz's (1969) efficiency regression with a HAC Wald test.
 
-    ``y_t = a + b f_t + u_t``; an unbiased and efficient forecast has
-    ``(a, b) = (0, 1)``. The joint restriction is tested with a Wald
-    statistic whose covariance is the Bartlett long-run covariance of the
-    regressor-scaled residuals through ``horizon - 1`` lags with the
-    ``T / (T - 2)`` degrees-of-freedom scaling, referred to ``F(2, T - 2)``
-    as ``W / 2``. At one step the size is close to nominal from 100
-    origins on; at multi-step horizons the truncated kernel understates
-    the long-run variance and the test over-rejects (about 13% at nominal
-    5% for a four-step horizon on 100 origins), which the caller is told.
+    .. math::
+
+       y_t = a + b f_t + u_t, \qquad H_0:\ (a, b) = (0, 1) .
+
+    An unbiased and efficient forecast has :math:`(a, b) = (0, 1)`: the
+    forecast error cannot be predicted from the forecast itself. The joint
+    restriction is tested with a Wald statistic whose covariance is the
+    Bartlett long-run covariance of the regressor-scaled residuals through
+    ``horizon - 1`` lags with the :math:`T/(T - 2)` degrees-of-freedom
+    scaling, referred to :math:`F(2, T - 2)` as :math:`W/2`. At one step
+    the size is close to nominal from 100 origins on; at multi-step
+    horizons the truncated kernel understates the long-run variance and
+    the test over-rejects (about 13% at nominal 5% for a four-step horizon
+    on 100 origins), which the caller is told.
 
     Args:
         realized: ``(T,)`` outcomes.
@@ -1562,19 +3245,55 @@ def _mincer_zarnowitz(
         horizon: The forecast horizon behind the series.
 
     Returns:
-        ``(intercept, slope, statistic, pvalue, r_squared)``, the statistic
-        on the chi-squared scale.
+        ``(intercept, slope, statistic, pvalue, r_squared)``, the
+        statistic on the chi-squared scale and the p-value from the
+        :math:`F` reference.
 
     Raises:
         NumericalError: If the forecasts are constant or the covariance
             degenerates.
 
+    Note:
+        The :math:`R^2` is that of the regression and measures how much
+        of the outcome the forecast explains; it plays no part in the
+        test. Rejection says the forecast can be improved by a linear
+        correction; it does not say by which model. Two origins divide by
+        zero in the degrees-of-freedom scaling.
+
+    See Also:
+        * :func:`_forecast_encompassing` -- efficiency relative to a
+          second forecast.
+        * :func:`~cultivars_engine._core._validators._validate_aligned_series`
+          -- the check on the inputs.
+        * :func:`~cultivars.forecast.comparison.mincer_zarnowitz` -- the
+          public function.
+
+    References:
+        Mincer, J. A., & Zarnowitz, V. (1969). The evaluation of economic
+        forecasts. In J. A. Mincer (Ed.), *Economic Forecasts and
+        Expectations* (pp. 3-46). NBER.
+
+        Newey, W. K., & West, K. D. (1987). A simple, positive
+        semi-definite, heteroskedasticity and autocorrelation consistent
+        covariance matrix. *Econometrica*, 55(3), 703-708.
+
     Example:
+        An efficient forecast passes; the same forecast doubled has a
+        slope of one half and does not:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> f = rng.standard_normal(200)
-        >>> a, b, stat, p, r2 = _mincer_zarnowitz(f + 0.5 * rng.standard_normal(200), f, horizon=1)
+        >>> y = f + 0.5 * rng.standard_normal(200)
+        >>> a, b, stat, p, r2 = _mincer_zarnowitz(y, f, horizon=1)
         >>> bool(abs(b - 1.0) < 0.15 and p > 0.05)
         True
+        >>> a, b, stat, p, r2 = _mincer_zarnowitz(y, 2.0 * f, horizon=1)
+        >>> bool(abs(b - 0.5) < 0.1), bool(p < 0.001)
+        (True, True)
+        >>> _mincer_zarnowitz(y, np.ones(200), horizon=1)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: the forecasts are constant; the efficiency ...
     """
     count = realized.shape[0]
     design = np.column_stack([np.ones(count), forecast])
@@ -1612,35 +3331,82 @@ def _mincer_zarnowitz(
 def _forecast_encompassing(
     errors_a: npt.NDArray[np.float64], errors_b: npt.NDArray[np.float64], *, horizon: int
 ) -> tuple[float, float, float]:
-    """Harvey, Leybourne and Newbold's (1998) test that forecast A encompasses B.
+    r"""Harvey, Leybourne and Newbold's (1998) test that forecast A encompasses B.
 
-    Forecast A encompasses B when the optimal combination puts zero weight
-    on B, which is ``E[e_A (e_A - e_B)] = 0``. The statistic is the
-    Diebold-Mariano machinery on ``d_t = e_A,t (e_A,t - e_B,t)`` with the
-    Bartlett long-run variance through ``horizon - 1`` lags and the HLN
-    small-sample correction, referred to a ``t`` distribution one-sided:
-    a positive mean says B carries information A lacks.
+    Forecast A encompasses B when the optimal combination
+    :math:`(1 - \lambda) f_A + \lambda f_B` puts zero weight on B, which
+    is :math:`\mathbb{E}[e_A (e_A - e_B)] = 0`. The statistic is the
+    Diebold-Mariano machinery on
+
+    .. math::
+
+       d_t = e_{A,t}\,(e_{A,t} - e_{B,t}),
+       \qquad
+       t = \frac{\bar d}{\sqrt{\hat\omega^2 / T}}\;
+       \sqrt{\frac{T + 1 - 2h + h(h - 1)/T}{T}},
+
+    with the Bartlett long-run variance through ``horizon - 1`` lags and
+    the HLN small-sample correction, referred to a :math:`t` distribution
+    with :math:`T - 1` degrees of freedom one-sided: a positive mean says
+    B carries information A lacks.
 
     Args:
         errors_a: ``(T,)`` errors of the forecast claimed to encompass.
-        errors_b: ``(T,)`` errors of the forecast claimed to be encompassed.
+        errors_b: ``(T,)`` errors of the forecast claimed to be
+            encompassed.
         horizon: The forecast horizon behind the series.
 
     Returns:
         ``(statistic, pvalue, weight)``: the corrected statistic, its
         upper-tail p-value, and the least-squares combination weight on B,
-        ``mean(e_A (e_A - e_B)) / mean((e_A - e_B)**2)``.
+
+        .. math::
+
+           \hat\lambda = \frac{\overline{e_A (e_A - e_B)}}
+           {\overline{(e_A - e_B)^2}} .
 
     Raises:
-        SpecificationError: If the two forecasts are numerically identical.
+        SpecificationError: If the two forecasts are numerically
+            identical.
+
+    Note:
+        The test is not symmetric: that A encompasses B says nothing about
+        whether B encompasses A, and both directions have to be run. Both
+        can be rejected, in which case each forecast adds to the other and
+        a combination beats either. The weight is an estimate with no
+        constraint to :math:`[0, 1]`.
+
+    See Also:
+        * :func:`_bartlett_long_run_variance` -- the variance.
+        * :func:`_clark_west` -- the test for nested models.
+        * :func:`~cultivars.forecast.comparison.encompassing` -- the
+          public function.
+
+    References:
+        Harvey, D. I., Leybourne, S. J., & Newbold, P. (1998). Tests for
+        forecast encompassing. *Journal of Business & Economic
+        Statistics*, 16(2), 254-259.
+
+        Harvey, D., Leybourne, S., & Newbold, P. (1997). Testing the
+        equality of prediction mean squared errors. *International Journal
+        of Forecasting*, 13(2), 281-291.
 
     Example:
+        B is A plus noise, so A encompasses B and B does not encompass A:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> e_a = rng.standard_normal(200)
         >>> e_b = e_a + 0.5 * rng.standard_normal(200)
         >>> stat, p, w = _forecast_encompassing(e_a, e_b, horizon=1)
         >>> bool(p > 0.05 and abs(w) < 0.2)
         True
+        >>> stat, p, w = _forecast_encompassing(e_b, e_a, horizon=1)
+        >>> bool(p < 0.001 and w > 0.8)
+        True
+        >>> _forecast_encompassing(e_a, e_a, horizon=1)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: the two forecasts are numerically ...
     """
     gap = errors_a - errors_b
     if float(np.abs(gap).max()) <= 1e-14 * max(float(np.abs(errors_a).max()), 1.0):
@@ -1664,21 +3430,32 @@ def _giacomini_white(
     *,
     horizon: int,
 ) -> tuple[float, float, npt.NDArray[np.float64]]:
-    """Giacomini and White's (2006) conditional predictive ability Wald statistic.
+    r"""Giacomini and White's (2006) conditional predictive ability Wald statistic.
 
-    With ``d_t`` the loss differential of a forecast made at origin ``t``
-    and ``h_t`` the ``q`` instruments known at that origin, the null of
-    equal conditional predictive ability is ``E[d_t | F_t] = 0``, which
-    implies ``E[h_t d_t] = 0``. The statistic is ``T zbar' Omega^{-1}
-    zbar`` for ``z_t = h_t d_t``, chi-squared with ``q`` degrees of
-    freedom, where ``Omega`` is the uncentered sample covariance of
-    ``z_t`` at one step -- the paper's ``T R**2`` form -- and its HAC
-    version with Bartlett weights through ``horizon - 1`` lags beyond,
-    since an ``h``-step differential is mechanically an MA(``h - 1``).
+    With :math:`d_t` the loss differential of a forecast made at origin
+    :math:`t` and :math:`h_t` the :math:`q` instruments known at that
+    origin, the null of equal conditional predictive ability is
+    :math:`\mathbb{E}[d_t \mid \mathcal{F}_t] = 0`, which implies
+    :math:`\mathbb{E}[h_t d_t] = 0`. The statistic is
 
-    The OLS coefficients of ``d_t`` on ``h_t`` come back alongside: they
-    are the paper's decision rule, whose fitted sign at a fresh ``h_t``
-    says which forecaster to use next.
+    .. math::
+
+       W = T\, \bar z^\top \hat\Omega^{-1} \bar z,
+       \qquad z_t = h_t d_t,
+
+    chi-squared with :math:`q` degrees of freedom, where
+    :math:`\hat\Omega` is the uncentered sample covariance of :math:`z_t`
+    at one step -- the paper's :math:`T R^2` form -- and its HAC version
+    with Bartlett weights through ``horizon - 1`` lags beyond, since an
+    :math:`h`-step differential is mechanically an MA(:math:`h - 1`).
+    Where a Diebold-Mariano test asks which forecast was better on
+    average, this one asks whether the difference can be predicted, so it
+    can reject when two forecasts are equally good on average and each is
+    better in identifiable circumstances.
+
+    The OLS coefficients of :math:`d_t` on :math:`h_t` come back
+    alongside: they are the paper's decision rule, whose fitted sign at a
+    fresh :math:`h_t` says which forecaster to use next.
 
     Args:
         differential: ``(T,)`` loss differential, first minus second.
@@ -1691,16 +3468,51 @@ def _giacomini_white(
         ``(statistic, pvalue, coefficients)``.
 
     Raises:
-        NumericalError: If the instruments are collinear or the moment
-            covariance is singular.
+        NumericalError: If the instruments are collinear, the moment
+            covariance is singular, or it is not positive definite at
+            this horizon.
+
+    Note:
+        The Bartlett-weighted covariance is positive semi-definite by
+        construction but can be nearly singular when the window is short
+        relative to the horizon, which is what the last error reports.
+        The theory covers forecasts from a rolling window of fixed length;
+        with an expanding window the null is a different one. Timing is
+        the caller's: row :math:`t` of the instruments must have been
+        known when forecast :math:`t` was made. The instruments must be
+        two-dimensional; a bare vector fails on unpacking.
+
+    See Also:
+        * :func:`_clark_west` and :func:`_forecast_encompassing` -- the
+          unconditional tests.
+        * :func:`~cultivars.forecast.comparison.giacomini_white` -- the
+          public function.
+        * :class:`~cultivars.forecast.comparison.ForecastComparison` --
+          which runs it with a constant and the lagged differential.
+
+    References:
+        Giacomini, R., & White, H. (2006). Tests of conditional predictive
+        ability. *Econometrica*, 74(6), 1545-1578.
 
     Example:
+        A differential that is noise passes. One whose sign follows an
+        instrument has a zero mean, so it passes the unconditional test
+        with a constant alone, and fails once the instrument is included:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> d = rng.standard_normal(200)
         >>> h = np.column_stack([np.ones(199), d[:-1]])
         >>> stat, p, beta = _giacomini_white(d[1:], h, horizon=1)
         >>> bool(p > 0.05), beta.shape
         (True, (2,))
+        >>> state = rng.standard_normal(200)
+        >>> switching = 0.5 * state + rng.standard_normal(200)
+        >>> _, p_mean, _ = _giacomini_white(switching, np.ones((200, 1)), horizon=1)
+        >>> both = np.column_stack([np.ones(200), state])
+        >>> _, p_conditional, rule = _giacomini_white(switching, both, horizon=1)
+        >>> bool(p_mean > 0.05), bool(p_conditional < 0.001), bool(rule[1] > 0.3)
+        (True, True, True)
     """
     count, q = instruments.shape
     if np.linalg.matrix_rank(instruments) < q:
