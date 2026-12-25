@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_draw_volatility_path &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_volatility_path.c8677d16-b932-4502-89a0-f6949c81f1fa.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_volatility_path.6e633b97-d829-4c98-8c76-671af65b07c9.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._samplers._draw_volatility_path';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,33 @@
 <h1>_draw_volatility_path<a class="headerlink" href="#draw-volatility-path" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._samplers._draw_volatility_path">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_volatility_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">residual</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vol_of_vol</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_var</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L571-L609"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_volatility_path" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_volatility_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">residual</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vol_of_vol</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_var</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L1255-L1353"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_volatility_path" title="Link to this definition">#</a></dt>
 <dd><p>Draw one equation’s random-walk log-variance path, KSC-conditionally.</p>
-<p>Given the current path, mixture indicators are drawn; conditional on
-them the observation <code class="docutils literal notranslate"><span class="pre">log(e_t**2</span> <span class="pre">+</span> <span class="pre">offset)</span></code> is linear-Gaussian in
-<code class="docutils literal notranslate"><span class="pre">h_t</span></code>, and the path is drawn exactly by the scalar forward-filter
+<p>The model for one orthogonalized residual is</p>
+<div class="math notranslate nohighlight">
+\[e_t = e^{h_t/2}\, \varepsilon_t,
+\qquad
+h_{t+1} = h_t + \eta_t,
+\quad \eta_t \sim \mathcal{N}(0, \sigma^2_\eta),
+\qquad
+h_1 \sim \mathcal{N}(m_0, P_0) .\]</div>
+<p>Given the current path, mixture indicators <span class="math notranslate nohighlight">\(s_t\)</span> are drawn;
+conditional on them the observation
+<span class="math notranslate nohighlight">\(y^*_t = \log(e_t^2 + c)\)</span> is linear-Gaussian in <span class="math notranslate nohighlight">\(h_t\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[y^*_t - m_{s_t} = h_t + v_{s_t}\, \xi_t,\]</div>
+<p>and the path is drawn exactly by the scalar forward-filter
 backward-sampler <a class="reference internal" href="cultivars_engine._core._samplers._scalar_ffbs.html#cultivars_engine._core._samplers._scalar_ffbs" title="cultivars_engine._core._samplers._scalar_ffbs"><code class="xref py py-func docutils literal notranslate"><span class="pre">_scalar_ffbs()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>residual</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The equation’s orthogonalized residuals <code class="docutils literal notranslate"><span class="pre">e_t</span></code>.</p></li>
-<li><p><strong>log_variance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The current path, used to draw the indicators.</p></li>
-<li><p><strong>vol_of_vol</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Current innovation variance of the random walk.</p></li>
-<li><p><strong>prior_mean</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Prior mean of the initial log variance.</p></li>
-<li><p><strong>prior_var</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Prior variance of the initial log variance.</p></li>
+<li><p><strong>residual</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> orthogonalized residuals <span class="math notranslate nohighlight">\(e_t\)</span> of the
+equation.</p></li>
+<li><p><strong>log_variance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> current path, used to draw the indicators.</p></li>
+<li><p><strong>vol_of_vol</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Current innovation variance <span class="math notranslate nohighlight">\(\sigma^2_\eta\)</span> of
+the random walk.</p></li>
+<li><p><strong>prior_mean</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Prior mean <span class="math notranslate nohighlight">\(m_0\)</span> of the initial log variance.</p></li>
+<li><p><strong>prior_var</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Prior variance <span class="math notranslate nohighlight">\(P_0\)</span> of the initial log variance.</p></li>
 <li><p><strong>rng</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a></span>) – Random generator.</p></li>
 </ul>
 </dd>
@@ -1980,11 +1994,55 @@ backward-sampler <a class="reference internal" href="cultivars_engine._core._sam
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A new log-variance path of the residual’s length.</p>
+<dd class="field-odd"><p>A new <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> log-variance path.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The indicators are drawn from the path that is about to be
+replaced, and the new path from the indicators: the order of Kim,
+Shephard and Chib, and the one Del Negro and Primiceri (2015) show
+the other blocks of a sweep have to be arranged around. The offset
+<span class="math notranslate nohighlight">\(c\)</span> is <a class="reference internal" href="cultivars_engine._core._defaults._OFFSET.html#cultivars_engine._core._defaults._OFFSET" title="cultivars_engine._core._defaults._OFFSET"><code class="xref py py-data docutils literal notranslate"><span class="pre">_OFFSET</span></code></a>; it
+keeps the log finite at a residual of exactly zero and biases the
+log variance of very small residuals upward.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_stationary_volatility_path.html#cultivars_engine._core._samplers._draw_stationary_volatility_path" title="cultivars_engine._core._samplers._draw_stationary_volatility_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_stationary_volatility_path()</span></code></a> – the mean-reverting
+counterpart.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_mixture_indicators.html#cultivars_engine._core._samplers._draw_mixture_indicators" title="cultivars_engine._core._samplers._draw_mixture_indicators"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_mixture_indicators()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._samplers._scalar_ffbs.html#cultivars_engine._core._samplers._scalar_ffbs" title="cultivars_engine._core._samplers._scalar_ffbs"><code class="xref py py-func docutils literal notranslate"><span class="pre">_scalar_ffbs()</span></code></a> – the
+two steps.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_triangular_volatility_block.html#cultivars_engine._core._samplers._draw_triangular_volatility_block" title="cultivars_engine._core._samplers._draw_triangular_volatility_block"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_triangular_volatility_block()</span></code></a> – which calls it per
+equation.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.stochastic_volatility.UCSV.html#cultivars.univariate.stochastic_volatility.UCSV" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">UCSV</span></code></a> – which
+draws its two variance paths with it.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Kim, S., Shephard, N., &amp; Chib, S. (1998). Stochastic volatility:
+Likelihood inference and comparison with ARCH models. <em>Review of
+Economic Studies</em>, 65(3), 361-393.</p>
+<p>Del Negro, M., &amp; Primiceri, G. E. (2015). Time varying structural
+vector autoregressions and monetary policy: A corrigendum. <em>Review
+of Economic Studies</em>, 82(4), 1342-1345.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A residual whose log variance steps from <span class="math notranslate nohighlight">\(-2\)</span> to <span class="math notranslate nohighlight">\(1\)</span>;
+repeated draws, each starting from the last, find both levels:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.exp.html#numpy.exp" title="numpy.exp"><span class="n">np</span><span class="o">.</span><span class="n">exp</span></a><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.repeat.html#numpy.repeat" title="numpy.repeat"><span class="n">np</span><span class="o">.</span><span class="n">repeat</span></a><span class="p">([</span><span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="mi">200</span><span class="p">))</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">400</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">400</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">h</span> <span class="o">=</span> <span class="n">_draw_volatility_path</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="n">prior_mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">prior_var</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">h</span><span class="p">[:</span><span class="mi">200</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">+</span> <span class="mf">2.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">h</span><span class="p">[</span><span class="mi">200</span><span class="p">:]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="go">((400,), True, True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2214,7 +2272,7 @@ backward-sampler <a class="reference internal" href="cultivars_engine._core._sam
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

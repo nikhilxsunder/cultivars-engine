@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._samplers.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Sampling primitives: single conditional draws with no recursion over data. The membership test for this module is the same one that keeps the Hamilton filter out of cultivars_engine._core: a primitive may draw from a distribution or vectorize arithmetic over a sample, but the moment a function wa..." />
+<meta property="og:description" content="Sampling primitives: the conditional draws the Gibbs samplers are built from. A Gibbs sampler is a loop over blocks, each drawn from its distribution given all the others, and most of the package’s samplers share their blocks: a covariance given residuals, a log-variance path given residuals, the..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Sampling primitives: single conditional draws with no recursion over data. The membership test for this module is the same one that keeps the Hamilton filter out of cultivars_engine._core: a primitive may draw from a distribution or vectorize arithmetic over a sample, but the moment a function wa..." />
+<meta name="description" content="Sampling primitives: the conditional draws the Gibbs samplers are built from. A Gibbs sampler is a loop over blocks, each drawn from its distribution given all the others, and most of the package’s samplers share their blocks: a covariance given residuals, a log-variance path given residuals, the..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>cultivars_engine._core._samplers &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers.15a118dc-01db-4f15-9916-98c20b1576f6.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers.865b17fa-059f-4611-b506-ba91f812a9e8.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._samplers';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,28 +1957,102 @@
                   
   <section id="module-cultivars_engine._core._samplers">
 <span id="cultivars-engine-core-samplers"></span><h1>cultivars_engine._core._samplers<a class="headerlink" href="#module-cultivars_engine._core._samplers" title="Link to this heading">#</a></h1>
-<p>Sampling primitives: single conditional draws with no recursion over data.</p>
-<p>The membership test for this module is the same one that keeps the Hamilton
-filter out of <a class="reference internal" href="cultivars_engine._core.html#module-cultivars_engine._core" title="cultivars_engine._core"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._core</span></code></a>: a primitive may draw from a
-distribution or vectorize arithmetic over a sample, but the moment a
-function walks the time axis – a filter pass, a smoother pass – it is an
-engine and belongs in the internals layer. The stochastic-volatility <em>path</em>
-draw therefore lives in <code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals._samplers</span></code>, composing
-these primitives with the state-space engine; what lives here is everything
-it needs that has no memory: the Kim-Shephard-Chib mixture constants and
-indicator draw, and the conjugate covariance draws.</p>
+<p>Sampling primitives: the conditional draws the Gibbs samplers are built from.</p>
+<p>A Gibbs sampler is a loop over blocks, each drawn from its distribution
+given all the others, and most of the package’s samplers share their
+blocks: a covariance given residuals, a log-variance path given
+residuals, the parameters of that path given the path. This module
+holds the blocks. Its center is the stochastic-volatility model,</p>
+<div class="math notranslate nohighlight">
+\[y_t = e^{h_t/2}\, \varepsilon_t,
+\qquad
+h_{t+1} = \mu + \phi\,(h_t - \mu) + \sigma\, \eta_t,\]</div>
+<p>made conditionally linear and Gaussian by the device of Kim, Shephard
+and Chib (1998): <span class="math notranslate nohighlight">\(\log y_t^2 = h_t + \log \varepsilon_t^2\)</span>, and
+the law of <span class="math notranslate nohighlight">\(\log \varepsilon_t^2\)</span> is replaced by a seven-component
+normal mixture whose component is drawn as one more block. Around it
+sit the conjugate draws (inverse-Wishart, inverse-gamma), an exact
+generalized-inverse-Gaussian sampler for the global-local shrinkage
+priors, and the row draws of factor loadings and structural matrices.</p>
+<p>Two commitments shape the module. First, every function here is either
+an exact draw from the conditional its docstring states or a
+Metropolis-Hastings step whose target is that conditional; no draw is
+approximate. The one approximation in the volatility samplers is the
+mixture itself, and it is a property of the model the sampler targets,
+stated wherever it is used. Second, randomness is explicit and ordered:
+every function takes the generator as an argument, draws from it in a
+fixed order, and holds no state, so a seeded sampler reproduces its
+chain. The functions that update an argument in place say so in their
+first line and return nothing.</p>
+<p>Nothing here imports from the internals layer. The models in
+<a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals._models</span></code></a> compose these blocks into
+sweeps and own the loop over iterations; the one recursion over time
+that lives here, <a class="reference internal" href="cultivars_engine._core._samplers._scalar_ffbs.html#cultivars_engine._core._samplers._scalar_ffbs" title="cultivars_engine._core._samplers._scalar_ffbs"><code class="xref py py-func docutils literal notranslate"><span class="pre">_scalar_ffbs()</span></code></a>, is a scalar Kalman filter and
+backward sampler written out because the volatility blocks call it once
+per equation per sweep.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._core._samplers._draw_inverse_wishart.html#cultivars_engine._core._samplers._draw_inverse_wishart" title="cultivars_engine._core._samplers._draw_inverse_wishart"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_inverse_wishart()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._samplers._draw_inverse_gamma.html#cultivars_engine._core._samplers._draw_inverse_gamma" title="cultivars_engine._core._samplers._draw_inverse_gamma"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_inverse_gamma()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._samplers._gamma_from_mode.html#cultivars_engine._core._samplers._gamma_from_mode" title="cultivars_engine._core._samplers._gamma_from_mode"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gamma_from_mode()</span></code></a> are the conjugate pieces.
+<a class="reference internal" href="cultivars_engine._core._samplers._draw_generalized_inverse_gaussian.html#cultivars_engine._core._samplers._draw_generalized_inverse_gaussian" title="cultivars_engine._core._samplers._draw_generalized_inverse_gaussian"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_generalized_inverse_gaussian()</span></code></a> dispatches to
+<a class="reference internal" href="cultivars_engine._core._samplers._gig_rou.html#cultivars_engine._core._samplers._gig_rou" title="cultivars_engine._core._samplers._gig_rou"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_rou()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._samplers._gig_tail.html#cultivars_engine._core._samplers._gig_tail" title="cultivars_engine._core._samplers._gig_tail"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_tail()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._samplers._gig_corner.html#cultivars_engine._core._samplers._gig_corner" title="cultivars_engine._core._samplers._gig_corner"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_corner()</span></code></a>. The
+volatility blocks are <a class="reference internal" href="cultivars_engine._core._samplers._draw_mixture_indicators.html#cultivars_engine._core._samplers._draw_mixture_indicators" title="cultivars_engine._core._samplers._draw_mixture_indicators"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_mixture_indicators()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._samplers._scalar_ffbs.html#cultivars_engine._core._samplers._scalar_ffbs" title="cultivars_engine._core._samplers._scalar_ffbs"><code class="xref py py-func docutils literal notranslate"><span class="pre">_scalar_ffbs()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._samplers._draw_volatility_path.html#cultivars_engine._core._samplers._draw_volatility_path" title="cultivars_engine._core._samplers._draw_volatility_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_volatility_path()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._samplers._draw_stationary_volatility_path.html#cultivars_engine._core._samplers._draw_stationary_volatility_path" title="cultivars_engine._core._samplers._draw_stationary_volatility_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_stationary_volatility_path()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._samplers._draw_persistence.html#cultivars_engine._core._samplers._draw_persistence" title="cultivars_engine._core._samplers._draw_persistence"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_persistence()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._samplers._draw_volatility_parameters.html#cultivars_engine._core._samplers._draw_volatility_parameters" title="cultivars_engine._core._samplers._draw_volatility_parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_volatility_parameters()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._samplers._interweave_volatility_parameters.html#cultivars_engine._core._samplers._interweave_volatility_parameters" title="cultivars_engine._core._samplers._interweave_volatility_parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">_interweave_volatility_parameters()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._samplers._draw_triangular_volatility_block.html#cultivars_engine._core._samplers._draw_triangular_volatility_block" title="cultivars_engine._core._samplers._draw_triangular_volatility_block"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_triangular_volatility_block()</span></code></a>, and for Student-t errors
+<a class="reference internal" href="cultivars_engine._core._samplers._draw_scale_mixture.html#cultivars_engine._core._samplers._draw_scale_mixture" title="cultivars_engine._core._samplers._draw_scale_mixture"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_scale_mixture()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._samplers._draw_degrees_of_freedom.html#cultivars_engine._core._samplers._draw_degrees_of_freedom" title="cultivars_engine._core._samplers._draw_degrees_of_freedom"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_degrees_of_freedom()</span></code></a>.
+<a class="reference internal" href="cultivars_engine._core._samplers._draw_factors.html#cultivars_engine._core._samplers._draw_factors" title="cultivars_engine._core._samplers._draw_factors"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_factors()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._samplers._draw_loading_rows.html#cultivars_engine._core._samplers._draw_loading_rows" title="cultivars_engine._core._samplers._draw_loading_rows"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_loading_rows()</span></code></a> serve the factor
+model and <a class="reference internal" href="cultivars_engine._core._samplers._draw_structural_rows.html#cultivars_engine._core._samplers._draw_structural_rows" title="cultivars_engine._core._samplers._draw_structural_rows"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_structural_rows()</span></code></a> the structural one.
+<a class="reference internal" href="cultivars_engine._core._samplers._mix_predictive_paths.html#cultivars_engine._core._samplers._mix_predictive_paths" title="cultivars_engine._core._samplers._mix_predictive_paths"><code class="xref py py-func docutils literal notranslate"><span class="pre">_mix_predictive_paths()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._samplers._draw_conditional_shocks.html#cultivars_engine._core._samplers._draw_conditional_shocks" title="cultivars_engine._core._samplers._draw_conditional_shocks"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_conditional_shocks()</span></code></a>
+draw forecasts, not parameters.</p>
 <p class="rubric">References</p>
-<dl class="simple">
-<dt>Kim, S., Shephard, N., &amp; Chib, S. (1998). Stochastic volatility:</dt><dd><p>Likelihood inference and comparison with ARCH models. <em>Review of
+<p>Kim, S., Shephard, N., &amp; Chib, S. (1998). Stochastic volatility:
+Likelihood inference and comparison with ARCH models. <em>Review of
 Economic Studies</em>, 65(3), 361-393.</p>
-</dd>
-</dl>
+<p>Kastner, G., &amp; Frühwirth-Schnatter, S. (2014). Ancillarity-sufficiency
+interweaving strategy (ASIS) for boosting MCMC estimation of
+stochastic volatility models. <em>Computational Statistics &amp; Data
+Analysis</em>, 76, 408-423.</p>
+<p>Primiceri, G. E. (2005). Time varying structural vector
+autoregressions and monetary policy. <em>Review of Economic Studies</em>,
+72(3), 821-852.</p>
+<p>Waggoner, D. F., &amp; Zha, T. (2003). A Gibbs sampler for structural
+vector autoregressions. <em>Journal of Economic Dynamics and Control</em>,
+28(2), 349-366.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>One sweep of the stochastic-volatility sampler on a series whose
+variance steps up half way: the path block, the parameter block,
+then the interweaving step. After a few hundred sweeps the path has
+found the step.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">scale</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.exp.html#numpy.exp" title="numpy.exp"><span class="n">np</span><span class="o">.</span><span class="n">exp</span></a><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.repeat.html#numpy.repeat" title="numpy.repeat"><span class="n">np</span><span class="o">.</span><span class="n">repeat</span></a><span class="p">([</span><span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="mi">150</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="n">sigma2</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">300</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">priors</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"prior_mu"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">),</span> <span class="s2">"prior_phi"</span><span class="p">:</span> <span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">priors</span><span class="p">[</span><span class="s2">"prior_sigma2"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">300</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">h</span> <span class="o">=</span> <span class="n">_draw_stationary_volatility_path</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="n">mu</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="n">phi</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="n">sigma2</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">mu</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="n">sigma2</span> <span class="o">=</span> <span class="n">_draw_volatility_parameters</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">h</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="n">mu</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="n">phi</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="n">sigma2</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">,</span> <span class="o">**</span><span class="n">priors</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">... </span>    <span class="n">h</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="n">sigma2</span> <span class="o">=</span> <span class="n">_interweave_volatility_parameters</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">y</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="n">mu</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="n">phi</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="n">sigma2</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">,</span> <span class="o">**</span><span class="n">priors</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">h</span><span class="p">[:</span><span class="mi">150</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mf">1.0</span> <span class="ow">and</span> <span class="n">h</span><span class="p">[</span><span class="mi">150</span><span class="p">:]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">phi</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1.0</span> <span class="ow">and</span> <span class="n">sigma2</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_conditional_shocks.html#cultivars_engine._core._samplers._draw_conditional_shocks" title="cultivars_engine._core._samplers._draw_conditional_shocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_draw_conditional_shocks</span></code></a>(restriction, ...)</p></td>
-<td><p>Standard normal shocks conditioned on <code class="docutils literal notranslate"><span class="pre">R</span> <span class="pre">eps</span> <span class="pre">=</span> <span class="pre">r</span></code> (Waggoner &amp; Zha, 1999).</p></td>
+<td><p>Standard normal shocks conditioned on linear restrictions.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_degrees_of_freedom.html#cultivars_engine._core._samplers._draw_degrees_of_freedom" title="cultivars_engine._core._samplers._draw_degrees_of_freedom"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_draw_degrees_of_freedom</span></code></a>(mixture, nu, *, ...)</p></td>
 <td><p>One random-walk Metropolis step on the degrees of freedom.</p></td>
@@ -2275,7 +2350,7 @@ Economic Studies</em>, 65(3), 361-393.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

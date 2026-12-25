@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_as_chains &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._converters._as_chains.77b3d0c0-8017-4d54-8857-7cdeda9c654c.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._converters._as_chains.222a1f4e-6f7f-40f2-bc33-50560561a377.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._converters._as_chains';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1959,12 @@
 <h1>_as_chains<a class="headerlink" href="#as-chains" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._converters._as_chains">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._converters.</span></span><span class="sig-name descname"><span class="pre">_as_chains</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_converters.py#L274-L306"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._converters._as_chains" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._converters.</span></span><span class="sig-name descname"><span class="pre">_as_chains</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_converters.py#L626-L680"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._converters._as_chains" title="Link to this definition">#</a></dt>
 <dd><p>Coerce one quantity’s draws to a validated <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">N)</span></code> float array.</p>
+<p>Every convergence diagnostic compares chains, so every one reads the
+same layout: one row per chain, one column per kept draw. A single
+chain is a one-row array, which the split-chain diagnostics can still
+work with.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>draws</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">(N,)</span></code> for one chain or <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">N)</span></code> for several.</p>
@@ -1969,20 +1973,40 @@
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">N)</span></code> array.</p>
+<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">N)</span></code> array. An input that already is a two-dimensional
+<code class="docutils literal notranslate"><span class="pre">float64</span></code> array is returned as it is, not copied.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">draws</span></code> is not one- or two-dimensional.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If a chain is shorter than the minimum.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If a chain is shorter than
+    <a class="reference internal" href="cultivars_engine._core._defaults._MIN_CHAIN_DRAWS.html#cultivars_engine._core._defaults._MIN_CHAIN_DRAWS" title="cultivars_engine._core._defaults._MIN_CHAIN_DRAWS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_MIN_CHAIN_DRAWS</span></code></a>.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If any draw is not finite.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._converters._stack.html#cultivars_engine._core._converters._stack" title="cultivars_engine._core._converters._stack"><code class="xref py py-func docutils literal notranslate"><span class="pre">_stack()</span></code></a> – the layout for several quantities at once.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._rhat.html#cultivars_engine._core._estimators._rhat" title="cultivars_engine._core._estimators._rhat"><code class="xref py py-func docutils literal notranslate"><span class="pre">_rhat()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._ess_bulk.html#cultivars_engine._core._estimators._ess_bulk" title="cultivars_engine._core._estimators._ess_bulk"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ess_bulk()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._estimators._geweke.html#cultivars_engine._core._estimators._geweke" title="cultivars_engine._core._estimators._geweke"><code class="xref py py-func docutils literal notranslate"><span class="pre">_geweke()</span></code></a> – three of
+the diagnostics that start with it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._transforms._split_chains.html#cultivars_engine._core._transforms._split_chains" title="cultivars_engine._core._transforms._split_chains"><code class="xref py py-func docutils literal notranslate"><span class="pre">_split_chains()</span></code></a> – the
+step that usually follows.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_as_chains</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">10.0</span><span class="p">))</span><span class="o">.</span><span class="n">shape</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_as_chains</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">10.0</span><span class="p">))</span><span class="o">.</span><span class="n">shape</span>
 <span class="go">(1, 10)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_as_chains</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">250</span><span class="p">)))</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(4, 250)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_as_chains</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">7.0</span><span class="p">))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">Each chain needs at least 8 kept draws ...</span>
 </pre></div>
 </div>
 </div>
@@ -2216,7 +2240,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

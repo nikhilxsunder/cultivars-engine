@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_draw_mixture_indicators &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_mixture_indicators.cde4e44b-de4a-468c-89b1-be60f671b4f4.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_mixture_indicators.99145d81-1b0b-482d-8c8c-966330976932.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._samplers._draw_mixture_indicators';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,13 +1960,28 @@
 <h1>_draw_mixture_indicators<a class="headerlink" href="#draw-mixture-indicators" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._samplers._draw_mixture_indicators">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_mixture_indicators</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_squared</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L125-L150"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_mixture_indicators" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_mixture_indicators</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_squared</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L290-L375"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_mixture_indicators" title="Link to this definition">#</a></dt>
 <dd><p>Draw the KSC mixture component behind each observation.</p>
+<p>Kim, Shephard and Chib (1998) approximate the law of
+<span class="math notranslate nohighlight">\(\log \varepsilon_t^2\)</span>, a log chi-squared with one degree of
+freedom, by a mixture of seven normals with weights <span class="math notranslate nohighlight">\(q_j\)</span>, means
+<span class="math notranslate nohighlight">\(m_j\)</span> and variances <span class="math notranslate nohighlight">\(v_j^2\)</span>. Given the component
+<span class="math notranslate nohighlight">\(s_t\)</span>, the transformed observation
+<span class="math notranslate nohighlight">\(y^*_t = \log(e_t^2 + c)\)</span> is Gaussian around the log variance,
+and the component has the discrete conditional</p>
+<div class="math notranslate nohighlight">
+\[\Pr(s_t = j \mid y^*_t, h_t) \propto
+q_j\, v_j^{-1}
+\exp\!\Bigl(-\frac{(y^*_t - h_t - m_j)^2}{2 v_j^2}\Bigr),\]</div>
+<p>independently across periods. The draw is by inversion of the
+cumulative probabilities, one uniform per period, with the kernel
+formed in logs so a far outlier does not underflow every component.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>log_squared</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">log(e_t**2</span> <span class="pre">+</span> <span class="pre">offset)</span></code>, one per period.</p></li>
-<li><p><strong>log_variance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The current log-variance path <code class="docutils literal notranslate"><span class="pre">h_t</span></code>.</p></li>
+<li><p><strong>log_squared</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> transformed observations
+<code class="docutils literal notranslate"><span class="pre">log(e_t**2</span> <span class="pre">+</span> <span class="pre">offset)</span></code>, one per period.</p></li>
+<li><p><strong>log_variance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> current log-variance path <span class="math notranslate nohighlight">\(h_t\)</span>.</p></li>
 <li><p><strong>rng</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a></span>) – Random generator.</p></li>
 </ul>
 </dd>
@@ -1973,11 +1989,56 @@
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.int_" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int_</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Component indices in <code class="docutils literal notranslate"><span class="pre">0..6</span></code>, one per period.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(n,)</span></code> component indices in <code class="docutils literal notranslate"><span class="pre">0..6</span></code>, to be used as indices into
+the mixture constants.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The means in <a class="reference internal" href="cultivars_engine._core._defaults._KSC_MEAN.html#cultivars_engine._core._defaults._KSC_MEAN" title="cultivars_engine._core._defaults._KSC_MEAN"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_MEAN</span></code></a>
+already include the log chi-squared mean of <span class="math notranslate nohighlight">\(-1.2704\)</span>, so
+the conditional observation is
+<span class="math notranslate nohighlight">\(y^*_t - m_{s_t} = h_t + v_{s_t} \xi_t\)</span> with no further
+centering.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_volatility_path.html#cultivars_engine._core._samplers._draw_volatility_path" title="cultivars_engine._core._samplers._draw_volatility_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_volatility_path()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._samplers._draw_stationary_volatility_path.html#cultivars_engine._core._samplers._draw_stationary_volatility_path" title="cultivars_engine._core._samplers._draw_stationary_volatility_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_stationary_volatility_path()</span></code></a> – which draw the path
+given the components.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._interweave_volatility_parameters.html#cultivars_engine._core._samplers._interweave_volatility_parameters" title="cultivars_engine._core._samplers._interweave_volatility_parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">_interweave_volatility_parameters()</span></code></a> – which redraws them
+before its regression.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._KSC_PROB.html#cultivars_engine._core._defaults._KSC_PROB" title="cultivars_engine._core._defaults._KSC_PROB"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_PROB</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._defaults._KSC_MEAN.html#cultivars_engine._core._defaults._KSC_MEAN" title="cultivars_engine._core._defaults._KSC_MEAN"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_MEAN</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._defaults._KSC_VAR.html#cultivars_engine._core._defaults._KSC_VAR" title="cultivars_engine._core._defaults._KSC_VAR"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_VAR</span></code></a> – the
+constants.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Kim, S., Shephard, N., &amp; Chib, S. (1998). Stochastic volatility:
+Likelihood inference and comparison with ARCH models. <em>Review of
+Economic Studies</em>, 65(3), 361-393.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The same observation and log variance in every period, so the
+frequencies of the draw estimate one conditional distribution:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults.html#module-cultivars_engine._core._defaults"><span class="nn">cultivars_engine._core._defaults</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_MEAN.html#cultivars_engine._core._defaults._KSC_MEAN" title="cultivars_engine._core._defaults._KSC_MEAN"><span class="n">_KSC_MEAN</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_PROB.html#cultivars_engine._core._defaults._KSC_PROB" title="cultivars_engine._core._defaults._KSC_PROB"><span class="n">_KSC_PROB</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_VAR.html#cultivars_engine._core._defaults._KSC_VAR" title="cultivars_engine._core._defaults._KSC_VAR"><span class="n">_KSC_VAR</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">n</span> <span class="o">=</span> <span class="mi">100000</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">drawn</span> <span class="o">=</span> <span class="n">_draw_mixture_indicators</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="mf">3.0</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">rng</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gap</span> <span class="o">=</span> <span class="o">-</span><span class="mf">3.0</span> <span class="o">-</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_MEAN.html#cultivars_engine._core._defaults._KSC_MEAN" title="cultivars_engine._core._defaults._KSC_MEAN"><span class="n">_KSC_MEAN</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">kernel</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_PROB.html#cultivars_engine._core._defaults._KSC_PROB" title="cultivars_engine._core._defaults._KSC_PROB"><span class="n">_KSC_PROB</span></a> <span class="o">/</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sqrt.html#numpy.sqrt" title="numpy.sqrt"><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_VAR.html#cultivars_engine._core._defaults._KSC_VAR" title="cultivars_engine._core._defaults._KSC_VAR"><span class="n">_KSC_VAR</span></a><span class="p">)</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.exp.html#numpy.exp" title="numpy.exp"><span class="n">np</span><span class="o">.</span><span class="n">exp</span></a><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">gap</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_VAR.html#cultivars_engine._core._defaults._KSC_VAR" title="cultivars_engine._core._defaults._KSC_VAR"><span class="n">_KSC_VAR</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">exact</span> <span class="o">=</span> <span class="n">kernel</span> <span class="o">/</span> <span class="n">kernel</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.bincount.html#numpy.bincount" title="numpy.bincount"><span class="n">np</span><span class="o">.</span><span class="n">bincount</span></a><span class="p">(</span><span class="n">drawn</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span> <span class="o">-</span> <span class="n">exact</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.005</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#int"><span class="nb">int</span></a><span class="p">(</span><span class="n">drawn</span><span class="o">.</span><span class="n">min</span><span class="p">())</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#int"><span class="nb">int</span></a><span class="p">(</span><span class="n">drawn</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="o">&lt;=</span> <span class="mi">6</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2207,7 +2268,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

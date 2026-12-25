@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_mean_label &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._converters._mean_label.0196ce3c-89f2-4ccb-bf5b-610342186cc9.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._converters._mean_label.00a2a2ff-9fe8-4d56-8ffe-544ae5a90f2f.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._converters._mean_label';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,25 +1960,49 @@
 <h1>_mean_label<a class="headerlink" href="#mean-label" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._converters._mean_label">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._converters.</span></span><span class="sig-name descname"><span class="pre">_mean_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mean_order</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_const</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_converters.py#L107-L125"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._converters._mean_label" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._converters.</span></span><span class="sig-name descname"><span class="pre">_mean_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mean_order</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_const</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_converters.py#L255-L293"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._converters._mean_label" title="Link to this definition">#</a></dt>
 <dd><p>Name the conditional mean the way a reader expects to see it.</p>
+<p>A volatility model has a mean equation,
+<span class="math notranslate nohighlight">\(\phi(L)(y_t - c) = \theta(L) \varepsilon_t\)</span>, whose orders may
+be zero. The label names the smallest model that describes it, so a
+pure autoregression is not labelled as an ARMA with an empty block.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>mean_order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span>) – The pair <code class="docutils literal notranslate"><span class="pre">(ar_lags,</span> <span class="pre">ma_lags)</span></code>.</p></li>
-<li><p><strong>has_const</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether an intercept was estimated.</p></li>
+<li><p><strong>has_const</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether an intercept was estimated. It only decides
+between the two labels of a mean with no dynamics.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">&quot;ARMA(p,</span> <span class="pre">q)&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;AR(p)&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;MA(q)&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;const&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;zero&quot;</span></code>,
-so a pure autoregression is not labelled as an ARMA with an empty block.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">"ARMA(p,</span> <span class="pre">q)"</span></code>, <code class="docutils literal notranslate"><span class="pre">"AR(p)"</span></code>, <code class="docutils literal notranslate"><span class="pre">"MA(q)"</span></code>, <code class="docutils literal notranslate"><span class="pre">"const"</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">"zero"</span></code>.</p>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.conditional_variance.ARMAGARCHResult.html#cultivars.univariate.conditional_variance.ARMAGARCHResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARMAGARCHResult</span></code></a>
+and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.conditional_variance.ARMAFIGARCHResult.html#cultivars.univariate.conditional_variance.ARMAFIGARCHResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARMAFIGARCHResult</span></code></a>
+– which print it in their summaries and comparison rows.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_mean_label</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">has_const</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">_mean_label</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">has_const</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">('ARMA(1, 1)', 'AR(2)')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_mean_label</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">has_const</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="go">'MA(3)'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_mean_label</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">has_const</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">_mean_label</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">has_const</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="go">('const', 'zero')</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2207,7 +2232,7 @@ so a pure autoregression is not labelled as an ARMA with an empty block.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

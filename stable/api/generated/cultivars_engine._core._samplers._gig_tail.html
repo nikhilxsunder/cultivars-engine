@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_gig_tail &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._gig_tail.b09330fe-59d7-4775-b297-f6a9e7d49f7b.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._gig_tail.ebdea1c9-b052-43e8-a454-b5e0776b9c84.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._samplers._gig_tail';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,72 @@
 <h1>_gig_tail<a class="headerlink" href="#gig-tail" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._samplers._gig_tail">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_gig_tail</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L222-L257"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._gig_tail" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_gig_tail</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L510-L592"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._gig_tail" title="Link to this definition">#</a></dt>
 <dd><p>Boundary-proposal rejection, for the diffuse region away from zero order.</p>
-<p>For <code class="docutils literal notranslate"><span class="pre">omega</span> <span class="pre">&lt;</span> <span class="pre">1</span></code> the density is close to the distribution it degenerates
-to, which is therefore an efficient and exactly dominating proposal: an
-inverse-Gamma for negative order accepted with probability
-<code class="docutils literal notranslate"><span class="pre">exp(-a</span> <span class="pre">*</span> <span class="pre">x</span> <span class="pre">/</span> <span class="pre">2)</span></code>, a Gamma for positive order accepted with
-<code class="docutils literal notranslate"><span class="pre">exp(-b</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">*</span> <span class="pre">x))</span></code>. Acceptance approaches one as <code class="docutils literal notranslate"><span class="pre">omega</span></code> falls.</p>
+<p>The regime <span class="math notranslate nohighlight">\(\omega = \sqrt{ab} &lt; 1\)</span> with <span class="math notranslate nohighlight">\(|p| \ge 0.2\)</span> of
+<a class="reference internal" href="cultivars_engine._core._samplers._draw_generalized_inverse_gaussian.html#cultivars_engine._core._samplers._draw_generalized_inverse_gaussian" title="cultivars_engine._core._samplers._draw_generalized_inverse_gaussian"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_generalized_inverse_gaussian()</span></code></a>. For <span class="math notranslate nohighlight">\(\omega &lt; 1\)</span> the
+density <span class="math notranslate nohighlight">\(f(x) \propto x^{p-1} e^{-(ax + b/x)/2}\)</span> is close to the
+distribution it degenerates to, which is therefore an efficient and
+exactly dominating proposal:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}p &lt; 0:&amp;\quad x \sim \mathcal{IG}(-p,\ b/2),
+\quad \text{accepted with probability } e^{-ax/2}, \\
+p &gt; 0:&amp;\quad x \sim \operatorname{Gamma}(p,\ \text{scale } 2/a),
+\quad \text{accepted with probability } e^{-b/(2x)} .\end{split}\]</div>
+<p>The factor dropped from the proposal is at most one, so it is the
+acceptance probability itself. Acceptance approaches one as
+<span class="math notranslate nohighlight">\(\omega\)</span> falls.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>p</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> orders, non-zero.</p></li>
+<li><p><strong>a</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> tilts, positive.</p></li>
+<li><p><strong>b</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> chi parameters, positive.</p></li>
+<li><p><strong>rng</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a></span>) – Random generator.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(n,)</span></code> positive draws.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If an element is still not accepted after
+    <a class="reference internal" href="cultivars_engine._core._defaults._GIG_MAX_ROUNDS.html#cultivars_engine._core._defaults._GIG_MAX_ROUNDS" title="cultivars_engine._core._defaults._GIG_MAX_ROUNDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_GIG_MAX_ROUNDS</span></code></a>
+    rounds.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The method is valid for any non-zero order; the dispatcher keeps
+it away from small <span class="math notranslate nohighlight">\(|p|\)</span> because the acceptance rate falls
+there, which is the case <a class="reference internal" href="cultivars_engine._core._samplers._gig_corner.html#cultivars_engine._core._samplers._gig_corner" title="cultivars_engine._core._samplers._gig_corner"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_corner()</span></code></a> exists for. An order
+of exactly zero would ask NumPy for a gamma variate of shape zero.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_generalized_inverse_gaussian.html#cultivars_engine._core._samplers._draw_generalized_inverse_gaussian" title="cultivars_engine._core._samplers._draw_generalized_inverse_gaussian"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_generalized_inverse_gaussian()</span></code></a> – the dispatcher, the
+only caller.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._gig_rou.html#cultivars_engine._core._samplers._gig_rou" title="cultivars_engine._core._samplers._gig_rou"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_rou()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._samplers._gig_corner.html#cultivars_engine._core._samplers._gig_corner" title="cultivars_engine._core._samplers._gig_corner"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_corner()</span></code></a> – the other two
+regimes.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.scipy.org/doc/scipy/reference/special.html#module-scipy.special"><span class="nn">scipy.special</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.kv.html#scipy.special.kv" title="scipy.special.kv"><span class="n">kv</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">(</span><span class="mi">50000</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">(</span><span class="mi">50000</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">(</span><span class="mi">50000</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draws</span> <span class="o">=</span> <span class="n">_gig_tail</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">exact</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.kv.html#scipy.special.kv" title="scipy.special.kv"><span class="n">kv</span></a><span class="p">(</span><span class="mf">4.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <a class="sphinx-codeautolink-a" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.kv.html#scipy.special.kv" title="scipy.special.kv"><span class="n">kv</span></a><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">draws</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">draws</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">exact</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.02</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2202,7 +2255,7 @@ inverse-Gamma for negative order accepted with probability
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

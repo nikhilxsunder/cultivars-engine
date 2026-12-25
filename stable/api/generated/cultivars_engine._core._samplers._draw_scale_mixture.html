@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_draw_scale_mixture &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_scale_mixture.0b94a138-3233-402a-aec7-cfa9d920c243.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_scale_mixture.5af44762-35ab-475f-a9b8-3d15f8939f36.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._samplers._draw_scale_mixture';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,28 @@
 <h1>_draw_scale_mixture<a class="headerlink" href="#draw-scale-mixture" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._samplers._draw_scale_mixture">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_scale_mixture</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">residual</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">nu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L935-L963"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_scale_mixture" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_scale_mixture</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">residual</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">nu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L2009-L2075"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_scale_mixture" title="Link to this definition">#</a></dt>
 <dd><p>Draw the Student-t scale-mixture variables, one per observation.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">eps_t</span> <span class="pre">=</span> <span class="pre">sqrt(lambda_t)</span> <span class="pre">z_t</span></code> and <code class="docutils literal notranslate"><span class="pre">lambda_t</span> <span class="pre">~</span> <span class="pre">IG(nu/2,</span> <span class="pre">nu/2)</span></code> a
-priori, the conditional given the standardized residual
-<code class="docutils literal notranslate"><span class="pre">e_t</span> <span class="pre">exp(-h_t</span> <span class="pre">/</span> <span class="pre">2)</span></code> is again inverse-gamma, with shape
-<code class="docutils literal notranslate"><span class="pre">(nu</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">/</span> <span class="pre">2</span></code> and scale <code class="docutils literal notranslate"><span class="pre">(nu</span> <span class="pre">+</span> <span class="pre">e_t**2</span> <span class="pre">exp(-h_t))</span> <span class="pre">/</span> <span class="pre">2</span></code>. Dividing
-the residual by <code class="docutils literal notranslate"><span class="pre">sqrt(lambda_t)</span></code> then returns the observation to the
-Gaussian form the KSC mixture step expects.</p>
+<p>A Student-t error with <span class="math notranslate nohighlight">\(\nu\)</span> degrees of freedom is a normal with
+a random variance: with <span class="math notranslate nohighlight">\(\varepsilon_t = \sqrt{\lambda_t}\, z_t\)</span>
+and <span class="math notranslate nohighlight">\(\lambda_t \sim \mathcal{IG}(\nu/2, \nu/2)\)</span> a priori, the
+conditional given the standardized residual
+<span class="math notranslate nohighlight">\(e_t e^{-h_t/2}\)</span> is again inverse-gamma,</p>
+<div class="math notranslate nohighlight">
+\[\lambda_t \mid \cdot \sim \mathcal{IG}\Bigl(\frac{\nu + 1}{2},\
+\frac{\nu + e_t^2 e^{-h_t}}{2}\Bigr),\]</div>
+<p>with shape <span class="math notranslate nohighlight">\((\nu + 1)/2\)</span> and scale
+<span class="math notranslate nohighlight">\((\nu + e_t^2 e^{-h_t})/2\)</span>. An observation that is large for
+its variance gets a large <span class="math notranslate nohighlight">\(\lambda_t\)</span>, which is how the model
+discounts an outlier without moving the volatility path. Dividing the
+residual by <span class="math notranslate nohighlight">\(\sqrt{\lambda_t}\)</span> then returns the observation to
+the Gaussian form the KSC mixture step expects.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>residual</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The demeaned observations <code class="docutils literal notranslate"><span class="pre">e_t</span></code>.</p></li>
-<li><p><strong>log_variance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The current log-variance path.</p></li>
-<li><p><strong>nu</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Current degrees of freedom.</p></li>
+<li><p><strong>residual</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> demeaned observations <span class="math notranslate nohighlight">\(e_t\)</span>.</p></li>
+<li><p><strong>log_variance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> current log-variance path.</p></li>
+<li><p><strong>nu</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Current degrees of freedom <span class="math notranslate nohighlight">\(\nu\)</span>, positive.</p></li>
 <li><p><strong>rng</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a></span>) – Random generator.</p></li>
 </ul>
 </dd>
@@ -1980,11 +1989,42 @@ Gaussian form the KSC mixture step expects.</p>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> mixture variables <code class="docutils literal notranslate"><span class="pre">lambda_t</span></code>.</p>
+<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> mixture variables <span class="math notranslate nohighlight">\(\lambda_t\)</span>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">nu</span></code> is not checked; at or below <span class="math notranslate nohighlight">\(-1\)</span> the gamma shape is
+not positive and the result is not finite.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_degrees_of_freedom.html#cultivars_engine._core._samplers._draw_degrees_of_freedom" title="cultivars_engine._core._samplers._draw_degrees_of_freedom"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_degrees_of_freedom()</span></code></a> – the block for <span class="math notranslate nohighlight">\(\nu\)</span>
+given these variables.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_stationary_volatility_path.html#cultivars_engine._core._samplers._draw_stationary_volatility_path" title="cultivars_engine._core._samplers._draw_stationary_volatility_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_stationary_volatility_path()</span></code></a> – which is then given
+the rescaled residual.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.stochastic_volatility.SV.html#cultivars.univariate.stochastic_volatility.SV" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SV</span></code></a> – whose
+heavy-tailed variant uses the pair.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Geweke, J. (1993). Bayesian treatment of the independent Student-t
+linear model. <em>Journal of Applied Econometrics</em>, 8(S1), S19-S40.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>All observations two standard deviations out, so the draws share
+one conditional, with mean <span class="math notranslate nohighlight">\((\nu + z^2)/(\nu - 1)\)</span>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">(</span><span class="mi">50000</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">(</span><span class="mi">50000</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="mf">4.0</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lam</span> <span class="o">=</span> <span class="n">_draw_scale_mixture</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">nu</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lam</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">lam</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">lam</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="p">(</span><span class="mf">5.0</span> <span class="o">+</span> <span class="mf">4.0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">4.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.03</span><span class="p">)</span>
+<span class="go">((50000,), True, True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2214,7 +2254,7 @@ Gaussian form the KSC mixture step expects.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

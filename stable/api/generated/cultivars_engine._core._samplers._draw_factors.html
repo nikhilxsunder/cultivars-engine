@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_draw_factors &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_factors.2f1c04e9-8425-4856-87ad-86eab316aee2.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_factors.7618cb1c-40ad-49dc-a85b-1bb459343c48.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._samplers._draw_factors';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,18 +1960,28 @@
 <h1>_draw_factors<a class="headerlink" href="#draw-factors" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._samplers._draw_factors">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_factors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loadings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_idio</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L432-L468"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_factors" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_factors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loadings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_idio</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L930-L1019"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_factors" title="Link to this definition">#</a></dt>
 <dd><p>Draw the latent factors of a factor SV model, one Gaussian per period.</p>
-<p>Given loadings and both sets of log variances the model is linear and
-Gaussian period by period: <code class="docutils literal notranslate"><span class="pre">f_t</span> <span class="pre">|</span> <span class="pre">y_t</span> <span class="pre">~</span> <span class="pre">N(m_t,</span> <span class="pre">V_t)</span></code> with
-<code class="docutils literal notranslate"><span class="pre">V_t**-1</span> <span class="pre">=</span> <span class="pre">Lambda'</span> <span class="pre">D_t**-1</span> <span class="pre">Lambda</span> <span class="pre">+</span> <span class="pre">H_t**-1</span></code> and <code class="docutils literal notranslate"><span class="pre">m_t</span> <span class="pre">=</span> <span class="pre">V_t</span> <span class="pre">Lambda'</span>
-<span class="pre">D_t**-1</span> <span class="pre">y_t</span></code>, where <code class="docutils literal notranslate"><span class="pre">D_t</span></code> and <code class="docutils literal notranslate"><span class="pre">H_t</span></code> are the idiosyncratic and
-factor variances. The <code class="docutils literal notranslate"><span class="pre">T</span></code> small systems are solved in one batch.</p>
+<p>The model is <span class="math notranslate nohighlight">\(y_t = \Lambda f_t + u_t\)</span> with
+<span class="math notranslate nohighlight">\(u_t \sim \mathcal{N}(0, D_t)\)</span> and
+<span class="math notranslate nohighlight">\(f_t \sim \mathcal{N}(0, H_t)\)</span>, both covariances diagonal with
+entries <span class="math notranslate nohighlight">\(e^{h_{it}}\)</span>. Given loadings and both sets of log
+variances the model is linear and Gaussian period by period:</p>
+<div class="math notranslate nohighlight">
+\[f_t \mid y_t \sim \mathcal{N}(m_t, V_t),
+\qquad
+V_t^{-1} = \Lambda^\top D_t^{-1} \Lambda + H_t^{-1},
+\qquad
+m_t = V_t\, \Lambda^\top D_t^{-1} y_t ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(D_t\)</span> and <span class="math notranslate nohighlight">\(H_t\)</span> are the idiosyncratic and factor
+variances. The factors have no dynamics of their own, so the periods
+are independent given the variances and the <span class="math notranslate nohighlight">\(T\)</span> small systems
+are solved in one batch.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>panel</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">k)</span></code> demeaned observations.</p></li>
-<li><p><strong>loadings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">r)</span></code> loading matrix.</p></li>
+<li><p><strong>loadings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">r)</span></code> loading matrix <span class="math notranslate nohighlight">\(\Lambda\)</span>.</p></li>
 <li><p><strong>h_factor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">r)</span></code> factor log variances.</p></li>
 <li><p><strong>h_idio</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">k)</span></code> idiosyncratic log variances.</p></li>
 <li><p><strong>rng</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a></span>) – Random generator.</p></li>
@@ -1983,8 +1994,51 @@ factor variances. The <code class="docutils literal notranslate"><span class="pr
 <dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">r)</span></code> factor draw.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The precision is positive definite for any finite input because of
+the factor-variance term, so the Cholesky factorization fails only
+on a log variance that has overflowed, and then with NumPy’s
+<code class="docutils literal notranslate"><span class="pre">LinAlgError</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_loading_rows.html#cultivars_engine._core._samplers._draw_loading_rows" title="cultivars_engine._core._samplers._draw_loading_rows"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_loading_rows()</span></code></a> – the block that follows it in the
+sweep.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_stationary_volatility_path.html#cultivars_engine._core._samplers._draw_stationary_volatility_path" title="cultivars_engine._core._samplers._draw_stationary_volatility_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_stationary_volatility_path()</span></code></a> – which draws both sets
+of log variances.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.large_dim.factor_volatility.FactorSV.html#cultivars.multivariate.large_dim.factor_volatility.FactorSV" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FactorSV</span></code></a>
+– the public model.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Pitt, M. K., &amp; Shephard, N. (1999). Time-varying covariances: A
+factor stochastic volatility approach. In <em>Bayesian Statistics 6</em>
+(pp. 547-570). Oxford University Press.</p>
+<p>Chib, S., Nardari, F., &amp; Shephard, N. (2006). Analysis of high
+dimensional multivariate stochastic volatility models. <em>Journal of
+Econometrics</em>, 134(2), 341-371.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>One period drawn many times, against its exact conditional mean:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">loadings</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.4</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.tile.html#numpy.tile" title="numpy.tile"><span class="n">np</span><span class="o">.</span><span class="n">tile</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">(</span><span class="mi">20000</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h_factor</span><span class="p">,</span> <span class="n">h_idio</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">20000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">((</span><span class="mi">20000</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draws</span> <span class="o">=</span> <span class="n">_draw_factors</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">loadings</span><span class="p">,</span> <span class="n">h_factor</span><span class="p">,</span> <span class="n">h_idio</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">weights</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.exp.html#numpy.exp" title="numpy.exp"><span class="n">np</span><span class="o">.</span><span class="n">exp</span></a><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cov</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.inv.html#numpy.linalg.inv" title="numpy.linalg.inv"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span></a><span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="n">loadings</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">loadings</span> <span class="o">+</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mean</span> <span class="o">=</span> <span class="n">cov</span> <span class="o">@</span> <span class="n">loadings</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draws</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">draws</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.02</span><span class="p">)</span>
+<span class="go">((20000, 2), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.cov.html#numpy.cov" title="numpy.cov"><span class="n">np</span><span class="o">.</span><span class="n">cov</span></a><span class="p">(</span><span class="n">draws</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">-</span> <span class="n">cov</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.02</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2214,7 +2268,7 @@ factor variances. The <code class="docutils literal notranslate"><span class="pr
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_draw_generalized_inverse_gaussian &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_generalized_inverse_gaussian.69de7042-9b24-4c30-a10a-cc896d216b0a.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_generalized_inverse_gaussian.abb187f1-d3b6-4141-8072-13b09cdb9117.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._samplers._draw_generalized_inverse_gaussian';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,29 +1960,34 @@
 <h1>_draw_generalized_inverse_gaussian<a class="headerlink" href="#draw-generalized-inverse-gaussian" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._samplers._draw_generalized_inverse_gaussian">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_generalized_inverse_gaussian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tilt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L331-L411"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_generalized_inverse_gaussian" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_generalized_inverse_gaussian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tilt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L715-L868"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_generalized_inverse_gaussian" title="Link to this definition">#</a></dt>
 <dd><p>Elementwise generalized-inverse-Gaussian draws.</p>
-<p>The density is <code class="docutils literal notranslate"><span class="pre">x**(p</span> <span class="pre">-</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">exp(-(a</span> <span class="pre">*</span> <span class="pre">x</span> <span class="pre">+</span> <span class="pre">b</span> <span class="pre">/</span> <span class="pre">x)</span> <span class="pre">/</span> <span class="pre">2)</span></code> with <code class="docutils literal notranslate"><span class="pre">p</span></code> the
-order, <code class="docutils literal notranslate"><span class="pre">a</span></code> the tilt, and <code class="docutils literal notranslate"><span class="pre">b</span></code> the chi parameter – the conditional
-that the Dirichlet-Laplace and Normal-Gamma hierarchies both land on.
-Everything here is exact rejection sampling, vectorized over elements
-because a global-local Gibbs sweep redraws thousands of these with
-element-specific parameters and a per-element library call is three
-orders of magnitude too slow. Three interior regimes get three exact
-samplers – ratio-of-uniforms where the density is concentrated
-(<code class="docutils literal notranslate"><span class="pre">omega</span> <span class="pre">=</span> <span class="pre">sqrt(a</span> <span class="pre">b)</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code>), boundary-distribution proposals where it
-is diffuse with the order away from zero, and a piecewise log-uniform
-hat where it is diffuse with the order near zero, the regime where the
-density is nearly flat on the log scale between its two exponential
-cutoffs. The two boundary faces are drawn as the distributions they
-are (<code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">-&gt;</span> <span class="pre">0</span></code> a Gamma, <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">-&gt;</span> <span class="pre">0</span></code> an inverse-Gamma) rather than
-approached.</p>
+<div class="math notranslate nohighlight">
+\[x \sim \operatorname{GIG}(p, a, b),
+\qquad
+f(x) \propto x^{p-1} \exp\!\bigl(-\tfrac12 (a x + b / x)\bigr),
+\quad x &gt; 0,\]</div>
+<p>with <span class="math notranslate nohighlight">\(p\)</span> the order, <span class="math notranslate nohighlight">\(a\)</span> the tilt, and <span class="math notranslate nohighlight">\(b\)</span> the chi
+parameter – the conditional that the Dirichlet-Laplace and
+Normal-Gamma hierarchies both land on. Everything here is exact
+rejection sampling, vectorized over elements because a global-local
+Gibbs sweep redraws thousands of these with element-specific
+parameters and a per-element library call is three orders of magnitude
+too slow. Three interior regimes get three exact samplers –
+ratio-of-uniforms where the density is concentrated
+(<span class="math notranslate nohighlight">\(\omega = \sqrt{ab} \ge 1\)</span>), boundary-distribution proposals
+where it is diffuse with the order away from zero, and a piecewise
+log-uniform hat where it is diffuse with the order near zero, the
+regime where the density is nearly flat on the log scale between its
+two exponential cutoffs. The two boundary faces are drawn as the
+distributions they are (<span class="math notranslate nohighlight">\(b \to 0\)</span> a Gamma, <span class="math notranslate nohighlight">\(a \to 0\)</span> an
+inverse-Gamma) rather than approached.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The order <code class="docutils literal notranslate"><span class="pre">p</span></code>; any real, broadcast against the others.</p></li>
-<li><p><strong>tilt</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The rate-like parameter <code class="docutils literal notranslate"><span class="pre">a</span></code>, non-negative.</p></li>
-<li><p><strong>chi</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The reciprocal-rate-like parameter <code class="docutils literal notranslate"><span class="pre">b</span></code>, non-negative.</p></li>
+<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The order <span class="math notranslate nohighlight">\(p\)</span>; any real, broadcast against the others.</p></li>
+<li><p><strong>tilt</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The rate-like parameter <span class="math notranslate nohighlight">\(a\)</span>, non-negative.</p></li>
+<li><p><strong>chi</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The reciprocal-rate-like parameter <span class="math notranslate nohighlight">\(b\)</span>, non-negative.</p></li>
 <li><p><strong>rng</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a></span>) – Random generator.</p></li>
 </ul>
 </dd>
@@ -1989,16 +1995,84 @@ approached.</p>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Positive draws in the broadcast shape.</p>
+<dd class="field-odd"><p>Positive draws in the broadcast shape; a zero-dimensional array
+when all three parameters are scalars.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If a boundary face has no proper limit (<code class="docutils literal notranslate"><span class="pre">chi</span></code>
     near zero needs positive order; <code class="docutils literal notranslate"><span class="pre">tilt</span></code> near zero needs
-    negative order), or rejection fails to accept.</p>
+    negative order), a parameter is not finite, or rejection fails
+    to accept.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The regimes, in the order they are tested per element:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">chi</span> <span class="pre">&lt;=</span> <span class="pre">1e-12</span></code>: a Gamma with shape <code class="docutils literal notranslate"><span class="pre">order</span></code> and scale
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">/</span> <span class="pre">tilt</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tilt</span> <span class="pre">&lt;=</span> <span class="pre">1e-12</span></code>: an inverse-Gamma with shape <code class="docutils literal notranslate"><span class="pre">-order</span></code> and
+scale <code class="docutils literal notranslate"><span class="pre">chi</span> <span class="pre">/</span> <span class="pre">2</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">omega</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code>: <a class="reference internal" href="cultivars_engine._core._samplers._gig_rou.html#cultivars_engine._core._samplers._gig_rou" title="cultivars_engine._core._samplers._gig_rou"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_rou()</span></code></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">omega</span> <span class="pre">&lt;</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">abs(order)</span> <span class="pre">&gt;=</span> <span class="pre">0.2</span></code>: <a class="reference internal" href="cultivars_engine._core._samplers._gig_tail.html#cultivars_engine._core._samplers._gig_tail" title="cultivars_engine._core._samplers._gig_tail"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_tail()</span></code></a>.</p></li>
+<li><p>otherwise: <a class="reference internal" href="cultivars_engine._core._samplers._gig_corner.html#cultivars_engine._core._samplers._gig_corner" title="cultivars_engine._core._samplers._gig_corner"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_corner()</span></code></a>.</p></li>
+</ul>
+<p>Negative parameters are not refused as such. A negative <code class="docutils literal notranslate"><span class="pre">chi</span></code>
+falls on the Gamma face and is drawn as if it were zero; a negative
+<code class="docutils literal notranslate"><span class="pre">tilt</span></code> falls on the inverse-Gamma face. With both parameters at
+zero and a positive order the Gamma face is asked for an infinite
+scale and returns <code class="docutils literal notranslate"><span class="pre">inf</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._gig_rou.html#cultivars_engine._core._samplers._gig_rou" title="cultivars_engine._core._samplers._gig_rou"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_rou()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._samplers._gig_tail.html#cultivars_engine._core._samplers._gig_tail" title="cultivars_engine._core._samplers._gig_tail"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_tail()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._samplers._gig_corner.html#cultivars_engine._core._samplers._gig_corner" title="cultivars_engine._core._samplers._gig_corner"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gig_corner()</span></code></a> –
+the three interior samplers.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.priors.DirichletLaplacePrior.html#cultivars.bayes.priors.DirichletLaplacePrior" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DirichletLaplacePrior</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.priors.NormalGammaPrior.html#cultivars.bayes.priors.NormalGammaPrior" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">NormalGammaPrior</span></code></a> – whose local
+scales are drawn with it.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Hörmann, W., &amp; Leydold, J. (2014). Generating generalized inverse
+Gaussian random variates. <em>Statistics and Computing</em>, 24(4), 547-557.</p>
+<p>Bhattacharya, A., Pati, D., Pillai, N. S., &amp; Dunson, D. B. (2015).
+Dirichlet-Laplace priors for optimal shrinkage. <em>Journal of the
+American Statistical Association</em>, 110(512), 1479-1490.</p>
+<p>Griffin, J. E., &amp; Brown, P. J. (2010). Inference with normal-gamma
+prior distributions in regression problems. <em>Bayesian Analysis</em>,
+5(1), 171-188.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>One call that covers the three interior regimes, one per column,
+checked against the exact mean
+<span class="math notranslate nohighlight">\(\sqrt{b/a}\, K_{p+1}(\omega) / K_p(\omega)\)</span>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.scipy.org/doc/scipy/reference/special.html#module-scipy.special"><span class="nn">scipy.special</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.kv.html#scipy.special.kv" title="scipy.special.kv"><span class="n">kv</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">order</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tilt</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">4.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">chi</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.tile.html#numpy.tile" title="numpy.tile"><span class="n">np</span><span class="o">.</span><span class="n">tile</span></a><span class="p">([</span><span class="mf">9.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">],</span> <span class="p">(</span><span class="mi">50000</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draws</span> <span class="o">=</span> <span class="n">_draw_generalized_inverse_gaussian</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">tilt</span><span class="p">,</span> <span class="n">chi</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draws</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(50000, 3)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">omega</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sqrt.html#numpy.sqrt" title="numpy.sqrt"><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span></a><span class="p">(</span><span class="n">tilt</span> <span class="o">*</span> <span class="n">chi</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">exact</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sqrt.html#numpy.sqrt" title="numpy.sqrt"><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span></a><span class="p">(</span><span class="n">chi</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">tilt</span><span class="p">)</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.kv.html#scipy.special.kv" title="scipy.special.kv"><span class="n">kv</span></a><span class="p">(</span><span class="n">order</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">omega</span><span class="p">)</span> <span class="o">/</span> <a class="sphinx-codeautolink-a" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.kv.html#scipy.special.kv" title="scipy.special.kv"><span class="n">kv</span></a><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">omega</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">draws</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">exact</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.03</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>The face at <code class="docutils literal notranslate"><span class="pre">chi</span> <span class="pre">=</span> <span class="pre">0</span></code> is a Gamma, and it needs a positive order:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">face</span> <span class="o">=</span> <span class="n">_draw_generalized_inverse_gaussian</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">50000</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">face</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="mf">2.0</span> <span class="o">/</span> <span class="mf">3.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.02</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_draw_generalized_inverse_gaussian</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">a generalized-inverse-Gaussian conditional ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2228,7 +2302,7 @@ approached.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

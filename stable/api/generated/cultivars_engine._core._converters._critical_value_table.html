@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_critical_value_table &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._converters._critical_value_table.46bbc4da-4832-43f4-b844-c2803b05c360.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._converters._critical_value_table.cdfdc870-50e0-4ce3-b962-ccfea6d813c7.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._converters._critical_value_table';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,19 +1959,43 @@
 <h1>_critical_value_table<a class="headerlink" href="#critical-value-table" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._converters._critical_value_table">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._converters.</span></span><span class="sig-name descname"><span class="pre">_critical_value_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_converters.py#L91-L104"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._converters._critical_value_table" title="Link to this definition">#</a></dt>
-<dd><p>Key three critical values by <code class="docutils literal notranslate"><span class="pre">_CRITICAL_LEVELS</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._converters.</span></span><span class="sig-name descname"><span class="pre">_critical_value_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_converters.py#L218-L252"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._converters._critical_value_table" title="Link to this definition">#</a></dt>
+<dd><p>Key three critical values by their significance levels.</p>
+<p>Every tabulated test in the package stores its critical values at the
+same three levels, in the order of
+<a class="reference internal" href="cultivars_engine._core._defaults._CRITICAL_LEVELS.html#cultivars_engine._core._defaults._CRITICAL_LEVELS" title="cultivars_engine._core._defaults._CRITICAL_LEVELS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_CRITICAL_LEVELS</span></code></a>, and
+reports them as a mapping from the level’s label to the value.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>values</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – Critical values at the 1%, 5% and 10% levels, in that order.</p>
+<dd class="field-odd"><p><strong>values</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – Critical values at the 1%, 5% and 10% levels, in that
+order.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">{"1%":</span> <span class="pre">...,</span> <span class="pre">"5%":</span> <span class="pre">...,</span> <span class="pre">"10%":</span> <span class="pre">...}</span></code>.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">{"1%":</span> <span class="pre">...,</span> <span class="pre">"5%":</span> <span class="pre">...,</span> <span class="pre">"10%":</span> <span class="pre">...}</span></code>, with Python floats as
+values.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The order is the caller’s responsibility: for a left-tailed test
+the 1% value is the most negative, for a right-tailed test the
+largest, and nothing here can tell which was meant. A tuple that
+does not have exactly three entries raises a raw <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>
+from <code class="docutils literal notranslate"><span class="pre">zip</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._CRITICAL_LEVELS.html#cultivars_engine._core._defaults._CRITICAL_LEVELS" title="cultivars_engine._core._defaults._CRITICAL_LEVELS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_CRITICAL_LEVELS</span></code></a> – the
+labels.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.kpss.html#cultivars.diagnostics.unit_roots.kpss" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">kpss()</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.dfgls.html#cultivars.diagnostics.unit_roots.dfgls" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">dfgls()</span></code></a> – two of the
+tests that report their values through it.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_critical_value_table</span><span class="p">((</span><span class="o">-</span><span class="mf">3.43</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.86</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.57</span><span class="p">))</span>
@@ -2209,7 +2233,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

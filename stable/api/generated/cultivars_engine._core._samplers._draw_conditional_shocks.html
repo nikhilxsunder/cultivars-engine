@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_draw_conditional_shocks &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_conditional_shocks.13f6c7bd-8bd8-4ac7-84f2-dfaa1dfa44b6.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_conditional_shocks.884abcef-944d-408b-b109-c5845d3a4aac.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._samplers._draw_conditional_shocks';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,18 +1960,28 @@
 <h1>_draw_conditional_shocks<a class="headerlink" href="#draw-conditional-shocks" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._samplers._draw_conditional_shocks">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_conditional_shocks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">restriction</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L1115-L1168"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_conditional_shocks" title="Link to this definition">#</a></dt>
-<dd><p>Standard normal shocks conditioned on <code class="docutils literal notranslate"><span class="pre">R</span> <span class="pre">eps</span> <span class="pre">=</span> <span class="pre">r</span></code> (Waggoner &amp; Zha, 1999).</p>
-<p>The conditional law of <code class="docutils literal notranslate"><span class="pre">eps</span> <span class="pre">~</span> <span class="pre">N(0,</span> <span class="pre">I)</span></code> given the restrictions is
-Gaussian with mean <code class="docutils literal notranslate"><span class="pre">R'(RR')^{-1}</span> <span class="pre">r</span></code> – the minimum-norm shock that
-delivers the conditions – and covariance <code class="docutils literal notranslate"><span class="pre">I</span> <span class="pre">-</span> <span class="pre">R'(RR')^{-1}R</span></code>, the
-projector onto the null space of <code class="docutils literal notranslate"><span class="pre">R</span></code>; a draw is the mean plus the
-projection of a fresh standard normal vector.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_conditional_shocks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">restriction</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L2399-L2501"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_conditional_shocks" title="Link to this definition">#</a></dt>
+<dd><p>Standard normal shocks conditioned on linear restrictions.</p>
+<p>A conditional forecast fixes some future values of some variables.
+Stacking the structural shocks over the horizon into
+<span class="math notranslate nohighlight">\(\varepsilon \sim \mathcal{N}(0, I_m)\)</span>, each fixed value is a
+linear restriction on them, <span class="math notranslate nohighlight">\(R \varepsilon = r\)</span> (Waggoner and
+Zha, 1999). The conditional law of <span class="math notranslate nohighlight">\(\varepsilon\)</span> given the
+restrictions is Gaussian,</p>
+<div class="math notranslate nohighlight">
+\[\varepsilon \mid R\varepsilon = r \sim \mathcal{N}\bigl(
+R^\top (R R^\top)^{-1} r,\
+I - R^\top (R R^\top)^{-1} R\bigr),\]</div>
+<p>with mean <span class="math notranslate nohighlight">\(R^\top (R R^\top)^{-1} r\)</span> – the minimum-norm shock
+that delivers the conditions – and covariance the projector onto the
+null space of <span class="math notranslate nohighlight">\(R\)</span>; a draw is the mean plus the projection of a
+fresh standard normal vector.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>restriction</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(q,</span> <span class="pre">m)</span></code> restriction matrix of full row rank.</p></li>
-<li><p><strong>target</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(q,)</span></code> targets.</p></li>
+<li><p><strong>restriction</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(q,</span> <span class="pre">m)</span></code> restriction matrix <span class="math notranslate nohighlight">\(R\)</span> of full row
+rank.</p></li>
+<li><p><strong>target</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(q,)</span></code> targets <span class="math notranslate nohighlight">\(r\)</span>.</p></li>
 <li><p><strong>n_draws</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Draws.</p></li>
 <li><p><strong>rng</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a></span>) – Random generator.</p></li>
 </ul>
@@ -1980,19 +1991,57 @@ projection of a fresh standard normal vector.</p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(shocks,</span> <span class="pre">minimum_norm)</span></code> – <code class="docutils literal notranslate"><span class="pre">(n_draws,</span> <span class="pre">m)</span></code> conditional draws and
-the <code class="docutils literal notranslate"><span class="pre">(m,)</span></code> minimum-norm shock.</p>
+the <code class="docutils literal notranslate"><span class="pre">(m,)</span></code> minimum-norm shock. With no restriction the draws are
+unconditional and the minimum-norm shock is zero.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the restrictions are linearly dependent.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the restrictions are linearly dependent, which
+    includes more restrictions than shocks, or nearly so (a
+    condition number of <span class="math notranslate nohighlight">\(R R^\top\)</span> above <code class="docutils literal notranslate"><span class="pre">1e12</span></code>).</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Every draw satisfies the restrictions exactly, so the spread of the
+resulting forecasts at a conditioned cell is zero. The draws
+account for shock uncertainty only; parameter uncertainty enters
+when the caller repeats the call across posterior draws, each with
+its own <span class="math notranslate nohighlight">\(R\)</span>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._matrices._conditional_instruments.html#cultivars_engine._core._matrices._conditional_instruments" title="cultivars_engine._core._matrices._conditional_instruments"><code class="xref py py-func docutils literal notranslate"><span class="pre">_conditional_instruments()</span></code></a>
+– which builds <span class="math notranslate nohighlight">\(R\)</span> and <span class="math notranslate nohighlight">\(r\)</span> for the other
+conditional-forecast route.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.conditional.conditional_forecast.html#cultivars.forecast.conditional.conditional_forecast" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">conditional_forecast()</span></code></a> –
+the public function.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Waggoner, D. F., &amp; Zha, T. (1999). Conditional forecasts in dynamic
+multivariate models. <em>Review of Economics and Statistics</em>, 81(4),
+639-651.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>Two shocks constrained to sum to two: the minimum-norm solution
+splits the sum evenly, every draw meets the condition, and the
+draws vary only along the direction the condition leaves free.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">R</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]]),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">draws</span><span class="p">,</span> <span class="n">star</span> <span class="o">=</span> <span class="n">_draw_conditional_shocks</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">n_draws</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">star</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">draws</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mf">2.0</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">star</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">draws</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mf">2.0</span><span class="p">))</span>
 <span class="go">(array([1., 1.]), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">many</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_draw_conditional_shocks</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">n_draws</span><span class="o">=</span><span class="mi">20000</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">many</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]]))</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.02</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dependent</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_draw_conditional_shocks</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">dependent</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">n_draws</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">the conditions are linearly dependent: ...</span>
 </pre></div>
 </div>
 </div>
@@ -2226,7 +2275,7 @@ the <code class="docutils literal notranslate"><span class="pre">(m,)</span></co
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

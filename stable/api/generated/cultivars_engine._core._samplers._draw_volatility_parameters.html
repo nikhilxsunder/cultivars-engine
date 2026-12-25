@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_draw_volatility_parameters &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_volatility_parameters.09b34c17-a59d-4b8c-b06d-1dcafe4bf543.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_volatility_parameters.544460b8-8899-41a7-9566-a314af8150d5.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._samplers._draw_volatility_parameters';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,28 +1960,48 @@
 <h1>_draw_volatility_parameters<a class="headerlink" href="#draw-volatility-parameters" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._samplers._draw_volatility_parameters">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_volatility_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_mu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_phi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_sigma2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">draw_mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L767-L824"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_volatility_parameters" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_volatility_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_mu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_phi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_sigma2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">draw_mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L1692-L1829"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_volatility_parameters" title="Link to this definition">#</a></dt>
 <dd><p>One sweep of the Kim-Shephard-Chib parameter blocks given a path.</p>
-<p><code class="docutils literal notranslate"><span class="pre">mu</span></code> is drawn from its Gaussian conditional; <code class="docutils literal notranslate"><span class="pre">sigma2</span></code> from its
-inverse-gamma conditional; <code class="docutils literal notranslate"><span class="pre">phi</span></code> by a Metropolis-Hastings step whose
-proposal is the Gaussian conditional of the AR(1) regression and
-whose acceptance ratio carries the stationary-initialization term
-<code class="docutils literal notranslate"><span class="pre">sqrt(1</span> <span class="pre">-</span> <span class="pre">phi**2)</span></code> and the Beta prior on <code class="docutils literal notranslate"><span class="pre">(phi</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">/</span> <span class="pre">2</span></code>, exactly
-as in Kim, Shephard, and Chib (1998, section 3.3).</p>
+<p>For <span class="math notranslate nohighlight">\(h_{t+1} = \mu + \phi (h_t - \mu) + \sigma \eta_t\)</span> with a
+stationary start, the three parameters are drawn in turn given the
+path <span class="math notranslate nohighlight">\(h_1, \dots, h_n\)</span>. <code class="docutils literal notranslate"><span class="pre">mu</span></code> is drawn from its Gaussian
+conditional,</p>
+<div class="math notranslate nohighlight">
+\[\mu \mid \cdot \sim \mathcal{N}\bigl(q / P,\ 1 / P\bigr),
+\qquad
+P = \frac{1}{v_0}
++ \frac{(1 - \phi^2) + (n - 1)(1 - \phi)^2}{\sigma^2},\]</div>
+<div class="math notranslate nohighlight">
+\[q = \frac{m_0}{v_0}
++ \frac{(1 - \phi^2)\, h_1
++ (1 - \phi) \sum_{t} (h_{t+1} - \phi h_t)}{\sigma^2} ;\]</div>
+<p><code class="docutils literal notranslate"><span class="pre">phi</span></code> by a Metropolis-Hastings step whose proposal is the Gaussian
+conditional of the AR(1) regression and whose acceptance ratio carries
+the stationary-initialization term <span class="math notranslate nohighlight">\(\sqrt{1 - \phi^2}\)</span> and the
+Beta prior on <span class="math notranslate nohighlight">\((\phi + 1)/2\)</span>, exactly as in Kim, Shephard, and
+Chib (1998, section 3.3); and <code class="docutils literal notranslate"><span class="pre">sigma2</span></code> from its inverse-gamma
+conditional,</p>
+<div class="math notranslate nohighlight">
+\[\sigma^2 \mid \cdot \sim \mathcal{IG}\Bigl(a_0 + \frac{n}{2},\
+b_0 + \tfrac12 \Bigl[(1 - \phi^2)(h_1 - \mu)^2
++ \sum_t \bigl(h_{t+1} - \mu - \phi (h_t - \mu)\bigr)^2\Bigr]\Bigr) .\]</div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>log_variance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The current path <code class="docutils literal notranslate"><span class="pre">h</span></code>.</p></li>
+<li><p><strong>log_variance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> current path <span class="math notranslate nohighlight">\(h\)</span>.</p></li>
 <li><p><strong>mu</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Current mean.</p></li>
 <li><p><strong>phi</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Current persistence.</p></li>
 <li><p><strong>sigma2</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Current innovation variance.</p></li>
-<li><p><strong>prior_mu</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">variance)</span></code> of the Gaussian prior on <code class="docutils literal notranslate"><span class="pre">mu</span></code>.</p></li>
-<li><p><strong>prior_phi</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(a,</span> <span class="pre">b)</span></code> of the Beta prior on <code class="docutils literal notranslate"><span class="pre">(phi</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">/</span> <span class="pre">2</span></code>.</p></li>
-<li><p><strong>prior_sigma2</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code> of the inverse-gamma prior.</p></li>
+<li><p><strong>prior_mu</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">variance)</span></code> <span class="math notranslate nohighlight">\((m_0, v_0)\)</span> of the Gaussian
+prior on <code class="docutils literal notranslate"><span class="pre">mu</span></code>.</p></li>
+<li><p><strong>prior_phi</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(a,</span> <span class="pre">b)</span></code> of the Beta prior on <span class="math notranslate nohighlight">\((\phi + 1)/2\)</span>.</p></li>
+<li><p><strong>prior_sigma2</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code> <span class="math notranslate nohighlight">\((a_0, b_0)\)</span> of the
+inverse-gamma prior.</p></li>
 <li><p><strong>rng</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a></span>) – Random generator.</p></li>
-<li><p><strong>draw_mean</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether to draw mu; False holds it at the value passed in, which is how a model
-that carries the scale elsewhere (a structural impact matrix, say) pins the log-variance
-level.</p></li>
+<li><p><strong>draw_mean</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether to draw <code class="docutils literal notranslate"><span class="pre">mu</span></code>; <code class="docutils literal notranslate"><span class="pre">False</span></code> holds it at the value
+passed in, which is how a model that carries the scale
+elsewhere (a structural impact matrix, say) pins the
+log-variance level.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1990,8 +2011,65 @@ level.</p></li>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(mu,</span> <span class="pre">phi,</span> <span class="pre">sigma2)</span></code> after one sweep.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>These are the draws of the centered parameterization, in which the
+path is data for the parameters. When <span class="math notranslate nohighlight">\(\sigma\)</span> is small the
+path determines <span class="math notranslate nohighlight">\(\mu\)</span> and <span class="math notranslate nohighlight">\(\sigma\)</span> almost exactly and
+the chain moves slowly, which is why every caller follows this
+sweep with <a class="reference internal" href="cultivars_engine._core._samplers._interweave_volatility_parameters.html#cultivars_engine._core._samplers._interweave_volatility_parameters" title="cultivars_engine._core._samplers._interweave_volatility_parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">_interweave_volatility_parameters()</span></code></a>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_persistence.html#cultivars_engine._core._samplers._draw_persistence" title="cultivars_engine._core._samplers._draw_persistence"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_persistence()</span></code></a> – the step for <code class="docutils literal notranslate"><span class="pre">phi</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_inverse_gamma.html#cultivars_engine._core._samplers._draw_inverse_gamma" title="cultivars_engine._core._samplers._draw_inverse_gamma"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_inverse_gamma()</span></code></a> – the draw for <code class="docutils literal notranslate"><span class="pre">sigma2</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._interweave_volatility_parameters.html#cultivars_engine._core._samplers._interweave_volatility_parameters" title="cultivars_engine._core._samplers._interweave_volatility_parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">_interweave_volatility_parameters()</span></code></a> – the non-centered
+half of the sweep.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_stationary_volatility_path.html#cultivars_engine._core._samplers._draw_stationary_volatility_path" title="cultivars_engine._core._samplers._draw_stationary_volatility_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_stationary_volatility_path()</span></code></a> – the path block.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._KSC_MU_PRIOR.html#cultivars_engine._core._defaults._KSC_MU_PRIOR" title="cultivars_engine._core._defaults._KSC_MU_PRIOR"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_MU_PRIOR</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._defaults._KSC_PHI_PRIOR.html#cultivars_engine._core._defaults._KSC_PHI_PRIOR" title="cultivars_engine._core._defaults._KSC_PHI_PRIOR"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_PHI_PRIOR</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._defaults._KSC_SIGMA2_PRIOR.html#cultivars_engine._core._defaults._KSC_SIGMA2_PRIOR" title="cultivars_engine._core._defaults._KSC_SIGMA2_PRIOR"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_SIGMA2_PRIOR</span></code></a> –
+the default priors.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Kim, S., Shephard, N., &amp; Chib, S. (1998). Stochastic volatility:
+Likelihood inference and comparison with ARCH models. <em>Review of
+Economic Studies</em>, 65(3), 361-393.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A known path, mean <span class="math notranslate nohighlight">\(-1\)</span>, persistence 0.9, innovation variance
+0.09; the chain of parameter draws given it centers on the three:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">path</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">800</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">800</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">path</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.9</span> <span class="o">*</span> <span class="n">path</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span> <span class="o">=</span> <span class="n">path</span> <span class="o">-</span> <span class="mf">1.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">priors</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"prior_mu"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">),</span> <span class="s2">"prior_phi"</span><span class="p">:</span> <span class="p">(</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">priors</span><span class="p">[</span><span class="s2">"prior_sigma2"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">state</span><span class="p">,</span> <span class="n">chain</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">[]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">600</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">state</span> <span class="o">=</span> <span class="n">_draw_volatility_parameters</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">h</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="n">state</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">phi</span><span class="o">=</span><span class="n">state</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">sigma2</span><span class="o">=</span><span class="n">state</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">,</span> <span class="o">**</span><span class="n">priors</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">... </span>    <span class="n">chain</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mu</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="n">sigma2</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.mean.html#numpy.mean" title="numpy.mean"><span class="n">np</span><span class="o">.</span><span class="n">mean</span></a><span class="p">(</span><span class="n">chain</span><span class="p">[</span><span class="mi">100</span><span class="p">:],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">mu</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">phi</span> <span class="o">-</span> <span class="mf">0.9</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">sigma2</span> <span class="o">-</span> <span class="mf">0.09</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.02</span><span class="p">)</span>
+<span class="go">(True, True, True)</span>
+</pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">draw_mean=False</span></code> the level comes back untouched:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">held</span> <span class="o">=</span> <span class="n">_draw_volatility_parameters</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">h</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="mf">7.0</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="mf">0.09</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">,</span> <span class="n">draw_mean</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">priors</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">held</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">7.0</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2221,7 +2299,7 @@ level.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

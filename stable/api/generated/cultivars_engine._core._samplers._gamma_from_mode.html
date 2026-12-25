@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_gamma_from_mode &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._gamma_from_mode.ae0313b2-64f9-4f97-ae88-27fdf60ea6b3.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._gamma_from_mode.5be063ae-13db-43d7-842d-3a06c780287c.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._samplers._gamma_from_mode';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,27 +1960,69 @@
 <h1>_gamma_from_mode<a class="headerlink" href="#gamma-from-mode" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._samplers._gamma_from_mode">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_gamma_from_mode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sd</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L414-L429"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._gamma_from_mode" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_gamma_from_mode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sd</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L871-L927"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._gamma_from_mode" title="Link to this definition">#</a></dt>
 <dd><p>Gamma shape and scale matching a stated mode and standard deviation.</p>
-<p>The parameterization Giannone-Lenza-Primiceri state their hyperpriors
-in. With mode <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">(a</span> <span class="pre">-</span> <span class="pre">1)</span> <span class="pre">b</span></code> and variance <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">b^2</span></code>, the scale solves
-<code class="docutils literal notranslate"><span class="pre">b^2</span> <span class="pre">+</span> <span class="pre">m</span> <span class="pre">b</span> <span class="pre">-</span> <span class="pre">sd^2</span> <span class="pre">=</span> <span class="pre">0</span></code>.</p>
+<p>The parameterization Giannone, Lenza and Primiceri (2015) state their
+hyperpriors in. A Gamma with shape <span class="math notranslate nohighlight">\(a\)</span> and scale <span class="math notranslate nohighlight">\(b\)</span> has
+mode <span class="math notranslate nohighlight">\(m = (a - 1) b\)</span> and variance <span class="math notranslate nohighlight">\(a b^2\)</span>, so
+<span class="math notranslate nohighlight">\(s^2 = (m/b + 1)\, b^2\)</span> and the scale is the positive root of</p>
+<div class="math notranslate nohighlight">
+\[b^2 + m b - s^2 = 0,
+\qquad
+b = \tfrac12 \bigl(\sqrt{m^2 + 4 s^2} - m\bigr),
+\qquad
+a = \frac{m}{b} + 1 .\]</div>
+<p>A mode is easier to elicit than a mean for a tightness hyperparameter:
+it is the value the prior says is most plausible.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>mode</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The distribution’s mode, non-negative.</p></li>
-<li><p><strong>sd</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The distribution’s standard deviation, positive.</p></li>
+<li><p><strong>mode</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The distribution’s mode <span class="math notranslate nohighlight">\(m\)</span>, non-negative.</p></li>
+<li><p><strong>sd</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The distribution’s standard deviation <span class="math notranslate nohighlight">\(s\)</span>, positive.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">scale)</span></code>.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">scale)</span></code>. A zero mode gives a shape of one, the
+exponential distribution.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The arguments are not checked. A zero standard deviation divides
+by zero and returns an infinite shape with a NumPy warning; a
+negative mode returns a shape below one, whose density is
+unbounded at zero and has no interior mode.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.large_dim.hierarchical.HierarchicalBVAR.html#cultivars.multivariate.large_dim.hierarchical.HierarchicalBVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HierarchicalBVAR</span></code></a>
+– which states its hyperpriors this way.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Giannone, D., Lenza, M., &amp; Primiceri, G. E. (2015). Prior selection
+for vector autoregressions. <em>Review of Economics and Statistics</em>,
+97(2), 436-451.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The hyperprior on overall tightness, mode 0.2 and standard
+deviation 0.4, and the round trip back to the two moments:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shape</span><span class="p">,</span> <span class="n">scale</span> <span class="o">=</span> <span class="n">_gamma_from_mode</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">shape</span><span class="p">),</span> <span class="mi">4</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">scale</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="go">(1.6404, 0.3123)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">((</span><span class="n">shape</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">scale</span><span class="p">),</span> <span class="mi">12</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sqrt.html#numpy.sqrt" title="numpy.sqrt"><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span></a><span class="p">(</span><span class="n">shape</span><span class="p">)</span> <span class="o">*</span> <span class="n">scale</span><span class="p">),</span> <span class="mi">12</span><span class="p">)</span>
+<span class="go">(0.2, 0.4)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_gamma_from_mode</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="go">(np.float64(1.0), 1.0)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2209,7 +2252,7 @@ in. With mode <code class="docutils literal notranslate"><span class="pre">m</sp
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

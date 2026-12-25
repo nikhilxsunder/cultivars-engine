@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_draw_structural_rows &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_structural_rows.79d79318-ac0c-4661-92aa-3153ab347810.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._samplers._draw_structural_rows.03d6fdd1-cf17-4298-8871-9239c5a74480.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._samplers._draw_structural_rows';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,43 +1960,114 @@
 <h1>_draw_structural_rows<a class="headerlink" href="#draw-structural-rows" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._samplers._draw_structural_rows">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_structural_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a_mat</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_precision</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L1016-L1073"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_structural_rows" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._samplers.</span></span><span class="sig-name descname"><span class="pre">_draw_structural_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a_mat</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_precision</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_samplers.py#L2178-L2310"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._samplers._draw_structural_rows" title="Link to this definition">#</a></dt>
 <dd><p>One Gibbs sweep over the rows of a structural matrix, Waggoner-Zha (2003).</p>
-<p>The model is <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">u_t</span> <span class="pre">=</span> <span class="pre">eps_t</span></code> with <code class="docutils literal notranslate"><span class="pre">eps_it</span> <span class="pre">~</span> <span class="pre">N(0,</span> <span class="pre">exp(h_it))</span></code>, so the
-likelihood in <code class="docutils literal notranslate"><span class="pre">A</span></code> is <code class="docutils literal notranslate"><span class="pre">|det</span> <span class="pre">A|^T</span></code> times a Gaussian kernel whose
-precision for row <code class="docutils literal notranslate"><span class="pre">i</span></code> is <code class="docutils literal notranslate"><span class="pre">S_i</span> <span class="pre">=</span> <span class="pre">sum_t</span> <span class="pre">exp(-h_it)</span> <span class="pre">u_t</span> <span class="pre">u_t'</span></code> plus the
-prior. The determinant is linear in any one row given the others, and
-Waggoner and Zha’s construction turns that into an exact draw: rotate
-row <code class="docutils literal notranslate"><span class="pre">i</span></code> into coordinates where the kernel is spherical, split off the
-one direction the determinant lives on, draw that coordinate from
-<code class="docutils literal notranslate"><span class="pre">|b|^T</span> <span class="pre">exp(-b**2</span> <span class="pre">/</span> <span class="pre">2)</span></code> (a signed square root of a gamma variate) and
-the rest as standard normals. The draw is exact, so the sweep is Gibbs
-rather than Metropolis, and the sign of the determinant coordinate is
-drawn at random: the posterior is symmetric under column sign flips,
-and the caller normalizes signs after the fact.</p>
+<p>The model is <span class="math notranslate nohighlight">\(A u_t = \varepsilon_t\)</span> with
+<span class="math notranslate nohighlight">\(\varepsilon_{it} \sim \mathcal{N}(0, e^{h_{it}})\)</span>, so the
+likelihood in <span class="math notranslate nohighlight">\(A\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[p(u \mid A) \propto |\det A|^{T}
+\prod_{i=1}^{k} \exp\!\bigl(-\tfrac12\, a_i^\top S_i\, a_i\bigr),
+\qquad
+S_i = \sum_t e^{-h_{it}}\, u_t u_t^\top + \kappa I,\]</div>
+<p>with <span class="math notranslate nohighlight">\(a_i\)</span> row <span class="math notranslate nohighlight">\(i\)</span> and the prior precision <span class="math notranslate nohighlight">\(\kappa\)</span>
+folded into <span class="math notranslate nohighlight">\(S_i\)</span>. The determinant is linear in any one row
+given the others, <span class="math notranslate nohighlight">\(\det A = a_i^\top c_i\)</span> with <span class="math notranslate nohighlight">\(c_i\)</span> the
+cofactor vector, and Waggoner and Zha’s construction turns that into
+an exact draw: rotate row <span class="math notranslate nohighlight">\(i\)</span> into coordinates where the kernel
+is spherical, split off the one direction the determinant lives on,
+draw that coordinate from</p>
+<div class="math notranslate nohighlight">
+\[p(\beta) \propto |\beta|^{T} e^{-\beta^2/2}\]</div>
+<p>(a signed square root of a gamma variate) and the rest as standard
+normals. The draw is exact, so the sweep is Gibbs rather than
+Metropolis, and the sign of the determinant coordinate is drawn at
+random: the posterior is symmetric under column sign flips, and the
+caller normalizes signs after the fact.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>resid</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">k)</span></code> reduced-form innovations <code class="docutils literal notranslate"><span class="pre">u_t</span></code>.</p></li>
-<li><p><strong>a_mat</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> current structural matrix <code class="docutils literal notranslate"><span class="pre">A</span> <span class="pre">=</span> <span class="pre">B**-1</span></code>; updated
-in place, row by row.</p></li>
+<li><p><strong>resid</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">k)</span></code> reduced-form innovations <span class="math notranslate nohighlight">\(u_t\)</span>.</p></li>
+<li><p><strong>a_mat</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> current structural matrix <span class="math notranslate nohighlight">\(A = B^{-1}\)</span>;
+updated in place, row by row.</p></li>
 <li><p><strong>log_variance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">k)</span></code> current log variances of the structural
 shocks.</p></li>
-<li><p><strong>prior_precision</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Precision of the <code class="docutils literal notranslate"><span class="pre">N(0,</span> <span class="pre">1</span> <span class="pre">/</span> <span class="pre">prior_precision)</span></code>
-prior on each element of <code class="docutils literal notranslate"><span class="pre">A</span></code>.</p></li>
+<li><p><strong>prior_precision</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Precision <span class="math notranslate nohighlight">\(\kappa\)</span> of the
+<span class="math notranslate nohighlight">\(\mathcal{N}(0, 1/\kappa)\)</span> prior on each element of
+<span class="math notranslate nohighlight">\(A\)</span>.</p></li>
 <li><p><strong>rng</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a></span>) – Random generator.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the current <code class="docutils literal notranslate"><span class="pre">A</span></code> is singular, so the cofactor
-    direction is undefined.</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
 </dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">None</span></code>. <code class="docutils literal notranslate"><span class="pre">a_mat</span></code> is overwritten.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the current <span class="math notranslate nohighlight">\(A\)</span> is singular, so the
+    cofactor direction is undefined.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>No row is restricted: identification comes entirely from the
+variation in the log variances, which must differ across shocks
+for the rows to be told apart. With constant, equal variances the
+sweep still runs and <span class="math notranslate nohighlight">\(A\)</span> is identified only up to rotation.
+Non-finite residuals or log variances raise from the linear algebra
+(SciPy’s <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> or NumPy’s <code class="docutils literal notranslate"><span class="pre">LinAlgError</span></code>), not as a
+package exception. The determinant and inverse are recomputed for
+each row, which is cubic in <span class="math notranslate nohighlight">\(k\)</span> per row.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_triangular_volatility_block.html#cultivars_engine._core._samplers._draw_triangular_volatility_block" title="cultivars_engine._core._samplers._draw_triangular_volatility_block"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_triangular_volatility_block()</span></code></a> – the block for a
+triangular contemporaneous matrix.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_stationary_volatility_path.html#cultivars_engine._core._samplers._draw_stationary_volatility_path" title="cultivars_engine._core._samplers._draw_stationary_volatility_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_stationary_volatility_path()</span></code></a> – which draws the log
+variances this block conditions on.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.stochastic_volatility.StochasticVolatilitySVAR.html#cultivars.multivariate.structural.stochastic_volatility.StochasticVolatilitySVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">StochasticVolatilitySVAR</span></code></a>
+– the public model.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Waggoner, D. F., &amp; Zha, T. (2003). A Gibbs sampler for structural
+vector autoregressions. <em>Journal of Economic Dynamics and Control</em>,
+28(2), 349-366.</p>
+<p>Bertsche, D., &amp; Braun, R. (2022). Identification of structural
+vector autoregressions by stochastic volatility. <em>Journal of
+Business &amp; Economic Statistics</em>, 40(1), 328-341.</p>
+<p>Lewis, D. J. (2021). Identifying shocks via time-varying volatility.
+<em>Review of Economic Studies</em>, 88(6), 3086-3124.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Two shocks whose variances move in opposite directions half way
+through the sample, which identifies the impact matrix. After sign
+normalization the draws center on it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">impact</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="mi">300</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="mi">300</span><span class="p">)])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resid</span> <span class="o">=</span> <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">600</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">h</span> <span class="o">/</span> <span class="mf">2.0</span><span class="p">))</span> <span class="o">@</span> <span class="n">impact</span><span class="o">.</span><span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a_mat</span><span class="p">,</span> <span class="n">kept</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="p">[]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">sweep</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">300</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">_draw_structural_rows</span><span class="p">(</span><span class="n">resid</span><span class="p">,</span> <span class="n">a_mat</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">prior_precision</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">if</span> <span class="n">sweep</span> <span class="o">&gt;=</span> <span class="mi">50</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">a_mat</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="n">kept</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">b</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">b</span><span class="p">)))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">impact</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">singular</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_draw_structural_rows</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">resid</span><span class="p">,</span> <span class="n">singular</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">prior_precision</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">the structural matrix became singular ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2225,7 +2297,7 @@ prior on each element of <code class="docutils literal notranslate"><span class=
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

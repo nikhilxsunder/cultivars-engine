@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._converters.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Converters between the numpy core and the optional dataframe ecosystems. Every computational path in this package is numpy and scipy only. Dataframes are an output convenience, so the libraries that provide them are optional extras rather than runtime dependencies, and nothing here is imported un..." />
+<meta property="og:description" content="Converters: frames, chain layouts, labels and a mixed-frequency form. Everything here changes the shape or the naming of something that has already been computed and estimates nothing. Four groups share the module. The frame builders hand a result’s columns to pandas or polars. The chain helpers ..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Converters between the numpy core and the optional dataframe ecosystems. Every computational path in this package is numpy and scipy only. Dataframes are an output convenience, so the libraries that provide them are optional extras rather than runtime dependencies, and nothing here is imported un..." />
+<meta name="description" content="Converters: frames, chain layouts, labels and a mixed-frequency form. Everything here changes the shape or the naming of something that has already been computed and estimates nothing. Four groups share the module. The frame builders hand a result’s columns to pandas or polars. The chain helpers ..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>cultivars_engine._core._converters &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._converters.8876ea2b-7dd7-4373-a913-01007a6e7c66.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._converters.c2c812b7-8cad-4bbb-83db-5542286c179e.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._converters';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,15 +1957,69 @@
                   
   <section id="module-cultivars_engine._core._converters">
 <span id="cultivars-engine-core-converters"></span><h1>cultivars_engine._core._converters<a class="headerlink" href="#module-cultivars_engine._core._converters" title="Link to this heading">#</a></h1>
-<p>Converters between the numpy core and the optional dataframe ecosystems.</p>
-<p>Every computational path in this package is numpy and scipy only. Dataframes
-are an <em>output</em> convenience, so the libraries that provide them are optional
-extras rather than runtime dependencies, and nothing here is imported until a
-user actually asks for a frame.</p>
-<p>That import is deferred rather than guarded at module scope for two reasons: it
-keeps <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cultivars_engine</span></code> free of a pandas import even when pandas happens to
-be installed, and it lets the error message name the extra to install rather
-than surfacing a bare <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ModuleNotFoundError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ModuleNotFoundError</span></code></a> from three frames down.</p>
+<p>Converters: frames, chain layouts, labels and a mixed-frequency form.</p>
+<p>Everything here changes the shape or the naming of something that has
+already been computed and estimates nothing. Four groups share the
+module. The frame builders hand a result’s columns to pandas or polars.
+The chain helpers bring posterior draws, however the caller holds
+them, to the one layout the convergence diagnostics read. The label
+functions decide what a summary prints for a variable, a model, a
+frequency or a strength of evidence. And one function assembles the
+state-space form of a mixed-frequency autoregression, in which a
+low-frequency reading is a fixed linear function of the latent
+high-frequency state,</p>
+<div class="math notranslate nohighlight">
+\[y^{\text{obs}}_{it} = \sum_{j=0}^{m-1} w_{ij}\, z_{i,t-j},
+\qquad
+\alpha_t = (z_t^\top, z_{t-1}^\top, \dots, z_{t-d+1}^\top)^\top,
+\quad d = \max(p, m) .\]</div>
+<p>Two commitments shape the module. First, every computational path in
+this package is numpy and scipy only. Dataframes are an <em>output</em>
+convenience, so the libraries that provide them are optional extras
+rather than runtime dependencies, and nothing here is imported until a
+user actually asks for a frame. That import is deferred rather than
+guarded at module scope for two reasons: it keeps
+<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cultivars_engine</span></code> free of a pandas import even when pandas
+happens to be installed, and it lets the error message name the extra
+to install rather than surfacing a bare <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ModuleNotFoundError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ModuleNotFoundError</span></code></a>
+from three frames down. Second, a label is decided in one place. The
+same model must not be called <code class="docutils literal notranslate"><span class="pre">AR(2)</span></code> in one table and
+<code class="docutils literal notranslate"><span class="pre">ARMA(2,</span> <span class="pre">0)</span></code> in another, nor the same Bayes factor “strong” in one
+result and “positive” in the next, so the wording lives here and the
+results ask for it.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._core._converters._to_pandas_frame.html#cultivars_engine._core._converters._to_pandas_frame" title="cultivars_engine._core._converters._to_pandas_frame"><code class="xref py py-func docutils literal notranslate"><span class="pre">_to_pandas_frame()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._converters._to_polars_frame.html#cultivars_engine._core._converters._to_polars_frame" title="cultivars_engine._core._converters._to_polars_frame"><code class="xref py py-func docutils literal notranslate"><span class="pre">_to_polars_frame()</span></code></a> build
+frames, with <a class="reference internal" href="cultivars_engine._core._converters._check_equal_length.html#cultivars_engine._core._converters._check_equal_length" title="cultivars_engine._core._converters._check_equal_length"><code class="xref py py-func docutils literal notranslate"><span class="pre">_check_equal_length()</span></code></a> as their guard.
+<a class="reference internal" href="cultivars_engine._core._converters._as_chains.html#cultivars_engine._core._converters._as_chains" title="cultivars_engine._core._converters._as_chains"><code class="xref py py-func docutils literal notranslate"><span class="pre">_as_chains()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._converters._stack.html#cultivars_engine._core._converters._stack" title="cultivars_engine._core._converters._stack"><code class="xref py py-func docutils literal notranslate"><span class="pre">_stack()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._converters._per_column.html#cultivars_engine._core._converters._per_column" title="cultivars_engine._core._converters._per_column"><code class="xref py py-func docutils literal notranslate"><span class="pre">_per_column()</span></code></a> lay out
+posterior draws. <a class="reference internal" href="cultivars_engine._core._converters._variable_names.html#cultivars_engine._core._converters._variable_names" title="cultivars_engine._core._converters._variable_names"><code class="xref py py-func docutils literal notranslate"><span class="pre">_variable_names()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._converters._source_label.html#cultivars_engine._core._converters._source_label" title="cultivars_engine._core._converters._source_label"><code class="xref py py-func docutils literal notranslate"><span class="pre">_source_label()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._converters._mean_label.html#cultivars_engine._core._converters._mean_label" title="cultivars_engine._core._converters._mean_label"><code class="xref py py-func docutils literal notranslate"><span class="pre">_mean_label()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._converters._evidence_label.html#cultivars_engine._core._converters._evidence_label" title="cultivars_engine._core._converters._evidence_label"><code class="xref py py-func docutils literal notranslate"><span class="pre">_evidence_label()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._converters._frequency_labels.html#cultivars_engine._core._converters._frequency_labels" title="cultivars_engine._core._converters._frequency_labels"><code class="xref py py-func docutils literal notranslate"><span class="pre">_frequency_labels()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._converters._critical_value_table.html#cultivars_engine._core._converters._critical_value_table" title="cultivars_engine._core._converters._critical_value_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">_critical_value_table()</span></code></a> produce
+labels and keyed tables. <a class="reference internal" href="cultivars_engine._core._converters._mixed_frequency_system.html#cultivars_engine._core._converters._mixed_frequency_system" title="cultivars_engine._core._converters._mixed_frequency_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">_mixed_frequency_system()</span></code></a> builds the
+state-space matrices.</p>
+<p class="rubric">References</p>
+<p>Mariano, R. S., &amp; Murasawa, Y. (2003). A new coincident index of
+business cycles based on monthly and quarterly series. <em>Journal of
+Applied Econometrics</em>, 18(4), 427-443.</p>
+<p>Kass, R. E., &amp; Raftery, A. E. (1995). Bayes factors. <em>Journal of the
+American Statistical Association</em>, 90(430), 773-795.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Two chains of one quantity, given as separate arrays, stacked and
+reduced by a statistic; then the same columns as a labelled table:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">8.0</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">8.0</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stack</span><span class="p">,</span> <span class="n">scalar</span> <span class="o">=</span> <span class="n">_stack</span><span class="p">((</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stack</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">scalar</span>
+<span class="go">((2, 8, 1), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_per_column</span><span class="p">((</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">chains</span><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">chains</span><span class="o">.</span><span class="n">mean</span><span class="p">()))</span>
+<span class="go">4.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_evidence_label</span><span class="p">(</span><span class="mf">7.0</span><span class="p">),</span> <span class="n">_mean_label</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">has_const</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">('strong', 'AR(2)')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">frame</span> <span class="o">=</span> <span class="n">_to_pandas_frame</span><span class="p">({</span><span class="s2">"first"</span><span class="p">:</span> <span class="n">first</span><span class="p">,</span> <span class="s2">"second"</span><span class="p">:</span> <span class="n">second</span><span class="p">},</span> <span class="n">index_name</span><span class="o">=</span><span class="s2">"draw"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">frame</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#list"><span class="nb">list</span></a><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="p">),</span> <span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span>
+<span class="go">((8, 2), ['first', 'second'], 'draw')</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1976,13 +2031,13 @@ than surfacing a bare <a class="reference external" href="https://docs.python.or
 <td><p>Reject ragged column sets before handing them to a frame constructor.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._converters._critical_value_table.html#cultivars_engine._core._converters._critical_value_table" title="cultivars_engine._core._converters._critical_value_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_critical_value_table</span></code></a>(values)</p></td>
-<td><p>Key three critical values by <code class="docutils literal notranslate"><span class="pre">_CRITICAL_LEVELS</span></code>.</p></td>
+<td><p>Key three critical values by their significance levels.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._converters._evidence_label.html#cultivars_engine._core._converters._evidence_label" title="cultivars_engine._core._converters._evidence_label"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_evidence_label</span></code></a>(two_log_bf)</p></td>
-<td><p>Kass and Raftery's verbal reading of <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">log</span> <span class="pre">BF</span></code> in favour of a model.</p></td>
+<td><p>Kass and Raftery's verbal reading of a Bayes factor.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._converters._frequency_labels.html#cultivars_engine._core._converters._frequency_labels" title="cultivars_engine._core._converters._frequency_labels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_frequency_labels</span></code></a>(period)</p></td>
-<td><p>Names of the seasonal frequencies in the order the estimators use, Nyquist first.</p></td>
+<td><p>Names of the seasonal frequencies, Nyquist first.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._converters._mean_label.html#cultivars_engine._core._converters._mean_label" title="cultivars_engine._core._converters._mean_label"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_mean_label</span></code></a>(mean_order, *, has_const)</p></td>
 <td><p>Name the conditional mean the way a reader expects to see it.</p></td>
@@ -1991,10 +2046,10 @@ than surfacing a bare <a class="reference external" href="https://docs.python.or
 <td><p>Put a latent high-frequency autoregression into observable form.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._converters._per_column.html#cultivars_engine._core._converters._per_column" title="cultivars_engine._core._converters._per_column"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_per_column</span></code></a>(chains, statistic)</p></td>
-<td><p>Apply a <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">N)</span> <span class="pre">-&gt;</span> <span class="pre">float</span></code> statistic to every quantity in the stack.</p></td>
+<td><p>Apply a chain statistic to every quantity in a stack of chains.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._converters._source_label.html#cultivars_engine._core._converters._source_label" title="cultivars_engine._core._converters._source_label"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_source_label</span></code></a>(source)</p></td>
-<td><p>A title for the check.</p></td>
+<td><p>A title for the object a check or a forecast was computed from.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._converters._stack.html#cultivars_engine._core._converters._stack" title="cultivars_engine._core._converters._stack"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_stack</span></code></a>(chains)</p></td>
 <td><p>Stack <code class="docutils literal notranslate"><span class="pre">(S,)</span></code> or <code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">d)</span></code> chains into <code class="docutils literal notranslate"><span class="pre">(C,</span> <span class="pre">S,</span> <span class="pre">d)</span></code>.</p></td>
@@ -2006,7 +2061,7 @@ than surfacing a bare <a class="reference external" href="https://docs.python.or
 <td><p>Build a <code class="xref py py-class docutils literal notranslate"><span class="pre">polars.DataFrame</span></code> from equal-length columns.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._converters._variable_names.html#cultivars_engine._core._converters._variable_names" title="cultivars_engine._core._converters._variable_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_variable_names</span></code></a>(source, k)</p></td>
-<td><p>The result's or model's variable labels, or <a href="#id1"><span class="problematic" id="id2">``</span></a>y1 .</p></td>
+<td><p>The result's or model's variable labels, or numbered defaults.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2241,7 +2296,7 @@ than surfacing a bare <a class="reference external" href="https://docs.python.or
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

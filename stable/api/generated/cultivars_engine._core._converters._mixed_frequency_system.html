@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-25T16:54:41+00:00" />
     <title>_mixed_frequency_system &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._converters._mixed_frequency_system.72c8a1a8-7f53-4e43-b8d6-565503619b93.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._converters._mixed_frequency_system.131689d4-195a-4029-bad7-ba0ac477d2dd.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._converters._mixed_frequency_system';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-25"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,21 +1960,41 @@
 <h1>_mixed_frequency_system<a class="headerlink" href="#mixed-frequency-system" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._converters._mixed_frequency_system">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._converters.</span></span><span class="sig-name descname"><span class="pre">_mixed_frequency_system</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coefficients</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_u</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">kinds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">intercept</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_converters.py#L192-L255"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._converters._mixed_frequency_system" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._converters.</span></span><span class="sig-name descname"><span class="pre">_mixed_frequency_system</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coefficients</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_u</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">kinds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">intercept</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_converters.py#L421-L565"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._converters._mixed_frequency_system" title="Link to this definition">#</a></dt>
 <dd><p>Put a latent high-frequency autoregression into observable form.</p>
-<p>The state stacks <code class="docutils literal notranslate"><span class="pre">depth</span> <span class="pre">=</span> <span class="pre">max(order,</span> <span class="pre">period)</span></code> lags of the latent vector,
-deep enough that a low-frequency reading spanning <code class="docutils literal notranslate"><span class="pre">period</span></code> sub-periods is
-a linear function of the <em>contemporaneous</em> state. That is what keeps the
-observation matrix constant across time.</p>
+<p>The latent vector follows a VAR at the high frequency,
+<span class="math notranslate nohighlight">\(z_t = c + A_1 z_{t-1} + \cdots + A_p z_{t-p} + u_t\)</span>, and each
+observed series is either the latent variable itself or a weighted
+combination of its last <span class="math notranslate nohighlight">\(m\)</span> values, seen once every <span class="math notranslate nohighlight">\(m\)</span>
+sub-periods. The state stacks <code class="docutils literal notranslate"><span class="pre">depth</span> <span class="pre">=</span> <span class="pre">max(order,</span> <span class="pre">period)</span></code> lags of
+the latent vector,</p>
+<div class="math notranslate nohighlight">
+\[\alpha_t = (z_t^\top, \dots, z_{t-d+1}^\top)^\top,
+\qquad
+\alpha_{t+1} = \tilde c + T \alpha_t + R\, u_{t+1},
+\qquad
+y_t = Z \alpha_t,\]</div>
+<p>with <span class="math notranslate nohighlight">\(T\)</span> the companion matrix of the coefficients, <span class="math notranslate nohighlight">\(R\)</span>
+the selection of the first block, and row <span class="math notranslate nohighlight">\(i\)</span> of <span class="math notranslate nohighlight">\(Z\)</span>
+holding the weight <span class="math notranslate nohighlight">\(w_{ij}\)</span> in the column of variable <span class="math notranslate nohighlight">\(i\)</span>
+at lag <span class="math notranslate nohighlight">\(j\)</span>. The stack is deep enough that a low-frequency
+reading spanning <code class="docutils literal notranslate"><span class="pre">period</span></code> sub-periods is a linear function of the
+<em>contemporaneous</em> state. That is what keeps the observation matrix
+constant across time: the calendar is not in <span class="math notranslate nohighlight">\(Z\)</span>, it is in
+which rows of the data are missing.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>coefficients</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(order,</span> <span class="pre">k,</span> <span class="pre">k)</span></code> latent autoregressive coefficients.</p></li>
+<li><p><strong>coefficients</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(order,</span> <span class="pre">k,</span> <span class="pre">k)</span></code> latent autoregressive
+coefficients.</p></li>
 <li><p><strong>sigma_u</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> innovation covariance of the latent process.</p></li>
-<li><p><strong>kinds</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference internal" href="cultivars_engine.typing.Frequency.html#cultivars_engine.typing.Frequency" title="cultivars_engine.typing.Frequency"><code class="xref py py-type docutils literal notranslate"><span class="pre">Frequency</span></code></a>]</span>) – One <code class="xref py py-data docutils literal notranslate"><span class="pre">Frequency</span></code> per latent variable.</p></li>
+<li><p><strong>kinds</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference internal" href="cultivars_engine.typing.Frequency.html#cultivars_engine.typing.Frequency" title="cultivars_engine.typing.Frequency"><code class="xref py py-type docutils literal notranslate"><span class="pre">Frequency</span></code></a>]</span>) – One <a class="reference internal" href="cultivars_engine._core._types.Frequency.html#cultivars_engine._core._types.Frequency" title="cultivars_engine._core._types.Frequency"><code class="xref py py-data docutils literal notranslate"><span class="pre">Frequency</span></code></a> per
+latent variable: <code class="docutils literal notranslate"><span class="pre">"high"</span></code>, <code class="docutils literal notranslate"><span class="pre">"stock"</span></code> or <code class="docutils literal notranslate"><span class="pre">"flow"</span></code>.</p></li>
 <li><p><strong>period</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – High-frequency sub-periods per low-frequency period.</p></li>
-<li><p><strong>weights</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Optional explicit sub-period weights, one entry per variable.</p></li>
-<li><p><strong>intercept</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Optional <code class="docutils literal notranslate"><span class="pre">(k,)</span></code> latent intercept.</p></li>
+<li><p><strong>weights</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Optional explicit sub-period weights, one entry per
+variable, newest sub-period first; <code class="docutils literal notranslate"><span class="pre">None</span></code> for a variable
+keeps its kind’s default.</p></li>
+<li><p><strong>intercept</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Optional <code class="docutils literal notranslate"><span class="pre">(k,)</span></code> latent intercept <span class="math notranslate nohighlight">\(c\)</span>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1981,12 +2002,74 @@ observation matrix constant across time.</p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The tuple <code class="docutils literal notranslate"><span class="pre">(design,</span> <span class="pre">obs_cov,</span> <span class="pre">transition,</span> <span class="pre">selection,</span> <span class="pre">state_cov,</span>
-<span class="pre">state_intercept)</span></code> in the argument order of
-<code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearGaussianStateSpaceModel</span></code>.</p>
+<span class="pre">state_intercept)</span></code>, the first five in the positional order of
+<a class="reference internal" href="cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearGaussianStateSpace</span></code></a>
+and the last its <code class="docutils literal notranslate"><span class="pre">state_intercept</span></code> keyword. With
+<span class="math notranslate nohighlight">\(d = \max(p, m)\)</span> the shapes are <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k</span> <span class="pre">d)</span></code>, <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">(k</span> <span class="pre">d,</span> <span class="pre">k</span> <span class="pre">d)</span></code>, <code class="docutils literal notranslate"><span class="pre">(k</span> <span class="pre">d,</span> <span class="pre">k)</span></code>, <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> and <code class="docutils literal notranslate"><span class="pre">(k</span> <span class="pre">d,)</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If a kind is not recognized, the period is
+    below one, or explicit weights have the wrong length or are
+    not finite.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The observation covariance is zero: readings are exact functions
+of the state. <code class="docutils literal notranslate"><span class="pre">state_cov</span></code> is <code class="docutils literal notranslate"><span class="pre">sigma_u</span></code> itself, not a copy. A
+<code class="docutils literal notranslate"><span class="pre">"high"</span></code> variable always loads on its current value, so explicit
+weights supplied for it are validated and then not used. The
+length of <code class="docutils literal notranslate"><span class="pre">kinds</span></code> is not compared with <span class="math notranslate nohighlight">\(k\)</span>: a shorter
+sequence leaves the remaining rows of the design at zero, which
+makes those variables unobserved without a word, and a longer one
+raises <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>. Weights are limited to one low-frequency
+period, which rules out the triangular weights of a
+log-differenced flow.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._polynomials._aggregation_weights.html#cultivars_engine._core._polynomials._aggregation_weights" title="cultivars_engine._core._polynomials._aggregation_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_aggregation_weights()</span></code></a>
+– the weights by kind.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._matrices._companion_matrix.html#cultivars_engine._core._matrices._companion_matrix" title="cultivars_engine._core._matrices._companion_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_companion_matrix()</span></code></a> –
+the same transition without the extra depth.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.mixed_frequency.MFVAR.html#cultivars.multivariate.reduced_form.mixed_frequency.MFVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MFVAR</span></code></a>
+– the public model, which wraps the matrices in a state space.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Mariano, R. S., &amp; Murasawa, Y. (2003). A new coincident index of
+business cycles based on monthly and quarterly series. <em>Journal of
+Applied Econometrics</em>, 18(4), 427-443.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A monthly variable and a quarterly flow, one lag. The state holds
+three months of both; the flow’s reading averages its three
+months, and the transition is the companion matrix padded to that
+depth:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">system</span> <span class="o">=</span> <span class="n">_mixed_frequency_system</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">kinds</span><span class="o">=</span><span class="p">[</span><span class="s2">"high"</span><span class="p">,</span> <span class="s2">"flow"</span><span class="p">],</span> <span class="n">period</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">design</span><span class="p">,</span> <span class="n">obs_cov</span><span class="p">,</span> <span class="n">transition</span><span class="p">,</span> <span class="n">selection</span><span class="p">,</span> <span class="n">state_cov</span><span class="p">,</span> <span class="n">state_intercept</span> <span class="o">=</span> <span class="n">system</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">shape</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">system</span><span class="p">]</span>
+<span class="go">[(2, 6), (2, 2), (6, 6), (6, 2), (2, 2), (6,)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">design</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[[1.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.333, 0.0, 0.333, 0.0, 0.333]]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array_equal.html#numpy.array_equal" title="numpy.array_equal"><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span></a><span class="p">(</span><span class="n">transition</span><span class="p">[:</span><span class="mi">2</span><span class="p">,</span> <span class="p">:</span><span class="mi">2</span><span class="p">],</span> <span class="n">A</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array_equal.html#numpy.array_equal" title="numpy.array_equal"><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span></a><span class="p">(</span><span class="n">transition</span><span class="p">[</span><span class="mi">2</span><span class="p">:,</span> <span class="p">:</span><span class="mi">4</span><span class="p">],</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">4</span><span class="p">))),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">obs_cov</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+<span class="go">(True, 0.0)</span>
+</pre></div>
+</div>
+<p>A stock reads the last month only:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">stock</span> <span class="o">=</span> <span class="n">_mixed_frequency_system</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">kinds</span><span class="o">=</span><span class="p">[</span><span class="s2">"high"</span><span class="p">,</span> <span class="s2">"stock"</span><span class="p">],</span> <span class="n">period</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stock</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.0, 1.0, 0.0, 0.0, 0.0, 0.0]</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2216,7 +2299,7 @@ observation matrix constant across time.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-25 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
