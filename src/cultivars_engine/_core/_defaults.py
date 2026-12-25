@@ -38,6 +38,7 @@ __all__ = [
     "_ADAPTIVE_PILOT_RIDGE",
     "_ADAPTIVE_WEIGHT_FLOOR",
     "_ADAPT_FLOOR",
+    "_AR_ROOT_WARNING",
     "_BDS_RADIUS",
     "_BRIDGE_MAX_ITER",
     "_BRIDGE_TOL",
@@ -105,6 +106,7 @@ __all__ = [
     "_SQRT2",
     "_SQRT_2_OVER_PI",
     "_STABILITY_TOL",
+    "_STABILITY_WARNING_TOL",
     "_STUDENT_DF_GRID",
     "_STUDENT_DF_START",
     "_TARGET_ACCEPTANCE",
@@ -131,6 +133,12 @@ _D_MAX: Final[float] = 0.499
 
 _PERSISTENCE_MAX: Final[float] = 0.999
 """Upper bound on total variance persistence for a covariance-stationary fit."""
+
+_AR_ROOT_WARNING: Final[float] = 0.99
+"""Companion-root modulus above which a fitted ARMA emits a ``StabilityWarning``."""
+
+_STABILITY_WARNING_TOL: Final[float] = 1e-3
+"""Distance from a parameter cap within which a fit emits a ``StabilityWarning``."""
 
 _ROW_SUM_ATOL: Final[float] = 1e-6
 """Absolute tolerance when checking that transition-matrix rows sum to one."""

@@ -144,7 +144,7 @@ def _to_pandas_frame(
 
     Raises:
         ImportError: If pandas is not installed.
-        ValueError: If the columns are not all the same length.
+        DimensionError: If the columns are not all the same length.
     """
     pd = _require_optional("pandas")
     _check_equal_length(columns)
@@ -168,7 +168,7 @@ def _to_polars_frame(columns: Mapping[str, npt.NDArray[Any]]) -> pl.DataFrame:
 
     Raises:
         ImportError: If polars is not installed.
-        ValueError: If the columns are not all the same length.
+        DimensionError: If the columns are not all the same length.
     """
     pl = _require_optional("polars")
     _check_equal_length(columns)
@@ -182,11 +182,11 @@ def _check_equal_length(columns: Mapping[str, npt.NDArray[Any]]) -> None:
         columns: Column name to array.
 
     Raises:
-        ValueError: If two columns differ in length.
+        DimensionError: If two columns differ in length.
     """
     lengths = {name: int(np.asarray(values).shape[0]) for name, values in columns.items()}
     if len(set(lengths.values())) > 1:
-        raise ValueError(f"columns must share a length; got {lengths}.")
+        raise DimensionError(f"columns must share a length; got {lengths}.")
 
 
 def _mixed_frequency_system(

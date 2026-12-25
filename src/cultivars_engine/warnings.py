@@ -196,18 +196,22 @@ class DegenerateCaseWarning(CultivarsWarning):
 
 
 class StabilityWarning(CultivarsWarning):
-    """The warning category for a fitted model that is non-stationary.
+    """The warning category for a fitted model at the edge of stationarity.
 
     A fit that converged to a companion matrix with a root on or outside
-    the unit circle is still a fit -- the estimates are reported, and the
-    result's ``is_stable`` and ``stability_check()`` say what it found
-    -- but forecasts, impulse responses and spectral densities from it
-    are not the objects their names promise. This is the category a
-    layer uses when it chooses to warn about that rather than refuse; a
+    the unit circle, or to a parameter at the boundary of its stationary
+    region, is still a fit -- the estimates are reported, and the result's
+    ``is_stable`` and ``stability_check()`` say what it found -- but
+    forecasts, impulse responses and spectral densities from it are not
+    the objects their names promise. The engine emits it when an ARMA
+    companion root modulus exceeds ``0.99``, an ARFIMA ``|d|`` lies
+    within ``1e-3`` of ``0.499``, or a GARCH-family variance persistence
+    lies within ``1e-3`` of ``0.999``. It is the category a layer uses
+    when it chooses to warn about that rather than refuse; a
     :class:`CultivarsWarning` rather than a
     :class:`~cultivars_engine.exceptions.CultivarsError` because nothing
     has failed. Filter it with :func:`warnings.filterwarnings` when the
-    non-stationarity is the point of the exercise. Results also report
+    near-boundary fit is the point of the exercise. Results also report
     instability in their summary notes, which are not affected by the
     filter.
 

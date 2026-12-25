@@ -56,6 +56,7 @@ from .._core._defaults import (
     _LOG_CHI2_MEAN,
     _LOG_CHI2_VAR,
     _PENALTY,
+    _PERSISTENCE_MAX,
 )
 from .._core._estimators import (
     _gaussian_negloglik,
@@ -763,6 +764,24 @@ class _ConditionalVarianceObjective(_VarianceObjective[_ConditionalVarianceParam
             self.backcast,
         )
 
+    def persistence(self, parameters: _ConditionalVarianceParameters) -> float:
+        """Total variance persistence of a draw.
+
+        Args:
+            parameters: An unpacked draw.
+
+        Returns:
+            The persistence total that :meth:`is_admissible` compares with
+            :data:`~cultivars_engine._core._defaults._PERSISTENCE_MAX`:
+            ``abs(sum(beta))`` for the log-variance family, and
+            ``sum(alpha) + 0.5 * sum(gamma) + sum(beta)`` for the level
+            families. The asymmetry block counts at half weight, its
+            unconditional frequency.
+        """
+        if self.vol == "EGARCH":
+            return float(abs(parameters.beta.sum()))
+        return float(parameters.alpha.sum() + 0.5 * parameters.gamma.sum() + parameters.beta.sum())
+
     def is_admissible(self, parameters: _ConditionalVarianceParameters) -> bool:
         """Whether the draw implies a covariance-stationary variance process.
 
@@ -779,16 +798,13 @@ class _ConditionalVarianceObjective(_VarianceObjective[_ConditionalVarianceParam
             zero lets a run of negative shocks carry the variance through
             zero.
         """
-        if self.vol == "EGARCH":
-            return bool(abs(parameters.beta.sum()) < 0.999)
-        weight = parameters.alpha.sum() + 0.5 * parameters.gamma.sum() + parameters.beta.sum()
         if self.vol == "GJR":
             loading = np.zeros(max(parameters.alpha.size, parameters.gamma.size))
             loading[: parameters.alpha.size] += parameters.alpha
             loading[: parameters.gamma.size] += parameters.gamma
             if bool(np.any(loading < 0.0)):
                 return False
-        return bool(weight < 0.999)
+        return bool(self.persistence(parameters) < _PERSISTENCE_MAX)
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
