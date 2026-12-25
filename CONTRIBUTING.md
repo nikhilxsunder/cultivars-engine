@@ -187,11 +187,11 @@ A change that touches no name cultivars uses, and does not alter numerical outpu
 
 ## Continuous Integration
 
-The workflows under `.github/workflows` are repointed to this package. `test.yml` runs the docstring examples above on Python 3.12 to 3.14. `analyze.yml` runs `ruff`, `ty`, `bandit` and `pip-audit` as advisory steps that do not fail the job, so the local commands under [Static Analysis](#static-analysis) remain the gate a reviewer applies. `codeql.yml`, `dependency-review.yml` and `scorecards.yml` are the security checks described in [SECURITY.md](SECURITY.md). `docs.yml` is an empty file until the reference site exists.
+The workflows under `.github/workflows` are repointed to this package. `test.yml` runs the docstring examples above on Python 3.12 to 3.14. `analyze.yml` runs `ruff`, `ty`, `bandit` and `pip-audit` as advisory steps that do not fail the job, so the local commands under [Static Analysis](#static-analysis) remain the gate a reviewer applies. `codeql.yml`, `dependency-review.yml` and `scorecards.yml` are the security checks described in [SECURITY.md](SECURITY.md). `docs.yml` builds the reference under `docs/` and publishes it to GitHub Pages: `dev` from `dev`, `stable` from `main`, and one directory per release tag, which is the one the cultivars documentation links to.
 
 ## Documentation
 
-- The engine reference will be generated from the docstrings, so the docstring is the documentation. Write it for a reader who has the mathematics but not the codebase.
+- The engine reference is generated from the docstrings, so the docstring is the documentation. Write it for a reader who has the mathematics but not the codebase.
 - Refer to engine modules by their real path, `cultivars_engine._core._validators`, in prose and in Sphinx roles. Paths of the form `cultivars.engine._internals...` predate the split and have been removed; do not reintroduce them.
 - Markdown files use ordered heading levels, descriptive link text, and fenced code blocks with a language. `prettier` formats them on commit.
 - See [ACCESSIBILITY.md](ACCESSIBILITY.md) for what applies to rendered output and error messages.

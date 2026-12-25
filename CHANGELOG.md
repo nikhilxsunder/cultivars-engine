@@ -11,6 +11,12 @@ recorded at the top of each entry.
 
 ## [Unreleased]
 
+### Added
+
+- The engine reference site under `docs/`, built by `docs.yml`: every module,
+  public and private, in the layout of the cultivars documentation, whose
+  header, footer and cross-references it shares.
+
 ## [0.0.7] - 2026-12-22
 
 Pinned by cultivars 1.0.0a10.
