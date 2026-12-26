@@ -433,6 +433,12 @@ class _HypothesisTest:
     def reject(self, *, alpha: float = _DEFAULT_ALPHA) -> bool:
         """Whether the null is rejected at level ``alpha``.
 
+        Args:
+            alpha: Significance level, strictly inside ``(0, 1)``.
+
+        Returns:
+            ``True`` when the null is rejected.
+
         Raises:
             SpecificationError: If the level is not inside ``(0, 1)`` or
                 the test carries no p-value.
@@ -679,6 +685,12 @@ class _TabulatedTest(_HypothesisTest):
 
         By p-value when one exists; otherwise by the tabulated critical
         value, which requires ``alpha`` to be a tabulated level.
+
+        Args:
+            alpha: Significance level, strictly inside ``(0, 1)``.
+
+        Returns:
+            ``True`` when the null is rejected.
 
         Raises:
             SpecificationError: If the level is not inside ``(0, 1)``, or

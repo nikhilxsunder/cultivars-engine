@@ -19,7 +19,7 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""Public exception and warning hierarchy for cultivars.
+"""Public exception hierarchy for cultivars.
 
 Every failure the package detects is raised as one of three
 exceptions, and the three are distinguished by *where* the failure was
@@ -44,33 +44,50 @@ by accident -- an ``AssertionError`` or a library error escaping from
 each exception also derives from the builtin that best matches its
 failure mode, ``ValueError`` for the two that concern the argument and
 ``RuntimeError`` for the one that concerns the computation, so code
-written against the builtins keeps working. :class:`StabilityWarning`
-stands apart as a ``UserWarning`` because a non-stationary fit is not
-a failure; it is a fit whose forecasts and impulse responses mean
-something other than their names promise, and a warning is the honest
-register for that.
+written against the builtins keeps working.
 
 Layout. The four classes are the whole module; there is no
 ``__init__`` logic, no error-code table, and no message formatting
 helper, because the raise sites across ``_core`` and ``_internals``
 compose their own messages in one shape -- what was expected, what was
 got -- and a central formatter would only hide which check fired.
-The validators that raise most of them are in ``_core``
-(``validate_endog_matrix``, ``validate_order``, ``validate_choice``,
-``validate_transition`` and their kin), and :mod:`~cultivars_engine.typing`
-holds the closed lists a :class:`SpecificationError` quotes.
+The validators that raise most of them are in
+:mod:`~cultivars_engine._core._validators` (``_validate_endog_matrix``,
+``_validate_order``, ``_validate_choice``, ``_validate_transition`` and
+their kin), and :mod:`~cultivars_engine.typing` holds the closed lists
+a :class:`SpecificationError` quotes.
+
+Note:
+    A result that was produced and means something other than its name
+    promises is not a failure and is not raised. The categories for
+    that, :class:`~cultivars_engine.warnings.StabilityWarning` among
+    them, are in :mod:`~cultivars_engine.warnings`.
+
+    The first commitment describes the three classes and not every
+    ``raise`` in the engine. A few builtins are raised on purpose
+    beside them: ``NotImplementedError`` by members a subclass must
+    supply, ``ImportError`` by the loader of an optional dependency,
+    ``AssertionError`` on branches that cannot be reached, and one
+    ``TypeError`` and one ``ValueError`` at internal checks.
+    ``except CultivarsError`` does not catch those.
 
 Example:
     The class says what kind of fix is needed; the builtin ancestry
-    keeps generic handlers working:
+    keeps generic handlers working. The three checks below are the ones
+    every model runs on its arguments:
 
     >>> import numpy as np
-    >>> from cultivars.univariate.box_jenkins import ARIMA
-    >>> from cultivars.multivariate.reduced_form.vector_autoregression import VAR
+    >>> from cultivars_engine._core._validators import (
+    ...     _validate_choice,
+    ...     _validate_endog,
+    ...     _validate_endog_matrix,
+    ... )
+    >>> from cultivars_engine.exceptions import CultivarsError
+    >>> from cultivars_engine.typing import Trend
     >>> attempts = (
-    ...     lambda: VAR(np.zeros((50, 2, 2)), order=1),
-    ...     lambda: ARIMA(np.arange(50.0), order=(1, 0, 0), trend="quadratic"),
-    ...     lambda: ARIMA(np.r_[np.arange(49.0), np.nan], order=(1, 0, 0)),
+    ...     lambda: _validate_endog_matrix(np.zeros((50, 2, 2))),
+    ...     lambda: _validate_choice("quadratic", Trend, "trend"),
+    ...     lambda: _validate_endog([1.0, 2.0, np.nan]),
     ... )
     >>> for attempt in attempts:
     ...     try:
@@ -107,15 +124,20 @@ class CultivarsError(Exception):
         * :class:`DimensionError` -- the geometry of an input is wrong.
         * :class:`SpecificationError` -- the content of a choice is wrong.
         * :class:`NumericalError` -- the arithmetic could not be carried out.
+        * :class:`~cultivars_engine.warnings.CultivarsWarning` -- the base
+          of what is emitted when a result is produced and needs a caveat.
 
     Example:
-        >>> import numpy as np
-        >>> from cultivars.univariate.box_jenkins import ARIMA
+        One handler on the base class catches a refusal by any check, here
+        information criteria asked of two observations:
+
+        >>> from cultivars_engine.exceptions import CultivarsError
+        >>> from cultivars_engine.summary import InformationCriteria
         >>> try:
-        ...     ARIMA(np.arange(50.0), order=(1, 0, 0), trend="quadratic")
+        ...     InformationCriteria.from_likelihood(llf=-3.2, nobs=2, n_params=1)
         ... except CultivarsError as error:
-        ...     print(type(error).__name__)
-        SpecificationError
+        ...     print(type(error).__name__, "-", error)
+        SpecificationError - nobs must be >= 3 to form criteria; got 2.
         >>> CultivarsError.__mro__[1:3]
         (<class 'Exception'>, <class 'BaseException'>)
     """
@@ -128,24 +150,28 @@ class DimensionError(CultivarsError, ValueError):
     where a panel was expected, a coefficient block whose trailing shape
     disagrees with the state dimension, two series of different lengths
     handed to a bivariate test. Also a ``ValueError``, so code that
-    already catches that keeps working. Raised almost entirely by the
-    shape validators in ``_core`` (``validate_endog``,
-    ``validate_endog_matrix``, ``validate_aligned``, ``validate_panel``)
-    before any model logic runs.
+    already catches that keeps working. Raised mostly by the shape
+    validators of :mod:`~cultivars_engine._core._validators`
+    (``_validate_endog``, ``_validate_endog_matrix``,
+    ``_validate_aligned``, ``_validate_panel``) before any model logic
+    runs.
 
     See Also:
         * :class:`SpecificationError` -- when the shape is fine and the
           choice is not.
 
     Example:
+        A three-dimensional array where a panel of series is expected:
+
         >>> import numpy as np
-        >>> from cultivars.multivariate.reduced_form.vector_autoregression import VAR
-        >>> VAR(np.zeros((50, 2, 2)), order=1)  # doctest: +ELLIPSIS
+        >>> from cultivars_engine._core._validators import _validate_endog_matrix
+        >>> from cultivars_engine.exceptions import CultivarsError
+        >>> _validate_endog_matrix(np.zeros((50, 2, 2)))  # doctest: +ELLIPSIS
         Traceback (most recent call last):
             ...
         cultivars_engine.exceptions.DimensionError: endog must be two-dimensional (nobs, k); ...
         >>> try:
-        ...     VAR(np.zeros((50, 2, 2)), order=1)
+        ...     _validate_endog_matrix(np.zeros((50, 2, 2)))
         ... except ValueError as error:
         ...     print(isinstance(error, CultivarsError))
         True
@@ -163,26 +189,41 @@ class SpecificationError(CultivarsError, ValueError):
     misspelled keyword lands on. Also a ``ValueError``. The closed lists
     a message quotes are the ``Literal`` aliases in
     :mod:`~cultivars_engine.typing`, and the check that fires is usually
-    ``validate_choice``, ``validate_order`` or ``validate_transition``
-    in ``_core``.
+    ``_validate_choice``, ``_validate_order`` or ``_validate_transition``
+    in :mod:`~cultivars_engine._core._validators`.
 
     See Also:
         * :class:`DimensionError` -- when the choice is fine and the
           shape is not.
+        * :class:`~cultivars_engine.warnings.DegenerateCaseWarning` --
+          emitted, not raised, when the choice is inside its range and on
+          its edge.
         * :mod:`~cultivars_engine.typing` -- the permitted values quoted in the
           messages.
 
     Example:
+        An option outside its closed list, an order below its floor, and a
+        transition matrix that is not stochastic:
+
         >>> import numpy as np
-        >>> from cultivars.univariate.box_jenkins import ARIMA
-        >>> ARIMA(np.arange(50.0), order=(1, 0, 0), trend="quadratic")  # doctest: +ELLIPSIS
+        >>> from cultivars_engine._core._validators import (
+        ...     _validate_choice,
+        ...     _validate_order,
+        ...     _validate_transition,
+        ... )
+        >>> from cultivars_engine.typing import Trend
+        >>> _validate_choice("quadratic", Trend, "trend")  # doctest: +ELLIPSIS
         Traceback (most recent call last):
             ...
         cultivars_engine.exceptions.SpecificationError: trend must be one of ('n', 'c', 'ct'); ...
-        >>> ARIMA(np.arange(50.0), order=(-1, 0, 0))  # doctest: +ELLIPSIS
+        >>> _validate_order(-1, "order")
         Traceback (most recent call last):
             ...
-        cultivars_engine.exceptions.SpecificationError: ...
+        cultivars_engine.exceptions.SpecificationError: order must be >= 0; got -1.
+        >>> _validate_transition(np.array([[0.5, 0.4], [0.5, 0.5]]), 2)
+        Traceback (most recent call last):
+            ...
+        cultivars_engine.exceptions.SpecificationError: transition rows must each sum to 1.
     """
 
 
@@ -200,18 +241,21 @@ class NumericalError(CultivarsError, RuntimeError):
     handler written for bad arguments does not swallow it.
 
     See Also:
-        * :class:`StabilityWarning` -- the warning category for a fit
-          that succeeded but is non-stationary, which is not an error.
+        * :class:`~cultivars_engine.warnings.StabilityWarning` -- the
+          warning category for a fit that succeeded but is non-stationary,
+          which is not an error.
 
     Example:
+        A missing value in a series, and the handler it reaches:
+
         >>> import numpy as np
-        >>> from cultivars.state_space.linear_gaussian import LinearGaussianSSM
-        >>> LinearGaussianSSM.stationary_covariance([[1.0]], [[1.0]], [[1.0]])  # doctest: +ELLIPSIS
+        >>> from cultivars_engine._core._validators import _validate_endog
+        >>> _validate_endog([1.0, 2.0, np.nan])
         Traceback (most recent call last):
             ...
-        cultivars_engine.exceptions.NumericalError: stationary_covariance requires a stable ...
+        cultivars_engine.exceptions.NumericalError: endog contains non-finite values.
         >>> try:
-        ...     LinearGaussianSSM.stationary_covariance([[1.0]], [[1.0]], [[1.0]])
+        ...     _validate_endog([1.0, 2.0, np.nan])
         ... except ValueError:
         ...     print("argument handler")
         ... except RuntimeError:

@@ -19,32 +19,94 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""Protected base classes for model specifications and fitted results.
+r"""Model specifications: validated declarations that own their estimation.
 
-Two hierarchies live here, and they are deliberately separate.
+A model here is a declaration -- data, orders, options -- that has
+been checked and can be estimated. For a specification :math:`s` with
+parameter space :math:`\Psi(s)` and a sample :math:`y`, a likelihood
+family computes
 
-Results inherit a single linear chain of *field* bases -- ``_Result`` then
-:class:`~cultivars_engine._internals._results._MeanResult` -- because multiple
-slotted dataclass bases that each declare fields raise
-``TypeError: multiple bases have instance lay-out conflict``. Anything optional
-is a *behavior* mixin with ``__slots__ = ()`` and no fields of its own; the
-concrete result declares the attribute the mixin reads.
+.. math::
 
-Model specifications inherit ``_ModelBase``, which owns ``endog`` validation
-and the length check. Every family base in this subpackage descends from it,
-so no public constructor re-implements either.
+   \hat\psi = \arg\max_{\psi \in \Psi(s)} \ell(\psi; y),
 
-A family base also owns its estimation: ``_build_objective`` assembles the
-optimizer surface from the validated specification, and ``_fit_family`` runs it
-and packs the raw outputs into a record from
-:mod:`cultivars_engine._internals._fits`. The fit records carry no estimation logic of
-their own, so the specification is never destructured into a foreign call
-signature.
+and returns :math:`\hat\psi` with what was computed on the way: fitted
+values, residuals, the likelihood, a parameter count. The families that
+are not likelihood fits put a least-squares criterion, a penalized one
+or a sampler in the place of :math:`\ell`.
 
-These bases implement the structural contracts in
-:mod:`cultivars_engine._core._protocols` without importing them: the protocols are
-duck-typed, so the relationship is checked by ``isinstance`` at runtime and by
-the type checker statically, with no import edge in either direction.
+Two commitments shape the module. First, validation happens at
+construction. ``__init__`` coerces the data, checks every option
+against the vocabulary of :mod:`cultivars_engine._core._types`, and
+refuses a sample too short for the declaration, so a model that exists
+is one whose declaration is coherent, and a malformed series produces
+the same error whichever model was asked for. Second, a family base
+owns its estimation and returns a raw record. ``_build_objective``
+assembles the optimizer surface from the validated declaration and
+``_fit_family`` runs it and packs the output into a record of
+:mod:`cultivars_engine._internals._fits`; the public subclass in
+``cultivars`` supplies ``fit``, which turns the record into a result.
+The numerics are therefore written once, here, and the specification
+is never destructured into a foreign call signature.
+
+Layout. The bases, by what they model:
+
+* Roots: :class:`_BaseModel` validates a series and declares the
+  abstract ``fit``; :class:`_UnivariateModel` and
+  :class:`_MultivariateModel` differ in the shape of the data.
+* Univariate mean models: :class:`_AutoRegressionModel`,
+  :class:`_BoxJenkinsModel`, :class:`_FractionalIntegrationModel`;
+  the learned means under :class:`_MeanFunctionModel`; the regime
+  models :class:`_MarkovSwitchingModel`, :class:`_ThresholdModel` and
+  :class:`_SmoothTransitionModel`.
+* Univariate variance models under
+  :class:`_ConditionalVarianceModel`, and the latent-state models
+  :class:`_UnobservedComponentsModel`,
+  :class:`_StochasticVolatilityModel`, :class:`_TrendVolatilityModel`
+  and :class:`_LongMemoryVolatilityModel`.
+* Vector models under :class:`_VectorAutoRegressionModel`: the panel,
+  exogenous and error-correction forms; the observed-regime forms
+  under :class:`_ObservedRegimeVectorModel`; the quantile, sparse,
+  Markov-switching and time-varying forms; and the Bayesian forms.
+* Models that take something other than one series or one matrix and
+  stand outside the root: :class:`_IdentificationModel`, which takes a
+  fitted result, and :class:`_DecayNelsonSiegelModel`,
+  :class:`_PerturbationModel` and :class:`_FactorVolatilityModel`.
+
+Note:
+    Fitted results are not defined here: their bases are in
+    :mod:`~cultivars_engine._internals._results` and the behavior they
+    share is in :mod:`~cultivars_engine._internals._mixins`. Because
+    ``fit`` is abstract on every base, an example that needs an engine
+    model subclasses it with a ``fit`` that returns the raw record.
+
+Example:
+    An autoregression declared, checked and fitted. The declaration is
+    refused before any estimation when it is not coherent:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._models import _AutoRegressionModel
+    >>> class Model(_AutoRegressionModel[object]):
+    ...     def fit(self):
+    ...         return self._fit_family()
+    >>> rng = np.random.default_rng(0)
+    >>> y = np.zeros(400)
+    >>> for t in range(1, 400):
+    ...     y[t] = 1.0 + 0.6 * y[t - 1] + rng.standard_normal()
+    >>> model = Model(y, order=1)
+    >>> model.order, model.trend, model.method
+    (1, 'c', 'css')
+    >>> fit = model.fit()
+    >>> type(fit).__name__, fit.nobs, fit.n_params
+    ('_AutoRegressionFit', 399, 3)
+    >>> bool(abs(fit.ar_params[0] - 0.6) < 0.1), bool(abs(fit.const - 1.0) < 0.3)
+    (True, True)
+    >>> Model(y, order=1, trend="quadratic")  # doctest: +ELLIPSIS
+    Traceback (most recent call last):
+    cultivars_engine.exceptions.SpecificationError: trend must be one of ...
+    >>> Model(y[:2], order=1)  # doctest: +ELLIPSIS
+    Traceback (most recent call last):
+    cultivars_engine.exceptions.DimensionError: series of length 2 is too short ...
 """
 
 from __future__ import annotations
@@ -317,6 +379,32 @@ class _BaseModel[R](ABC):
     Raises:
         DimensionError: If ``endog`` is not one-dimensional.
         NumericalError: If ``endog`` contains non-finite values.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._models._UnivariateModel` -- the
+          root of the single-series families.
+        * :class:`~cultivars_engine._internals._models._MultivariateModel` --
+          the root of the vector families.
+        * :func:`~cultivars_engine._core._validators._validate_endog` -- the
+          coercion and the two checks.
+
+    Example:
+        The series is validated once, by the root, and stored as a float
+        array:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _BaseModel
+        >>> class Model(_BaseModel[float]):
+        ...     def fit(self):
+        ...         return float(self.endog.mean())
+        >>> Model([1, 2, 3, 6]).fit()
+        3.0
+        >>> Model([1.0, np.nan])  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: endog contains non-finite values.
+        >>> Model([1.0, 2.0])._ensure_length(5, "an example")  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.DimensionError: series of length 2 is too short for ...
     """
 
     __slots__ = ("_endog",)
@@ -348,18 +436,60 @@ class _BaseModel[R](ABC):
 
     @abstractmethod
     def fit(self) -> R:
-        """Estimate the model and return its result object."""
+        """Estimate the model and return its result object.
+
+        Returns:
+            The result, of the type the subclass is parameterized by.
+        """
         ...
 
 
 class _UnivariateModel[R](_BaseModel[R]):
-    """Base for single-series models. Reserved for univariate-only behavior."""
+    """Base for single-series models.
+
+    Adds nothing to :class:`_BaseModel` today; it exists so that
+    univariate-only behavior has one place to go, and so that a family
+    says by its base which shape of data it takes.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._models._MultivariateModel` --
+          the counterpart for a matrix of series.
+
+    Example:
+        A series passes and a matrix is refused, by the check of the root:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _UnivariateModel
+        >>> class Model(_UnivariateModel[int]):
+        ...     def fit(self):
+        ...         return int(self.endog.shape[0])
+        >>> Model(np.zeros(12)).fit()
+        12
+        >>> Model(np.zeros((12, 2)))  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.DimensionError: endog must be one-dimensional; ...
+    """
 
     __slots__ = ()
 
 
 class _AutoRegressionModel[R](_UnivariateModel[R]):
-    """Specification surface for the autoregressive family.
+    r"""Specification surface for the autoregressive family.
+
+    The model is
+
+    .. math::
+
+       y_t = c + \delta t + \sum_{i=1}^{p} \phi_i y_{t-i} + \varepsilon_t,
+       \qquad \varepsilon_t \sim \mathcal{N}(0, \sigma^2),
+
+    with the deterministic terms the trend selects. Conditional least
+    squares regresses :math:`y_t` on the terms above over the last
+    :math:`n - p` observations and divides the residual sum of squares by
+    that count. Exact maximum likelihood runs the Kalman filter on the
+    companion form from the stationary law, over all :math:`n`
+    observations, with the autoregressive block searched inside the
+    stationary region.
 
     Args:
         endog: The endogenous series.
@@ -372,6 +502,46 @@ class _AutoRegressionModel[R](_UnivariateModel[R]):
         SpecificationError: If the order is negative, the trend or method is
             unrecognized, or exact ML is requested with a linear trend.
         DimensionError: If the series is too short for the specification.
+
+    Note:
+        The two estimators report likelihoods of different samples, ``n - p``
+        observations against ``n``, so their information criteria are not
+        comparable. Exact maximum likelihood with ``order=0`` raises a raw
+        :class:`IndexError`; conditional least squares accepts it.
+
+    See Also:
+        * :class:`~cultivars.univariate.autoregression.AR` -- the public model.
+        * :class:`~cultivars_engine._internals._fits._AutoRegressionFit` -- what
+          ``_fit_family`` returns.
+        * :class:`~cultivars_engine._internals._objectives._AutoRegressionObjective`
+          -- the exact-likelihood surface.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. The two
+        estimators agree closely on a stationary sample and differ in the
+        observations they count:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _AutoRegressionModel
+        >>> class Model(_AutoRegressionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> rng = np.random.default_rng(0)
+        >>> y = np.zeros(300)
+        >>> for t in range(2, 300):
+        ...     y[t] = 0.3 + 0.5 * y[t - 1] - 0.2 * y[t - 2] + rng.standard_normal()
+        >>> css = Model(y, order=2).fit()
+        >>> exact = Model(y, order=2, method="exact").fit()
+        >>> css.nobs, exact.nobs, css.n_params
+        (298, 300, 4)
+        >>> bool(np.abs(css.ar_params - exact.ar_params).max() < 0.02)
+        True
+        >>> bool(np.allclose(exact.fittedvalues + exact.resid, y))
+        True
+        >>> Model(y, order=1, trend="ct", method="exact")  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: exact ML with trend='ct' is not ...
     """
 
     __slots__ = ("_method", "_order", "_trend")
@@ -501,12 +671,34 @@ class _AutoRegressionModel[R](_UnivariateModel[R]):
         )
 
     def _fit_family(self) -> _AutoRegressionFit:
-        """Dispatch to the estimator this specification selected."""
+        """Dispatch to the estimator this specification selected.
+
+        Returns:
+            The :class:`~cultivars_engine._internals._fits._AutoRegressionFit`
+            of ``_fit_css`` or of ``_fit_exact``.
+
+        Raises:
+            NumericalError: If the exact search fails at every start.
+        """
         return self._fit_css() if self._method == "css" else self._fit_exact()
 
 
 class _FractionalIntegrationModel[R](_UnivariateModel[R]):
-    """Specification surface for the fractionally integrated ARMA family.
+    r"""Specification surface for the fractionally integrated ARMA family.
+
+    The model is
+
+    .. math::
+
+       \phi(L)\, (1 - L)^d\, (y_t - \mu) = \theta(L)\, \varepsilon_t,
+       \qquad \varepsilon_t \sim \mathcal{N}(0, \sigma^2),
+       \qquad |d| < 0.499 .
+
+    All parameters are estimated jointly: at each draw the demeaned series
+    is fractionally differenced with the truncated filter and the exact
+    ARMA likelihood of the result is evaluated. The search starts from the
+    local Whittle estimate of :math:`d`, or from zero where that estimate
+    cannot be computed.
 
     Args:
         endog: The series.
@@ -518,6 +710,43 @@ class _FractionalIntegrationModel[R](_UnivariateModel[R]):
         SpecificationError: If an order is negative, the trend is unrecognized,
             or ``truncation`` is not positive.
         DimensionError: If the series is too short for the specification.
+
+    Warning:
+        ``trend="ct"`` passes validation and is then read as ``"n"``: no trend
+        is fitted and the mean is dropped as well, with no message. On a
+        series with a non-zero mean the memory parameter absorbs the level.
+
+    See Also:
+        * :class:`~cultivars.univariate.fractional_integration.ARFIMA` -- the
+          public model.
+        * :class:`~cultivars_engine._internals._fits._FractionalIntegrationFit`
+          -- what ``_fit_family`` returns.
+        * :class:`~cultivars_engine._internals._objectives._FractionalIntegrationObjective`
+          -- the surface, and how exact it is.
+        * :func:`~cultivars_engine._core._estimators._local_whittle_d` -- the
+          starting value.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. The memory
+        parameter of fractionally integrated noise is recovered, and a declared
+        linear trend is silently read as no deterministic term:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._core._transforms import _fractional_difference
+        >>> from cultivars_engine._internals._models import _FractionalIntegrationModel
+        >>> class Model(_FractionalIntegrationModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> noise = np.random.default_rng(0).standard_normal(400)
+        >>> y = 2.0 + _fractional_difference(noise, -0.3, truncation=400)
+        >>> fit = Model(y, order=(0, 0)).fit()
+        >>> bool(abs(fit.d - 0.3) < 0.15), fit.n_params
+        (True, 3)
+        >>> trends = ("c", "n", "ct")
+        >>> surfaces = [Model(y, order=(0, 0), trend=t)._build_objective() for t in trends]
+        >>> [surface.estimate_mean for surface in surfaces]
+        [True, False, False]
     """
 
     __slots__ = ("_const", "_p", "_q", "_truncation")
@@ -618,7 +847,19 @@ class _FractionalIntegrationModel[R](_UnivariateModel[R]):
 
 
 class _BoxJenkinsModel[R](_UnivariateModel[R]):
-    """Shared specification surface for the ARMA/ARIMA/SARIMA family.
+    r"""Shared specification surface for the ARMA/ARIMA/SARIMA family.
+
+    With :math:`w_t = (1 - L)^d (1 - L^s)^D y_t` the differenced series and
+    :math:`x_t` the deterministic and exogenous columns, differenced
+    alongside it, the model is a regression with seasonal ARMA errors,
+
+    .. math::
+
+       \phi(L)\, \Phi(L^s)\, (w_t - x_t^\top \beta)
+       = \theta(L)\, \Theta(L^s)\, \varepsilon_t,
+       \qquad \varepsilon_t \sim \mathcal{N}(0, \sigma^2),
+
+    estimated by exact maximum likelihood on Harvey's state-space form.
 
     Args:
         endog: The endogenous series.
@@ -631,6 +872,47 @@ class _BoxJenkinsModel[R](_UnivariateModel[R]):
         SpecificationError: If an order tuple has the wrong length, any order
             term is invalid, or seasonal terms are requested with a period below 2.
         DimensionError: If the series is too short, or ``exog`` is misshapen.
+
+    Note:
+        The fitted values, the residuals and ``nobs`` are those of the
+        differenced series, so with ``d = 1`` the record is one observation
+        shorter than the data and a constant is a drift. The non-seasonal
+        autoregressive block is searched inside the stationary region; the
+        moving-average and the seasonal blocks are unconstrained.
+
+    See Also:
+        * :class:`~cultivars.univariate.box_jenkins.SARIMAX` -- the public
+          model.
+        * :class:`~cultivars_engine._internals._fits._BoxJenkinsFit` -- what
+          ``_fit_family`` returns.
+        * :class:`~cultivars_engine._internals._objectives._BoxJenkinsObjective`
+          -- the exact-likelihood surface.
+        * :func:`~cultivars_engine._core._transforms._combined_difference` --
+          the differencing.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. A random walk
+        with drift, declared as ARIMA(0, 1, 0) with a constant. The record is on
+        the differenced scale, and the constant is the mean step:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _BoxJenkinsModel
+        >>> class Model(_BoxJenkinsModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> steps = 0.5 + np.random.default_rng(0).standard_normal(200)
+        >>> levels = np.cumsum(steps)
+        >>> fit = Model(levels, order=(0, 1, 0)).fit()
+        >>> fit.nobs, fit.n_params
+        (199, 2)
+        >>> bool(np.isclose(fit.beta[0], np.diff(levels).mean(), atol=1e-4))
+        True
+        >>> bool(np.allclose(fit.fittedvalues + fit.resid, np.diff(levels)))
+        True
+        >>> Model(levels, order=(0, 0, 0), seasonal_order=(1, 0, 0, 1))  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: seasonal period s must be >= 2 when ...
     """
 
     __slots__ = (
@@ -780,12 +1062,25 @@ class _BoxJenkinsModel[R](_UnivariateModel[R]):
 
 
 class _ConditionalVarianceModel[R](_UnivariateModel[R]):
-    """Specification surface shared by the conditional-variance group.
+    r"""Specification surface shared by the conditional-variance group.
 
     Abstract in intent: it owns only the conditional-mean specification, which
     is the one choice every family in the group makes the same way. Variance
     orders, the family key, and the truncation lag belong to the subclasses
     that actually honour them.
+
+    The mean every family shares is
+
+    .. math::
+
+       y_t = c + \sum_{i=1}^{p} \phi_i y_{t-i} + \sum_{j=1}^{q} \theta_j
+       \varepsilon_{t-j} + \varepsilon_t,
+       \qquad \varepsilon_t = \sqrt{h_t}\, z_t,
+
+    with the variance :math:`h_t` left to the subclass. Without a
+    moving-average part the mean is a regression on lags and its residuals
+    are linear in the coefficients; with one, the residuals come from a
+    recursion.
 
     Args:
         endog: The series, typically returns or residuals.
@@ -796,6 +1091,30 @@ class _ConditionalVarianceModel[R](_UnivariateModel[R]):
     Raises:
         SpecificationError: If ``mean`` is not a recognized choice or an order
             is negative.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._models._ShortMemoryVarianceModel`
+          -- GARCH, GJR and EGARCH.
+        * :class:`~cultivars_engine._internals._models._FractionalVarianceModel`
+          -- FIGARCH.
+        * :class:`~cultivars_engine._internals._means._LinearMean` -- the layer
+          without a moving-average part.
+        * :class:`~cultivars_engine._internals._means._ARMAMean` -- the layer
+          with one.
+
+    Example:
+        The moving-average order decides which layer computes the residuals:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _ConditionalVarianceModel
+        >>> class Model(_ConditionalVarianceModel[object]):
+        ...     def fit(self): ...
+        >>> y = np.random.default_rng(0).standard_normal(50)
+        >>> type(Model(y, ar_lags=1)._mean_layer()).__name__
+        '_LinearMean'
+        >>> model = Model(y, ar_lags=1, ma_lags=1)
+        >>> type(model._mean_layer()).__name__, model.mean_order, model.has_constant_mean
+        ('_ARMAMean', (1, 1), True)
     """
 
     __slots__ = ("_ar_lags", "_const", "_ma_lags")
@@ -876,7 +1195,27 @@ class _ConditionalVarianceModel[R](_UnivariateModel[R]):
 
 
 class _ShortMemoryVarianceModel[R](_ConditionalVarianceModel[R]):
-    """Specification surface for the finite-order variance families.
+    r"""Specification surface for the finite-order variance families.
+
+    The three variance recursions, with :math:`I_t = 1` when
+    :math:`\varepsilon_t < 0`, are
+
+    .. math::
+
+       \text{GARCH:} \quad h_t &= \omega + \sum_{i=1}^{p} \alpha_i
+       \varepsilon_{t-i}^2 + \sum_{j=1}^{q} \beta_j h_{t-j},
+
+       \text{GJR:} \quad h_t &= \omega + \sum_{i=1}^{p} \alpha_i
+       \varepsilon_{t-i}^2 + \sum_{k=1}^{o} \gamma_k I_{t-k}
+       \varepsilon_{t-k}^2 + \sum_{j=1}^{q} \beta_j h_{t-j},
+
+       \text{EGARCH:} \quad \log h_t &= \omega + \sum_{i=1}^{p} \alpha_i
+       \bigl( |z_{t-i}| - \sqrt{2 / \pi} \bigr) + \sum_{k=1}^{o} \gamma_k
+       z_{t-k} + \sum_{j=1}^{q} \beta_j \log h_{t-j},
+
+    estimated jointly with the mean by Gaussian maximum likelihood. The
+    recursion is started from an exponentially weighted mean of the
+    squared residuals at the starting mean.
 
     Args:
         endog: The series, typically returns or residuals.
@@ -886,8 +1225,7 @@ class _ShortMemoryVarianceModel[R](_ConditionalVarianceModel[R]):
         q: Order of the persistence block.
         ar_lags: Conditional-mean autoregressive order.
         ma_lags: Conditional-mean moving-average order. A non-zero value routes
-            the mean through the ARMA recursion rather than the lag regression;
-            see :meth:`_ConditionalVarianceModel._mean_layer`.
+            the mean through the ARMA recursion rather than the lag regression.
         mean: ``"constant"`` or ``"zero"``.
 
     Raises:
@@ -898,6 +1236,41 @@ class _ShortMemoryVarianceModel[R](_ConditionalVarianceModel[R]):
             `~cultivars.univariate.conditional_variance.EGARCH` is given
             ``o < 1``.
         DimensionError: If the series is too short for the specification.
+
+    See Also:
+        * :class:`~cultivars.univariate.conditional_variance.GARCH` -- one of
+          the public models; the others differ in ``vol`` and the mean.
+        * :class:`~cultivars_engine._internals._fits._ShortMemoryVarianceFit` --
+          what ``_fit_family`` returns.
+        * :class:`~cultivars_engine._internals._objectives._ConditionalVarianceObjective`
+          -- the surface and its admissible region.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. A GARCH(1, 1) is
+        recovered from data it generated:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _ShortMemoryVarianceModel
+        >>> class Model(_ShortMemoryVarianceModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> rng = np.random.default_rng(0)
+        >>> h, r = np.ones(2000), np.zeros(2000)
+        >>> for t in range(1, 2000):
+        ...     h[t] = 0.1 + 0.1 * r[t - 1] ** 2 + 0.8 * h[t - 1]
+        ...     r[t] = np.sqrt(h[t]) * rng.standard_normal()
+        >>> model = Model(r, vol="GARCH", p=1, o=0, q=1, mean="zero")
+        >>> model.vol, model.order
+        ('GARCH', (1, 0, 1))
+        >>> fit = model.fit()
+        >>> fit.const is None, fit.n_params
+        (True, 3)
+        >>> bool(abs(fit.alpha[0] - 0.1) < 0.05), bool(abs(fit.beta[0] - 0.8) < 0.1)
+        (True, True)
+        >>> Model(r, vol="GJR", p=1, o=0, q=1)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: GJR requires an asymmetry order o >= 1.
     """
 
     __slots__ = ("_o", "_p", "_q", "_vol")
@@ -1029,23 +1402,65 @@ class _ShortMemoryVarianceModel[R](_ConditionalVarianceModel[R]):
 
 
 class _FractionalVarianceModel[R](_ConditionalVarianceModel[R]):
-    """Specification surface for the fractionally integrated variance family.
+    r"""Specification surface for the fractionally integrated variance family.
 
     The variance order is fixed at ``(1, d, 1)``, so the only structural choice
     beyond the mean is how far the infinite-order representation is truncated.
+
+    The variance is
+
+    .. math::
+
+       h_t = \omega + \Bigl[ 1 - \beta L - (1 - \phi L)(1 - L)^d \Bigr]
+       \varepsilon_t^2 + \beta h_{t-1},
+
+    evaluated in its ARCH(:math:`\infty`) form with the weights cut at
+    ``truncation`` lags.
 
     Args:
         endog: The series, typically returns or residuals.
         mean: ``"constant"`` or ``"zero"``.
         ar_lags: Conditional-mean autoregressive order.
         ma_lags: Conditional-mean moving-average order. A non-zero value routes
-            the mean through the ARMA recursion rather than the lag regression;
-            see :meth:`_ConditionalVarianceModel._mean_layer`.
+            the mean through the ARMA recursion rather than the lag regression.
         truncation: Infinite-order truncation lag.
 
     Raises:
         SpecificationError: If ``truncation`` is not positive.
         DimensionError: If the series is too short for the specification.
+
+    Warning:
+        The record's ``n_params`` is the width of the mean block plus three,
+        and the variance block has four parameters (:math:`\omega`,
+        :math:`\phi`, :math:`d`, :math:`\beta`). Every information criterion
+        of a FIGARCH fit is therefore that of a model with one parameter
+        fewer.
+
+    See Also:
+        * :class:`~cultivars.univariate.conditional_variance.FIGARCH` -- the
+          public model.
+        * :class:`~cultivars_engine._internals._fits._FractionalVarianceFit` --
+          what ``_fit_family`` returns.
+        * :class:`~cultivars_engine._internals._objectives._FractionalVarianceObjective`
+          -- the surface.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. The surface has
+        five coordinates under a constant mean, and the record counts four:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _FractionalVarianceModel
+        >>> class Model(_FractionalVarianceModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> returns = np.random.default_rng(0).standard_normal(300)
+        >>> model = Model(returns, truncation=50)
+        >>> model._build_objective().theta0.shape
+        (5,)
+        >>> fit = model.fit()
+        >>> fit.n_params, bool(0.0 < fit.d < 1.0)
+        (4, True)
     """
 
     __slots__ = ("_truncation",)
@@ -1118,7 +1533,12 @@ class _FractionalVarianceModel[R](_ConditionalVarianceModel[R]):
 
 
 class _MeanFunctionModel[R](_UnivariateModel[R]):
-    """Specification surface for neural mean-function models.
+    r"""Specification surface for neural mean-function models.
+
+    The model is :math:`y_t = m(y_{t-1}, \ldots, y_{t-p}) + \varepsilon_t`
+    with :math:`m` whatever the engine fits. The engine is checked against
+    its protocol at construction, so an object without a ``fit`` method is
+    refused before any training.
 
     Args:
         endog: The series.
@@ -1130,6 +1550,31 @@ class _MeanFunctionModel[R](_UnivariateModel[R]):
         SpecificationError: If ``engine`` does not satisfy
             :class:`~cultivars_engine._internals._engines.MeanFunctionEngine`,
             or the order is invalid.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._models._NeuralAutoRegressionModel`
+          -- one learner for the whole sample.
+        * :class:`~cultivars_engine._internals._models._NeuralThresholdModel` --
+          one learner per regime.
+        * :class:`~cultivars_engine._internals._engines.NumpyMLPEngine` -- the
+          default engine.
+
+    Example:
+        The base stores the order and the engine and checks both; the default
+        engine is the package's own:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._engines import NumpyMLPEngine
+        >>> from cultivars_engine._internals._models import _MeanFunctionModel
+        >>> class Model(_MeanFunctionModel[object]):
+        ...     def fit(self): ...
+        >>> y = np.random.default_rng(0).standard_normal(60)
+        >>> model = Model(y, order=2)
+        >>> model.order, isinstance(model.engine, NumpyMLPEngine)
+        (2, True)
+        >>> Model(y, order=2, engine=object())  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: engine must implement fit(features, ...
     """
 
     __slots__ = (
@@ -1173,6 +1618,58 @@ class _NeuralAutoRegressionModel[R](_MeanFunctionModel[R]):
     the innovation variance is concentrated out of the Gaussian likelihood.
     The specification and its validation live on
     :class:`_MeanFunctionModel`; this class adds the fit.
+
+    Note:
+        What the engine returns is not checked against the predictor
+        protocol. ``n_params`` is the predictor's own count plus one for the
+        variance, whatever the predictor reports.
+
+    See Also:
+        * :class:`~cultivars.univariate.mean_function.ARNN` -- the public model.
+        * :class:`~cultivars_engine._internals._fits._NeuralAutoRegressionFit`
+          -- what ``_fit_family`` returns.
+        * :class:`~cultivars_engine._internals._predictors.MeanPredictor` --
+          what the engine must return.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. Any object with
+        the engine's one method can be plugged in. With a least-squares line as
+        the learner, the fit is a first-order autoregression:
+
+        >>> import numpy as np
+        >>> from dataclasses import dataclass
+        >>> @dataclass(frozen=True)
+        ... class Line:
+        ...     coefficients: np.ndarray
+        ...     n_parameters: int
+        ...
+        ...     def predict(self, features):
+        ...         return self.coefficients[0] + features @ self.coefficients[1:]
+        >>> class LeastSquares:
+        ...     def fit(self, features, target):
+        ...         design = np.column_stack([np.ones(len(target)), features])
+        ...         solution = np.linalg.lstsq(design, target, rcond=None)[0]
+        ...         return Line(solution, design.shape[1])
+        >>> rng = np.random.default_rng(0)
+        >>> y = np.zeros(200)
+        >>> for t in range(1, 200):
+        ...     y[t] = 0.5 * y[t - 1] + rng.standard_normal()
+
+        >>> from cultivars_engine._internals._models import _NeuralAutoRegressionModel
+        >>> class Model(_NeuralAutoRegressionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> fit = Model(y, order=1, engine=LeastSquares()).fit()
+        >>> fit.nobs, fit.n_params
+        (199, 3)
+        >>> bool(abs(fit.predictor.coefficients[1] - 0.5) < 0.15)
+        True
+        >>> bool(np.isclose(fit.sigma2, fit.resid @ fit.resid / 199))
+        True
+        >>> Model(y, order=1, engine=object())  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: engine must implement fit(features, ...
     """
 
     __slots__ = ()
@@ -1205,7 +1702,18 @@ class _NeuralAutoRegressionModel[R](_MeanFunctionModel[R]):
 
 
 class _NeuralThresholdModel[R](_MeanFunctionModel[R]):
-    """Specification surface for two-regime neural threshold autoregressions.
+    r"""Specification surface for two-regime neural threshold autoregressions.
+
+    The model is
+
+    .. math::
+
+       y_t = \begin{cases}
+       m_L(y_{t-1}, \ldots, y_{t-p}) + \varepsilon_t, & z_{t-d} \le r, \\
+       m_U(y_{t-1}, \ldots, y_{t-p}) + \varepsilon_t, & z_{t-d} > r,
+       \end{cases}
+
+    with one learner per regime and a common innovation variance.
 
     Args:
         endog: The series.
@@ -1219,6 +1727,58 @@ class _NeuralThresholdModel[R](_MeanFunctionModel[R]):
     Raises:
         SpecificationError: If ``delay`` is not a positive integer or ``trim``
             is outside ``[0, 0.5)``.
+
+    Note:
+        The threshold is not searched. It is the stated value, or the median
+        of the delayed threshold variable, and the fit is refused when it
+        leaves either regime fewer than ``max(2, trim * nobs)`` observations.
+        ``n_params`` counts the threshold in both cases.
+
+    See Also:
+        * :class:`~cultivars.univariate.mean_function.TARNN` -- the public
+          model.
+        * :class:`~cultivars_engine._internals._fits._NeuralThresholdFit` --
+          what ``_fit_family`` returns.
+        * :class:`~cultivars_engine._internals._models._ThresholdModel` -- the
+          linear counterpart, which does search.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. With a least-
+        squares line per regime and the default threshold:
+
+        >>> import numpy as np
+        >>> from dataclasses import dataclass
+        >>> @dataclass(frozen=True)
+        ... class Line:
+        ...     coefficients: np.ndarray
+        ...     n_parameters: int
+        ...
+        ...     def predict(self, features):
+        ...         return self.coefficients[0] + features @ self.coefficients[1:]
+        >>> class LeastSquares:
+        ...     def fit(self, features, target):
+        ...         design = np.column_stack([np.ones(len(target)), features])
+        ...         solution = np.linalg.lstsq(design, target, rcond=None)[0]
+        ...         return Line(solution, design.shape[1])
+        >>> rng = np.random.default_rng(0)
+        >>> y = np.zeros(200)
+        >>> for t in range(1, 200):
+        ...     y[t] = 0.5 * y[t - 1] + rng.standard_normal()
+
+        >>> from cultivars_engine._internals._models import _NeuralThresholdModel
+        >>> class Model(_NeuralThresholdModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> model = Model(y, order=1, engine=LeastSquares())
+        >>> model.delay, model.self_exciting
+        (1, True)
+        >>> fit = model.fit()
+        >>> bool(np.isclose(fit.threshold, np.median(y[:-1]))), fit.n_params
+        (True, 6)
+        >>> Model(y, order=1, engine=LeastSquares(), threshold=99.0).fit()  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: threshold 99.0 leaves a regime with too few ...
     """
 
     __slots__ = (
@@ -1340,6 +1900,51 @@ class _MarkovSwitchingModel[R](_UnivariateModel[R]):
         SpecificationError: If no component switches, so no regime is
             identified, or an order is invalid.
         DimensionError: If the series is too short for :math:`K` regimes.
+
+    Note:
+        Estimation is by expectation-maximization from several starts. Each of
+        ``n_init`` starts is run for ``screen_iter`` iterations, the best is
+        run on to convergence, and the regimes are then ordered by their
+        intercepts. Fitted values weight the regime means by the smoothed
+        probabilities. Variances are floored at a small multiple of the
+        sample variance, so a constant series is fitted without complaint.
+
+    See Also:
+        * :class:`~cultivars.univariate.regime_switching.MarkovSwitchingAR` --
+          the public model.
+        * :class:`~cultivars_engine._internals._fits._MarkovSwitchingFit` --
+          what ``_fit_family`` returns.
+        * :class:`~cultivars_engine._internals._substrates._MarkovSwitchingStateSpace`
+          -- the filter and smoother of each E-step.
+        * :class:`~cultivars_engine._internals._states._ExpectationMaximizationState`
+          -- the state one run ends in.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. A mean that
+        switches between 0 and 3:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _MarkovSwitchingModel
+        >>> class Model(_MarkovSwitchingModel[object]):
+        ...     def fit(self, **controls):
+        ...         return self._fit_family(**controls)
+        >>> rng = np.random.default_rng(0)
+        >>> regime = np.zeros(300, dtype=int)
+        >>> for t in range(1, 300):
+        ...     stay = 0.95 if regime[t - 1] == 0 else 0.9
+        ...     regime[t] = regime[t - 1] if rng.uniform() < stay else 1 - regime[t - 1]
+        >>> y = 3.0 * regime + 0.5 * rng.standard_normal(300)
+        >>> fit = Model(y, order=0, switching_variance=False).fit(seed=0, n_init=2)
+        >>> bool(np.abs(fit.intercepts - [0.0, 3.0]).max() < 0.2)
+        True
+        >>> fit.transition.sum(axis=1).round(12).tolist(), fit.n_params
+        ([1.0, 1.0], 5)
+        >>> bool((fit.smoothed_prob.argmax(axis=1) == regime).mean() > 0.97)
+        True
+        >>> Model(y, order=0, switching_mean=False, switching_variance=False)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: at least one of switching_mean, ...
     """
 
     __slots__ = (
@@ -1703,7 +2308,7 @@ class _MarkovSwitchingModel[R](_UnivariateModel[R]):
         def cluster_sigma2(
             intercepts: npt.NDArray[np.float64],
         ) -> npt.NDArray[np.float64]:
-            """Regime variances implied by assigning each observation to its nearest intercept.
+            """Regime variances from assigning each observation to its nearest intercept.
 
             A regime with fewer than two observations takes the overall
             variance, and the variances are pooled when they do not switch.
@@ -1802,7 +2407,24 @@ class _MarkovSwitchingModel[R](_UnivariateModel[R]):
 
 
 class _ThresholdModel[R](_UnivariateModel[R]):
-    """Shared specification surface for SETAR/TAR grid-search models.
+    r"""Shared specification surface for SETAR/TAR grid-search models.
+
+    The model is
+
+    .. math::
+
+       y_t = \begin{cases}
+       c_L + \sum_{i=1}^{p} \phi_{L,i}\, y_{t-i} + \varepsilon_t,
+       & z_{t-d} \le r, \\
+       c_U + \sum_{i=1}^{p} \phi_{U,i}\, y_{t-i} + \varepsilon_t,
+       & z_{t-d} > r,
+       \end{cases}
+
+    with a common innovation variance. The threshold :math:`r` and, when it
+    is not stated, the delay :math:`d` are chosen by grid search: for each
+    delay the candidates are ``n_grid`` quantiles of the threshold variable
+    between ``trim`` and ``1 - trim``, each regime is fitted by least
+    squares, and the split with the smallest total sum of squares is kept.
 
     Args:
         endog: The series.
@@ -1811,6 +2433,53 @@ class _ThresholdModel[R](_UnivariateModel[R]):
         trim: Fraction trimmed from each tail of the grid.
         n_grid: Number of candidate thresholds per delay.
         threshold_variable: External threshold variable; ``None`` is self-exciting.
+
+    Raises:
+        SpecificationError: If an order, ``trim`` or ``n_grid`` is invalid, or
+            the threshold variable is constant.
+        DimensionError: If the series is too short, or ``threshold_variable``
+            is not aligned with it.
+
+    Note:
+        A split is admissible when each regime has at least ``order + 2``
+        observations. ``n_params`` counts both coefficient blocks, the
+        variance and the threshold, and the delay when it was searched.
+
+    See Also:
+        * :class:`~cultivars.univariate.threshold.SETAR` -- the self-exciting
+          public model.
+        * :class:`~cultivars.univariate.threshold.TAR` -- the public model with
+          an external threshold variable.
+        * :class:`~cultivars_engine._internals._fits._ThresholdFit` -- what
+          ``_fit_family`` returns.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. Two regimes split
+        at 0.3:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _ThresholdModel
+        >>> class Model(_ThresholdModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> rng = np.random.default_rng(0)
+        >>> y = np.zeros(600)
+        >>> for t in range(1, 600):
+        ...     low = y[t - 1] <= 0.3
+        ...     y[t] = (0.5 + 0.6 * y[t - 1] if low else -0.5 + 0.2 * y[t - 1])
+        ...     y[t] += 0.5 * rng.standard_normal()
+        >>> model = Model(y, order=1)
+        >>> model.delay, model.self_exciting
+        (1, True)
+        >>> fit = model.fit()
+        >>> bool(abs(fit.threshold - 0.3) < 0.15), fit.n_lower + fit.n_upper == fit.nobs
+        (True, True)
+        >>> fit.n_params, Model(y, order=2).fit().n_params
+        (6, 9)
+        >>> Model(np.ones(50), order=1)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: the series is constant, so it cannot ...
     """
 
     __slots__ = ("_delays", "_n_grid", "_order", "_threshold_variable", "_trim")
@@ -1962,13 +2631,73 @@ class _ThresholdModel[R](_UnivariateModel[R]):
 
 
 class _SmoothTransitionModel[R](_UnivariateModel[R]):
-    """Shared specification surface for LSTAR/ESTAR smooth-transition models.
+    r"""Shared specification surface for LSTAR/ESTAR smooth-transition models.
+
+    The model replaces the indicator of the threshold autoregression by a
+    weight :math:`G_t \in [0, 1]` of the delayed series,
+
+    .. math::
+
+       y_t = (1 - G_t)\, x_t^\top \beta_L + G_t\, x_t^\top \beta_U
+       + \varepsilon_t,
+       \qquad x_t = (1, y_{t-1}, \ldots, y_{t-p})^\top,
+
+    with :math:`G_t` logistic or exponential in :math:`(y_{t-d} - c) / s`
+    and :math:`s` the standard deviation of the transition variable. The
+    speed and the location are searched and the coefficients concentrated
+    out by least squares.
 
     Args:
         endog: The series.
         order: AR order per regime.
         transition: ``"logistic"`` or ``"exponential"``.
         delay: Transition-variable delay.
+
+    Raises:
+        SpecificationError: If an order is invalid, ``transition`` is not a
+            recognized choice, or the series is constant.
+        DimensionError: If the series is too short for the specification.
+
+    Note:
+        The search starts from eight points: four speeds at the best abrupt
+        split of a 50-point grid and at the median. On data with no second
+        regime the speed typically runs to a very large value, which is an
+        abrupt split and not evidence of one.
+
+    See Also:
+        * :class:`~cultivars.univariate.smooth_transition.LSTAR` -- the logistic
+          public model.
+        * :class:`~cultivars.univariate.smooth_transition.ESTAR` -- the
+          exponential one.
+        * :class:`~cultivars_engine._internals._fits._SmoothTransitionFit` --
+          what ``_fit_family`` returns.
+        * :class:`~cultivars_engine._internals._objectives._SmoothTransitionObjective`
+          -- the surface and its two refusals.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. On data with an
+        abrupt split the location is recovered and the speed is large:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _SmoothTransitionModel
+        >>> class Model(_SmoothTransitionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> rng = np.random.default_rng(0)
+        >>> y = np.zeros(400)
+        >>> for t in range(1, 400):
+        ...     low = y[t - 1] <= 0.3
+        ...     y[t] = (0.5 + 0.6 * y[t - 1] if low else -0.5 + 0.2 * y[t - 1])
+        ...     y[t] += 0.5 * rng.standard_normal()
+        >>> model = Model(y, order=1, transition="logistic")
+        >>> len(model._build_objective().seeds), model.transition, model.delay
+        (8, 'logistic', 1)
+        >>> fit = model.fit()
+        >>> bool(abs(fit.threshold - 0.3) < 0.2), fit.n_params
+        (True, 7)
+        >>> bool(np.isclose(fit.sigma2, fit.resid @ fit.resid / fit.nobs))
+        True
     """
 
     __slots__ = ("_delay", "_order", "_transition")
@@ -2093,12 +2822,13 @@ class _SmoothTransitionModel[R](_UnivariateModel[R]):
 class _MultivariateModel[R](_BaseModel[R]):
     """Base for models over a panel of series observed on a common index.
 
-    Differs from :class:`_UnivariateModel` only in what ``endog`` is allowed to
-    be, which is enough to need its own root: :meth:`_BaseModel.__init__`
-    validates a one-dimensional series, and every vector model needs a
-    ``(nobs, k)`` matrix instead. Everything else the base offers -- the stored
-    series, the length guard, the abstract ``fit`` -- carries over untouched,
-    because the time axis is axis zero in both cases.
+    Differs from :class:`_UnivariateModel` only in what ``endog`` is allowed
+    to be, which is enough to need its own root: the constructor of
+    :class:`_BaseModel` validates a one-dimensional series, and every vector
+    model needs a ``(nobs, k)`` matrix instead. Everything else the base
+    offers -- the stored series, the length guard, the abstract ``fit`` --
+    carries over untouched, because the time axis is axis zero in both
+    cases.
 
     Args:
         endog: The observed panel, shape ``(nobs, k)``. A 1-D input is promoted
@@ -2109,6 +2839,27 @@ class _MultivariateModel[R](_BaseModel[R]):
         DimensionError: If ``endog`` is not two-dimensional after promotion, or
             has no more observations than variables.
         NumericalError: If ``endog`` contains non-finite values.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._models._VectorAutoRegressionModel`
+          -- the family every vector model here descends from.
+        * :func:`~cultivars_engine._core._validators._validate_endog_matrix` --
+          the coercion and the checks.
+
+    Example:
+        A single series is promoted to one column, and a panel wider than it
+        is long is refused:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _MultivariateModel
+        >>> class Model(_MultivariateModel[int]):
+        ...     def fit(self):
+        ...         return self.k_endog
+        >>> Model(np.zeros((10, 3))).fit(), Model(np.zeros(10)).fit()
+        (3, 1)
+        >>> Model(np.zeros((3, 3)))  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.DimensionError: ...
     """
 
     __slots__ = ()
@@ -2124,7 +2875,92 @@ class _MultivariateModel[R](_BaseModel[R]):
 
 
 class _VectorAutoRegressionModel[R](_MultivariateModel[R]):
-    """The specification space of a reduced-form vector autoregression."""
+    r"""The specification space of a reduced-form vector autoregression.
+
+    The model is
+
+    .. math::
+
+       y_t = D_t\, \delta + \sum_{i=1}^{p} A_i\, y_{t-i} + u_t,
+       \qquad u_t \sim \mathcal{N}(0, \Sigma_u),
+
+    with :math:`D_t` the deterministic terms the trend selects. Every
+    equation has the same regressors, so multivariate least squares is the
+    Gaussian maximum-likelihood estimator, and the likelihood concentrates
+    to
+
+    .. math::
+
+       \ell = -\tfrac{T k}{2} (\log 2\pi + 1)
+       - \tfrac{T}{2} \log \bigl| \hat\Sigma_{\mathrm{ML}} \bigr|,
+       \qquad \hat\Sigma_{\mathrm{ML}} = \hat U^\top \hat U / T .
+
+    Under a prior the coefficients are the posterior mean instead and the
+    parameter count is the posterior's effective count, which is no longer
+    an integer.
+
+    The class is also the base of every other vector family. A subclass
+    changes the design through four hooks -- ``_design``, ``_burn_for``,
+    ``_rows_lost`` and ``_n_deterministic_columns`` -- and inherits the
+    moments, the slicing of the lag blocks and the order selection.
+
+    Note:
+        The record's ``n_params`` counts the mean coefficients and the
+        :math:`k (k + 1) / 2` free elements of the covariance. ``sigma_u``
+        divides by the residual degrees of freedom, ``sigma_ml`` by the
+        sample size. A sample that cannot identify the mean coefficients
+        is refused at construction unless a prior is stated.
+
+    See Also:
+        * :class:`~cultivars.multivariate.reduced_form.vector_autoregression.VAR`
+          -- the public model.
+        * :class:`~cultivars_engine._internals._fits._VectorAutoRegressionFit` --
+          what ``_fit_family`` returns.
+        * :class:`~cultivars_engine._internals._moments._VectorMoments` -- the
+          least-squares quantities both estimators share.
+        * :func:`~cultivars_engine._internals._solvers._posterior_coefficients`
+          -- the estimator under a prior.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. Least squares
+        recovers the lag matrix; a prior shrinks it and spends fewer parameters:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> lag = np.array([[0.5, 0.1], [-0.2, 0.3]])
+        >>> y = np.zeros((300, 2))
+        >>> for t in range(1, 300):
+        ...     y[t] = lag @ y[t - 1] + rng.standard_normal(2)
+        >>> from cultivars_engine._internals._models import _VectorAutoRegressionModel
+        >>> class Model(_VectorAutoRegressionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> model = Model(y, order=1)
+        >>> model.names, model.n_regressors, model.is_shrunk
+        (('y1', 'y2'), 3, False)
+        >>> fit = model.fit()
+        >>> bool(np.abs(fit.coefficients[0] - lag).max() < 0.15), fit.nobs, fit.n_params
+        (True, 299, 9.0)
+        >>> int(np.argmin(model.lag_order_selection(4).bic))
+        1
+        >>> from cultivars_engine._internals._priors import _Prior
+        >>> class Ridge(_Prior):
+        ...     def coefficient_mean(self, context):
+        ...         return np.zeros((context.width, context.k_endog))
+        ...
+        ...     def coefficient_variance(self, context):
+        ...         return np.full((context.width, context.k_endog), 0.25)
+        ...
+        ...     def _label(self):
+        ...         return "ridge"
+        >>> shrunk = Model(y, order=1, prior=Ridge()).fit()
+        >>> shrunk.prior_label, bool(shrunk.n_params < 9.0)
+        ('ridge', True)
+        >>> Model(y[:5], order=2)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.DimensionError: a sample of 5 rows is too short for ...
+    """
 
     __slots__ = ("_endog", "_names", "_order", "_prior", "_trend")
 
@@ -2216,7 +3052,11 @@ class _VectorAutoRegressionModel[R](_MultivariateModel[R]):
 
     @property
     def prior(self) -> _Prior:
-        """The prior on the coefficients; :class:`NoPrior` when unrestricted."""
+        """The prior on the coefficients.
+
+        An instance of :class:`~cultivars_engine._internals._priors._NoPrior`
+        when the model is unrestricted.
+        """
         return self._prior
 
     @property
@@ -2457,7 +3297,18 @@ class _VectorAutoRegressionModel[R](_MultivariateModel[R]):
         return np.stack([coef[offset + i * k : offset + (i + 1) * k, :].T for i in range(p)])
 
     def _fit_family(self) -> _VectorAutoRegressionFit:
-        """Estimate the system, by least squares or under the prior."""
+        """Estimate the system, by least squares or under the prior.
+
+        Returns:
+            The :class:`~cultivars_engine._internals._fits._VectorAutoRegressionFit`.
+            Under a prior it carries the posterior and the prior's label, and
+            its ``n_params`` is the effective count plus the covariance terms.
+
+        Raises:
+            DimensionError: If the design has no more rows than columns and no
+                prior is stated.
+            NumericalError: If the residual covariance is singular.
+        """
         k = self.k_endog
         target, design, _ = self._design()
         posterior: _CoefficientInference | None = None
@@ -2498,6 +3349,30 @@ class _VectorAutoRegressionModel[R](_MultivariateModel[R]):
             SpecificationError: If ``max_lags`` exceeds what the sample supports.
             NumericalError: If the candidates do not share one effective sample,
                 which would make the criteria incomparable.
+
+        See Also:
+            * :class:`~cultivars_engine._internals._selections._LagOrderSelection`
+              -- the record, and how it reads the curves.
+
+        Example:
+            Every order is scored on the rows the largest one leaves:
+
+            >>> import numpy as np
+            >>> rng = np.random.default_rng(0)
+            >>> lag = np.array([[0.5, 0.1], [-0.2, 0.3]])
+            >>> y = np.zeros((300, 2))
+            >>> for t in range(1, 300):
+            ...     y[t] = lag @ y[t - 1] + rng.standard_normal(2)
+
+            >>> from cultivars_engine._internals._models import _VectorAutoRegressionModel
+            >>> class Model(_VectorAutoRegressionModel[object]):
+            ...     def fit(self): ...
+            >>> selection = Model(y, order=1).lag_order_selection(4)
+            >>> selection.nobs, selection.bic.shape, int(np.argmin(selection.bic))
+            (296, (5,), 1)
+            >>> Model(y, order=1).lag_order_selection(500)  # doctest: +ELLIPSIS
+            Traceback (most recent call last):
+            cultivars_engine.exceptions.SpecificationError: max_lags 500 exceeds what this ...
         """
         supported = self._max_supported_lags()
         top = supported if max_lags is None else int(max_lags)
@@ -2539,7 +3414,7 @@ class _VectorAutoRegressionModel[R](_MultivariateModel[R]):
 
 
 class _PanelVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
-    """A vector autoregression estimated across units with pooled slopes.
+    r"""A vector autoregression estimated across units with pooled slopes.
 
     Every unit shares the autoregressive matrices and the innovation
     covariance; only the intercept is allowed to differ. That is the whole
@@ -2556,6 +3431,54 @@ class _PanelVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
     coefficients carry the Nickell bias: of order :math:`1/T`, downward for a
     positive own-lag, and unaffected by the number of units. The result says so
     on its summary rather than reporting a clean-looking coefficient.
+
+    For unit :math:`g` the model is
+
+    .. math::
+
+       y_{g,t} = \mu_g + \sum_{i=1}^{p} A_i\, y_{g,t-i} + u_{g,t},
+       \qquad u_{g,t} \sim \mathcal{N}(0, \Sigma_u),
+
+    with :math:`\mu_g` one intercept per unit under ``effects="unit"`` and
+    replaced by the pooled deterministic terms under ``effects="none"``.
+
+    See Also:
+        * :class:`~cultivars.multivariate.reduced_form.panel.PanelVAR` -- the
+          public model.
+        * :class:`~cultivars_engine._internals._fits._VectorAutoRegressionFit`
+          -- what ``_fit_family`` returns.
+        * :func:`~cultivars_engine._core._validators._validate_panel` -- the
+          shapes a panel may be given in.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. Three units with
+        different intercepts and common dynamics:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _PanelVectorAutoRegressionModel
+        >>> class Model(_PanelVectorAutoRegressionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> lag = np.array([[0.5, 0.1], [-0.2, 0.3]])
+        >>> units = []
+        >>> for index, level in enumerate((0.0, 1.0, 2.0)):
+        ...     rng = np.random.default_rng(index)
+        ...     unit = np.zeros((120, 2))
+        ...     for t in range(1, 120):
+        ...         unit[t] = [level, -level] + lag @ unit[t - 1] + rng.standard_normal(2)
+        ...     units.append(unit)
+        >>> model = Model(units, order=1)
+        >>> model.n_units, model.unit_lengths, model.effects
+        (3, (120, 120, 120), 'unit')
+        >>> fit = model.fit()
+        >>> fit.nobs, fit.deterministic.shape
+        (357, (3, 2))
+        >>> bool(np.abs(fit.coefficients[0] - lag).max() < 0.2)
+        True
+        >>> Model(units, order=1, trend="c")  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: unit effects already span the intercept, ...
     """
 
     __slots__ = ("_effects", "_lengths", "_unit_names", "_units")
@@ -2626,7 +3549,10 @@ class _PanelVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
 
     @property
     def effects(self) -> PanelEffects:
-        """Which intercepts the specification allows to vary: ``"unit"`` or ``"none"``."""
+        """Which intercepts the specification allows to vary.
+
+        Either ``"unit"`` or ``"none"``.
+        """
         return self._effects
 
     @property
@@ -2708,7 +3634,7 @@ class _PanelVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
 
 
 class _ExogenousVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
-    """A vector autoregression with a distributed lag of weakly exogenous regressors.
+    r"""A vector autoregression with a distributed lag of weakly exogenous regressors.
 
     The design gains one block of ``k_exog`` columns per exogenous lag, placed
     *after* the endogenous lags rather than beside the deterministic terms. That
@@ -2722,6 +3648,49 @@ class _ExogenousVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
     shocked, so impulse responses and the variance decomposition are exactly the
     endogenous ones. And it does not extend a forecast, because there is no
     model of :math:`x` here to extend it with.
+
+    The model is
+
+    .. math::
+
+       y_t = D_t\, \delta + \sum_{i=1}^{p} A_i\, y_{t-i}
+       + \sum_{j=0}^{s} B_j\, x_{t-j} + u_t,
+
+    estimated by multivariate least squares on the rows the longer of the
+    two orders leaves.
+
+    See Also:
+        * :class:`~cultivars.multivariate.reduced_form.vector_autoregression.VARX`
+          -- the public model.
+        * :class:`~cultivars_engine._internals._fits._ExogenousVectorAutoRegressionFit`
+          -- what ``_fit_family`` returns.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. The exogenous
+        impact is recovered alongside the lag matrix:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _ExogenousVectorAutoRegressionModel
+        >>> class Model(_ExogenousVectorAutoRegressionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> rng = np.random.default_rng(0)
+        >>> lag = np.array([[0.5, 0.1], [-0.2, 0.3]])
+        >>> x = rng.standard_normal((300, 1))
+        >>> y = np.zeros((300, 2))
+        >>> for t in range(1, 300):
+        ...     y[t] = lag @ y[t - 1] + [2.0, -1.0] * x[t] + rng.standard_normal(2)
+        >>> model = Model(y, x, order=1)
+        >>> model.exog_names, model.n_regressors
+        (('x1',), 4)
+        >>> fit = model.fit()
+        >>> fit.exog_coefficients.shape, fit.n_params
+        ((1, 2, 1), 11)
+        >>> bool(np.abs(fit.exog_coefficients[0, :, 0] - [2.0, -1.0]).max() < 0.2)
+        True
+        >>> Model(y, x, order=1, exog_order=3).fit().nobs
+        297
     """
 
     __slots__ = ("_exog", "_exog_names", "_exog_order")
@@ -2888,12 +3857,12 @@ class _ExogenousVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
 
 
 class _VectorErrorCorrectionModel[R](_VectorAutoRegressionModel[R]):
-    """A vector autoregression in levels, reparameterized around its unit roots.
+    r"""A vector autoregression in levels, reparameterized around its unit roots.
 
     ``order`` counts lags of the *levels* system, matching the VAR it is a
     reparameterization of, so a VECM of order ``p`` carries ``p - 1`` lagged
     differences. Holding the levels convention is what lets the inherited
-    :meth:`lag_order_selection` mean what it says: the standard way to choose
+    ``lag_order_selection`` mean what it says: the standard way to choose
     ``p`` for a VECM is to choose it for the unrestricted levels VAR, and that
     is exactly the method this class inherits without touching.
 
@@ -2921,6 +3890,93 @@ class _VectorErrorCorrectionModel[R](_VectorAutoRegressionModel[R]):
     reproduces Johansen's ``alpha`` exactly, which means the entire inference
     layer built for the least-squares families applies here, conditional on a
     ``beta`` that converges fast enough for the conditioning to be free.
+
+    In error-correction form the model is
+
+    .. math::
+
+       \Delta y_t = \alpha \beta^\top y^{*}_{t-1}
+       + \sum_{i=1}^{p-1} \Gamma_i\, \Delta y_{t-i} + D_t\, \delta + u_t,
+
+    with :math:`y^{*}_{t-1}` the lagged levels, extended by a constant or
+    a trend in the two restricted cases, and :math:`\beta` the first
+    ``rank`` eigenvectors of Johansen's problem, normalized so that
+    :math:`\beta^\top S_{11} \beta = I`.
+
+    Warning:
+        Under ``cointegration_trend="restricted_trend"`` the levels constant
+        the record reports omits the term the restricted trend contributes.
+        The trend enters the cointegrating relation at the date of the lagged
+        levels, so the levels intercept is the short-run constant less
+        :math:`\alpha \beta_\tau`, and the record stores the short-run
+        constant. Everything computed from the levels form, forecasts
+        included, is off by that vector each period. The other four cases are
+        exact.
+
+    Note:
+        The p-values of ``rank_test`` are simulated, so they depend on
+        ``simulations``, ``steps`` and ``seed``.
+
+    See Also:
+        * :class:`~cultivars.multivariate.reduced_form.error_correction.VECM` --
+          the public model.
+        * :class:`~cultivars_engine._internals._fits._VectorErrorCorrectionFit`
+          -- what ``_fit_family`` returns.
+        * :class:`~cultivars_engine._internals._moments._CointegrationMoments`
+          -- the concentrated moments.
+        * :class:`~cultivars_engine._internals._tests._JohansenRankTest` -- the
+          rank test's record.
+
+    References:
+        Johansen, S. (1995). *Likelihood-Based Inference in Cointegrated
+        Vector Autoregressive Models*. Oxford University Press.
+
+        Pesaran, M. H., Shin, Y. and Smith, R. J. (2000). Structural analysis
+        of vector error correction models with exogenous I(1) variables.
+        *Journal of Econometrics*, 97(2), 293-343.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. Two series that
+        share one stochastic trend. The levels form reproduces the residuals of
+        the error-correction form under an unrestricted constant and not under a
+        restricted trend:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._core._matrices import _deterministic_columns
+        >>> from cultivars_engine._internals._models import _VectorErrorCorrectionModel
+        >>> class Model(_VectorErrorCorrectionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> rng = np.random.default_rng(0)
+        >>> walk = np.cumsum(rng.standard_normal(500))
+        >>> gap = np.zeros(500)
+        >>> for t in range(1, 500):
+        ...     gap[t] = 0.5 * gap[t - 1] + rng.standard_normal()
+        >>> y = np.column_stack([walk, 2.0 * walk + gap])
+        >>> model = Model(y, order=2, rank=1)
+        >>> model.trend, model.k_cointegrating, model.n_regressors
+        ('c', 2, 4)
+        >>> fit = model.fit()
+        >>> bool(abs(fit.beta[1, 0] / fit.beta[0, 0] + 0.5) < 0.05), fit.nobs
+        (True, 498)
+        >>> def levels_gap(model, fit):
+        ...     data, blocks = model.endog, fit.coefficients
+        ...     rows = fit.deterministic.shape[0]
+        ...     columns = _deterministic_columns("ct", 498, start=3)[:, :rows]
+        ...     implied = columns @ fit.deterministic
+        ...     implied = implied + data[1:-1] @ blocks[0].T + data[:-2] @ blocks[1].T
+        ...     return float(np.abs(data[2:] - implied - fit.resid).max())
+        >>> levels_gap(model, fit) < 1e-8
+        True
+        >>> tilted = y + np.outer(np.arange(500), [0.0, 0.05])
+        >>> restricted = Model(tilted, order=2, rank=1, cointegration_trend="restricted_trend")
+        >>> shift = restricted.fit().alpha @ restricted.fit().beta[2]
+        >>> bool(np.isclose(levels_gap(restricted, restricted.fit()), np.abs(shift).max()))
+        True
+        >>> Model(y, order=2, rank=2)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: rank must be an integer in 0..1; got 2. ...
     """
 
     __slots__ = ("_contemporaneous", "_exog", "_exog_names", "_rank", "_trend_case")
@@ -3037,7 +4093,10 @@ class _VectorErrorCorrectionModel[R](_VectorAutoRegressionModel[R]):
 
     @property
     def k_cointegrating(self) -> int:
-        """Rows of ``beta``: every integrated variable plus any restricted term."""
+        """Rows of ``beta``.
+
+        One per integrated variable, plus one for a restricted term.
+        """
         return (
             self.k_endog
             + self.k_exog
@@ -3158,6 +4217,27 @@ class _VectorErrorCorrectionModel[R](_VectorAutoRegressionModel[R]):
 
         Returns:
             A :class:`~cultivars_engine._internals._tests._JohansenRankTest`.
+
+        See Also:
+            * :func:`~cultivars_engine._core._estimators._simulate_cointegration_null`
+              -- the null distributions, and the cases they do not cover.
+
+        Example:
+            One common trend in two series: rank zero is rejected and rank one is
+            not.
+
+            >>> import numpy as np
+            >>> from cultivars_engine._internals._models import _VectorErrorCorrectionModel
+            >>> class Model(_VectorErrorCorrectionModel[object]):
+            ...     def fit(self): ...
+            >>> rng = np.random.default_rng(0)
+            >>> walk = np.cumsum(rng.standard_normal(500))
+            >>> y = np.column_stack([walk, 2.0 * walk + rng.standard_normal(500)])
+            >>> test = Model(y, order=2, rank=1).rank_test(simulations=2000, steps=200)
+            >>> bool(test.trace_pvalue[0] < 0.01), bool(test.trace_pvalue[1] > 0.05)
+            (True, True)
+            >>> bool(np.all(test.trace_statistic >= test.max_eigenvalue_statistic))
+            True
         """
         moments = self._cointegration_moments()
         k, effective = self.k_endog, moments.nobs
@@ -3263,11 +4343,12 @@ class _VectorErrorCorrectionModel[R](_VectorAutoRegressionModel[R]):
     ) -> npt.NDArray[np.float64]:
         r"""The levels autoregressive matrices this parameterization implies.
 
-        From :math:`A_1 = I + \Pi + \Gamma_1`, :math:`A_i = \Gamma_i - \Gamma_{i-1}`, and
-        :math:`A_p = -\Gamma_{p-1}`. Recovering them here rather than in the result
-        is what lets every dynamic method downstream -- impulse responses, the
-        variance decomposition, forecasts -- be inherited from the reduced-form
-        surface instead of reimplemented in error-correction coordinates.
+        From :math:`A_1 = I + \Pi + \Gamma_1`,
+        :math:`A_i = \Gamma_i - \Gamma_{i-1}`, and :math:`A_p = -\Gamma_{p-1}`.
+        Recovering them here rather than in the result is what lets every
+        dynamic method downstream -- impulse responses, the variance
+        decomposition, forecasts -- be inherited from the reduced-form surface
+        instead of reimplemented in error-correction coordinates.
 
         A conditional specification has no such representation and gets a
         zero-length stack, which is the statement that there are no :math:`A_i` --
@@ -3343,6 +4424,38 @@ class _ExogenousVectorErrorCorrectionModel[R](_VectorErrorCorrectionModel[R]):
     conditional specification without exogenous variables is a VECM, and
     silently accepting ``None`` here would let a caller believe they had asked
     for something they had not.
+
+    Note:
+        With an exogenous block the record carries no levels representation:
+        its ``coefficients`` and ``deterministic`` are empty, because the
+        levels of the endogenous variables are not a closed system.
+
+    See Also:
+        * :class:`~cultivars.multivariate.reduced_form.error_correction.VECMX`
+          -- the public model.
+        * :class:`~cultivars_engine._internals._models._VectorErrorCorrectionModel`
+          -- the estimator, the rank test and the levels form.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. Two series driven
+        by one exogenous random walk. The rank may reach the number of
+        endogenous variables, which a closed system does not allow:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _ExogenousVectorErrorCorrectionModel
+        >>> class Model(_ExogenousVectorErrorCorrectionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> rng = np.random.default_rng(0)
+        >>> x = np.cumsum(rng.standard_normal((400, 1)), axis=0)
+        >>> y = np.column_stack([x[:, 0], -x[:, 0]]) + rng.standard_normal((400, 2))
+        >>> model = Model(y, x, order=2, rank=2)
+        >>> model.k_cointegrating, model.contemporaneous
+        (3, True)
+        >>> fit = model.fit()
+        >>> fit.beta.shape, fit.impact.shape, fit.coefficients.shape
+        ((3, 2), (2, 1), (0, 2, 2))
     """
 
     __slots__ = ()
@@ -3410,6 +4523,41 @@ class _ObservedRegimeVectorModel[R](_VectorAutoRegressionModel[R]):
         SpecificationError: If the specification is malformed or the named
             transition variable is unknown.
         DimensionError: If the sample cannot support two regimes.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._models._ThresholdVectorAutoRegressionModel`
+          -- two systems and an abrupt split.
+        * :class:`~cultivars_engine._internals._models._SmoothTransitionVectorAutoRegressionModel`
+          -- two systems and a smooth weight.
+        * :class:`._FunctionalCoefficientVectorAutoRegressionModel` -- one
+          system per state value.
+
+    Example:
+        A named variable drives the regime through its own lag; an external
+        series must state its delay:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> low = np.array([[0.6, 0.0], [0.2, 0.3]])
+        >>> high = np.array([[-0.3, 0.0], [0.0, 0.5]])
+        >>> y = np.zeros((400, 2))
+        >>> for t in range(1, 400):
+        ...     below = y[t - 1, 0] <= 0.0
+        ...     mean = [0.5, 0.0] + low @ y[t - 1] if below else [-0.5, 0.0] + high @ y[t - 1]
+        ...     y[t] = mean + 0.5 * rng.standard_normal(2)
+
+        >>> from cultivars_engine._internals._models import _ObservedRegimeVectorModel
+        >>> class Model(_ObservedRegimeVectorModel[object]):
+        ...     def fit(self): ...
+        >>> model = Model(y, order=2, transition_variable="y1", delay=None)
+        >>> model.self_exciting, model.transition_name, model.delay
+        (True, 'y1', None)
+        >>> target, design, state, start = model._regime_design(1)
+        >>> target.shape, design.shape, start, bool(np.array_equal(state, y[1:-1, 0]))
+        ((398, 2), (398, 5), 2, True)
+        >>> Model(y, order=1, transition_variable=y[:, 0], delay=None)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: the delay is searched only for a ...
     """
 
     __slots__ = ("_delays", "_threshold_name", "_transition_series")
@@ -3537,7 +4685,7 @@ class _ObservedRegimeVectorModel[R](_VectorAutoRegressionModel[R]):
 
 
 class _ThresholdVectorAutoRegressionModel[R](_ObservedRegimeVectorModel[R]):
-    """Specification and grid-search engine of a two-regime threshold VAR.
+    r"""Specification and grid-search engine of a two-regime threshold VAR.
 
     The sum-of-squares surface is a step function of the threshold --
     piecewise constant, nowhere differentiable in it -- so the estimator is
@@ -3548,6 +4696,17 @@ class _ThresholdVectorAutoRegressionModel[R](_ObservedRegimeVectorModel[R]):
     SSR: it weights the equations by their own noise rather than letting the
     noisiest series choose the split, and it lets the covariance itself
     switch, which for financial-conditions regimes is half the point.
+
+    The model is
+
+    .. math::
+
+       y_t = \begin{cases}
+       c_L + \sum_{i=1}^{p} A_{L,i}\, y_{t-i} + u_t,
+       \quad u_t \sim \mathcal{N}(0, \Sigma_L), & z_{t-d} \le r, \\
+       c_U + \sum_{i=1}^{p} A_{U,i}\, y_{t-i} + u_t,
+       \quad u_t \sim \mathcal{N}(0, \Sigma_U), & z_{t-d} > r .
+       \end{cases}
 
     Args:
         endog: The observed panel.
@@ -3561,6 +4720,51 @@ class _ThresholdVectorAutoRegressionModel[R](_ObservedRegimeVectorModel[R]):
         n_grid: Candidate thresholds per delay.
         trend: Deterministic terms per regime.
         names: One label per variable.
+
+    Raises:
+        SpecificationError: If the specification, ``trim`` or ``n_grid`` is
+            invalid.
+        DimensionError: If the sample cannot support two regimes.
+
+    Note:
+        A split is admissible when each regime has more observations than
+        regressors. ``n_params`` counts both coefficient blocks, both
+        covariances and the threshold, and the delay when it was searched.
+
+    See Also:
+        * :class:`~cultivars.multivariate.nonlinear.threshold.TVAR` -- the
+          public model.
+        * :class:`~cultivars_engine._internals._fits._VectorThresholdFit` --
+          what ``_fit_regimes`` returns.
+        * :class:`~cultivars_engine._internals._models._ThresholdModel` -- the
+          univariate counterpart.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. Two systems split
+        at zero on the first variable's lag:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> low = np.array([[0.6, 0.0], [0.2, 0.3]])
+        >>> high = np.array([[-0.3, 0.0], [0.0, 0.5]])
+        >>> y = np.zeros((400, 2))
+        >>> for t in range(1, 400):
+        ...     below = y[t - 1, 0] <= 0.0
+        ...     mean = [0.5, 0.0] + low @ y[t - 1] if below else [-0.5, 0.0] + high @ y[t - 1]
+        ...     y[t] = mean + 0.5 * rng.standard_normal(2)
+
+        >>> from cultivars_engine._internals._models import _ThresholdVectorAutoRegressionModel
+        >>> class Model(_ThresholdVectorAutoRegressionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_regimes()
+        >>> fit = Model(y, order=1, transition_variable="y1").fit()
+        >>> fit.delay, bool(abs(fit.threshold) < 0.1), fit.n_lower + fit.n_upper == fit.nobs
+        (1, True, True)
+        >>> bool(np.abs(fit.lower_coefficients[0] - low).max() < 0.2)
+        True
+        >>> fit.n_params, Model(y, order=2, transition_variable="y1").fit().n_params
+        (19.0, 28.0)
     """
 
     __slots__ = ("_n_grid", "_trim")
@@ -3659,12 +4863,24 @@ class _ThresholdVectorAutoRegressionModel[R](_ObservedRegimeVectorModel[R]):
 
 
 class _SmoothTransitionVectorAutoRegressionModel[R](_ObservedRegimeVectorModel[R]):
-    """Specification and estimation engine of a smooth-transition VAR.
+    r"""Specification and estimation engine of a smooth-transition VAR.
 
     Conditional on the transition speed and location the model is linear, so
-    the regime coefficients are concentrated out by one multivariate solve and
-    only ``(gamma, c)`` is searched, on the log-determinant criterion of
+    the regime coefficients are concentrated out by one multivariate solve
+    and only ``(gamma, c)`` is searched, on the log-determinant criterion of
     :class:`~cultivars_engine._internals._objectives._VectorSmoothTransitionObjective`.
+
+    The model is
+
+    .. math::
+
+       y_t = (1 - G_t)\, B_L^\top x_t + G_t\, B_U^\top x_t + u_t,
+       \qquad u_t \sim \mathcal{N}(0, \Sigma_u),
+
+    with :math:`x_t` the deterministic terms and the lags, and
+    :math:`G_t \in [0, 1]` logistic or exponential in
+    :math:`(z_{t-d} - c) / s`, where :math:`s` is the standard deviation of
+    the transition variable. One covariance serves both regimes.
 
     Args:
         endog: The observed panel.
@@ -3675,6 +4891,52 @@ class _SmoothTransitionVectorAutoRegressionModel[R](_ObservedRegimeVectorModel[R
         delay: Delay of the transition variable.
         trend: Deterministic terms per regime.
         names: One label per variable.
+
+    Raises:
+        SpecificationError: If the specification is malformed or ``transition``
+            is not a recognized choice.
+        DimensionError: If the sample cannot support two regimes.
+
+    Warning:
+        The search has no admissible region. On data with one regime it can
+        end at a location that leaves a handful of observations on one side,
+        with coefficients of no meaning for that side.
+
+    See Also:
+        * :class:`~cultivars.multivariate.nonlinear.smooth_transition.STVAR` --
+          the public model.
+        * :class:`~cultivars_engine._internals._fits._VectorSmoothTransitionFit`
+          -- what ``_fit_regimes`` returns.
+        * :class:`~cultivars_engine._internals._objectives._VectorSmoothTransitionObjective`
+          -- the surface.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. On data with an
+        abrupt split the location is recovered and the speed is large:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> low = np.array([[0.6, 0.0], [0.2, 0.3]])
+        >>> high = np.array([[-0.3, 0.0], [0.0, 0.5]])
+        >>> y = np.zeros((400, 2))
+        >>> for t in range(1, 400):
+        ...     below = y[t - 1, 0] <= 0.0
+        ...     mean = [0.5, 0.0] + low @ y[t - 1] if below else [-0.5, 0.0] + high @ y[t - 1]
+        ...     y[t] = mean + 0.5 * rng.standard_normal(2)
+
+        >>> from cultivars_engine._internals._models import (
+        ...     _SmoothTransitionVectorAutoRegressionModel,
+        ... )
+        >>> class Model(_SmoothTransitionVectorAutoRegressionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_regimes()
+        >>> model = Model(y, order=1, transition_variable="y1")
+        >>> model.transition, len(model._build_objective().seeds)
+        ('logistic', 8)
+        >>> fit = model.fit()
+        >>> bool(abs(fit.threshold) < 0.1), bool(fit.gamma > 100.0), fit.n_params
+        (True, True, 17.0)
     """
 
     __slots__ = ("_transition",)
@@ -3812,6 +5074,15 @@ class _FunctionalCoefficientVectorAutoRegressionModel[R](_ObservedRegimeVectorMo
     bandwidth -- the model's one tuning constant -- is chosen by exact
     leave-one-out cross-validation unless the caller states it.
 
+    The model is
+
+    .. math::
+
+       y_t = B(z_{t-d})^\top x_t + u_t,
+
+    with :math:`x_t` the deterministic terms and the lags and
+    :math:`B(\cdot)` a smooth matrix-valued function of the state.
+
     Args:
         endog: The observed panel.
         order: Autoregressive order, at least one.
@@ -3827,6 +5098,58 @@ class _FunctionalCoefficientVectorAutoRegressionModel[R](_ObservedRegimeVectorMo
     Raises:
         SpecificationError: If the specification is malformed.
         DimensionError: If the sample cannot support local-linear fits.
+
+    Warning:
+        When the state is itself a regressor -- a self-exciting model with a
+        constant and a delay no longer than the order -- the intercept curve
+        and the curve of the state's own coefficient are not separately
+        identified: only :math:`c(u) + a(u)\, u` is. The two reported curves
+        follow from fitting the intercept locally constant, and the
+        own-coefficient curve then equals the true one plus the derivative of
+        the true intercept. The reported standard errors do not reflect this.
+        The other curves are unaffected.
+
+    See Also:
+        * :class:`~cultivars.multivariate.nonlinear.functional_coefficient.FunctionalCoefficientVAR`
+          -- the public model.
+        * :class:`~cultivars_engine._internals._fits._VectorFunctionalFit` --
+          what ``_fit_functional`` returns.
+
+    References:
+        Cai, Z., Fan, J. and Yao, Q. (2000). Functional-coefficient regression
+        models for nonlinear time series. *Journal of the American Statistical
+        Association*, 95(451), 941-956.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. With an external
+        state and constant true coefficients, the curves are flat within their
+        standard errors:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import (
+        ...     _FunctionalCoefficientVectorAutoRegressionModel,
+        ... )
+        >>> class Model(_FunctionalCoefficientVectorAutoRegressionModel[object]):
+        ...     def fit(self, **controls):
+        ...         return self._fit_functional(**controls)
+        >>> rng = np.random.default_rng(1)
+        >>> state = rng.standard_normal(400)
+        >>> lag = np.array([[0.5, 0.1], [-0.2, 0.3]])
+        >>> y = np.zeros((400, 2))
+        >>> for t in range(1, 400):
+        ...     y[t] = lag @ y[t - 1] + rng.standard_normal(2)
+        >>> model = Model(y, order=1, transition_variable=state, delay=1)
+        >>> model._state_in_design
+        False
+        >>> fit = model.fit(bandwidth=None, n_grid=7, trim=0.05)
+        >>> fit.curves.shape, fit.bandwidth_searched
+        ((7, 3, 2), True)
+        >>> own = fit.curves[:, 1, 0]
+        >>> bool(np.all(np.abs(own - 0.5) < 3.0 * fit.curve_se[:, 1, 0]))
+        True
+        >>> Model(y, order=1, transition_variable="y1")._state_in_design
+        True
     """
 
     __slots__ = ()
@@ -4133,10 +5456,18 @@ class _QuantileVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
     requested quantile level -- an exact linear program (Koenker & Bassett
     1978), solved by HiGHS in its standard primal form: split the residual
     into its positive and negative parts, price them at :math:`\tau` and
-    :math:`1 - \tau`, and constrain :math:`X \beta + u - v = y`. Equations share one
-    design and separate at estimation because the check loss is additive
-    across them; quantile levels separate for the same reason, so the fit is
-    ``k * Q`` independent programs over one design.
+    :math:`1 - \tau`, and constrain :math:`X \beta + u - v = y`. Equations
+    share one design and separate at estimation because the check loss is
+    additive across them; quantile levels separate for the same reason, so
+    the fit is ``k * Q`` independent programs over one design.
+
+    For equation :math:`i` and level :math:`\tau` the estimate is
+
+    .. math::
+
+       \hat\beta_i(\tau) = \arg\min_{\beta} \sum_t \rho_\tau
+       \bigl( y_{i,t} - x_t^\top \beta \bigr),
+       \qquad \rho_\tau(u) = u\, \bigl( \tau - \mathbf{1}\{u < 0\} \bigr).
 
     Args:
         endog: The observed panel.
@@ -4147,6 +5478,49 @@ class _QuantileVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
     Raises:
         SpecificationError: If the specification is malformed.
         DimensionError: If the sample cannot support the specification.
+
+    Note:
+        The levels are estimated independently, so nothing stops two fitted
+        quantiles of one equation from crossing. The record's
+        ``loss_location`` is the check loss of the unconditional sample
+        quantile, the benchmark a pseudo-:math:`R^1` is taken against.
+
+    See Also:
+        * :class:`~cultivars.multivariate.nonlinear.quantile.QVAR` -- the public
+          model.
+        * :class:`~cultivars_engine._internals._fits._VectorQuantileFit` -- what
+          ``_fit_quantile`` returns.
+
+    References:
+        Koenker, R. and Bassett, G. (1978). Regression quantiles.
+        *Econometrica*, 46(1), 33-50.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. The levels are
+        sorted, about a tenth of the residuals fall below the first, and the
+        regression beats the unconditional quantile:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> lag = np.array([[0.5, 0.1], [-0.2, 0.3]])
+        >>> y = np.zeros((300, 2))
+        >>> for t in range(1, 300):
+        ...     y[t] = lag @ y[t - 1] + rng.standard_normal(2)
+
+        >>> from cultivars_engine._internals._models import _QuantileVectorAutoRegressionModel
+        >>> class Model(_QuantileVectorAutoRegressionModel[object]):
+        ...     def fit(self, quantiles):
+        ...         return self._fit_quantile(quantiles)
+        >>> fit = Model(y, order=1).fit((0.9, 0.1, 0.5))
+        >>> fit.quantiles, fit.coefficient_stacks.shape
+        ((0.1, 0.5, 0.9), (3, 1, 2, 2))
+        >>> below = (fit.resid[0] < 0).mean(axis=0)
+        >>> bool(np.all(np.abs(below - 0.1) < 0.02)), bool(np.all(fit.loss < fit.loss_location))
+        (True, True)
+        >>> Model(y, order=1).fit((0.5, 0.5))
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: quantiles must be distinct; got (0.5, 0.5).
     """
 
     __slots__ = ()
@@ -4292,10 +5666,10 @@ class _GibbsBayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
     -- coefficients given covariance by one *joint* generalized-least-squares
     draw across all equations (exact, ordering-free), covariance given
     coefficients by inverse-Wishart, and, for an adaptive prior, its scale
-    hierarchy by its own exact conditionals -- and no marginal likelihood is
-    reported, because with the prior independent of the covariance the
-    evidence has no closed form and a simulated stand-in would not deserve
-    the name.
+    hierarchy by its own exact conditionals. The evidence has no closed
+    form under this prior; ``_marginal_likelihood`` estimates it by Chib's
+    identity for a static prior without dummy observations, and refuses
+    otherwise.
 
     The joint coefficient draw factorizes nothing, so each sweep costs a
     Cholesky of the ``(k * w, k * w)`` conditional precision. That is the
@@ -4307,6 +5681,83 @@ class _GibbsBayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
     and weighted by :math:`\Sigma` like any other row, which is exactly the
     conjugate model's treatment; adaptive priors state no dummies by
     construction.
+
+    With :math:`b = \operatorname{vec}(B)` and prior
+    :math:`b \sim \mathcal{N}(\underline b, \underline V)`,
+    :math:`\Sigma \sim \mathcal{IW}(\underline S, k + 2)`, the two
+    conditionals are
+
+    .. math::
+
+       b \mid \Sigma, y &\sim \mathcal{N} \bigl( \bar V\, [(\Sigma^{-1}
+       \otimes X^\top) \operatorname{vec}(Y) + \underline V^{-1}
+       \underline b],\; \bar V \bigr),
+       \qquad \bar V = \bigl( \Sigma^{-1} \otimes X^\top X
+       + \underline V^{-1} \bigr)^{-1},
+
+       \Sigma \mid b, y &\sim \mathcal{IW} \bigl( \underline S
+       + U^\top U,\; k + 2 + T \bigr),
+
+    with :math:`\underline S` the diagonal matrix of squared residual
+    scales of univariate autoregressions.
+
+    See Also:
+        * :class:`~cultivars.multivariate.large_dim.gibbs.GibbsBVAR` -- the
+          public model.
+        * :class:`~cultivars_engine._internals._fits._VectorGibbsFit` -- what
+          ``_fit_gibbs`` returns.
+        * :class:`~cultivars_engine._internals._priors._AdaptivePrior` -- the
+          hierarchies with a scale layer.
+        * :func:`~cultivars_engine._core._estimators._chib_independent_normal_wishart`
+          -- the evidence estimator.
+
+    References:
+        Chib, S. (1995). Marginal likelihood from the Gibbs output. *Journal
+        of the American Statistical Association*, 90(432), 1313-1321.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. Any prior stated
+        as a mean and a finite variance can be sampled under:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> lag = np.array([[0.5, 0.1], [-0.2, 0.3]])
+        >>> y = np.zeros((300, 2))
+        >>> for t in range(1, 300):
+        ...     y[t] = lag @ y[t - 1] + rng.standard_normal(2)
+
+        >>> from cultivars_engine._internals._priors import _Prior
+        >>> class Ridge(_Prior):
+        ...     def coefficient_mean(self, context):
+        ...         return np.zeros((context.width, context.k_endog))
+        ...
+        ...     def coefficient_variance(self, context):
+        ...         return np.full((context.width, context.k_endog), 0.25)
+        ...
+        ...     def _label(self):
+        ...         return "ridge"
+
+        >>> from cultivars_engine._internals._models import (
+        ...     _GibbsBayesianVectorAutoRegressionModel,
+        ... )
+        >>> class Model(_GibbsBayesianVectorAutoRegressionModel[object]):
+        ...     def fit(self, **controls):
+        ...         return self._fit_gibbs(**controls)
+        >>> model = Model(y, order=1, prior=Ridge())
+        >>> fit = model.fit(n_draws=600, n_burn=100, thin=1, seed=0)
+        >>> fit.beta_draws.shape, fit.sigma_draws.shape, fit.n_dummy
+        ((500, 3, 2), (500, 2, 2), 0)
+        >>> bool(np.abs(fit.coefficient_stack[0] - lag).max() < 0.2)
+        True
+        >>> evidence = model._marginal_likelihood(fit.beta_draws, fit.sigma_draws, source="doc")
+        >>> evidence.method, bool(evidence.mcse < 0.05)
+        ('chib', True)
+        >>> model.prior_replications(5, seed=0).shape == (5, *model.observed.shape)
+        True
+        >>> Model(y, order=1).fit(n_draws=10, n_burn=2, thin=1, seed=0)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: a Bayesian VAR needs a proper prior; ...
     """
 
     __slots__ = ()
@@ -4320,6 +5771,9 @@ class _GibbsBayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
         npt.NDArray[np.float64],
     ]:
         """Validate a static prior and return its moments and dummy rows.
+
+        Args:
+            context: The sample facts the prior is evaluated at.
 
         Returns:
             ``(mean, variance, dummy_target, dummy_design)``.
@@ -4368,7 +5822,7 @@ class _GibbsBayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
 
         Returns:
             An array of shape ``(n_replications, nobs, k)`` aligned with
-            :attr:`observed`.
+            ``observed``.
 
         Raises:
             SpecificationError: If the count is not positive, or the prior
@@ -4614,7 +6068,7 @@ class _GibbsBayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
 
 
 class _SparseVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
-    """Estimation engine of the penalized (sparse) VAR family.
+    r"""Estimation engine of the penalized (sparse) VAR family.
 
     One solver serves five penalties. The lasso and the lag-group penalty
     are solved directly by accelerated proximal gradient on the whole
@@ -4631,6 +6085,80 @@ class _SparseVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
     forecast cross-validation with refitting at every origin (the
     Nicholson-Matteson-Bien scheme): genuine out-of-sample errors, warm
     starts along the path keeping the cost civil.
+
+    On the standardized design and targets the estimate solves
+
+    .. math::
+
+       \min_{B}\; \frac{1}{2T} \lVert Y - X B \rVert_F^2
+       + \lambda \sum_{j,i} w_{ji}\, \lvert B_{ji} \rvert ,
+
+    with the weights :math:`w_{ji}` zero on the deterministic rows, one
+    for the lasso, the inverse of a ridge pilot for the adaptive lasso and
+    the derivative of the penalty at the current solution for SCAD and
+    MCP. The lag-group penalty replaces the absolute values by the
+    Frobenius norm of each lag matrix.
+
+    Note:
+        SCAD and MCP take two reweighting steps from the lasso solution, with
+        shape constants 3.7 and 3. The graphical fit symmetrizes the nodewise
+        precision by averaging it with its transpose, which does not guarantee
+        a positive definite matrix.
+
+    See Also:
+        * :class:`~cultivars.multivariate.large_dim.sparse.SparseVAR` -- the
+          public model.
+        * :class:`~cultivars.multivariate.large_dim.graphical.GraphicalVAR` --
+          the public model with a sparse residual precision.
+        * :class:`~cultivars_engine._internals._fits._VectorSparseFit` -- what
+          ``_fit_sparse`` returns.
+        * :class:`~cultivars_engine._internals._fits._VectorGraphicalFit` --
+          what ``_fit_graphical`` returns.
+        * :func:`~cultivars_engine._internals._solvers._fista_penalized` -- the
+          solver.
+
+    References:
+        Zou, H. and Li, R. (2008). One-step sparse estimates in nonconcave
+        penalized likelihood models. *The Annals of Statistics*, 36(4),
+        1509-1533.
+
+        Nicholson, W. B., Matteson, D. S. and Bien, J. (2017). VARX-L:
+        Structured regularization for large vector autoregressions with
+        exogenous variables. *International Journal of Forecasting*, 33(3),
+        627-651.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. Three of thirty-
+        six lag coefficients are non-zero. At a stated level the lasso keeps
+        exactly those; the level its cross-validation selects is smaller and
+        keeps more:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _SparseVectorAutoRegressionModel
+        >>> class Model(_SparseVectorAutoRegressionModel[object]):
+        ...     def fit(self, lam=None, penalty="lasso"):
+        ...         return self._fit_sparse(
+        ...             penalty=penalty, lam=lam, n_lambdas=20, lambda_min_ratio=0.01
+        ...         )
+        >>> rng = np.random.default_rng(1)
+        >>> lag = np.zeros((6, 6))
+        >>> lag[0, 0], lag[1, 0], lag[2, 2] = 0.6, 0.4, -0.5
+        >>> y = np.zeros((300, 6))
+        >>> for t in range(1, 300):
+        ...     y[t] = lag @ y[t - 1] + rng.standard_normal(6)
+        >>> model = Model(y, order=1)
+        >>> stated = model.fit(lam=0.2)
+        >>> np.argwhere(stated.coefficient_stack[0] != 0.0).tolist(), stated.lambda_path.shape
+        ([[0, 0], [1, 0], [2, 2]], (0,))
+        >>> selected = model.fit()
+        >>> selected.lambda_path.shape, bool(selected.lam < 0.2), bool(selected.n_nonzero > 3)
+        ((20,), True, True)
+        >>> graph = model._fit_graphical(
+        ...     lam=None, n_lambdas=20, lambda_min_ratio=0.01, n_folds=5, seed=0
+        ... )
+        >>> graph.precision.shape, bool(np.allclose(graph.precision, graph.precision.T))
+        ((6, 6), True)
     """
 
     __slots__ = ()
@@ -4988,6 +6516,52 @@ class _IdentificationModel[R](ABC):
     is a closed system, exposing the propagation surface an identification
     reads -- so a conditional family fails here with an explanation rather
     than deep inside a scheme with an attribute error.
+
+    Args:
+        result: The fitted reduced-form result to identify.
+
+    Raises:
+        SpecificationError: If the result lacks an attribute a closed system
+            exposes.
+
+    Note:
+        The check is by attribute name. ``k_endog`` is read by the property of
+        that name and is not among the names checked, so a result without it
+        passes construction and fails at the property.
+
+    See Also:
+        * :class:`~cultivars.multivariate.structural.external_instruments.ProxySVAR`
+          -- one of the public models built on it.
+        * :class:`~cultivars_engine._internals._models._VolatilityIdentificationModel`
+          -- the one scheme with an engine of its own here.
+        * :class:`~cultivars_engine._core._protocols.ClosedSystemResult` -- the
+          contract of the source.
+
+    Example:
+        A scheme subclasses the base and reads the source. Any object with the
+        required attributes is a source; one without them is refused with the
+        list of what is missing:
+
+        >>> import numpy as np
+        >>> from types import SimpleNamespace
+        >>> from cultivars_engine._internals._models import _IdentificationModel
+        >>> class Recursive(_IdentificationModel[np.ndarray]):
+        ...     def identify(self):
+        ...         return np.linalg.cholesky(self.source.sigma_u)
+        >>> source = SimpleNamespace(
+        ...     names=("a", "b"),
+        ...     nobs=100,
+        ...     sigma_u=np.array([[1.0, 0.5], [0.5, 2.0]]),
+        ...     resid=np.zeros((100, 2)),
+        ...     coefficients=np.zeros((1, 2, 2)),
+        ...     ma_representation=None,
+        ... )
+        >>> scheme = Recursive(source)
+        >>> scheme.names, scheme.identify().round(3).tolist()
+        (('a', 'b'), [[1.0, 0.0], [0.5, 1.323]])
+        >>> Recursive(SimpleNamespace(names=("a",)))  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: identification needs a closed ...
     """
 
     __slots__ = ("_source",)
@@ -5000,8 +6574,9 @@ class _IdentificationModel[R](ABC):
         "coefficients",
         "ma_representation",
     )
-    """Attributes a reduced-form result must expose to be identified; a result lacking
-    any is refused.
+    """Attributes a reduced-form result must expose to be identified.
+
+    A result lacking any of them is refused.
     """
 
     def __init__(self, result: ClosedSystemResult) -> None:
@@ -5047,7 +6622,7 @@ class _IdentificationModel[R](ABC):
 
 
 class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
-    """Specification and EM engine of a Markov-switching vector autoregression.
+    r"""Specification and EM engine of a Markov-switching vector autoregression.
 
     Rides on the same Hamilton filter and Kim smoother as the univariate
     family -- both consume a log-density matrix and a transition matrix and
@@ -5058,6 +6633,16 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
     probabilities and each regime's inverse covariance, so a non-switching
     block is estimated jointly across regimes rather than per regime and then
     averaged.
+
+    The model is
+
+    .. math::
+
+       y_t = c_{s_t} + \sum_{i=1}^{p} A_{i, s_t}\, y_{t-i} + u_t,
+       \qquad u_t \sim \mathcal{N}(0, \Sigma_{s_t}),
+       \qquad \Pr(s_t = j \mid s_{t-1} = i) = p_{ij},
+
+    with each of the three blocks either switching or shared.
 
     Args:
         endog: The observed panel.
@@ -5073,6 +6658,56 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
         SpecificationError: If no component switches, so no regime is
             identified, or the specification is malformed.
         DimensionError: If the sample cannot support :math:`M` regimes.
+
+    Warning:
+        The start that is refined is the one with the highest likelihood after
+        ``screen_iter`` iterations, and that is not always the one that ends
+        highest. On 300 observations of two series whose mean switches between
+        two well-separated levels, fitted at order one with a common
+        covariance, ``n_init=10`` and ``screen_iter=15``, 8 of 12 seeds ended
+        at a likelihood about 180 log units below the best, with one regime
+        that is left after a single period. With ``screen_iter=100`` the same
+        seeds reach the best. Compare several seeds before reading a fit.
+
+    See Also:
+        * :class:`~cultivars.multivariate.regime_switching.markov_switching.MarkovSwitchingVAR`
+          -- the public model.
+        * :class:`~cultivars_engine._internals._fits._VectorMarkovSwitchingFit`
+          -- what ``_fit_markov`` returns.
+        * :class:`~cultivars_engine._internals._models._MarkovSwitchingModel` --
+          the univariate counterpart.
+        * :class:`~cultivars_engine._internals._substrates._MarkovSwitchingStateSpace`
+          -- the filter and smoother of each E-step.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. A mean that
+        switches between two levels, fitted without lags:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import (
+        ...     _MarkovSwitchingVectorAutoRegressionModel,
+        ... )
+        >>> class Model(_MarkovSwitchingVectorAutoRegressionModel[object]):
+        ...     def fit(self, **controls):
+        ...         return self._fit_markov(**controls)
+        >>> rng = np.random.default_rng(0)
+        >>> regime = np.zeros(300, dtype=int)
+        >>> for t in range(1, 300):
+        ...     stay = 0.95 if regime[t - 1] == 0 else 0.9
+        ...     regime[t] = regime[t - 1] if rng.uniform() < stay else 1 - regime[t - 1]
+        >>> y = np.outer(regime, [3.0, -2.0]) + 0.5 * rng.standard_normal((300, 2))
+        >>> model = Model(y, order=0, switching_variance=False)
+        >>> model.n_regimes, model.label_ordering
+        (2, 'first-variable intercept')
+        >>> fit = model.fit(max_iter=200, tol=1e-6, n_init=2, screen_iter=10, seed=0)
+        >>> bool((fit.smoothed_prob.argmax(axis=1) == regime).mean() > 0.98)
+        True
+        >>> bool(np.abs(fit.deterministics[1, 0] - [3.0, -2.0]).max() < 0.2), fit.converged
+        (True, True)
+        >>> Model(y, order=1, switching_mean=False, switching_variance=False)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: at least one of switching_mean, ...
     """
 
     __slots__ = ("_m", "_sw_ar", "_sw_mean", "_sw_var")
@@ -5189,6 +6824,12 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
     ) -> npt.NDArray[np.float64]:
         """Per-regime multivariate Gaussian log-densities, shape ``(T, M)``.
 
+        Args:
+            target: The ``(T, k)`` target block.
+            design: The ``(T, w)`` regressor matrix.
+            coefficients: Regime coefficient matrices, ``(M, w, k)``.
+            sigmas: Regime innovation covariances, ``(M, k, k)``.
+
         Raises:
             NumericalError: If a regime covariance is not positive definite.
         """
@@ -5227,6 +6868,13 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
         through :math:`\Sigma_m^{-1}` is exactly what per-regime-then-average
         would get wrong.
 
+        Args:
+            target: The ``(T, k)`` target block.
+            design: The ``(T, w)`` regressor matrix.
+            smoothed: Smoothed regime probabilities, ``(T, M)``.
+            sigmas: Regime innovation covariances, ``(M, k, k)``.
+            selections: One ``(w, q)`` selection matrix per regime.
+
         Returns:
             The updated ``(M, w, k)`` stack of full coefficient matrices.
         """
@@ -5252,6 +6900,13 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
         floor: float,
     ) -> npt.NDArray[np.float64]:
         """M-step covariance update, per regime or pooled.
+
+        Args:
+            target: The ``(T, k)`` target block.
+            design: The ``(T, w)`` regressor matrix.
+            coefficients: Regime coefficient matrices, ``(M, w, k)``.
+            smoothed: Smoothed regime probabilities, ``(T, M)``.
+            floor: Ridge added to the diagonal of every covariance.
 
         Returns:
             The updated ``(M, k, k)`` covariance stack, ridged by ``floor``
@@ -5283,6 +6938,17 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
         tol: float,
     ) -> _VectorExpectationMaximizationState:
         """Run EM to convergence or ``max_iter`` from one set of starts.
+
+        Args:
+            transition0: Starting transition matrix, ``(M, M)``, rows summing to
+                one.
+            coefficients0: Starting coefficient matrices, ``(M, w, k)``.
+            sigmas0: Starting covariances, ``(M, k, k)``.
+            max_iter: Iteration cap.
+            tol: Convergence tolerance on the change in the log-likelihood.
+
+        Returns:
+            The state the run ended in.
 
         Raises:
             NumericalError: If the log-likelihood becomes non-finite or a
@@ -5336,7 +7002,7 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
         coefficients: npt.NDArray[np.float64],
         sigmas: npt.NDArray[np.float64],
     ) -> npt.NDArray[np.intp]:
-        """The regime ordering :attr:`label_ordering` names, as a permutation.
+        """The regime ordering ``label_ordering`` names, as a permutation.
 
         Args:
             coefficients: Regime coefficient matrices, regimes on the leading
@@ -5372,6 +7038,17 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
         starts perturb it randomly. Each start is screened briefly and only
         the best is refined, exactly the univariate protocol.
 
+        Args:
+            max_iter: Iteration cap of the refinement.
+            tol: Convergence tolerance on the change in the log-likelihood.
+            n_init: Number of starts.
+            screen_iter: Iterations each start is run for before the best is
+                chosen.
+            seed: Seed or generator of the perturbed starts.
+
+        Returns:
+            The packed fit, regimes in the order ``label_ordering`` names.
+
         Raises:
             SpecificationError: If ``max_iter``, ``n_init`` or ``screen_iter``
                 is not an integer of at least one, or ``tol`` is not a
@@ -5404,7 +7081,14 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
         def start(
             index: int,
         ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-            """Starting values for EM start ``index``: the base fit first, perturbations after."""
+            """Starting values for one EM start.
+
+            Args:
+                index: The start; zero is the base fit and the others perturb it.
+
+            Returns:
+                The transition matrix, the coefficient stack and the covariances.
+            """
             if index == 0:
                 return (
                     _MarkovSwitchingModel.initial_transition(m, rng, 0.9),
@@ -5468,7 +7152,7 @@ class _MarkovSwitchingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]
 
 
 class _TimeVaryingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
-    """Specification and Gibbs engine of a time-varying-parameter VAR.
+    r"""Specification and Gibbs engine of a time-varying-parameter VAR.
 
     The coefficient vector follows a random walk, which puts the model one
     representation away from the linear-Gaussian substrate: the state is the
@@ -5485,6 +7169,16 @@ class _TimeVaryingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
     scale, and it is then *discarded* from the estimation sample rather than
     used twice.
 
+    With :math:`X_t = I_k \otimes x_t^\top` the model is
+
+    .. math::
+
+       y_t = X_t \beta_t + u_t, \qquad u_t \sim \mathcal{N}(0, \Sigma_t),
+       \qquad \beta_t = \beta_{t-1} + \nu_t,
+       \qquad \nu_t \sim \mathcal{N}(0, Q),
+
+    with :math:`\Sigma_t` constant in the homoskedastic sampler.
+
     Args:
         endog: The observed panel.
         order: Autoregressive order.
@@ -5497,6 +7191,52 @@ class _TimeVaryingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
         SpecificationError: If the specification or training split is
             malformed.
         DimensionError: If the sample cannot support the split.
+
+    Note:
+        Every sweep runs a simulation smoother over the whole coefficient
+        path, so the cost is linear in the number of draws and in the sample:
+        150 draws on 160 rows of a two-variable system of order one took
+        about six seconds.
+
+    See Also:
+        * :class:`~cultivars.multivariate.nonlinear.time_varying.TVPVAR` -- the
+          public model.
+        * :class:`~cultivars_engine._internals._fits._TimeVaryingFit` -- what
+          ``_fit_tvp`` returns.
+        * :class:`~cultivars_engine._internals._models._VolatilityBayesianVectorAutoRegressionModel`
+          -- constant coefficients with the same volatility block.
+
+    References:
+        Primiceri, G. E. (2005). Time varying structural vector
+        autoregressions and monetary policy. *The Review of Economic Studies*,
+        72(3), 821-852.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. The training rows
+        are split off the front and the paths cover the rest:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _TimeVaryingVectorAutoRegressionModel
+        >>> class Model(_TimeVaryingVectorAutoRegressionModel[object]):
+        ...     def fit(self, **controls):
+        ...         return self._fit_tvp(**controls)
+        >>> rng = np.random.default_rng(0)
+        >>> lag = np.array([[0.5, 0.1], [-0.2, 0.3]])
+        >>> y = np.zeros((100, 2))
+        >>> for t in range(1, 100):
+        ...     y[t] = lag @ y[t - 1] + rng.standard_normal(2)
+        >>> model = Model(y, order=1)
+        >>> model.training
+        33
+        >>> fit = model.fit(
+        ...     sv=False, n_draws=30, n_burn=10, thin=1, k_drift=0.01, k_vol=0.1, seed=0
+        ... )
+        >>> fit.nobs, fit.beta_draws.shape, fit.beta_mean.shape
+        (66, (20, 66, 6), (66, 6))
+        >>> Model(y, order=1, training=3)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: a training sample of 3 rows cannot ...
     """
 
     __slots__ = ("_training",)
@@ -5560,6 +7300,10 @@ class _TimeVaryingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
     ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64]]:
         r"""OLS on the training rows: prior mean, prior covariance, and Sigma.
 
+        Args:
+            target: The training rows of the target block, ``(n0, k)``.
+            design: The training rows of the regressor matrix, ``(n0, w)``.
+
         Returns:
             ``(b0, v0, sigma0)``: the stacked coefficient prior mean ``(D,)``,
             its covariance ``(D, D)`` as :math:`\Sigma \otimes (X^\top X)^{-1}`, and the
@@ -5576,7 +7320,10 @@ class _TimeVaryingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
     def _triangularize(
         sigma: npt.NDArray[np.float64],
     ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-        r"""Split a covariance as :math:`A^{-1} D A^{-\top}` with unit-lower :math:`A^{-1}`.
+        r"""Split a covariance as :math:`A^{-1} D A^{-\top}`, with :math:`A` unit lower.
+
+        Args:
+            sigma: A positive definite covariance, ``(k, k)``.
 
         Returns:
             ``(a, log_diag)``: the unit-lower-triangular :math:`A` whose rows
@@ -5730,7 +7477,7 @@ class _TimeVaryingVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
 
 
 class _BayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
-    """Estimation engine of the conjugate Normal-inverse-Wishart VAR.
+    r"""Estimation engine of the conjugate Normal-inverse-Wishart VAR.
 
     The same specification surface as the linear base -- including the prior
     argument, which here is load-bearing rather than optional -- with a
@@ -5747,6 +7494,80 @@ class _BayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
     dummy observations are part of the *prior*, so their contribution is
     divided out (Giannone, Lenza & Primiceri 2015), and the number reported
     is comparable across priors with different dummy rows.
+
+    The prior and the posterior are both Normal-inverse-Wishart,
+
+    .. math::
+
+       \operatorname{vec}(B) \mid \Sigma \sim \mathcal{N} \bigl(
+       \operatorname{vec}(\underline B),\; \Sigma \otimes \underline\Omega
+       \bigr), \qquad \Sigma \sim \mathcal{IW}(\underline S, \underline\nu),
+
+    so the posterior moments and the marginal likelihood are closed forms
+    and the draws are independent.
+
+    See Also:
+        * :class:`~cultivars.multivariate.large_dim.bayesian.BVAR` -- the public
+          model.
+        * :class:`~cultivars.multivariate.large_dim.hierarchical.HierarchicalBVAR`
+          -- the public model with the tightnesses estimated.
+        * :class:`~cultivars_engine._internals._fits._VectorConjugateFit` --
+          what ``_fit_conjugate`` returns.
+        * :func:`~cultivars_engine._internals._solvers._conjugate_posterior` --
+          the update.
+        * :class:`~cultivars_engine._internals._models._GibbsBayesianVectorAutoRegressionModel`
+          -- the sampler for a prior that is not conjugate.
+
+    References:
+        Giannone, D., Lenza, M. and Primiceri, G. E. (2015). Prior selection
+        for vector autoregressions. *The Review of Economics and Statistics*,
+        97(2), 436-451.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. A prior whose
+        variance is a column scale times a row weight is conjugate; one with a
+        common variance for series on different scales is refused:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> lag = np.array([[0.5, 0.1], [-0.2, 0.3]])
+        >>> y = np.zeros((200, 2))
+        >>> for t in range(1, 200):
+        ...     y[t] = lag @ y[t - 1] + rng.standard_normal(2)
+
+        >>> from cultivars_engine._internals._priors import _Prior
+        >>> class Conjugate(_Prior):
+        ...     def coefficient_mean(self, context):
+        ...         return np.zeros((context.width, context.k_endog))
+        ...
+        ...     def coefficient_variance(self, context):
+        ...         return np.outer(np.full(context.width, 0.25), context.scales**2)
+        ...
+        ...     def _label(self):
+        ...         return "conjugate ridge"
+
+        >>> from cultivars_engine._internals._models import _BayesianVectorAutoRegressionModel
+        >>> class Model(_BayesianVectorAutoRegressionModel[object]):
+        ...     def fit(self, **controls):
+        ...         return self._fit_conjugate(**controls)
+        >>> model = Model(y, order=1, prior=Conjugate())
+        >>> fit = model.fit(n_draws=200, seed=0)
+        >>> fit.beta_draws.shape, fit.sigma_draws.shape, fit.n_dummy
+        ((200, 3, 2), (200, 2, 2), 0)
+        >>> bool(np.abs(fit.coefficient_stack[0] - lag).max() < 0.2)
+        True
+        >>> bool(np.isfinite(fit.log_marginal_likelihood))
+        True
+        >>> model.prior_replications(3, seed=0).shape == (3, *model.observed.shape)
+        True
+        >>> class Flat(Conjugate):
+        ...     def coefficient_variance(self, context):
+        ...         return np.full((context.width, context.k_endog), 0.25)
+        >>> rescaled = Model(y * [1.0, 5.0], order=1, prior=Flat())
+        >>> rescaled.fit(n_draws=10, seed=0)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: the prior variance does not factor as ...
     """
 
     __slots__ = ()
@@ -5924,7 +7745,9 @@ class _BayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
         rng: np.random.Generator,
         noise: Callable[[int, npt.NDArray[np.float64]], npt.NDArray[np.float64]],
     ) -> npt.NDArray[np.float64]:
-        """Simulate the effective sample from each prior draw with the given innovation law.
+        """Simulate the effective sample from each prior draw.
+
+        The innovation law is the caller's, through ``noise``.
 
         Args:
             n_replications: Replicated data sets.
@@ -5932,7 +7755,7 @@ class _BayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
             noise: ``(nobs, sigma) -> (nobs, k)`` innovations for one draw.
 
         Returns:
-            An ``(n_replications, nobs, k)`` array aligned with :attr:`observed`.
+            An ``(n_replications, nobs, k)`` array aligned with ``observed``.
 
         Raises:
             SpecificationError: If the count is not positive.
@@ -5975,7 +7798,7 @@ class _BayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
 
         Returns:
             An array of shape ``(n_replications, nobs, k)`` aligned with
-            :attr:`observed`.
+            ``observed``.
 
         Raises:
             SpecificationError: If the count is not positive or the prior
@@ -6184,7 +8007,7 @@ class _BayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
 
 
 class _StudentBayesianVectorAutoRegressionModel[R](_BayesianVectorAutoRegressionModel[R]):
-    """Estimation engine of the Bayesian VAR with Student-t innovations.
+    r"""Estimation engine of the Bayesian VAR with Student-t innovations.
 
     The t distribution enters as its scale mixture of normals: each
     observation carries a latent precision weight ``w_t ~ Gamma(nu/2,
@@ -6199,6 +8022,59 @@ class _StudentBayesianVectorAutoRegressionModel[R](_BayesianVectorAutoRegression
     Gaussian model: the weighted update is still a Normal-inverse-Wishart
     update. Dummy observations ride along unweighted -- they are prior
     content, and the tails belong to the data.
+
+    The likelihood is
+
+    .. math::
+
+       u_t \mid w_t \sim \mathcal{N}(0, \Sigma / w_t),
+       \qquad w_t \sim \mathrm{Gamma}(\nu / 2,\; \nu / 2),
+
+    which integrates to a multivariate Student-t with :math:`\nu` degrees
+    of freedom.
+
+    See Also:
+        * :class:`~cultivars.multivariate.large_dim.student.StudentBVAR` -- the
+          public model.
+        * :class:`~cultivars_engine._internals._fits._VectorStudentFit` -- what
+          ``_fit_student`` returns.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. With the degrees
+        of freedom unstated they are sampled, and each observation carries a
+        posterior mean weight:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> lag = np.array([[0.5, 0.1], [-0.2, 0.3]])
+        >>> y = np.zeros((200, 2))
+        >>> for t in range(1, 200):
+        ...     y[t] = lag @ y[t - 1] + rng.standard_normal(2)
+
+        >>> from cultivars_engine._internals._priors import _Prior
+        >>> class Conjugate(_Prior):
+        ...     def coefficient_mean(self, context):
+        ...         return np.zeros((context.width, context.k_endog))
+        ...
+        ...     def coefficient_variance(self, context):
+        ...         return np.outer(np.full(context.width, 0.25), context.scales**2)
+        ...
+        ...     def _label(self):
+        ...         return "conjugate ridge"
+
+        >>> from cultivars_engine._internals._models import (
+        ...     _StudentBayesianVectorAutoRegressionModel,
+        ... )
+        >>> class Model(_StudentBayesianVectorAutoRegressionModel[object]):
+        ...     def fit(self, **controls):
+        ...         return self._fit_student(**controls)
+        >>> model = Model(y, order=1, prior=Conjugate())
+        >>> fit = model.fit(df=None, n_draws=120, n_burn=20, thin=1, seed=0)
+        >>> fit.df_draws.shape, fit.weight_mean.shape, fit.beta_draws.shape
+        ((100,), (199,), (100, 3, 2))
+        >>> model.fit(df=5.0, n_draws=120, n_burn=20, thin=1, seed=0).df_draws.shape
+        (0,)
     """
 
     __slots__ = ()
@@ -6256,7 +8132,7 @@ class _StudentBayesianVectorAutoRegressionModel[R](_BayesianVectorAutoRegression
 
         Returns:
             An array of shape ``(n_replications, nobs, k)`` aligned with
-            :attr:`observed`.
+            ``observed``.
 
         Raises:
             SpecificationError: If the count is not positive, the stated
@@ -6391,7 +8267,7 @@ class _StudentBayesianVectorAutoRegressionModel[R](_BayesianVectorAutoRegression
 
 
 class _VolatilityBayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel[R]):
-    """Estimation engine of the Bayesian VAR with stochastic volatility.
+    r"""Estimation engine of the Bayesian VAR with stochastic volatility.
 
     Constant coefficients, drifting covariance: ``Sigma_t = A^{-1} H_t
     A^{-T}`` with a constant unit-lower ``A`` and random-walk log variances
@@ -6407,6 +8283,61 @@ class _VolatilityBayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel
     admissible again. What is refused is dummy-observation content -- an
     artificial row has no date, so under time-varying volatility it has no
     covariance to be weighted by.
+
+    The model is
+
+    .. math::
+
+       y_t = B^\top x_t + A^{-1} \Lambda_t^{1/2} \varepsilon_t,
+       \qquad \Lambda_t = \operatorname{diag}(e^{h_{1t}}, \ldots,
+       e^{h_{kt}}), \qquad h_{it} = h_{i,t-1} + \gamma_i \eta_{it}.
+
+    See Also:
+        * :class:`~cultivars.multivariate.large_dim.volatility.BVARSV` -- the
+          public model.
+        * :class:`~cultivars_engine._internals._fits._VectorVolatilityFit` --
+          what ``_fit_volatility`` returns.
+        * :class:`~cultivars_engine._internals._models._TimeVaryingVectorAutoRegressionModel`
+          -- the same volatility block with drifting coefficients.
+
+    References:
+        Carriero, A., Clark, T. E. and Marcellino, M. (2019). Large Bayesian
+        vector autoregressions with stochastic volatility and non-conjugate
+        priors. *Journal of Econometrics*, 212(1), 137-154.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. Any prior with
+        finite variances and no dummy rows is admissible:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> lag = np.array([[0.5, 0.1], [-0.2, 0.3]])
+        >>> y = np.zeros((200, 2))
+        >>> for t in range(1, 200):
+        ...     y[t] = lag @ y[t - 1] + rng.standard_normal(2)
+
+        >>> from cultivars_engine._internals._priors import _Prior
+        >>> class Ridge(_Prior):
+        ...     def coefficient_mean(self, context):
+        ...         return np.zeros((context.width, context.k_endog))
+        ...
+        ...     def coefficient_variance(self, context):
+        ...         return np.full((context.width, context.k_endog), 0.25)
+        ...
+        ...     def _label(self):
+        ...         return "ridge"
+        >>> from cultivars_engine._internals._models import (
+        ...     _VolatilityBayesianVectorAutoRegressionModel,
+        ... )
+        >>> class Model(_VolatilityBayesianVectorAutoRegressionModel[object]):
+        ...     def fit(self, **controls):
+        ...         return self._fit_volatility(**controls)
+        >>> fit = Model(y, order=1, prior=Ridge()).fit(
+        ...     n_draws=60, n_burn=20, thin=1, k_vol=0.1, seed=0
+        ... )
+        >>> fit.h_draws.shape, fit.impact_draws.shape, fit.vol_of_vol.shape
+        ((40, 199, 2), (40, 2, 2), (2,))
     """
 
     __slots__ = ()
@@ -6552,14 +8483,24 @@ class _VolatilityBayesianVectorAutoRegressionModel[R](_VectorAutoRegressionModel
 
 
 class _UnobservedComponentsModel[R](_UnivariateModel[R]):
-    """Estimation engine for structural time-series (unobserved-components) models.
+    r"""Estimation engine for structural time-series (unobserved-components) models.
 
     Owns the specification and the maximum-likelihood machinery: the
     public class validates nothing further and calls
-    :meth:`_fit_structural`. The likelihood is exact Gaussian through the
+    ``_fit_structural``. The likelihood is exact Gaussian through the
     Kalman filter under the approximate-diffuse initialization the system
     builder documents, so the fit carries a genuine ``llf`` and supports
     information criteria.
+
+    The model is
+
+    .. math::
+
+       y_t = \mu_t + \psi_t + \gamma_t + \varepsilon_t,
+       \qquad \varepsilon_t \sim \mathcal{N}(0, \sigma_\varepsilon^2),
+
+    with :math:`\mu_t` the trend, :math:`\psi_t` the cycle and
+    :math:`\gamma_t` the seasonal, the last two present when asked for.
 
     Args:
         endog: The observed series.
@@ -6573,6 +8514,48 @@ class _UnobservedComponentsModel[R](_UnivariateModel[R]):
             unrecognized or degenerate.
         DimensionError: If the series is too short to identify the
             specification.
+
+    Note:
+        The sample must hold at least ``3 m + 10`` observations for ``m``
+        states. The cost grows quickly with the components: a local level on
+        200 observations took 0.2 seconds, and a local linear trend with a
+        cycle and a quarterly seasonal took 6.5.
+
+    See Also:
+        * :class:`~cultivars.univariate.unobserved_components.UnobservedComponents`
+          -- the public model.
+        * :class:`~cultivars_engine._internals._fits._StructuralFit` -- what
+          ``_fit_structural`` returns.
+        * :class:`~cultivars_engine._internals._objectives._StructuralObjective`
+          -- the likelihood surface.
+
+    References:
+        Harvey, A. C. (1989). *Forecasting, Structural Time Series Models and
+        the Kalman Filter*. Cambridge University Press.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. A random-walk
+        level observed with noise:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _UnobservedComponentsModel
+        >>> class Model(_UnobservedComponentsModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_structural()
+        >>> rng = np.random.default_rng(0)
+        >>> level = np.cumsum(0.3 * rng.standard_normal(200))
+        >>> y = level + rng.standard_normal(200)
+        >>> fit = Model(y, trend="level").fit()
+        >>> fit.n_params, fit.nobs, fit.smoothed_state.shape, list(fit.slices)
+        (2, 200, (200, 1), ['level'])
+        >>> bool(0.5 < fit.params.sigma2_irregular < 1.5), fit.params.sigma2_slope is None
+        (True, True)
+        >>> bool(np.corrcoef(fit.smoothed_state[:, 0], level)[0, 1] > 0.8)
+        True
+        >>> Model(y[:10], trend="level")  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.DimensionError: series of length 10 is too short for ...
     """
 
     __slots__ = ("_cycle", "_seasonal", "_trend")
@@ -6650,7 +8633,7 @@ class _UnobservedComponentsModel[R](_UnivariateModel[R]):
 class _StochasticVolatilityModel[R](_UnivariateModel[R]):
     r"""Estimation engine of the log-AR(1) stochastic-volatility model.
 
-    Owns the specification and three estimators that answer different
+    Owns the specification and four estimators that answer different
     questions about the same model:
 
     - :meth:`_fit_quasi` -- Harvey-Ruiz-Shephard quasi-maximum likelihood
@@ -6668,14 +8651,88 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
       and disagreement is the diagnostic that the mixture approximation
       is binding.
 
+    The model is
+
+    .. math::
+
+       y_t = c + e^{h_t / 2}\, \varepsilon_t,
+       \qquad h_{t+1} = \mu + \phi\, (h_t - \mu) + \sigma\, \eta_t,
+
+    with :math:`\varepsilon_t` standard normal or Student-t and
+    :math:`\operatorname{corr}(\varepsilon_t, \eta_t) = \rho` under
+    leverage.
+
     Args:
         endog: The observed series.
         mean: ``"constant"`` to estimate the observation mean, ``"zero"``
             to fix it.
+        dist: ``"normal"`` or ``"t"`` observation noise.
+        leverage: Whether the two innovations are correlated.
 
     Raises:
-        SpecificationError: If ``mean`` is unrecognized.
+        SpecificationError: If ``mean`` or ``dist`` is unrecognized.
         DimensionError: If the series is too short.
+
+    Note:
+        Leverage is estimated by the particle estimator only: the
+        quasi-likelihood discards the sign of the return and the samplers
+        carry no coordinate for the correlation, so all three refuse a
+        leveraged model.
+
+    See Also:
+        * :class:`~cultivars.univariate.stochastic_volatility.SV` -- the public
+          model.
+        * :class:`~cultivars_engine._internals._fits._StochasticVolatilityFit`
+          -- what the two point estimators return.
+        * :class:`~cultivars_engine._internals._fits._VolatilityDrawsFit` --
+          what the Gibbs sampler returns.
+        * :class:`~cultivars_engine._internals._fits._ParticleChainFit` -- what
+          the particle chain returns.
+        * :class:`~cultivars_engine._internals._priors._VolatilityPrior` -- the
+          samplers' prior.
+
+    References:
+        Harvey, A. C., Ruiz, E. and Shephard, N. (1994). Multivariate
+        stochastic variance models. *The Review of Economic Studies*, 61(2),
+        247-264.
+
+        Kim, S., Shephard, N. and Chib, S. (1998). Stochastic volatility:
+        likelihood inference and comparison with ARCH models. *The Review of
+        Economic Studies*, 65(3), 361-393.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. The quasi-
+        likelihood fit and a short Gibbs run on one series:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> h = np.zeros(400)
+        >>> for t in range(1, 400):
+        ...     h[t] = 0.95 * h[t - 1] + 0.25 * rng.standard_normal()
+        >>> returns = np.exp(h / 2.0) * rng.standard_normal(400)
+
+        >>> from cultivars_engine._internals._models import _StochasticVolatilityModel
+        >>> from cultivars_engine._internals._priors import _VolatilityPrior
+        >>> class Model(_StochasticVolatilityModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_quasi()
+        >>> model = Model(returns)
+        >>> model.mean_spec, model.heavy_tailed, model.leveraged
+        ('constant', False, False)
+        >>> fit = model.fit()
+        >>> fit.n_params, fit.nobs, bool(0.5 < fit.params.phi < 1.0)
+        (4, 400, True)
+        >>> draws = model._sample_gibbs(
+        ...     n_draws=60, n_burn=20, thin=1, prior=_VolatilityPrior(), seed=0
+        ... )
+        >>> draws.phi_draws.shape, draws.h_draws.shape
+        ((40,), (40, 400))
+        >>> model.prior_replications(4, seed=0).shape
+        (4, 400)
+        >>> Model(returns, leverage=True).fit()  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: quasi-maximum likelihood cannot ...
     """
 
     __slots__ = ("_leverage", "_mean_spec", "_tails")
@@ -6759,7 +8816,7 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
 
         Returns:
             An array of shape ``(n_replications, n)`` aligned with
-            :attr:`observed`.
+            ``observed``.
 
         Raises:
             SpecificationError: If the count is not positive or the model
@@ -6833,7 +8890,10 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
 
     @property
     def _n_departure(self) -> int:
-        """Free parameters spent on heavy tails or leverage: ``nu`` or ``rho``."""
+        """Free parameters spent on heavy tails or leverage.
+
+        One for ``nu`` and one for ``rho``.
+        """
         return int(self._tails) + int(self._leverage)
 
     def _unpack_fit(
@@ -7041,8 +9101,19 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
     ) -> _VolatilityDrawsFit:
         """Kim-Shephard-Chib Gibbs sampling.
 
+        Args:
+            n_draws: Sweeps, burn-in included.
+            n_burn: Sweeps discarded from the front.
+            thin: Every ``thin``-th sweep after the burn-in is kept.
+            prior: The prior on the log-variance parameters.
+            seed: Seed or generator.
+
+        Returns:
+            The kept draws of the parameters and of the log-variance path.
+
         Raises:
             SpecificationError: If the draw bookkeeping is inconsistent.
+                Also if the model carries leverage.
         """
         _validate_draw_schedule(n_draws, n_burn, thin)
         self._refuse_leverage_in_samplers()
@@ -7142,8 +9213,21 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
         particle filter per draw on a coordinate the Gibbs sampler handles
         in closed form.
 
+        Args:
+            n_particles: Particles per likelihood evaluation.
+            n_draws: Sweeps, burn-in included.
+            n_burn: Sweeps discarded from the front.
+            thin: Every ``thin``-th sweep after the burn-in is kept.
+            prior: The prior on the log-variance parameters.
+            filter_method: The particle filter, as the substrate names it.
+            seed: Seed or generator.
+
         Returns:
             The chain fit and the resolved observation mean.
+
+        Raises:
+            SpecificationError: If the draw bookkeeping is inconsistent or the
+                model carries leverage.
         """
         self._refuse_leverage_in_samplers()
         mean = self._resolved_mean()
@@ -7168,7 +9252,7 @@ class _StochasticVolatilityModel[R](_UnivariateModel[R]):
 
 
 class _TrendVolatilityModel[R](_UnivariateModel[R]):
-    """Estimation engine of the unobserved-components stochastic-volatility model.
+    r"""Estimation engine of the unobserved-components stochastic-volatility model.
 
     Stock and Watson's (2007) trend-inflation model: a random-walk trend
     observed through an irregular, both innovations with random-walk log
@@ -7179,6 +9263,16 @@ class _TrendVolatilityModel[R](_UnivariateModel[R]):
     the vol-of-vol at a standard deviation of ``0.2``; that is the default
     and ``gamma=None`` estimates it instead.
 
+    The model is
+
+    .. math::
+
+       y_t = \tau_t + e^{h_t / 2}\, \varepsilon_t,
+       \qquad \tau_t = \tau_{t-1} + e^{q_t / 2}\, \eta_t,
+
+    with :math:`h_t` and :math:`q_t` random walks whose innovations have
+    standard deviation :math:`\gamma`.
+
     Args:
         endog: The observed series.
         gamma: The vol-of-vol standard deviation held fixed for both log
@@ -7187,6 +9281,47 @@ class _TrendVolatilityModel[R](_UnivariateModel[R]):
     Raises:
         SpecificationError: If a fixed ``gamma`` is not strictly positive.
         DimensionError: If the series is too short.
+
+    See Also:
+        * :class:`~cultivars.univariate.stochastic_volatility.UCSV` -- the
+          public model.
+        * :class:`~cultivars_engine._internals._fits._TrendVolatilityFit` --
+          what ``_sample_gibbs`` returns.
+        * :class:`~cultivars_engine._internals._priors._RandomWalkVolatilityPrior`
+          -- the prior on the vol-of-vol when it is estimated.
+
+    References:
+        Stock, J. H. and Watson, M. W. (2007). Why has U.S. inflation become
+        harder to forecast? *Journal of Money, Credit and Banking*, 39(s1),
+        3-33.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. The posterior
+        mean trend tracks the level the series was built on:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _TrendVolatilityModel
+        >>> from cultivars_engine._internals._priors import _RandomWalkVolatilityPrior
+        >>> class Model(_TrendVolatilityModel[object]):
+        ...     def fit(self, **controls):
+        ...         return self._sample_gibbs(**controls)
+        >>> rng = np.random.default_rng(0)
+        >>> level = np.cumsum(0.2 * rng.standard_normal(200))
+        >>> y = level + 0.5 * rng.standard_normal(200)
+        >>> model = Model(y)
+        >>> model.gamma
+        0.2
+        >>> fit = model.fit(
+        ...     n_draws=200, n_burn=50, thin=1, prior=_RandomWalkVolatilityPrior(), seed=0
+        ... )
+        >>> fit.trend_draws.shape, fit.h_draws.shape, fit.q_draws.shape, fit.gamma_fixed
+        ((150, 200), (150, 200), (150, 200), True)
+        >>> bool(np.corrcoef(fit.trend_draws.mean(axis=0), level)[0, 1] > 0.9)
+        True
+        >>> Model(y, gamma=0.0)
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: gamma must be strictly positive; got 0.0.
     """
 
     __slots__ = ("_gamma",)
@@ -7252,6 +9387,17 @@ class _TrendVolatilityModel[R](_UnivariateModel[R]):
         seed: int | np.random.Generator | None,
     ) -> _TrendVolatilityFit:
         """Gibbs over the trend, the two volatility paths, and the vol-of-vol.
+
+        Args:
+            n_draws: Sweeps, burn-in included.
+            n_burn: Sweeps discarded from the front.
+            thin: Every ``thin``-th sweep after the burn-in is kept.
+            prior: The prior on the vol-of-vol, read only when it is estimated.
+            seed: Seed or generator.
+
+        Returns:
+            The kept draws of the trend, both log-variance paths and both
+            vol-of-vol variances.
 
         Raises:
             SpecificationError: If the draw bookkeeping is inconsistent.
@@ -7328,6 +9474,17 @@ class _DecayNelsonSiegelModel[R](ABC):
     fit; the public result labels it as an approximation and never as
     the exact likelihood.
 
+    The measurement is
+
+    .. math::
+
+       y_t(\tau) = L_t + S_t\, \frac{1 - e^{-\lambda_t \tau}}{\lambda_t
+       \tau} + C_t \Bigl( \frac{1 - e^{-\lambda_t \tau}}{\lambda_t \tau}
+       - e^{-\lambda_t \tau} \Bigr) + \varepsilon_t(\tau),
+
+    with the level, slope and curvature factors a first-order vector
+    autoregression and :math:`\log \lambda_t` a first-order autoregression.
+
     Args:
         panel: The ``(nobs, p)`` yield panel. Rows must be wholly observed
             or wholly missing: the nonlinear substrate does not collapse a
@@ -7340,6 +9497,50 @@ class _DecayNelsonSiegelModel[R](ABC):
         SpecificationError: If a maturity is not strictly positive or a
             row is partially observed.
         NumericalError: If the panel has infinite entries.
+
+    Note:
+        The fit is two maximizations, the constant-decay model and then this
+        one from its optimum, and the second filters a nonlinear system at
+        every evaluation: 120 dates of eight maturities took about fifteen
+        seconds with the extended filter.
+
+    See Also:
+        * :class:`~cultivars.multivariate.reduced_form.term_structure.TimeVaryingNelsonSiegel`
+          -- the public model.
+        * :class:`~cultivars_engine._internals._fits._DecayNelsonSiegelFit` --
+          what ``_fit_decay`` returns.
+        * :class:`~cultivars_engine._internals._objectives._DecayNelsonSiegelObjective`
+          -- the approximate likelihood surface.
+        * :class:`~cultivars_engine._internals._objectives._NelsonSiegelObjective`
+          -- the constant-decay surface the search starts from.
+
+    References:
+        Koopman, S. J., Mallee, M. I. P. and Van der Wel, M. (2010). Analyzing
+        the term structure of interest rates using the dynamic Nelson-Siegel
+        model with time-varying parameters. *Journal of Business & Economic
+        Statistics*, 28(3), 329-343.
+
+    Example:
+        The panel is checked against the maturity grid at construction, and a
+        date that observes part of the curve is refused:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _DecayNelsonSiegelModel
+        >>> class Model(_DecayNelsonSiegelModel[object]):
+        ...     def fit(self): ...
+        >>> maturities = np.array([3.0, 12.0, 36.0, 60.0, 120.0])
+        >>> panel = 5.0 + np.random.default_rng(0).standard_normal((40, 5))
+        >>> model = Model(panel, maturities)
+        >>> model.panel.shape, model.maturities.tolist()
+        ((40, 5), [3.0, 12.0, 36.0, 60.0, 120.0])
+        >>> gappy = panel.copy()
+        >>> gappy[3, 0] = np.nan
+        >>> Model(gappy, maturities)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: 1 rows are partially observed; ...
+        >>> model._fit_decay(filter_name="kalman")  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: filter must be 'extended' or ...
     """
 
     __slots__ = ("_maturities", "_panel")
@@ -7471,7 +9672,79 @@ class _PerturbationModel[R](ABC):
 
     Raises:
         SpecificationError: If the order or the bounds are malformed.
-        DimensionError: If the data are not two-dimensional.
+        DimensionError: If the data have more than two dimensions; a single
+            series is promoted to one column.
+        NumericalError: If the data contain an infinite entry.
+
+    See Also:
+        * :class:`~cultivars.multivariate.structural.perturbation.PerturbationDSGE`
+          -- the public model.
+        * :class:`~cultivars_engine._internals._fits._PerturbationFit` -- what
+          ``_fit_point`` returns.
+        * :class:`~cultivars_engine._internals._objectives._PerturbationObjective`
+          -- the likelihood surface.
+        * :class:`~cultivars_engine._internals._solutions._PerturbationSolution`
+          -- what ``solve`` returns.
+
+    References:
+        Schmitt-Grohe, S. and Uribe, M. (2004). Solving dynamic general
+        equilibrium models using a second-order approximation to the policy
+        function. *Journal of Economic Dynamics and Control*, 28(4), 755-775.
+
+    Example:
+        A latent first-order autoregression observed almost without noise,
+        stated as a specification. The engine solves it, maps the parameters
+        to the optimizer's space and back, and recovers them from the data:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _PerturbationModel
+        >>> class Latent:
+        ...     parameter_names = ("rho", "sigma")
+        ...     bounds = ((0.0, 0.99), (0.01, 1.0))
+        ...     n_states, n_controls = 1, 1
+        ...
+        ...     def equations(self, theta, y_next, y, x_next, x):
+        ...         return np.array([y[0] - x[0], x_next[0] - theta[0] * x[0]])
+        ...
+        ...     def steady_state(self, theta):
+        ...         return np.zeros(1), np.zeros(1)
+        ...
+        ...     def shock_loading(self, theta):
+        ...         return np.array([[theta[1]]])
+        ...
+        ...     def observation(self, theta):
+        ...         return np.array([[0.0, 1.0]]), np.zeros(1), np.array([[1e-4]])
+        ...
+        ...     def log_prior(self, theta):
+        ...         return 0.0
+        >>> class Model(_PerturbationModel[object]):
+        ...     def fit(self): ...
+        >>> rng = np.random.default_rng(0)
+        >>> x = np.zeros(200)
+        >>> for t in range(1, 200):
+        ...     x[t] = 0.8 * x[t - 1] + 0.5 * rng.standard_normal()
+        >>> model = Model(Latent(), x, order=1)
+        >>> model.data.shape, model.n_params, model.parameter_names
+        ((200, 1), 2, ('rho', 'sigma'))
+        >>> theta = np.array([0.8, 0.5])
+        >>> float(model.solve(theta).h_x[0, 0]), type(model.state_space(theta)).__name__
+        (0.8, '_LinearGaussianStateSpace')
+        >>> z = model._to_unconstrained(theta)
+        >>> bool(np.allclose(model._to_constrained(z), theta))
+        True
+        >>> fit = model._fit_point(
+        ...     np.array([0.5, 0.3]), filter_name="kalman", n_particles=0, seed=None
+        ... )
+        >>> bool(np.abs(fit.theta - theta).max() < 0.1), fit.nobs
+        (True, 200)
+        >>> second = Model(Latent(), x, order=2)
+        >>> type(second.state_space(theta)).__name__
+        '_NonlinearStateSpace'
+        >>> second._loglikelihood(
+        ...     theta, filter_name="kalman", n_particles=0, seed=None
+        ... )  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: the Kalman filter is exact only for ...
     """
 
     __slots__ = ("_bounds", "_data", "_order", "_spec")
@@ -7630,7 +9903,10 @@ class _PerturbationModel[R](ABC):
         return out
 
     def _log_jacobian(self, z: npt.NDArray[np.float64]) -> float:
-        r""":math:`\log \lvert \mathrm{d}\theta / \mathrm{d}z \rvert` of the reparameterization.
+        r"""The log Jacobian determinant of the reparameterization.
+
+        That is :math:`\log \lvert \mathrm{d}\theta / \mathrm{d}z \rvert`, summed over
+        the coordinates.
 
         Args:
             z: A point in the unconstrained space.
@@ -7735,7 +10011,9 @@ class _PerturbationModel[R](ABC):
         return _pruned_state_space(solution, design, intercept, obs_cov)
 
     def _nonlinear_state_space(self, theta: npt.NDArray[np.float64]) -> _NonlinearStateSpace:
-        """The pruned system regardless of order (a first-order pruned system is exact).
+        """The pruned system, regardless of order.
+
+        A first-order pruned system is exact.
 
         Args:
             theta: Structural parameters in the constrained space.
@@ -7749,6 +10027,12 @@ class _PerturbationModel[R](ABC):
 
     def _linear_state_space(self, theta: npt.NDArray[np.float64]) -> _LinearGaussianStateSpace:
         """The first-order system on the linear substrate, whatever the order.
+
+        Args:
+            theta: Structural parameters, in the specification's order.
+
+        Returns:
+            The linear-Gaussian state space of the first-order solution.
 
         Raises:
             SpecificationError: If the engine was built at second order.
@@ -7771,6 +10055,18 @@ class _PerturbationModel[R](ABC):
         seed: int | np.random.Generator | None,
     ) -> float:
         """The log-likelihood (or its estimate) under one filter at one point.
+
+        Args:
+            theta: Structural parameters, in the specification's order.
+            filter_name: ``"kalman"``, ``"extended"``, ``"unscented"`` or
+                ``"particle"``.
+            n_particles: Particles, read by the particle filter only.
+            seed: Seed of the particle filter.
+
+        Returns:
+            The log-likelihood, exact under the Kalman filter, a Gaussian
+            approximation under the extended and unscented filters, and a
+            simulation estimate under the particle filter.
 
         Raises:
             SpecificationError: If the filter is unknown or is the Kalman
@@ -7902,21 +10198,22 @@ class _PerturbationModel[R](ABC):
 class _VolatilityIdentificationModel[R](_IdentificationModel[R]):
     r"""Engine of identification through stochastic volatility.
 
-    The reduced-form innovations are :math:`u_t = B \varepsilon_t` with each structural
-    shock carrying its own log-AR(1) variance :math:`h_{it}`; if those variance
-    paths are not proportional the impact matrix is identified up to
-    column order and sign from the second moments alone (Lewis 2021;
-    Bertsche and Braun 2022). The sampler alternates three exact blocks:
-    the rows of :math:`A = B^{-1}` by Waggoner-Zha given the paths; each path
-    by the Kim-Shephard-Chib mixture step given :math:`A`; and each path's
-    persistence and innovation variance from their conditionals. The
-    log-variance means are pinned at zero in the transition, since :math:`B`
-    carries the scale; because a persistent path's sample mean can sit far
-    from that zero and the likelihood cannot tell level from scale, every
-    kept draw is re-expressed with zero *sample* mean per path and the
-    level folded into the matching column of :math:`B`. The impact matrix is
-    therefore the response to a shock at its in-sample average variance,
-    which is the finite-sample statement the data can actually support.
+    The reduced-form innovations are :math:`u_t = B \varepsilon_t` with each
+    structural shock carrying its own log-AR(1) variance :math:`h_{it}`; if
+    those variance paths are not proportional the impact matrix is
+    identified up to column order and sign from the second moments alone
+    (Lewis 2021; Bertsche and Braun 2022). The sampler alternates three
+    exact blocks: the rows of :math:`A = B^{-1}` by Waggoner-Zha given the
+    paths; each path by the Kim-Shephard-Chib mixture step given :math:`A`;
+    and each path's persistence and innovation variance from their
+    conditionals. The log-variance means are pinned at zero in the
+    transition, since :math:`B` carries the scale; because a persistent
+    path's sample mean can sit far from that zero and the likelihood cannot
+    tell level from scale, every kept draw is re-expressed with zero
+    *sample* mean per path and the level folded into the matching column of
+    :math:`B`. The impact matrix is therefore the response to a shock at its
+    in-sample average variance, which is the finite-sample statement the
+    data can actually support.
 
     Order and sign are conventions imposed after the fact: every kept draw
     is matched to a reference impact matrix by assignment on column
@@ -7934,6 +10231,62 @@ class _VolatilityIdentificationModel[R](_IdentificationModel[R]):
     check is a test of the identifying condition on the data -- whether
     the shocks' variance *ratios* move over time -- which the public
     result carries and its summary reports.
+
+    See Also:
+        * :class:`~cultivars.multivariate.structural.stochastic_volatility.StochasticVolatilitySVAR`
+          -- the public model.
+        * :class:`~cultivars_engine._internals._fits._VolatilityStructuralFit`
+          -- what ``_sample`` returns.
+        * :class:`~cultivars_engine._internals._priors._VolatilityPrior` -- the
+          prior on each path's persistence and variance.
+
+    References:
+        Lewis, D. J. (2021). Identifying shocks via time-varying volatility.
+        *The Review of Economic Studies*, 88(6), 3086-3124.
+
+        Bertsche, D. and Braun, R. (2022). Identification of structural vector
+        autoregressions by stochastic volatility. *Journal of Business &
+        Economic Statistics*, 40(1), 328-341.
+
+    Example:
+        Two shocks whose variances move differently, mixed by a known matrix.
+        The posterior median of the impact matrix has the pattern of the
+        mixing matrix, each column scaled to its shock's average variance:
+
+        >>> import numpy as np
+        >>> from types import SimpleNamespace
+        >>> from cultivars_engine._internals._models import _VolatilityIdentificationModel
+        >>> from cultivars_engine._internals._priors import _VolatilityPrior
+        >>> class Model(_VolatilityIdentificationModel[object]):
+        ...     def identify(self, **controls):
+        ...         return self._sample(**controls)
+        >>> rng = np.random.default_rng(0)
+        >>> h = np.zeros((400, 2))
+        >>> for t in range(1, 400):
+        ...     h[t] = 0.95 * h[t - 1] + [0.4, 0.15] * rng.standard_normal(2)
+        >>> shocks = np.exp(h / 2.0) * rng.standard_normal((400, 2))
+        >>> mixing = np.array([[1.0, 0.5], [-0.4, 1.0]])
+        >>> resid = shocks @ mixing.T
+        >>> source = SimpleNamespace(
+        ...     names=("a", "b"),
+        ...     nobs=400,
+        ...     sigma_u=np.cov(resid.T),
+        ...     resid=resid,
+        ...     coefficients=np.zeros((0, 2, 2)),
+        ...     ma_representation=None,
+        ... )
+        >>> fit = Model(source).identify(
+        ...     n_draws=300, n_burn=100, thin=1, prior=_VolatilityPrior(), seed=0
+        ... )
+        >>> fit.impact_draws.shape, fit.h_draws.shape
+        ((200, 2, 2), (200, 400, 2))
+        >>> impact = np.median(fit.impact_draws, axis=0)
+        >>> np.sign(impact).tolist(), bool(abs(impact[0, 0]) > abs(impact[0, 1]))
+        ([[1.0, 1.0], [-1.0, 1.0]], True)
+        >>> swapped = np.array([[0.1, -2.0], [3.0, 0.2]])
+        >>> order, signs = Model._match_columns(swapped, np.diag([2.0, 3.0]))
+        >>> order.tolist(), signs.tolist()
+        ([1, 0], [-1.0, 1.0])
     """
 
     __slots__ = ()
@@ -8087,7 +10440,7 @@ class _VolatilityIdentificationModel[R](_IdentificationModel[R]):
 
 
 class _LongMemoryVolatilityModel[R](_UnivariateModel[R]):
-    """Estimation engine of the long-memory stochastic-volatility model.
+    r"""Estimation engine of the long-memory stochastic-volatility model.
 
     Breidt, Crato, and de Lima's (1998) model: the log variance is an
     ARFIMA(1, d, 0), so volatility shocks decay hyperbolically, which is
@@ -8103,6 +10456,13 @@ class _LongMemoryVolatilityModel[R](_UnivariateModel[R]):
     truncated autoregressive state space is emitted for readers who want a
     Kalman filter on the same law, labelled as the truncation it is.
 
+    The model is
+
+    .. math::
+
+       y_t = c + e^{h_t / 2}\, \varepsilon_t,
+       \qquad (1 - \phi L)\, (1 - L)^d\, (h_t - \mu) = \sigma\, \eta_t .
+
     Args:
         endog: The observed series.
         mean: ``"constant"`` to remove the sample mean, ``"zero"`` to fix
@@ -8113,6 +10473,51 @@ class _LongMemoryVolatilityModel[R](_UnivariateModel[R]):
     Raises:
         SpecificationError: If ``mean`` is unrecognized.
         DimensionError: If the series is too short.
+
+    Note:
+        The memory parameter is searched below one half. A short-memory log
+        variance with strong persistence is fitted at that bound: on 600
+        observations of a log variance that is a first-order autoregression
+        with coefficient 0.95, the estimate was 0.499.
+
+    See Also:
+        * :class:`~cultivars.multivariate.structural.stochastic_volatility.LongMemorySV`
+          -- the public model.
+        * :class:`~cultivars_engine._internals._fits._LongMemoryVolatilityFit`
+          -- what ``_fit_whittle`` returns.
+        * :class:`~cultivars_engine._internals._objectives._WhittleVolatilityObjective`
+          -- the criterion.
+
+    References:
+        Breidt, F. J., Crato, N. and de Lima, P. (1998). The detection and
+        estimation of long memory in stochastic volatility. *Journal of
+        Econometrics*, 83(1-2), 325-348.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass that
+        returns the raw record stands in for the public model. The fit and its
+        smoothed log-variance path:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> h = np.zeros(400)
+        >>> for t in range(1, 400):
+        ...     h[t] = 0.95 * h[t - 1] + 0.25 * rng.standard_normal()
+        >>> returns = np.exp(h / 2.0) * rng.standard_normal(400)
+
+        >>> from cultivars_engine._internals._models import _LongMemoryVolatilityModel
+        >>> class Model(_LongMemoryVolatilityModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_whittle()
+        >>> fit = Model(returns).fit()
+        >>> fit.n_params, fit.nobs, fit.n_frequencies, fit.log_variance.shape
+        (3, 400, 200, (400,))
+        >>> bool(0.0 <= fit.params.d < 0.5), fit.params.phi
+        (True, 0.0)
+        >>> Model(returns, short_memory=True).fit().n_params
+        4
+        >>> bool(np.corrcoef(fit.log_variance, h)[0, 1] > 0.3)
+        True
     """
 
     __slots__ = ("_mean_spec", "_short_memory")
@@ -8147,7 +10552,12 @@ class _LongMemoryVolatilityModel[R](_UnivariateModel[R]):
         """Estimate the specification and return the public result."""
 
     def _fit_whittle(self) -> _LongMemoryVolatilityFit:
-        """Whittle estimation and the spectral smoother."""
+        """Whittle estimation and the spectral smoother.
+
+        Returns:
+            The packed fit. The smoothed log variance has one standard error
+            for every date, the root of the integrated error spectrum.
+        """
         mean = self._resolved_mean()
         objective = _WhittleVolatilityObjective(
             endog=self._endog, mean=mean, short_memory=self._short_memory
@@ -8179,16 +10589,16 @@ class _LongMemoryVolatilityModel[R](_UnivariateModel[R]):
 class _FactorVolatilityModel[R](ABC):
     r"""Estimation engine of the factor stochastic-volatility model.
 
-    :math:`y_t = \Lambda f_t + \varepsilon_t` with every factor and every idiosyncratic
-    error carrying its own log-AR(1) variance (Pitt and Shephard 1999;
-    Chib, Nardari, and Shephard 2006): the covariance matrix of a wide
-    panel moves every period through :math:`r` common volatilities and :math:`k`
-    private ones, :math:`\Lambda H_t \Lambda^\top + D_t`, which is what makes the
-    model tractable where a multivariate GARCH of the same dimension is
-    not. Identification is by the triangular convention -- :math:`\Lambda` is
-    lower triangular with a unit diagonal in its leading :math:`r` rows, so
-    factor :math:`j` is scaled and signed by series :math:`j` -- and the factor
-    log-variance levels are free.
+    :math:`y_t = \Lambda f_t + \varepsilon_t` with every factor and every
+    idiosyncratic error carrying its own log-AR(1) variance (Pitt and
+    Shephard 1999; Chib, Nardari, and Shephard 2006): the covariance matrix
+    of a wide panel moves every period through :math:`r` common volatilities
+    and :math:`k` private ones, :math:`\Lambda H_t \Lambda^\top + D_t`,
+    which is what makes the model tractable where a multivariate GARCH of
+    the same dimension is not. Identification is by the triangular
+    convention -- :math:`\Lambda` is lower triangular with a unit diagonal
+    in its leading :math:`r` rows, so factor :math:`j` is scaled and signed
+    by series :math:`j` -- and the factor log-variance levels are free.
 
     The Gibbs sampler alternates four exact blocks: the factors, one
     Gaussian per period given everything else; the free loadings, one
@@ -8208,6 +10618,61 @@ class _FactorVolatilityModel[R](ABC):
         SpecificationError: If the factor count or the labels are
             malformed.
         DimensionError: If the panel cannot support the specification.
+
+    See Also:
+        * :class:`~cultivars.multivariate.large_dim.factor_volatility.FactorSV`
+          -- the public model.
+        * :class:`~cultivars_engine._internals._fits._FactorVolatilityFit` --
+          what ``_sample`` returns.
+        * :class:`~cultivars_engine._internals._priors._VolatilityPrior` -- the
+          prior on every path's parameters.
+
+    References:
+        Pitt, M. K. and Shephard, N. (1999). Time-varying covariances: a
+        factor stochastic volatility approach. In *Bayesian Statistics 6*,
+        547-570. Oxford University Press.
+
+        Kastner, G., Fruehwirth-Schnatter, S. and Lopes, H. F. (2017).
+        Efficient Bayesian inference for multivariate factor stochastic
+        volatility models. *Journal of Computational and Graphical
+        Statistics*, 26(4), 905-917.
+
+    Example:
+        Five series on one factor. The first loading is fixed at one by the
+        triangular convention and the others are recovered in sign:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _FactorVolatilityModel
+        >>> from cultivars_engine._internals._priors import _VolatilityPrior
+        >>> class Model(_FactorVolatilityModel[object]):
+        ...     def fit(self, **controls):
+        ...         return self._sample(**controls)
+        >>> rng = np.random.default_rng(0)
+        >>> h = np.zeros(300)
+        >>> for t in range(1, 300):
+        ...     h[t] = 0.95 * h[t - 1] + 0.25 * rng.standard_normal()
+        >>> factor = np.exp(h / 2.0) * rng.standard_normal(300)
+        >>> loadings = np.array([1.0, 0.8, 0.6, -0.5, 0.3])
+        >>> panel = np.outer(factor, loadings) + 0.5 * rng.standard_normal((300, 5))
+        >>> model = Model(panel, n_factors=1)
+        >>> model.series_names
+        ('x1', 'x2', 'x3', 'x4', 'x5')
+        >>> fit = model.fit(
+        ...     n_draws=120,
+        ...     n_burn=40,
+        ...     thin=1,
+        ...     prior=_VolatilityPrior(),
+        ...     loading_prior_precision=1.0,
+        ...     seed=0,
+        ... )
+        >>> fit.loading_draws.shape, fit.h_factor_draws.shape, fit.h_idio_draws.shape
+        ((80, 5, 1), (80, 300, 1), (80, 300, 5))
+        >>> mean = fit.loading_draws.mean(axis=0)[:, 0]
+        >>> float(mean[0]), np.sign(mean).tolist()
+        (1.0, [1.0, 1.0, 1.0, -1.0, 1.0])
+        >>> Model(panel, n_factors=5)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.DimensionError: n_factors (5) must be below the number ...
     """
 
     __slots__ = ("_n_factors", "_panel", "_series_names")

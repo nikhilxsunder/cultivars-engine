@@ -19,7 +19,38 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-r"""Package metadata for cultivars-engine."""
+r"""Package metadata: the single source of the version and the identity strings.
+
+The build reads ``__version__`` from this file (``[tool.hatch.version]``
+in ``pyproject.toml`` points here), so the version of the distribution
+and the version of the installed package agree by construction; bump
+it here and nowhere else. The documentation build imports the same
+name for its release string. The remaining names are the identity
+strings the distribution metadata and the documentation share: title,
+one-line and long descriptions, authors, licence, and the repository
+and documentation URLs.
+
+The version follows PEP 440. Every cultivars release pins exactly one
+release of the engine, so a change of this string is also a change of
+what cultivars must depend on.
+
+Note:
+    The build reads the file as text, without importing the package.
+    ``from cultivars_engine.__about__ import __version__`` does import
+    the package, and with it ``numpy`` and ``scipy``. The names are not
+    re-exported: ``cultivars_engine.__version__`` does not exist.
+
+Example:
+    >>> import re
+    >>> import cultivars_engine
+    >>> from cultivars_engine.__about__ import __license__, __title__, __version__
+    >>> __title__, __license__
+    ('cultivars-engine', 'MIT')
+    >>> bool(re.fullmatch(r"\d+\.\d+\.\d+((a|b|rc)\d+)?(\.post\d+)?(\.dev\d+)?", __version__))
+    True
+    >>> hasattr(cultivars_engine, "__version__")
+    False
+"""
 
 __title__ = "cultivars-engine"
 __description__ = (

@@ -1822,6 +1822,12 @@ class _NonlinearStateSpace:
     def _prepare(self, y: npt.ArrayLike) -> npt.NDArray[np.float64]:
         """Coerce data to ``(n, p)``, promoting a 1-D series when ``p`` is one.
 
+        Args:
+            y: The observations, ``(n, p)`` or ``(n,)`` when ``p`` is one.
+
+        Returns:
+            The data as a float array of shape ``(n, p)``.
+
         Raises:
             DimensionError: If the data cannot match the observation
                 dimension.
@@ -1851,6 +1857,9 @@ class _NonlinearStateSpace:
 
     def _refuse_hooks(self, filter_name: str) -> None:
         """Refuse a linearizing filter on a model outside the additive form.
+
+        Args:
+            filter_name: The filter asking, named in the message.
 
         Raises:
             SpecificationError: If a custom hook is present.
@@ -1903,6 +1912,14 @@ class _NonlinearStateSpace:
         cov: npt.NDArray[np.float64],
     ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], float]:
         """One Gaussian measurement update from moment inputs.
+
+        Args:
+            y_row: The observation of the period, ``(p,)``.
+            predicted_obs: Its predicted mean, ``(p,)``.
+            innovation_cov: The covariance of the prediction error, ``(p, p)``.
+            cross_cov: The covariance of state and observation, ``(m, p)``.
+            mean: The predicted state mean, ``(m,)``.
+            cov: The predicted state covariance, ``(m, m)``.
 
         Returns:
             ``(filtered_mean, filtered_cov, log_contribution)``.
@@ -1999,6 +2016,16 @@ class _NonlinearStateSpace:
     ) -> tuple[float, npt.NDArray[np.float64], npt.NDArray[np.float64]]:
         """Scaling constant and mean/covariance sigma-point weights.
 
+        Args:
+            alpha: Spread of the sigma points around the mean.
+            beta: Weight on the central point in the covariance; two is the
+                Gaussian choice.
+            kappa: Secondary scaling.
+
+        Returns:
+            ``(scale, mean_weights, cov_weights)``, the weights of length
+            ``2 m + 1``.
+
         Raises:
             SpecificationError: If the spread is not positive.
         """
@@ -2017,6 +2044,14 @@ class _NonlinearStateSpace:
         cross: npt.NDArray[np.float64], predicted_cov: npt.NDArray[np.float64]
     ) -> npt.NDArray[np.float64]:
         r"""The Rauch gain :math:`C P_{t+1 \mid t}^{-1}` from a cross-covariance.
+
+        Args:
+            cross: Covariance of the filtered state and the next predicted state,
+                ``(m, m)``.
+            predicted_cov: Covariance of the next predicted state, ``(m, m)``.
+
+        Returns:
+            The gain, ``(m, m)``.
 
         Raises:
             NumericalError: If the predicted covariance degenerates.

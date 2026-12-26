@@ -32,7 +32,9 @@ which brings along the engine release it was built against.
 The package has one rule that every module keeps: imports run downward
 only. ``_core`` imports from ``numpy``, ``scipy``, the standard library
 and :mod:`~cultivars_engine.exceptions`; ``_internals`` imports from
-``_core``; nothing here imports from ``cultivars``. A symbol belongs in
+``_core`` and the same four; nothing here imports from ``cultivars``.
+``pandas`` and ``polars`` are optional and are imported only inside
+the frame renderers that return them. A symbol belongs in
 ``_core`` when it has more than one consumer and can be stated without
 reference to a model class, and in ``_internals`` the moment it knows
 what a model is.
@@ -41,11 +43,13 @@ Almost every name is private. The two layers and everything in them
 carry a leading underscore and no compatibility promise: a name, a
 signature or a numerical detail can change in any release, which is
 why cultivars pins the engine exactly and why any other code that
-imports from them must do the same. The three public modules are the
-exception. cultivars re-exports them as ``cultivars.exceptions``,
-``cultivars.summary`` and ``cultivars.typing``, the classes are the
-same objects under either import path, and their stability follows
-cultivars' policy.
+imports from them must do the same. The four public modules are the
+exception. cultivars re-exports three of them as
+``cultivars.exceptions``, ``cultivars.summary`` and
+``cultivars.typing``, the classes are the same objects under either
+import path, and their stability follows cultivars' policy. The
+fourth, :mod:`~cultivars_engine.warnings`, is imported from here by
+name.
 
 Layout. :mod:`~cultivars_engine._core` is the primitive layer:
 validators, matrix and lag-polynomial routines, estimators,
@@ -58,9 +62,18 @@ priors, simulators, the fit, posterior and result records, the
 protected base classes the public models subclass and the mixins
 results take behavior from. :mod:`~cultivars_engine.exceptions` holds
 the error hierarchy every module raises from,
+:mod:`~cultivars_engine.warnings` the warning categories,
 :mod:`~cultivars_engine.summary` the records every ``summary()`` and
 ``information_criteria`` returns, and :mod:`~cultivars_engine.typing`
 the aliases for categorical options.
+
+Note:
+    ``import cultivars_engine`` loads both private layers and three of
+    the public modules. :mod:`~cultivars_engine.warnings` is not among
+    the names the package imports or lists in ``__all__``, so
+    ``cultivars_engine.warnings`` is an attribute of the package only
+    after ``import cultivars_engine.warnings``. The version and the
+    identity strings are in ``cultivars_engine.__about__``.
 
 Example:
     The public modules work without cultivars installed:
@@ -72,6 +85,16 @@ Example:
     >>> ic = InformationCriteria.from_likelihood(llf=-120.5, nobs=200, n_params=4)
     >>> round(ic.aic, 2), round(ic.bic, 2), round(ic.hqic, 2)
     (249.0, 262.19, 254.34)
+
+    The package lists five names, and the warnings module is not one
+    of them:
+
+    >>> import cultivars_engine
+    >>> cultivars_engine.__all__
+    ['_core', '_internals', 'exceptions', 'summary', 'typing']
+    >>> from cultivars_engine.warnings import CultivarsWarning
+    >>> issubclass(CultivarsWarning, UserWarning)
+    True
 """
 
 from __future__ import annotations

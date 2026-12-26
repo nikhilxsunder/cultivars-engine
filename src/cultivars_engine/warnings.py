@@ -69,6 +69,19 @@ later fails. :class:`ExperimentalWarning` is emitted on import.
 :class:`StabilityWarning` describes an outcome and belongs after the fit
 that produced it.
 
+Note:
+    The module is not imported by ``import cultivars_engine`` and is
+    not re-exported by cultivars; import it by name, as
+    ``cultivars.experimental`` does.
+
+    The layout describes where each category belongs, and only one of
+    them has an emitter at present. No site in the engine emits a
+    warning. In cultivars, :class:`ExperimentalWarning` is emitted when
+    :mod:`cultivars.experimental` is imported, and the one-particle
+    case that motivates :class:`DegenerateCaseWarning` is reported by
+    ``PerturbationDSGE`` as a plain ``UserWarning``, which a filter on
+    :class:`CultivarsWarning` does not reach.
+
 Example:
     One filter on the base class covers every category and leaves other
     warnings alone:
@@ -165,6 +178,10 @@ class DegenerateCaseWarning(CultivarsWarning):
         collapses during filtering, is an outcome of the computation and
         is not this category.
 
+        No site emits the category at present. The one-particle case
+        above is reported by ``PerturbationDSGE`` as a plain
+        ``UserWarning``.
+
     See Also:
         * :class:`~cultivars_engine.exceptions.SpecificationError` --
           raised, not warned, when the choice is outside its permitted
@@ -211,6 +228,11 @@ class StabilityWarning(CultivarsWarning):
     instability in their summary notes, which are not affected by the
     filter.
 
+    Note:
+        No layer emits the category at present. A non-stationary fit is
+        reported through ``is_stable``, ``stability_check()`` and the
+        summary notes of its result.
+
     See Also:
         * :class:`~cultivars_engine.exceptions.NumericalError` --
           raised, not warned, when a computation *requires* stationarity
@@ -246,7 +268,14 @@ class ExperimentalWarning(CultivarsWarning):
     default, and its own class so that it can be silenced precisely once
     the terms are accepted.
 
+    See Also:
+        * :mod:`cultivars.experimental` -- the subpackage that emits it.
+        * :class:`CultivarsWarning` -- the base class a single filter
+          covers.
+
     Example:
+        The category can be recorded on its own:
+
         >>> import warnings
         >>> with warnings.catch_warnings(record=True) as caught:
         ...     warnings.simplefilter("always")

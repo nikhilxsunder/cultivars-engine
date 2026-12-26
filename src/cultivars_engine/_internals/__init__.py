@@ -19,77 +19,101 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""The model layer of the engine: records, substrates, objectives, and estimation bases.
+"""Model layer: records, substrates, objectives and estimation bases.
 
-``engine._core`` holds the numerical primitives, which know nothing about
-any model. This package holds everything that does: the state-space
-substrates the models are written on, the objectives their optimizers
-minimize, the samplers, the estimation base classes the public fronts
-subclass, and the records that carry results between those layers. Nothing
-here is public by name. The public packages subclass or re-export what
-they need under public names.
+:mod:`cultivars_engine._core` holds the numerical primitives, which
+know nothing about any model. This subpackage holds everything that
+does: the state-space substrates the models are written on, the
+surfaces their optimizers search, the samplers, the estimation bases
+the public models subclass and the records that carry results between
+those pieces.
 
-The modules, by role.
+Two commitments shape the layer. First, the dependency runs one way.
+Every module here may import from :mod:`cultivars_engine._core` and
+none is imported by it, so the primitives can be read and tested
+without a model in sight. Second, nothing here is public by name. The
+public classes in ``cultivars`` subclass or re-export what they need
+under their own names; the three names without a leading underscore
+are the ones outside code implements or passes in.
 
-Records, frozen dataclasses that carry state between layers:
+Layout. The modules, by role:
 
-* :mod:`~cultivars_engine._internals._parameters`: parameter records, the meeting point of a flat
-  optimization vector and a model.
-* :mod:`~cultivars_engine._internals._fits`: raw output of estimators and samplers.
-* :mod:`~cultivars_engine._internals._results`: filter and smoother output, and
-  the shared result bases.
-* :mod:`~cultivars_engine._internals._posteriors`: packed sampler output with
-  its derived quantities.
-* :mod:`~cultivars_engine._internals._moments`,
+* Records that carry state between pieces:
+  :mod:`~cultivars_engine._internals._parameters`,
+  :mod:`~cultivars_engine._internals._fits`,
+  :mod:`~cultivars_engine._internals._results`,
+  :mod:`~cultivars_engine._internals._posteriors`,
+  :mod:`~cultivars_engine._internals._moments`,
   :mod:`~cultivars_engine._internals._coefficients`,
   :mod:`~cultivars_engine._internals._levels`,
   :mod:`~cultivars_engine._internals._layouts`,
-  :mod:`~cultivars_engine._internals._states`,
-  :mod:`~cultivars_engine._internals._solutions`: smaller intermediate records.
-* :mod:`~cultivars_engine._internals._assessments`,
+  :mod:`~cultivars_engine._internals._states` and
+  :mod:`~cultivars_engine._internals._solutions`.
+* Verdicts and uncertainty:
+  :mod:`~cultivars_engine._internals._assessments`,
   :mod:`~cultivars_engine._internals._selections`,
-  :mod:`~cultivars_engine._internals._tests`: verdicts (stability, lag order
-  and model weights, hypothesis and convergence tests).
-* :mod:`~cultivars_engine._internals._covariances`: coefficient uncertainty,
-  sampling or posterior, behind the
+  :mod:`~cultivars_engine._internals._tests`, and
+  :mod:`~cultivars_engine._internals._covariances` behind the
   :mod:`~cultivars_engine._internals._inferences` protocol.
+* Interfaces outside code implements:
+  :mod:`~cultivars_engine._internals._priors`,
+  :mod:`~cultivars_engine._internals._predictors`,
+  :mod:`~cultivars_engine._internals._engines` and
+  :mod:`~cultivars_engine._internals._specifications`.
+* Machinery: :mod:`~cultivars_engine._internals._substrates` with
+  :mod:`~cultivars_engine._internals._filters` and
+  :mod:`~cultivars_engine._internals._smoothers`;
+  :mod:`~cultivars_engine._internals._systems` and
+  :mod:`~cultivars_engine._internals._emitters`;
+  :mod:`~cultivars_engine._internals._objectives` and
+  :mod:`~cultivars_engine._internals._means`;
+  :mod:`~cultivars_engine._internals._solvers`,
+  :mod:`~cultivars_engine._internals._simulators` and
+  :mod:`~cultivars_engine._internals._chains`.
+* Bases: :mod:`~cultivars_engine._internals._models`, the estimation engines
+  of the public models, and :mod:`~cultivars_engine._internals._mixins`, the
+  behavior their results share.
 
-Interfaces that outside code implements:
+Note:
+    Every submodule is imported here, so the package is fully loaded on
+    first import and the import order is fixed in one place. The
+    modules are not layered among themselves beyond what their roles
+    imply: thirteen of them import no sibling, and
+    :mod:`~cultivars_engine._internals._models` imports twenty-three.
 
-* :mod:`~cultivars_engine._internals._priors`: the coefficient-prior interface and the volatility
-  hyperpriors.
-* :mod:`~cultivars_engine._internals._predictors` and
-  :mod:`~cultivars_engine._internals._engines`: the fitted mean map and the
-  training backend of the neural mean-function models.
-* :mod:`~cultivars_engine._internals._specifications`: what a perturbation model must supply.
+Example:
+    The layer has thirty-one modules, three names without a leading
+    underscore, and thirteen modules that import no sibling:
 
-Machinery:
-
-* :mod:`~cultivars_engine._internals._substrates`: the state-space models with
-  their filters and smoothers.
-* :mod:`~cultivars_engine._internals._filters` and
-  :mod:`~cultivars_engine._internals._smoothers`: the Hamilton filter and the
-  Kim smoother for a discrete regime chain.
-* :mod:`~cultivars_engine._internals._systems` and
-  :mod:`~cultivars_engine._internals._emitters`: parameter records turned into
-  state-space systems.
-* :mod:`~cultivars_engine._internals._objectives` and
-  :mod:`~cultivars_engine._internals._means`: the functions the optimizers
-  minimize and the conditional-mean layers they share.
-* :mod:`~cultivars_engine._internals._solvers`: optimizers, posterior updates,
-  and the perturbation solver.
-* :mod:`~cultivars_engine._internals._simulators`: data generation from fitted or stated parameters.
-* :mod:`~cultivars_engine._internals._chains`: particle marginal Metropolis-Hastings.
-
-Bases:
-
-* :mod:`~cultivars_engine._internals._models`: the estimation engines the
-  public model classes subclass.
-* :mod:`~cultivars_engine._internals._mixins`: behavior shared by result records (summaries, series,
-  comparison, inference, convergence, replication).
-
-Every submodule is imported here so that the package is fully loaded on
-first import and the import order is fixed in one place.
+    >>> import ast
+    >>> import pathlib
+    >>> import cultivars_engine._internals as internals
+    >>> len(internals.__all__), internals.__all__[0], internals.__all__[-1]
+    (31, '_assessments', '_tests')
+    >>> root = pathlib.Path(internals.__file__).parent
+    >>> trees = {
+    ...     path.stem: ast.parse(path.read_text())
+    ...     for path in sorted(root.glob("_*.py"))
+    ...     if path.stem != "__init__"
+    ... }
+    >>> sorted(trees) == sorted(internals.__all__)
+    True
+    >>> kinds = (ast.ClassDef, ast.FunctionDef)
+    >>> sorted(
+    ...     node.name
+    ...     for tree in trees.values()
+    ...     for node in tree.body
+    ...     if isinstance(node, kinds) and not node.name.startswith("_")
+    ... )
+    ['MeanFunctionEngine', 'MeanPredictor', 'NumpyMLPEngine']
+    >>> def siblings(tree):
+    ...     found = set()
+    ...     for node in ast.walk(tree):
+    ...         if isinstance(node, ast.ImportFrom) and node.level == 1:
+    ...             found.add(node.module or "")
+    ...     return found
+    >>> sum(not siblings(tree) for tree in trees.values()), len(siblings(trees["_models"]))
+    (13, 23)
 """
 
 from . import (

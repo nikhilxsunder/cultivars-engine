@@ -278,6 +278,28 @@ class _FilterResult:
           -- moments of a particle cloud.
         * :class:`~cultivars_engine._internals._substrates._StateSpace` -- the
           contract whose ``filter`` returns one.
+
+    Example:
+        Every filter returns a subclass, and the total is the sum of the
+        contributions whatever the state is:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._filters import _hamilton_filter
+        >>> from cultivars_engine._internals._results import _FilterResult
+        >>> from cultivars_engine._internals._substrates import _LinearGaussianStateSpace
+        >>> model = _LinearGaussianStateSpace([[1.0]], [[0.5]], [[0.8]], [[1.0]], [[0.36]])
+        >>> gaussian = model.filter(np.array([0.4, np.nan, -0.3, 0.9]))
+        >>> densities = np.log([[0.5, 0.1], [0.2, 0.6], [0.3, 0.3]])
+        >>> discrete = _hamilton_filter(densities, [[0.9, 0.1], [0.2, 0.8]])
+        >>> for result in (gaussian, discrete):
+        ...     total = result.loglikelihood_contributions.sum()
+        ...     print(
+        ...         type(result).__name__,
+        ...         isinstance(result, _FilterResult),
+        ...         bool(np.isclose(result.loglikelihood, total)),
+        ...     )
+        _KalmanFilterResult True True
+        _HamiltonFilterResult True True
     """
 
     loglikelihood: float
@@ -305,6 +327,20 @@ class _SmootherResult:
           smoothed moments of a nonlinear model.
         * :class:`~cultivars_engine._internals._results._ParticleSmootherResult`
           -- smoothed cloud moments.
+
+    Example:
+        The base has no fields; it marks what a smoother returned, and a
+        smoother's output is not a filter's:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._results import _FilterResult, _SmootherResult
+        >>> from cultivars_engine._internals._substrates import _LinearGaussianStateSpace
+        >>> model = _LinearGaussianStateSpace([[1.0]], [[0.5]], [[0.8]], [[1.0]], [[0.36]])
+        >>> smoothed = model.smooth(np.array([0.4, np.nan, -0.3, 0.9]))
+        >>> type(smoothed).__name__, isinstance(smoothed, _SmootherResult)
+        ('_DurbinKoopmanSmootherResult', True)
+        >>> isinstance(smoothed, _FilterResult)
+        False
     """
 
 
@@ -2687,6 +2723,14 @@ class _VectorPosteriorDrawsResult(_SummaryMixin, _ConvergenceMixin, _Replication
         monthly system. Each draw's full response is computed and only the
         requested block stored, so subsetting bounds the memory of the
         returned array without changing any number in it.
+
+        Args:
+            horizon: Largest horizon; responses run from zero to it.
+            orthogonalized: Whether each draw's responses are to its own Cholesky
+                shocks, and not to unit innovations.
+            response_index: Positions of the responding variables to keep; all
+                when ``None``.
+            shock_index: Positions of the shocks to keep; all when ``None``.
 
         Returns:
             ``(S, horizon + 1, len(response_index), len(shock_index))``.

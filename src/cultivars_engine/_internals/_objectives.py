@@ -350,6 +350,29 @@ class _AutoRegressionObjective(_Objective[_AutoRegressionParameters]):
 
     See Also:
         * :meth:`._AutoRegressionModel._build_objective` -- returns an instance.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass
+        that supplies one stands in for the public model. The surface is the
+        negative log-likelihood of the state space its parameters describe:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _AutoRegressionModel
+        >>> class Model(_AutoRegressionModel[object]):
+        ...     def fit(self): ...
+        >>> rng = np.random.default_rng(0)
+        >>> y = np.zeros(120)
+        >>> for t in range(2, 120):
+        ...     y[t] = 0.3 + 0.5 * y[t - 1] - 0.2 * y[t - 2] + rng.standard_normal()
+        >>> surface = Model(y, order=2, method="exact")._build_objective()
+        >>> surface.order, surface.has_const, surface.theta0.shape
+        (2, True, (4,))
+        >>> params = surface.unpack(surface.theta0)
+        >>> params.ar_params.shape, bool(params.sigma2 > 0.0)
+        ((2,), True)
+        >>> model = surface.state_space(params)
+        >>> model.k_states, bool(np.isclose(surface(surface.theta0), -model.loglikelihood(y)))
+        (2, True)
     """
 
     y: npt.NDArray[np.float64]
@@ -1085,6 +1108,27 @@ class _FractionalVarianceObjective(_VarianceObjective[_FractionalVarianceParamet
           -- what ``unpack`` returns.
         * :func:`~cultivars_engine._core._recursions._arch_infinity_weights` --
           the weights and their sign condition.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass
+        that supplies one stands in for the public model. The flat vector
+        holds the mean and four variance coordinates, and the starting point
+        is admissible:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _FractionalVarianceModel
+        >>> class Model(_FractionalVarianceModel[object]):
+        ...     def fit(self): ...
+        >>> returns = np.random.default_rng(0).standard_normal(300)
+        >>> surface = Model(returns, truncation=50)._build_objective()
+        >>> surface.theta0.shape, surface.truncation
+        ((5,), 50)
+        >>> params = surface.unpack(surface.theta0)
+        >>> surface.is_admissible(params), bool(0.0 < params.d < 1.0)
+        (True, True)
+        >>> path = surface.variance_path(returns - params.mean[0], params)
+        >>> path.shape, bool((path > 0.0).all())
+        ((300,), True)
     """
 
     truncation: int

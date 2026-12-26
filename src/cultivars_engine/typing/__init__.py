@@ -25,17 +25,22 @@ A model specification in this package is a handful of numbers and a
 handful of words: an order, a penalty weight, and then ``trend="ct"``,
 ``vol="GJR"``, ``frequency="flow"``. The numbers are validated by
 shape; the words are validated against a closed list, and this package
-is where those lists live as types. Each name is a PEP 695 ``type``
-alias over a :data:`~typing.Literal`, so a static checker rejects a
-misspelled option at the call site of any parameter annotated with it,
-and the alias is also what the package's own runtime check reads:
-``validate_choice(value, Trend, "trend")`` unwraps the alias to its
-permitted values and raises :class:`~cultivars_engine.exceptions.SpecificationError`
-on anything else, so the type and the check cannot drift apart. The
-one exception is :data:`OptimizerOptions`, an alias of the
-``scipy-stubs`` ``TypedDict`` for :func:`scipy.optimize.minimize`'s
-options, present so that a mistyped optimizer key is a type error and
-not a silently ignored dictionary entry; at runtime it is ``dict``.
+is where those lists live as types. Fifteen of the nineteen names
+are PEP 695 ``type`` aliases over a :data:`~typing.Literal`, so a
+static checker rejects a misspelled option at the call site of any
+parameter annotated with one, and the alias is also what the package's
+own runtime check reads: ``_validate_choice(value, Trend, "trend")``
+unwraps the alias to its permitted values and raises
+:class:`~cultivars_engine.exceptions.SpecificationError` on anything
+else, so the type and the check cannot drift apart.
+
+The other four are not closed lists. :data:`OptimizerOptions` is an
+alias of the ``scipy-stubs`` ``TypedDict`` for
+:func:`scipy.optimize.minimize`'s options, present so that a mistyped
+optimizer key is a type error and not a silently ignored dictionary
+entry; at runtime it is ``dict``. :data:`FTest` and :data:`Residuals`
+are structural aliases, a four-entry tuple and a callable signature.
+:class:`Identification` is a protocol, the one class here.
 
 The package has one rule that every alias keeps: a name here is a
 specification choice with statistical content, never a display option.
@@ -53,9 +58,10 @@ Each name is imported from this package: ``from cultivars_engine.typing import
 Trend``, or from ``cultivars.typing``, which re-exports this module.
 Nothing here is a class to instantiate or a function to call; the
 aliases are annotations and validator arguments, and their docstrings
-are the reference for what each option means. They are
-re-exported from ``_core._types``, where the private aliases the
-internals use beside them also live.
+are the reference for what each option means. The aliases are
+re-exported from :mod:`~cultivars_engine._core._types`, where the
+private aliases the internals use beside them also live, and the
+protocol from :mod:`~cultivars_engine._core._protocols`.
 
 Layout, by the surface each alias governs. Univariate conditional mean:
 :data:`Trend` (``"n"``, ``"c"``, ``"ct"``), :data:`Method` (``"css"``,
@@ -69,6 +75,19 @@ cases), :data:`PanelEffects`, :data:`Penalty` (sparse-VAR families),
 models: :data:`ProbabilityType` (``"smoothed"``, ``"filtered"``,
 ``"predicted"``) and :data:`Regime` (``"lower"``, ``"upper"``).
 Optimization: :data:`OptimizerMethod` and :data:`OptimizerOptions`.
+Structural: :data:`FTest` (a statistic, its p-value and two degrees of
+freedom), :data:`Residuals` (the equilibrium conditions a perturbation
+model supplies) and :class:`Identification` (what an identification
+scheme must offer).
+
+Note:
+    The docstring of each alias is written under its definition in
+    :mod:`~cultivars_engine._core._types`. A ``type`` alias cannot
+    carry a docstring of its own, so ``help(Trend)`` shows the generic
+    text of every alias and the reference is the place to read it.
+
+    :class:`Identification` is not runtime-checkable, so it cannot be
+    used with ``isinstance``.
 
 Example:
     An alias annotates a variable, enumerates its own values, and
@@ -87,6 +106,19 @@ Example:
     cultivars_engine.exceptions.SpecificationError: trend must be one of ('n', 'c', 'ct'); ...
     >>> get_args(CointegrationTrend.__value__)
     ('none', 'restricted_constant', 'constant', 'restricted_trend', 'trend')
+
+    Fifteen names are closed lists, and the other four are the ones
+    named above:
+
+    >>> from typing import Literal, get_origin
+    >>> import cultivars_engine.typing as options
+    >>> def is_closed_list(name):
+    ...     value = getattr(getattr(options, name), "__value__", None)
+    ...     return get_origin(value) is Literal
+    >>> len(options.__all__), sum(is_closed_list(name) for name in options.__all__)
+    (19, 15)
+    >>> [name for name in options.__all__ if not is_closed_list(name)]
+    ['FTest', 'Identification', 'OptimizerOptions', 'Residuals']
 """
 
 from .._core._protocols import Identification

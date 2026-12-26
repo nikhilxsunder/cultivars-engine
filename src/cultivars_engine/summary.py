@@ -49,23 +49,61 @@ internals. Second, nothing here is specific to a model family; a record
 that needs more structure than a title, metadata, one table and notes
 belongs beside the result that needs it.
 
-Layout. :class:`SummaryTable` with its ``to_text``, ``to_html``,
-``to_pandas`` and ``to_polars`` renderers, and :class:`InformationCriteria`
-with ``from_likelihood``. Both live in ``_core._containers`` and are bound
-to this module so that annotations, pickles and the API reference all
-name them here.
+Layout. :class:`SummaryTable` with its ``to_text``, ``to_pandas`` and
+``to_polars`` renderers and the ``_repr_html_`` a notebook calls, and
+:class:`InformationCriteria` with ``from_likelihood``. Both are defined
+in :mod:`~cultivars_engine._core._containers` and are bound to this
+module so that annotations, pickles and the API reference all name
+them here.
+
+Note:
+    The binding rewrites ``__module__``, ``__name__`` and
+    ``__qualname__`` of the two classes, and three things follow from
+    it. The classes are one object under three paths, here, in
+    ``_core._containers`` and in ``cultivars.summary``.
+    :func:`inspect.getsource` cannot find their source, because it
+    looks in this file. And a doctest run of either module does not
+    collect the examples in their methods.
+
+    The frame renderers import ``pandas`` or ``polars`` when called and
+    not before; both are optional extras of the engine.
 
 Example:
-    >>> import numpy as np
+    Both records are built by hand here; a fitted result builds them
+    the same way. The criteria are the three formulas above:
+
+    >>> import math
     >>> from cultivars_engine.summary import InformationCriteria, SummaryTable
-    >>> from cultivars.univariate.box_jenkins import ARIMA
-    >>> res = ARIMA(np.random.default_rng(0).standard_normal(120), order=(1, 0, 0)).fit()
-    >>> isinstance(res.summary(), SummaryTable)
+    >>> ic = InformationCriteria.from_likelihood(llf=-120.5, nobs=200, n_params=4)
+    >>> math.isclose(ic.aic, 241.0 + 2 * 4), math.isclose(ic.bic, 241.0 + 4 * math.log(200))
+    (True, True)
+    >>> math.isclose(ic.hqic, 241.0 + 2 * 4 * math.log(math.log(200)))
     True
-    >>> isinstance(res.information_criteria, InformationCriteria)
+    >>> ic.aic < ic.hqic < ic.bic
     True
+
+    A table holds strings and formats nothing until it is rendered:
+
+    >>> table = SummaryTable(
+    ...     title="AR(1)",
+    ...     metadata=(("No. observations", "120"), ("Method", "css")),
+    ...     columns=("", "coef", "std err"),
+    ...     rows=(("const", "0.012", "0.091"), ("ar.L1", "0.503", "0.080")),
+    ...     notes=("Standard errors are conditional on the first observation.",),
+    ... )
+    >>> lines = table.to_text().splitlines()
+    >>> lines[0].strip(), lines[6], lines[-1] == table.notes[0]
+    ('AR(1)', 'ar.L1     0.503     0.080', True)
+    >>> str(table) == table.to_text(), table._repr_html_().startswith("<div")
+    (True, True)
+
+    The classes carry this module's name, and a pickle goes through it:
+
+    >>> import pickle
     >>> SummaryTable.__module__, SummaryTable.__qualname__
     ('cultivars_engine.summary', 'SummaryTable')
+    >>> pickle.loads(pickle.dumps(table)) == table
+    True
 """
 
 from ._core._containers import _InformationCriteria as InformationCriteria
