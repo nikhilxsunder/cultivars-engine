@@ -19,13 +19,45 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""Conditional levels: one unit of a global system, written in levels.
+r"""One unit of a global system, written as a conditional model in levels.
 
-One record, :class:`_ConditionalLevels`, the form in which a unit model is
-handed to the solve that links units into a global system. A VARX estimated
-in levels and a conditional error-correction model estimated in differences
-both convert to it, so the linkage reads one shape whatever estimated the
-unit.
+One record, :class:`_ConditionalLevels`, the form in which a unit
+model is handed to the solve that links units into a global system:
+
+.. math::
+
+   x_t = \sum_{\ell=1}^{p} \Phi_\ell\, x_{t-\ell} + \Lambda_0\, f_t
+   + \sum_{\ell=1}^{p} \Lambda_\ell\, f_{t-\ell} + D^\top d_t + u_t ,
+
+with :math:`x_t` the unit's own :math:`k` variables, :math:`f_t` its
+:math:`m` foreign aggregates and :math:`d_t` the deterministic terms.
+A VARX estimated in levels and a conditional error-correction model
+estimated in differences both convert to it, so the linkage reads one
+shape whatever estimated the unit.
+
+Two commitments shape the module. First, the record is the
+implication of an estimate and not the estimate: it keeps what the
+unit says about the response of its variables to their own past and
+to the foreign block, and drops the parameters, the standard errors
+and the cointegrating structure that produced it. Second, the two
+lag blocks are padded to one depth, so the solve stacks own and
+foreign lags row by row without asking each unit for its orders.
+
+Example:
+    A unit with two variables, one foreign aggregate and one lag:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._levels import _ConditionalLevels
+    >>> unit = _ConditionalLevels(
+    ...     phi=np.array([[[0.5, 0.0], [0.1, 0.4]]]),
+    ...     impact=np.array([[0.3], [0.2]]),
+    ...     exog_lags=np.zeros((1, 2, 1)),
+    ...     deterministic=np.zeros((1, 2)),
+    ...     names=("y", "pi"),
+    ...     exog_names=("y_star",),
+    ... )
+    >>> unit.order, unit.k_endog, unit.k_exog
+    (1, 2, 1)
 """
 
 from __future__ import annotations
@@ -44,40 +76,75 @@ __all__ = [
 class _ConditionalLevels:
     r"""One unit's equations written in levels, ready to be linked.
 
-    The common currency of a global system. Units may be estimated as a VARX in
-    levels or as a conditional error-correction model in differences, and those
-    are different objects with different parameters -- but both imply the same
-    thing about how the unit's variables respond to their own past and to the
-    foreign aggregates, and that implication is what the linkage consumes.
-    Converting each unit to this record once means the global solve never learns
-    which estimator produced which unit.
+    The common currency of a global system. Units may be estimated as a
+    VARX in levels or as a conditional error-correction model in
+    differences, and those are different objects with different
+    parameters -- but both imply the same thing about how the unit's
+    variables respond to their own past and to the foreign aggregates,
+    and that implication is what the linkage consumes. Converting each
+    unit to this record once means the global solve never learns which
+    estimator produced which unit.
+
+    Read as an equation, with :math:`x_t` the unit's :math:`k` variables,
+    :math:`f_t` its :math:`m` foreign aggregates and :math:`d_t` the
+    deterministic terms,
+
+    .. math::
+
+       x_t = \sum_{\ell=1}^{p} \Phi_\ell\, x_{t-\ell} + \Lambda_0\, f_t
+       + \sum_{\ell=1}^{p} \Lambda_\ell\, f_{t-\ell} + D^\top d_t + u_t ,
+
+    where :math:`\Phi_\ell` is ``phi[l - 1]``, :math:`\Lambda_0` is
+    ``impact``, :math:`\Lambda_\ell` is ``exog_lags[l - 1]`` and
+    :math:`D` is ``deterministic``.
 
     Attributes:
         phi: ``(p, k, k)`` coefficients on the unit's own lagged levels.
         impact: ``(k, m)`` contemporaneous response to the foreign levels.
-        exog_lags: ``(p, k, m)`` coefficients on lagged foreign levels, padded
-            to the same depth as ``phi`` so the two stack row by row.
+        exog_lags: ``(p, k, m)`` coefficients on lagged foreign levels,
+            padded to the same depth as ``phi`` so the two stack row by
+            row.
         deterministic: ``(d, k)`` deterministic coefficients.
         names: The unit's own variable labels.
         exog_names: The unit's foreign-aggregate labels.
 
-    Read as an equation, with :math:`x` the unit's :math:`k` variables, :math:`f` its
-    :math:`m` foreign aggregates, and ``d`` the deterministic terms::
-
-        x_t = sum_l phi[l] x_{t-l} + impact f_t + sum_l exog_lags[l] f_{t-l}
-              + deterministic' d_t + u_t
-
-    with the lag index :math:`\ell` running from one to ``order``.
+    Note:
+        The record is frozen and keyword-only and validates nothing: the
+        three counts are read from the shapes of ``phi`` and ``impact``,
+        and an array of another shape is found out by the solve. The
+        public name is
+        :class:`~cultivars.multivariate.reduced_form.vector_autoregression.ConditionalLevels`.
 
     See Also:
-        * :class:`~cultivars.multivariate.reduced_form.vector_autoregression.ConditionalLevels`
-          -- the public name of this class.
-        * :meth:`.VECMXResult.to_varx` -- returns an instance.
-        * :meth:`.VARXResult.to_varx` -- returns an instance.
+        * :func:`~cultivars_engine._internals._solvers._solve_global` --
+          which links a sequence of these into one closed system.
+        * :meth:`~cultivars.multivariate.reduced_form.vector_autoregression.VARXResult.to_varx`
+          and
+          :meth:`~cultivars.multivariate.reduced_form.error_correction.VECMXResult.to_varx`
+          -- which return one.
+
+    Example:
+        >>> import numpy as np
+        >>> unit = _ConditionalLevels(
+        ...     phi=np.zeros((2, 3, 3)),
+        ...     impact=np.zeros((3, 1)),
+        ...     exog_lags=np.zeros((2, 3, 1)),
+        ...     deterministic=np.zeros((1, 3)),
+        ...     names=("y", "pi", "r"),
+        ...     exog_names=("y_star",),
+        ... )
+        >>> unit.order, unit.k_endog, unit.k_exog
+        (2, 3, 1)
+        >>> unit.phi.shape[0] == unit.exog_lags.shape[0]
+        True
     """
 
     phi: npt.NDArray[np.float64]
-    """Coefficients on the unit's own lagged levels, ``(p, k, k)``, lag on the leading axis."""
+    """Coefficients on the unit's own lagged levels, ``(p, k, k)``.
+
+    Lag on the leading axis; entry ``[l, i, j]`` is the response of
+    variable ``i`` to variable ``j`` lagged ``l + 1`` periods.
+    """
     impact: npt.NDArray[np.float64]
     """Contemporaneous response to the foreign levels, ``(k, m)``."""
     exog_lags: npt.NDArray[np.float64]
@@ -97,7 +164,7 @@ class _ConditionalLevels:
         """Lags of the unit's own levels.
 
         Returns:
-            The leading dimension ``p`` of ``phi``.
+            The leading dimension :math:`p` of ``phi``.
         """
         return int(self.phi.shape[0])
 

@@ -145,7 +145,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from itertools import combinations
-from typing import Any, cast
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -2025,12 +2025,11 @@ def _first_order(
         return np.abs(beta) < np.abs(alpha)
 
     try:
-        # scipy vectorizes the sort callable over the eigenvalue arrays; the
-        # stubs type it scalar-to-bool, so the cast states the real contract.
+        # scipy vectorizes the sort callable over the eigenvalue arrays
         s_mat, t_mat, alpha, beta, _, z_mat = sla.ordqz(
             a_mat,
             b_mat,
-            sort=cast("Callable[[float, float], bool]", stable),
+            sort=stable,
             output="real",
         )
     except (ValueError, np.linalg.LinAlgError) as error:
@@ -2041,7 +2040,7 @@ def _first_order(
         s_mat, t_mat, alpha, beta, _, z_mat = sla.ordqz(
             a_mat,
             b_mat,
-            sort=cast("Callable[[float, float], bool]", stable),
+            sort=stable,
             output="real",
         )
     except (ValueError, np.linalg.LinAlgError) as error:

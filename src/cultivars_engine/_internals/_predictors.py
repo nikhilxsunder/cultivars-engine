@@ -19,47 +19,75 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""Predictors: the fitted conditional-mean maps that training engines hand back.
+r"""Predictors: the fitted conditional-mean maps that engines hand back.
 
-A nonlinear mean-function model (a neural autoregression, or its threshold
-variant) splits into two roles. An *engine* owns training: it takes a design
-matrix of lagged values and a target and fits some learner. A *predictor*
-is what training leaves behind, a frozen map from features to conditional
-means that the model then treats as given. The model evaluates it for the
-fitted values, counts its parameters for the information criteria, and
-wraps it in a nonlinear state space, where it is called on whole batches of
-particle states. This module defines the second role.
+A nonlinear mean-function model (a neural autoregression, or its
+threshold variant) splits into two roles. An *engine* owns training:
+it takes a design matrix of lagged values and a target and fits some
+learner. A *predictor* is what training leaves behind, a frozen map
+from features to conditional means that the model then treats as
+given. The model evaluates it for the fitted values, counts its
+parameters for the information criteria, and wraps it in a nonlinear
+state space, where it is called on whole batches of particle states.
+This module defines the second role.
 
-:class:`MeanPredictor` is the contract, held to the two members the
-consuming models use, so that a learner written against torch, jax, or
-scikit-learn can satisfy it without inheriting from anything here. The
-contract is structural and shallow: it is a ``runtime_checkable`` protocol,
-so ``isinstance`` asks only whether an object has attributes named
-``n_parameters`` and ``predict``. Signatures, shapes, and return types are
-not checked, and the models that consume a predictor do not run even that
-check on what an engine returns.
+:class:`MeanPredictor` is the contract. :class:`_FittedMLP` is the
+one predictor the package ships, the output of the reference NumPy
+engine: a single-hidden-layer perceptron with a linear output,
+evaluated on standardized inputs and mapped back to the scale of the
+target,
 
-:class:`_FittedMLP` is the one predictor the package ships, the output of
-the reference NumPy engine. It is a single-hidden-layer perceptron with a
-linear output, evaluated on standardized inputs and mapped back to the
-scale of the target::
+.. math::
 
-    z = (x - x_mean) / x_scale
-    m(x) = y_mean + y_scale * (act(z @ w1 + b1) @ w2 + b2)
+   m(x) = \bar y + s_y \Bigl( a\bigl( z^\top W_1 + b_1 \bigr)\, w_2
+   + b_2 \Bigr), \qquad z = (x - \bar x) \oslash s_x ,
 
-The standardization constants are those of the training sample and travel
-with the record, which is what makes a prediction on new data use exactly
-the scaling the weights were trained under. The activation and its
-derivative are static methods on the record, not helpers of the engine,
-because the engine's analytic gradient must differentiate the same function
-the forward pass evaluates.
+with :math:`a` the activation and :math:`\oslash` the elementwise
+quotient.
 
-Layout. Engines, :class:`~cultivars_engine._internals._engines.NumpyMLPEngine`
-among them, live in :mod:`~cultivars_engine._internals._engines` and return
-predictors; the fit records in :mod:`~cultivars_engine._internals._fits` carry
-them; the mean-function models in :mod:`~cultivars_engine._internals._models`
-consume them. :class:`MeanPredictor` has a public name because it appears in
-the signatures of :mod:`cultivars.univariate.mean_function`.
+Two commitments shape the module. First, the contract is held to the
+two members the consuming models use, ``predict`` and
+``n_parameters``, so that a learner written against torch, jax, or
+scikit-learn can satisfy it without inheriting from anything here.
+It is structural and shallow: a ``runtime_checkable`` protocol, so
+``isinstance`` asks only whether an object has attributes of those
+two names. Signatures, shapes, and return types are not checked, and
+the models that consume a predictor do not run even that check on
+what an engine returns. Second, the standardization constants of the
+training sample travel with the record, which is what makes a
+prediction on new data use exactly the scaling the weights were
+trained under; and the activation and its derivative are static
+methods on the record, not helpers of the engine, because the
+engine's analytic gradient must differentiate the same function the
+forward pass evaluates.
+
+Layout. Engines,
+:class:`~cultivars_engine._internals._engines.NumpyMLPEngine` among
+them, live in :mod:`~cultivars_engine._internals._engines` and return
+predictors; the fit records in
+:mod:`~cultivars_engine._internals._fits` carry them; the
+mean-function models in :mod:`~cultivars_engine._internals._models`
+consume them. :class:`MeanPredictor` has no leading underscore
+because it annotates fields of the public results of
+:mod:`cultivars.univariate.mean_function`.
+
+Example:
+    The reference engine returns a predictor, and the predictor is
+    the map written above:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._engines import NumpyMLPEngine
+    >>> from cultivars_engine._internals._predictors import MeanPredictor
+    >>> rng = np.random.default_rng(0)
+    >>> x = rng.standard_normal((60, 2))
+    >>> y = np.tanh(x[:, 0]) + 0.1 * rng.standard_normal(60)
+    >>> mlp = NumpyMLPEngine(hidden_units=3).fit(x, y)
+    >>> isinstance(mlp, MeanPredictor)
+    True
+    >>> z = (x - mlp.x_mean) / mlp.x_scale
+    >>> by_hand = mlp.y_mean + mlp.y_scale * (np.tanh(z @ mlp.w1 + mlp.b1) @ mlp.w2 + mlp.b2)
+    >>> bool(np.allclose(mlp.predict(x), by_hand))
+    True
 """
 
 from __future__ import annotations
@@ -82,27 +110,35 @@ __all__ = [
 class MeanPredictor(Protocol):
     """A fitted, callable conditional-mean map produced by an engine.
 
-    The contract is intentionally minimal: predict a conditional mean for a
-    design matrix of lagged features, and report the number of free
-    parameters so the consuming model can form information criteria.
+    The contract is intentionally minimal: predict a conditional mean
+    for a design matrix of lagged features, and report the number of
+    free parameters so the consuming model can form information
+    criteria.
 
-    Nothing else is assumed of an implementation. It need not be a neural
-    network, need not be differentiable, and need not subclass this
-    protocol: any object with the two members below is a ``MeanPredictor``.
-    It should be immutable once returned, since results hold it and call it
-    for as long as they live, and ``predict`` should be a pure function of
-    its argument, since the particle filter calls it repeatedly on different
-    batches and assumes the same map each time.
+    Nothing else is assumed of an implementation. It need not be a
+    neural network, need not be differentiable, and need not subclass
+    this protocol: any object with the two members below is a
+    ``MeanPredictor``. It should be immutable once returned, since
+    results hold it and call it for as long as they live, and
+    ``predict`` should be a pure function of its argument, since the
+    particle filter calls it repeatedly on different batches and assumes
+    the same map each time.
 
     Note:
         ``isinstance(obj, MeanPredictor)`` is a presence check on the two
-        attribute names. It passes for an object whose ``predict`` takes the
-        wrong arguments or whose ``n_parameters`` is not an integer.
+        attribute names. It passes for an object whose ``predict`` takes
+        the wrong arguments or whose ``n_parameters`` is not an integer.
 
     See Also:
         * :class:`~cultivars_engine._internals._engines.MeanFunctionEngine`
           -- the training contract whose ``fit`` returns one of these.
         * :class:`_FittedMLP` -- the reference implementation.
+        * :class:`~cultivars_engine._internals._fits._NeuralAutoRegressionFit`
+          and
+          :class:`~cultivars_engine._internals._fits._NeuralThresholdFit`
+          -- the fit records that carry one, and two.
+        * :class:`~cultivars.univariate.mean_function.ARNNResult` -- the
+          public result that exposes it as ``predictor``.
 
     Example:
         Any object with the two members qualifies:
@@ -150,22 +186,28 @@ class MeanPredictor(Protocol):
 
 @dataclass(frozen=True)
 class _FittedMLP:
-    """A fitted single-hidden-layer perceptron; a concrete :class:`MeanPredictor`.
+    r"""A fitted single-hidden-layer perceptron; a concrete :class:`MeanPredictor`.
 
-    Carries its own standardization constants so :meth:`predict` reproduces
-    training-time scaling exactly on new data.
+    Carries its own standardization constants so :meth:`predict`
+    reproduces training-time scaling exactly on new data.
 
-    With :math:`k` features and :math:`h` hidden units the map is::
+    With :math:`k` features and :math:`h` hidden units the map is
 
-        z = (x - x_mean) / x_scale
-        m(x) = y_mean + y_scale * (act(z @ w1 + b1) @ w2 + b2)
+    .. math::
+
+       m(x) = \bar y + s_y \Bigl( a\bigl( z^\top W_1 + b_1 \bigr)\, w_2
+       + b_2 \Bigr), \qquad z = (x - \bar x) \oslash s_x ,
+
+    where :math:`W_1` is ``w1``, :math:`\bar x` and :math:`s_x` are
+    ``x_mean`` and ``x_scale``, and :math:`a` is the hyperbolic tangent
+    or the rectifier :math:`\max(\cdot, 0)`.
 
     The record is what
-    :meth:`~cultivars_engine._internals._engines.NumpyMLPEngine.fit` returns
-    and is not meant to be built by hand. Construction validates nothing:
-    the shapes are not checked against one another, ``activation`` is not
-    checked against the two supported names, and the parameter count is
-    taken as given.
+    :meth:`~cultivars_engine._internals._engines.NumpyMLPEngine.fit`
+    returns and is not meant to be built by hand. Construction validates
+    nothing: the shapes are not checked against one another,
+    ``activation`` is not checked against the two supported names, and
+    the parameter count is taken as given.
 
     Attributes:
         w1: Input-to-hidden weights, ``(k, h)``.
@@ -179,16 +221,20 @@ class _FittedMLP:
         activation: Hidden activation, ``"tanh"`` or ``"relu"``.
 
     Note:
-        The dataclass is frozen, but its array fields are ordinary writeable
-        arrays. As with every frozen record that holds arrays, ``==`` between
-        two instances raises ``ValueError`` and ``hash`` raises ``TypeError``.
+        The dataclass is frozen, but its array fields are ordinary
+        writeable arrays. As with every frozen record that holds arrays,
+        ``==`` between two instances raises ``ValueError`` and ``hash``
+        raises ``TypeError``.
 
     See Also:
-        * :meth:`.NumpyMLPEngine.fit` -- returns an instance.
+        * :meth:`~cultivars_engine._internals._engines.NumpyMLPEngine.fit`
+          -- returns an instance.
+        * :class:`MeanPredictor` -- the contract it satisfies.
 
     Example:
-        A two-feature, two-unit network written out by hand. The first row
-        sits at the training means, so only the hidden biases contribute:
+        A two-feature, two-unit network written out by hand. The first
+        row sits at the training means, so only the hidden biases
+        contribute:
 
         >>> import numpy as np
         >>> mlp = _FittedMLP(
@@ -212,10 +258,11 @@ class _FittedMLP:
     """
 
     w1: npt.NDArray[np.float64]
-    """Input-to-hidden weights, ``(k, h)``: one row per feature, one column per hidden unit.
+    """Input-to-hidden weights, ``(k, h)``.
 
-    Applied to the standardized features as ``z @ w1``. Its first dimension
-    is the feature width that :meth:`predict` checks new data against.
+    One row per feature, one column per hidden unit. Applied to the
+    standardized features as ``z @ w1``. Its first dimension is the
+    feature width that :meth:`predict` checks new data against.
     """
     b1: npt.NDArray[np.float64]
     """Hidden-layer biases, ``(h,)``."""
@@ -235,7 +282,10 @@ class _FittedMLP:
     y_mean: float
     """Mean of the training target, added back to every prediction."""
     y_scale: float
-    """Standard deviation of the training target; ``1.0`` when the target was constant."""
+    """Standard deviation of the training target.
+
+    ``1.0`` when the target was constant.
+    """
     activation: str
     """Hidden activation, ``"tanh"`` or ``"relu"``.
 
@@ -243,7 +293,7 @@ class _FittedMLP:
     evaluated as ReLU.
     """
     _n_parameters: int = field(repr=False, default=0)
-    """Parameter count reported by :attr:`n_parameters`; kept out of the repr.
+    """Parameter count reported by ``n_parameters``; kept out of the repr.
 
     Supplied by the engine as ``k * h + 2 * h + 1``. It is not derived from
     the arrays, so a record built without it reports zero parameters.
@@ -290,10 +340,11 @@ class _FittedMLP:
 
     @staticmethod
     def _activation_grad(z: npt.NDArray[np.float64], kind: str) -> npt.NDArray[np.float64]:
-        r"""Derivative of :meth:`_activation`.
+        r"""Derivative of the hidden-layer activation.
 
-        Used by the reference engine's analytic gradient; :meth:`predict`
-        does not call it.
+        The derivative of :meth:`_activation`, in the same two cases. Used
+        by the reference engine's analytic gradient; :meth:`predict` does
+        not call it.
 
         Args:
             z: Pre-activations, any shape.
@@ -305,7 +356,17 @@ class _FittedMLP:
             The elementwise derivative, same shape as ``z``.
 
         Example:
+            The derivative agrees with a central difference of the
+            activation:
+
             >>> import numpy as np
+            >>> z = np.array([-1.0, 0.3, 2.0])
+            >>> step = 1e-6
+            >>> up = _FittedMLP._activation(z + step, "tanh")
+            >>> down = _FittedMLP._activation(z - step, "tanh")
+            >>> exact = _FittedMLP._activation_grad(z, "tanh")
+            >>> bool(np.allclose(exact, (up - down) / (2 * step)))
+            True
             >>> _FittedMLP._activation_grad(np.array([-1.0, 0.0, 2.0]), "relu").tolist()
             [0.0, 0.0, 1.0]
         """
@@ -331,6 +392,31 @@ class _FittedMLP:
 
         Raises:
             DimensionError: If the feature width does not match training.
+
+        Example:
+            A network with one unit on one feature. A batch of any length is
+            accepted, an empty one included, and a width other than the
+            training one is refused:
+
+            >>> import numpy as np
+            >>> mlp = _FittedMLP(
+            ...     w1=np.array([[1.0]]),
+            ...     b1=np.array([0.0]),
+            ...     w2=np.array([1.0]),
+            ...     b2=0.0,
+            ...     x_mean=np.array([0.0]),
+            ...     x_scale=np.array([1.0]),
+            ...     y_mean=0.0,
+            ...     y_scale=1.0,
+            ...     activation="relu",
+            ... )
+            >>> mlp.predict([[-2.0], [0.5], [3.0]]).tolist()
+            [0.0, 0.5, 3.0]
+            >>> mlp.predict(np.empty((0, 1))).shape
+            (0,)
+            >>> mlp.predict(np.ones((2, 3)))
+            Traceback (most recent call last):
+            cultivars_engine.exceptions.DimensionError: features must be (n, 1); got shape (2, 3).
         """
         x = np.asarray(features, dtype=np.float64)
         if x.ndim != 2 or x.shape[1] != self.w1.shape[0]:
