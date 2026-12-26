@@ -11,11 +11,57 @@ recorded at the top of each entry.
 
 ## [Unreleased]
 
+## [0.0.8] - 2026-12-26
+
+Pinned by cultivars 1.0.0a11.
+
+A documentation release. With docstrings stripped, every module but
+`_core._matrices` is identical to 0.0.7, and no name is renamed, moved or
+removed.
+
 ### Added
 
 - The engine reference site under `docs/`, built by `docs.yml`: every module,
   public and private, in the layout of the cultivars documentation, whose
   header, footer and cross-references it shares.
+- An example in every module docstring, on every module-level function and
+  on 176 of the 218 classes. `pytest --doctest-modules src/cultivars_engine`
+  collects 564 items and all pass without cultivars installed.
+- Docstrings on the constants, record fields and protocol members that had
+  none: the texts of `_core._notes`, the tables of `_core._mappings`, the
+  fields of `_core._containers` and the members of `_core._protocols`.
+
+### Changed
+
+- The docstrings of all 60 modules are brought to one template: the
+  mathematics in LaTeX, `Args` on every function and method that takes
+  arguments, `See Also` on every class, and a module docstring that states
+  what the module holds, the two commitments that shape it and its layout.
+  `Raises` lists the package's exceptions only; a builtin that can escape
+  is named in a `Note`.
+- A known defect is stated in a `Warning` or `Note` on the object it
+  belongs to, and where the outcome is deterministic an example pins it, so
+  the example fails when the defect is fixed.
+- `_core._matrices._first_order` passes its `sort` callable to
+  `scipy.linalg.ordqz` without a cast, which is what `scipy-stubs` 1.18.1.3
+  types. No runtime change.
+
+### Fixed
+
+- The examples of `cultivars_engine.exceptions` and
+  `cultivars_engine.summary` no longer import cultivars. The doctest run of
+  the package had six failures in an environment without it.
+- Docstrings that described something other than the code, among them: the
+  module docstring of `exceptions`, which still described the warning
+  categories that live in `warnings`; `summary`, which listed a `to_html`
+  renderer that does not exist; `typing`, which called every alias but one
+  a closed list where four of the nineteen names are not; the package
+  docstring, which counted three public modules where there are four; and
+  `_internals._models`, which described fitted results and named three
+  classes that do not exist.
+- Cross-references that did not resolve in the reference build. With the
+  type-annotation targets set aside, the build has no unresolved reference
+  to an engine or cultivars name.
 
 ## [0.0.7] - 2026-12-22
 

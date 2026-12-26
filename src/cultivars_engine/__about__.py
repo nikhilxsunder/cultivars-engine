@@ -58,7 +58,7 @@ __description__ = (
     " samplers and result records for research-grade time series econometrics."
 )
 __summary__ = "The numerical engine behind cultivars."
-__version__ = "0.0.7"
+__version__ = "0.0.8"
 __copyright__ = "Copyright (c) 2026 Nikhil Sunder and John Bernardin"
 __author__ = "Nikhil Sunder and John Bernardin"
 __email__ = "nsunder724@gmail.com, jbbernardin725@gmail.com"
