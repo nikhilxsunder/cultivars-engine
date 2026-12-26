@@ -2708,18 +2708,37 @@ _DISCREPANCIES: dict[str, Callable[[npt.NDArray[np.float64]], npt.NDArray[np.flo
     "acf1": _lag_one_autocorrelation,
     "arch1": lambda panel: _lag_one_autocorrelation(_standardized(panel) ** 2),
 }
-"""Named per-variable discrepancy statistics, each ``(n, k) -> (k,)``.
+"""Discrepancy statistics of a predictive check, by name.
 
-``kurtosis`` is excess kurtosis; ``arch1`` is the lag-one autocorrelation
-of the squared demeaned series, the volatility-clustering statistic.
+Each value maps an ``(n, k)`` panel to the ``(k,)`` statistics of its
+columns. ``mean``, ``sd`` (with divisor :math:`n - 1`), ``min`` and
+``max`` are the sample quantities. ``skewness`` and ``kurtosis`` are
+the third and the excess fourth standardized moments, from
+:func:`_skewness` and :func:`_excess_kurtosis`. ``acf1`` is the
+lag-one autocorrelation of :func:`_lag_one_autocorrelation`, and
+``arch1`` the same autocorrelation of the squared standardized
+series, the statistic that detects volatility clustering.
+
+Note:
+    The registry sits here and not with the other tables in
+    :mod:`cultivars_engine._core._mappings` because its values are
+    functions of this module, which that module could not import
+    without a cycle.
+
+See Also:
+    * :func:`_discrepancy_statistics` -- which evaluates a selection.
+    * :data:`~cultivars_engine._core._defaults._DISCREPANCY_STATISTICS`
+      -- the five computed by default.
 """
 
 _DISCREPANCY_NAMES: tuple[str, ...] = tuple(_DISCREPANCIES)
 """Every discrepancy statistic a check can compute, by name.
 
-``mean``, ``sd``, ``min``, ``max``, ``skewness``, ``kurtosis`` (excess),
-``acf1`` (lag-one autocorrelation), and ``arch1`` (lag-one autocorrelation
-of the squared demeaned series).
+The keys of :data:`_DISCREPANCIES` in their order of definition:
+``mean``, ``sd``, ``min``, ``max``, ``skewness``, ``kurtosis``
+(excess), ``acf1`` (lag-one autocorrelation) and ``arch1`` (lag-one
+autocorrelation of the squared standardized series). The public
+check validates a requested name against this tuple.
 """
 # ----------------------------------------------------------------------------------------
 
