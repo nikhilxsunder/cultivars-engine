@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_segment_ssr &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._segment_ssr.d3102993-32df-47c1-b7c4-4659d68f35f0.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._segment_ssr.e3e45328-928c-4901-a5f5-753184f68ba0.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._segment_ssr';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,26 +1960,72 @@
 <h1>_segment_ssr<a class="headerlink" href="#segment-ssr" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._segment_ssr">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_segment_ssr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_size</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4002-L4033"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._segment_ssr" title="Link to this definition">#</a></dt>
-<dd><p>Sum of squared residuals of every admissible segment <code class="docutils literal notranslate"><span class="pre">[i,</span> <span class="pre">j)</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_segment_ssr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_size</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4869-L4945"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._segment_ssr" title="Link to this definition">#</a></dt>
+<dd><p>Sum of squared residuals of every admissible segment of a regression.</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{SSR}(i, j) = \min_{\beta} \sum_{t=i}^{j-1}
+\bigl(y_t - x_t^\top \beta\bigr)^2 ,
+\qquad j - i \ge h ,\]</div>
+<p>for every pair of zero-based bounds, with <span class="math notranslate nohighlight">\(h\)</span> the minimum
+segment length. This triangular table is all that the search for
+multiple breaks needs: any partition’s fit is a sum of its entries.
+For each start <span class="math notranslate nohighlight">\(i\)</span> the cross-products are accumulated one row at
+a time, so the table costs <span class="math notranslate nohighlight">\(O(T^2)\)</span> small solves and no
+regression is refitted from scratch.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> target.</p></li>
 <li><p><strong>x</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">q)</span></code> design.</p></li>
-<li><p><strong>min_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Smallest admissible segment length.</p></li>
+<li><p><strong>min_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Smallest admissible segment length <span class="math notranslate nohighlight">\(h\)</span>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A <code class="docutils literal notranslate"><span class="pre">(T</span> <span class="pre">+</span> <span class="pre">1,</span> <span class="pre">T</span> <span class="pre">+</span> <span class="pre">1)</span></code> array with <code class="docutils literal notranslate"><span class="pre">ssr[i,</span> <span class="pre">j]</span></code> for <code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">-</span> <span class="pre">i</span> <span class="pre">&gt;=</span>
-<span class="pre">min_size</span></code> and <code class="docutils literal notranslate"><span class="pre">inf</span></code> elsewhere.</p>
+<dd class="field-odd"><p>A <code class="docutils literal notranslate"><span class="pre">(T</span> <span class="pre">+</span> <span class="pre">1,</span> <span class="pre">T</span> <span class="pre">+</span> <span class="pre">1)</span></code> array holding <span class="math notranslate nohighlight">\(\mathrm{SSR}(i, j)\)</span> at
+<code class="docutils literal notranslate"><span class="pre">[i,</span> <span class="pre">j]</span></code> and <code class="docutils literal notranslate"><span class="pre">inf</span></code> where the segment is shorter than
+<code class="docutils literal notranslate"><span class="pre">min_size</span></code> or its cross-product matrix is singular.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The fit is computed from the normal equations as
+<span class="math notranslate nohighlight">\(y^\top y - \hat\beta^\top X^\top y\)</span>, floored at zero, which
+loses accuracy when the regressors are badly scaled or nearly
+collinear. Only an exactly singular segment is marked <code class="docutils literal notranslate"><span class="pre">inf</span></code>.
+The loop is in Python: 500 observations take 125,000 solves.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._bai_perron_partition.html#cultivars_engine._core._estimators._bai_perron_partition" title="cultivars_engine._core._estimators._bai_perron_partition"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bai_perron_partition()</span></code></a> – the search over the table.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.breaks.bai_perron.html#cultivars.diagnostics.breaks.bai_perron" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">bai_perron()</span></code></a> – the public
+test.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_regression.html#cultivars_engine._core._validators._validate_regression" title="cultivars_engine._core._validators._validate_regression"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_regression()</span></code></a>
+– which assembles <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">x</span></code> for it.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Bai, J., &amp; Perron, P. (2003). Computation and analysis of multiple
+structural change models. <em>Journal of Applied Econometrics</em>,
+18(1), 1-22.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>With a constant as the only regressor an entry is the sum of
+squares about the segment’s mean:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">,</span> <span class="mf">7.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">table</span> <span class="o">=</span> <span class="n">_segment_ssr</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">((</span><span class="mi">6</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">table</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">]),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span>
+<span class="go">((7, 7), 2.0, 2.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isinf.html#numpy.isinf" title="numpy.isinf"><span class="n">np</span><span class="o">.</span><span class="n">isinf</span></a><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isinf.html#numpy.isinf" title="numpy.isinf"><span class="n">np</span><span class="o">.</span><span class="n">isinf</span></a><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">]))</span>
+<span class="go">(True, True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2208,7 +2255,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

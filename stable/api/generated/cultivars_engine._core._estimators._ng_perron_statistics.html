@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_ng_perron_statistics &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._ng_perron_statistics.5e5f2c1c-8a5e-422e-9369-35a25edc1f03.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._ng_perron_statistics.86059d57-2252-44ca-9e74-37f51c30a4cb.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._ng_perron_statistics';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,97 @@
 <h1>_ng_perron_statistics<a class="headerlink" href="#ng-perron-statistics" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._ng_perron_statistics">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_ng_perron_statistics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">detrended</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3914-L3941"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._ng_perron_statistics" title="Link to this definition">#</a></dt>
-<dd><p>Ng and Perron’s (2001) <code class="docutils literal notranslate"><span class="pre">M</span></code> statistics on a GLS-detrended series.</p>
-<p><code class="docutils literal notranslate"><span class="pre">s_AR^2</span></code> is the autoregressive spectral density at frequency zero
-from the Dickey-Fuller regression with <code class="docutils literal notranslate"><span class="pre">lags</span></code> augmentation terms.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_ng_perron_statistics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">detrended</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4637-L4745"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._ng_perron_statistics" title="Link to this definition">#</a></dt>
+<dd><p>Ng and Perron’s (2001) four statistics on a GLS-detrended series.</p>
+<p>With <span class="math notranslate nohighlight">\(\tilde y\)</span> the detrended series of length <span class="math notranslate nohighlight">\(T\)</span>,
+<span class="math notranslate nohighlight">\(\kappa = T^{-2} \sum_{t} \tilde y_{t-1}^2\)</span> and <span class="math notranslate nohighlight">\(s^2_{AR}\)</span>
+the autoregressive estimate of the long-run variance,</p>
+<div class="math notranslate nohighlight">
+\[MZ_\alpha = \frac{T^{-1} \tilde y_T^2 - s^2_{AR}}{2 \kappa},
+\qquad
+MSB = \sqrt{\kappa / s^2_{AR}},
+\qquad
+MZ_t = MZ_\alpha \cdot MSB,\]</div>
+<div class="math notranslate nohighlight">
+\[MP_T = \frac{\bar c^2 \kappa - \bar c\, T^{-1} \tilde y_T^2}
+{s^2_{AR}} \quad (\text{constant}),
+\qquad
+MP_T = \frac{\bar c^2 \kappa + (1 - \bar c)\, T^{-1} \tilde y_T^2}
+{s^2_{AR}} \quad (\text{trend}),\]</div>
+<p>where</p>
+<div class="math notranslate nohighlight">
+\[s^2_{AR} = \frac{\hat\sigma_k^2}{\bigl(1 - \sum_j \hat b_j\bigr)^2}\]</div>
+<p>comes from the Dickey-Fuller regression of <span class="math notranslate nohighlight">\(\tilde y\)</span> with
+<span class="math notranslate nohighlight">\(k\)</span> lags and no deterministic term, and <span class="math notranslate nohighlight">\(\bar c\)</span> is the
+local-to-unity constant of
+<a class="reference internal" href="cultivars_engine._core._mappings._GLS_DETREND_C.html#cultivars_engine._core._mappings._GLS_DETREND_C" title="cultivars_engine._core._mappings._GLS_DETREND_C"><code class="xref py py-data docutils literal notranslate"><span class="pre">_GLS_DETREND_C</span></code></a>. The
+statistics are the Phillips-Perron ones modified so that their size
+holds up under a negative moving-average error.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>detrended</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> GLS-detrended series.</p></li>
+<li><p><strong>lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Augmentation lags <span class="math notranslate nohighlight">\(k\)</span> behind <span class="math notranslate nohighlight">\(s^2_{AR}\)</span>.</p></li>
+<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>, the specification that was removed.</p></li>
+</ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">{&quot;MZa&quot;,</span> <span class="pre">&quot;MZt&quot;,</span> <span class="pre">&quot;MSB&quot;,</span> <span class="pre">&quot;MPT&quot;}</span></code>.</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The statistics keyed <code class="docutils literal notranslate"><span class="pre">"MZa"</span></code>, <code class="docutils literal notranslate"><span class="pre">"MZt"</span></code>, <code class="docutils literal notranslate"><span class="pre">"MSB"</span></code> and
+<code class="docutils literal notranslate"><span class="pre">"MPT"</span></code>. The first two reject for large negative values, the
+last two for small positive ones.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the sample is too short for the lags.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The detrending is the caller’s: nothing here checks that the
+series was detrended, or with which constant. Any other trend
+raises a raw <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>. Lag coefficients that sum to one
+divide by zero in <span class="math notranslate nohighlight">\(s^2_{AR}\)</span>.</p>
+<p>On random walks of 500 observations detrended with a constant and
+no lags, the simulated 5% points were <span class="math notranslate nohighlight">\(-8.3\)</span>, <span class="math notranslate nohighlight">\(-1.96\)</span>,
+0.234 and 3.24, in the order of the keys.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._dickey_fuller_design.html#cultivars_engine._core._estimators._dickey_fuller_design" title="cultivars_engine._core._estimators._dickey_fuller_design"><code class="xref py py-func docutils literal notranslate"><span class="pre">_dickey_fuller_design()</span></code></a> – the regression behind
+<span class="math notranslate nohighlight">\(s^2_{AR}\)</span>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._resolve_dickey_fuller_lags.html#cultivars_engine._core._estimators._resolve_dickey_fuller_lags" title="cultivars_engine._core._estimators._resolve_dickey_fuller_lags"><code class="xref py py-func docutils literal notranslate"><span class="pre">_resolve_dickey_fuller_lags()</span></code></a> – the lag choice.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.ng_perron.html#cultivars.diagnostics.unit_roots.ng_perron" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">ng_perron()</span></code></a> – the
+public test, which detrends and holds the table.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Ng, S., &amp; Perron, P. (2001). Lag length selection and the
+construction of unit root tests with good size and power.
+<em>Econometrica</em>, 69(6), 1519-1554.</p>
+<p>Elliott, G., Rothenberg, T. J., &amp; Stock, J. H. (1996). Efficient
+tests for an autoregressive unit root. <em>Econometrica</em>, 64(4),
+813-836.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The identity between the three <code class="docutils literal notranslate"><span class="pre">MZ</span></code> statistics, on a random
+walk taken from its first value:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">walk</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.cumsum.html#numpy.cumsum" title="numpy.cumsum"><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span></a><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">300</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stats</span> <span class="o">=</span> <span class="n">_ng_perron_statistics</span><span class="p">(</span><span class="n">walk</span> <span class="o">-</span> <span class="n">walk</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#list"><span class="nb">list</span></a><span class="p">(</span><span class="n">stats</span><span class="p">)</span>
+<span class="go">['MZa', 'MZt', 'MSB', 'MPT']</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">stats</span><span class="p">[</span><span class="s2">"MZt"</span><span class="p">],</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"MZa"</span><span class="p">]</span> <span class="o">*</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"MSB"</span><span class="p">]))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">stats</span><span class="p">[</span><span class="s2">"MSB"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2202,7 +2280,7 @@ from the Dickey-Fuller regression with <code class="docutils literal notranslate
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

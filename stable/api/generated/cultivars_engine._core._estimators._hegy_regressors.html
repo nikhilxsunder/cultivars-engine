@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_hegy_regressors &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._hegy_regressors.a4649ffc-a797-419c-b08d-71dae1a698e1.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._hegy_regressors.30392df6-aae6-4539-8ebe-194bcc8cbbca.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._hegy_regressors';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,37 +1960,75 @@
 <h1>_hegy_regressors<a class="headerlink" href="#hegy-regressors" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._hegy_regressors">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_hegy_regressors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4666-L4702"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._hegy_regressors" title="Link to this definition">#</a></dt>
-<dd><p>The HEGY level regressors at every <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">&gt;=</span> <span class="pre">s</span> <span class="pre">-</span> <span class="pre">1</span></code>, one block per unit root of <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">L^s</span></code>.</p>
-<p>Column <code class="docutils literal notranslate"><span class="pre">0</span></code> is <code class="docutils literal notranslate"><span class="pre">sum_{j&lt;s}</span> <span class="pre">y_{t-j}</span></code>, which keeps only the zero-frequency
-root; column <code class="docutils literal notranslate"><span class="pre">1</span></code> is <code class="docutils literal notranslate"><span class="pre">sum_{j&lt;s}</span> <span class="pre">cos((j</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">pi)</span> <span class="pre">y_{t-j}</span></code>, which keeps
-only the Nyquist root; columns <code class="docutils literal notranslate"><span class="pre">2k,</span> <span class="pre">2k</span> <span class="pre">+</span> <span class="pre">1</span></code> for each harmonic
-<code class="docutils literal notranslate"><span class="pre">theta_k</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">pi</span> <span class="pre">k</span> <span class="pre">/</span> <span class="pre">s</span></code> are <code class="docutils literal notranslate"><span class="pre">sum_{j&lt;s}</span> <span class="pre">cos((j</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">theta_k)</span> <span class="pre">y_{t-j}</span></code>
-and <code class="docutils literal notranslate"><span class="pre">-sum_{j&lt;s}</span> <span class="pre">sin((j</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">theta_k)</span> <span class="pre">y_{t-j}</span></code>, the pair that keeps
-the complex root at <code class="docutils literal notranslate"><span class="pre">theta_k</span></code>. Each column is the series filtered by
-<code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">-</span> <span class="pre">L^s)</span></code> with that root’s factor removed, so its coefficient in
-the HEGY regression is the test of that root alone. At <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">=</span> <span class="pre">4</span></code> the
-columns are Hylleberg et al.’s <code class="docutils literal notranslate"><span class="pre">y_1,</span> <span class="pre">y_2,</span> <span class="pre">y_3(t-1),</span> <span class="pre">y_3(t)</span></code> up to
-sign.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_hegy_regressors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L6249-L6327"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._hegy_regressors" title="Link to this definition">#</a></dt>
+<dd><p>The HEGY level regressors, one block per unit root of <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">L^s</span></code>.</p>
+<p>The seasonal difference factors over the <span class="math notranslate nohighlight">\(s\)</span> roots on the unit
+circle. For each root the series is filtered by <span class="math notranslate nohighlight">\(1 - L^s\)</span> with
+that root’s factor removed:</p>
+<div class="math notranslate nohighlight">
+\[x_{0,t} = \sum_{j=0}^{s-1} y_{t-j}, \qquad
+x_{1,t} = \sum_{j=0}^{s-1} \cos\bigl((j + 1)\pi\bigr)\, y_{t-j},\]</div>
+<div class="math notranslate nohighlight">
+\[x_{2k,t} = \sum_{j=0}^{s-1} \cos\bigl((j + 1)\theta_k\bigr)\,
+y_{t-j}, \qquad
+x_{2k+1,t} = -\sum_{j=0}^{s-1} \sin\bigl((j + 1)\theta_k\bigr)\,
+y_{t-j},\]</div>
+<p>for the harmonics <span class="math notranslate nohighlight">\(\theta_k = 2\pi k / s\)</span>,
+<span class="math notranslate nohighlight">\(k = 1, \dots, s/2 - 1\)</span>. The first keeps only the root at
+frequency zero, the second only the root at the Nyquist frequency,
+and each pair only the complex roots at <span class="math notranslate nohighlight">\(\pm\theta_k\)</span>, so in
+the HEGY regression the coefficient on a column tests that root
+alone. At <span class="math notranslate nohighlight">\(s = 4\)</span> the columns are Hylleberg et al.’s
+<span class="math notranslate nohighlight">\(y_1\)</span>, <span class="math notranslate nohighlight">\(y_2\)</span>, <span class="math notranslate nohighlight">\(y_{3,t-1}\)</span> and <span class="math notranslate nohighlight">\(y_{3,t}\)</span>, with
+the published signs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series.</p></li>
-<li><p><strong>period</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Seasonal period <code class="docutils literal notranslate"><span class="pre">s</span></code>, even and at least 2.</p></li>
+<li><p><strong>period</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Seasonal period <span class="math notranslate nohighlight">\(s\)</span>, even and at least two.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(T</span> <span class="pre">-</span> <span class="pre">s</span> <span class="pre">+</span> <span class="pre">1,</span> <span class="pre">s)</span></code> array, row <code class="docutils literal notranslate"><span class="pre">i</span></code> for <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">=</span> <span class="pre">i</span> <span class="pre">+</span> <span class="pre">s</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(T</span> <span class="pre">-</span> <span class="pre">s</span> <span class="pre">+</span> <span class="pre">1,</span> <span class="pre">s)</span></code> array whose row <code class="docutils literal notranslate"><span class="pre">i</span></code> holds the regressors at
+<span class="math notranslate nohighlight">\(t = i + s - 1\)</span>, zero-based. The regression uses them
+lagged once.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The period is not validated. An odd period fails an <code class="docutils literal notranslate"><span class="pre">assert</span></code>
+on the number of columns, and so returns an array of the wrong
+width when assertions are disabled.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._hegy_design.html#cultivars_engine._core._estimators._hegy_design" title="cultivars_engine._core._estimators._hegy_design"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hegy_design()</span></code></a> – which lags and stacks them.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._seasonal_frequencies.html#cultivars_engine._core._spectra._seasonal_frequencies" title="cultivars_engine._core._spectra._seasonal_frequencies"><code class="xref py py-func docutils literal notranslate"><span class="pre">_seasonal_frequencies()</span></code></a>
+– the harmonics.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_seasonal.html#cultivars_engine._core._validators._validate_seasonal" title="cultivars_engine._core._validators._validate_seasonal"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_seasonal()</span></code></a>
+– which refuses an odd period for the public tests.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Hylleberg, S., Engle, R. F., Granger, C. W. J., &amp; Yoo, B. S.
+(1990). Seasonal integration and cointegration. <em>Journal of
+Econometrics</em>, 44(1-2), 215-238.</p>
+<p>Beaulieu, J. J., &amp; Miron, J. A. (1993). Seasonal unit roots in
+aggregate U.S. data. <em>Journal of Econometrics</em>, 55(1-2), 305-328.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">r</span> <span class="o">=</span> <span class="n">_hegy_regressors</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">),</span> <span class="mi">4</span><span class="p">)</span>
+<p>The first row sums the first four values and alternates their
+signs:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span> <span class="o">=</span> <span class="n">_hegy_regressors</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">),</span> <span class="mi">4</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <span class="go">((5, 4), 10.0, -2.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">:],</span> <span class="p">[</span><span class="o">-</span><span class="p">(</span><span class="mf">3.0</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">),</span> <span class="o">-</span><span class="p">(</span><span class="mf">4.0</span> <span class="o">-</span> <span class="mf">2.0</span><span class="p">)]))</span>
+<span class="go">True</span>
 </pre></div>
 </div>
 </div>
@@ -2223,7 +2262,7 @@ sign.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

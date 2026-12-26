@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_zivot_andrews &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._zivot_andrews.7461ffea-7779-4880-a418-d86985c05246.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._zivot_andrews.19b675fd-b47c-407e-b073-ade026518948.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._zivot_andrews';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,16 +1960,27 @@
 <h1>_zivot_andrews<a class="headerlink" href="#zivot-andrews" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._zivot_andrews">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_zivot_andrews</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trimming</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3944-L3999"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._zivot_andrews" title="Link to this definition">#</a></dt>
-<dd><p>Minimum Dickey-Fuller <code class="docutils literal notranslate"><span class="pre">t</span></code> over candidate one-time breaks (Zivot &amp; Andrews, 1992).</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_zivot_andrews</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trimming</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4748-L4866"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._zivot_andrews" title="Link to this definition">#</a></dt>
+<dd><p>Minimum Dickey-Fuller statistic over candidate one-time breaks.</p>
+<p>For each candidate break date <span class="math notranslate nohighlight">\(T_B\)</span> the regression</p>
+<div class="math notranslate nohighlight">
+\[\Delta y_t = \mu + \beta t + \theta\, DU_t(T_B)
++ \gamma\, DT_t(T_B) + \rho\, y_{t-1}
++ \sum_{j=1}^{k} b_j\, \Delta y_{t-j} + e_t\]</div>
+<p>is fitted, with <span class="math notranslate nohighlight">\(DU_t = 1\{t &gt; T_B\}\)</span> the shift in the
+intercept and <span class="math notranslate nohighlight">\(DT_t = (t - T_B)\, 1\{t &gt; T_B\}\)</span> the shift in
+the slope, and the statistic is the smallest t-ratio on <span class="math notranslate nohighlight">\(\rho\)</span>
+over the dates. Choosing the date that is least favourable to the
+unit root, and using critical values that account for the search,
+removes the objection that a break date chosen by eye biases the test
+toward rejection.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series.</p></li>
-<li><p><strong>model</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;c&quot;</span></code> (intercept break), <code class="docutils literal notranslate"><span class="pre">&quot;t&quot;</span></code> (trend-slope break) or
-<code class="docutils literal notranslate"><span class="pre">&quot;ct&quot;</span></code> (both).</p></li>
-<li><p><strong>lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Fixed augmentation, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for t-statistic selection on
-the no-break regression, held fixed across candidates.</p></li>
+<li><p><strong>model</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"c"</span></code> (the intercept shifts), <code class="docutils literal notranslate"><span class="pre">"t"</span></code> (the slope shifts)
+or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code> (both).</p></li>
+<li><p><strong>lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Fixed augmentation, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to select it.</p></li>
 <li><p><strong>max_lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Largest augmentation under selection.</p></li>
 <li><p><strong>trimming</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Fraction of the sample excluded at each end.</p></li>
 </ul>
@@ -1977,13 +1989,66 @@ the no-break regression, held fixed across candidates.</p></li>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(statistic,</span> <span class="pre">break_index,</span> <span class="pre">lags_used)</span></code> where <code class="docutils literal notranslate"><span class="pre">break_index</span></code> is
-the first observation of the new regime and <code class="docutils literal notranslate"><span class="pre">lags_used</span></code> the
-augmentation at the minimizing date.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(statistic,</span> <span class="pre">break_index,</span> <span class="pre">lags_used)</span></code>, where <code class="docutils literal notranslate"><span class="pre">break_index</span></code> is
+the zero-based position of the first observation of the new
+regime.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If no candidate date gives a regression of full
+    rank.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the sample is too short for the lag
+    selection.</p></li>
+</ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The augmentation is chosen once, by the <code class="docutils literal notranslate"><span class="pre">"t-stat"</span></code> rule on the
+regression with a trend and no break, and held fixed across the
+dates; Zivot and Andrews select it again at every date. The
+constant and the trend are in every model. The critical values
+are the caller’s.</p>
+<p>Nothing is validated here. An unknown <code class="docutils literal notranslate"><span class="pre">model</span></code> adds no break
+term and returns the smallest of identical statistics, a negative
+<code class="docutils literal notranslate"><span class="pre">lags</span></code> raises a raw <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, and a trimming of one half
+or more leaves no date and is reported as a singular design. On
+random walks of 200 observations with no lags, the simulated 5%
+point for <code class="docutils literal notranslate"><span class="pre">"c"</span></code> was <span class="math notranslate nohighlight">\(-4.86\)</span>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._select_dickey_fuller_lags.html#cultivars_engine._core._estimators._select_dickey_fuller_lags" title="cultivars_engine._core._estimators._select_dickey_fuller_lags"><code class="xref py py-func docutils literal notranslate"><span class="pre">_select_dickey_fuller_lags()</span></code></a> – the lag rule.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.zivot_andrews.html#cultivars.diagnostics.unit_roots.zivot_andrews" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">zivot_andrews()</span></code></a> – the
+public test, which validates and holds the table.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.breaks.sup_wald.html#cultivars.diagnostics.breaks.sup_wald" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">sup_wald()</span></code></a> – a break test
+for a stationary regression.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Zivot, E., &amp; Andrews, D. W. K. (1992). Further evidence on the
+great crash, the oil-price shock, and the unit-root hypothesis.
+<em>Journal of Business &amp; Economic Statistics</em>, 10(3), 251-270.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>White noise whose mean shifts at observation 100: the date is
+found and the unit root rejected far beyond <span class="math notranslate nohighlight">\(-4.80\)</span>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="mf">5.0</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">100</span><span class="p">)])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stat</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">used</span> <span class="o">=</span> <span class="n">_zivot_andrews</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"c"</span><span class="p">,</span> <span class="n">lags</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">max_lags</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">trimming</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">stat</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mf">4.80</span><span class="p">),</span> <span class="n">index</span><span class="p">,</span> <span class="n">used</span>
+<span class="go">(True, 100, 0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_zivot_andrews</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"c"</span><span class="p">,</span> <span class="n">lags</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">max_lags</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">trimming</span><span class="o">=</span><span class="mf">0.6</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">every candidate break produced a ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2213,7 +2278,7 @@ augmentation at the minimizing date.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

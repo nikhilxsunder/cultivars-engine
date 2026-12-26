@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_hamilton_regression &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._hamilton_regression.b4751e2b-b145-4a78-b7ba-2509c29217a6.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._hamilton_regression.89040936-1c27-4b18-9a5d-3e2ae5d38be0.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._hamilton_regression';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,36 +1960,75 @@
 <h1>_hamilton_regression<a class="headerlink" href="#hamilton-regression" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._hamilton_regression">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_hamilton_regression</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L5059-L5099"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._hamilton_regression" title="Link to this definition">#</a></dt>
-<dd><p>Hamilton’s (2018) regression filter: <code class="docutils literal notranslate"><span class="pre">y_{t+h}</span></code> on a constant and <code class="docutils literal notranslate"><span class="pre">y_t,</span> <span class="pre">...,</span> <span class="pre">y_{t-p+1}</span></code>.</p>
-<p>The fitted value is the trend at <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">+</span> <span class="pre">h</span></code> – what could be predicted
-<code class="docutils literal notranslate"><span class="pre">h</span></code> steps ahead from the level’s own recent history – and the
-residual is the cycle. Both start at observation <code class="docutils literal notranslate"><span class="pre">h</span> <span class="pre">+</span> <span class="pre">p</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_hamilton_regression</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L6977-L7055"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._hamilton_regression" title="Link to this definition">#</a></dt>
+<dd><p>Hamilton’s (2018) regression filter.</p>
+<div class="math notranslate nohighlight">
+\[y_{t+h} = \beta_0 + \sum_{j=0}^{p-1} \beta_{j+1}\, y_{t-j}
++ v_{t+h} ,\]</div>
+<p>fitted by least squares. The fitted value is the trend at
+<span class="math notranslate nohighlight">\(t + h\)</span>, what could be predicted <span class="math notranslate nohighlight">\(h\)</span> steps ahead from the
+level’s own recent history, and the residual <span class="math notranslate nohighlight">\(\hat v_{t+h}\)</span> is
+the cycle. Unlike the Hodrick-Prescott filter the cycle at a date
+uses no observation after it, apart from the estimation of the
+coefficients, and it is stationary for a series integrated up to
+order <span class="math notranslate nohighlight">\(p\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series.</p></li>
-<li><p><strong>horizon</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Steps ahead <code class="docutils literal notranslate"><span class="pre">h</span></code>; 8 quarterly, 24 monthly.</p></li>
-<li><p><strong>lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Regressors <code class="docutils literal notranslate"><span class="pre">p</span></code>; 4 quarterly, 12 monthly.</p></li>
+<li><p><strong>horizon</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Steps ahead <span class="math notranslate nohighlight">\(h\)</span>; Hamilton uses two years, 8 for
+quarterly and 24 for monthly data.</p></li>
+<li><p><strong>lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of regressors <span class="math notranslate nohighlight">\(p\)</span>; one year, 4 quarterly and
+12 monthly.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(trend,</span> <span class="pre">cycle)</span></code> each of length <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">-</span> <span class="pre">h</span> <span class="pre">-</span> <span class="pre">p</span> <span class="pre">+</span> <span class="pre">1</span></code>.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(trend,</span> <span class="pre">cycle)</span></code>, each of length <span class="math notranslate nohighlight">\(T - h - p + 1\)</span>; the
+first value is for observation <span class="math notranslate nohighlight">\(h + p - 1\)</span>, zero-based.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the regression has no degrees of freedom.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If no more than <span class="math notranslate nohighlight">\(p + 1\)</span> rows remain.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The trend and the cycle add up to the series over the returned
+range, and the cycle is orthogonal to the regressors in sample.
+For a random walk the population coefficients are
+<span class="math notranslate nohighlight">\((0, 1, 0, \dots)\)</span> and the cycle is close to the
+<span class="math notranslate nohighlight">\(h\)</span>-period difference. The counts are not validated: a
+horizon of zero regresses the series on itself and returns a
+cycle of zeros, and no lags return the deviation from the mean.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._ols.html#cultivars_engine._core._estimators._ols" title="cultivars_engine._core._estimators._ols"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ols()</span></code></a> – the fit.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._beveridge_nelson.html#cultivars_engine._core._estimators._beveridge_nelson" title="cultivars_engine._core._estimators._beveridge_nelson"><code class="xref py py-func docutils literal notranslate"><span class="pre">_beveridge_nelson()</span></code></a> – a model-based trend.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.filters.HamiltonFilter.html#cultivars.spectral.filters.HamiltonFilter" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HamiltonFilter</span></code></a> – the
+public filter.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Hamilton, J. D. (2018). Why you should never use the
+Hodrick-Prescott filter. <em>Review of Economics and Statistics</em>,
+100(5), 831-843.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">trend</span><span class="p">,</span> <span class="n">cycle</span> <span class="o">=</span> <span class="n">_hamilton_regression</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">trend</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">cycle</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trend</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">trend</span> <span class="o">+</span> <span class="n">cycle</span><span class="p">,</span> <span class="n">y</span><span class="p">[</span><span class="mi">11</span><span class="p">:]))</span>
 <span class="go">((189,), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">cycle</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">cycle</span> <span class="o">@</span> <span class="n">y</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">192</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_hamilton_regression</span><span class="p">(</span><span class="n">y</span><span class="p">[:</span><span class="mi">14</span><span class="p">],</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">the Hamilton regression needs more than ...</span>
 </pre></div>
 </div>
 </div>
@@ -2222,7 +2262,7 @@ residual is the cycle. Both start at observation <code class="docutils literal n
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

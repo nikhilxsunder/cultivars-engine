@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_terasvirta_lm &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._terasvirta_lm.014bbf3f-1bc5-497c-ba54-4708123d61db.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._terasvirta_lm.4acd8e3a-b2f2-4814-9ce4-c6e46a96e105.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._terasvirta_lm';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,44 +1960,96 @@
 <h1>_terasvirta_lm<a class="headerlink" href="#terasvirta-lm" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._terasvirta_lm">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_terasvirta_lm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4253-L4301"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._terasvirta_lm" title="Link to this definition">#</a></dt>
-<dd><p>Teräsvirta’s (1994) linearity test against smooth transition, with its escalation.</p>
-<p>The auxiliary regression of the AR(<code class="docutils literal notranslate"><span class="pre">p</span></code>) residual on <code class="docutils literal notranslate"><span class="pre">w_t</span> <span class="pre">=</span> <span class="pre">(1,</span>
-<span class="pre">y_{t-1},</span> <span class="pre">...,</span> <span class="pre">y_{t-p})</span></code> and <code class="docutils literal notranslate"><span class="pre">w~_t</span> <span class="pre">y_{t-d}^j</span></code> for <code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">2,</span> <span class="pre">3</span></code>
-(<code class="docutils literal notranslate"><span class="pre">w~_t</span></code> the lags alone) tests linearity through the <code class="docutils literal notranslate"><span class="pre">3p</span></code> cubic
-terms; the F form is used throughout because the chi-squared form
-over-rejects in the sample sizes the test meets. The sequence
-<code class="docutils literal notranslate"><span class="pre">H04:</span> <span class="pre">b3</span> <span class="pre">=</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">H03:</span> <span class="pre">b2</span> <span class="pre">=</span> <span class="pre">0</span> <span class="pre">|</span> <span class="pre">b3</span> <span class="pre">=</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">H02:</span> <span class="pre">b1</span> <span class="pre">=</span> <span class="pre">0</span> <span class="pre">|</span> <span class="pre">b2</span> <span class="pre">=</span> <span class="pre">b3</span>
-<span class="pre">=</span> <span class="pre">0</span></code> is Teräsvirta’s model-selection device: a quadratic term that
-is the strongest of the three points to ESTAR, otherwise LSTAR.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_terasvirta_lm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L5460-L5565"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._terasvirta_lm" title="Link to this definition">#</a></dt>
+<dd><p>Teräsvirta’s (1994) linearity tests against a smooth transition.</p>
+<p>A third-order expansion of the transition function around linearity
+turns the smooth-transition model into the auxiliary regression</p>
+<div class="math notranslate nohighlight">
+\[y_t = w_t^\top \beta_0
++ \sum_{j=1}^{3} \bigl(\tilde w_t\, z_t^{\,j}\bigr)^\top \beta_j
++ u_t ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(w_t = (1, y_{t-1}, \dots, y_{t-p})\)</span>, <span class="math notranslate nohighlight">\(\tilde w_t\)</span>
+the lags alone and <span class="math notranslate nohighlight">\(z_t = y_{t-d}\)</span>. Linearity is
+<span class="math notranslate nohighlight">\(\beta_1 = \beta_2 = \beta_3 = 0\)</span>, tested with an
+<span class="math notranslate nohighlight">\(F(3p,\, n - 4p - 1)\)</span> statistic; the F form is used throughout
+because the chi-squared form over-rejects in the sample sizes the
+test meets. The nested sequence</p>
+<div class="math notranslate nohighlight">
+\[H_{04}:\ \beta_3 = 0, \qquad
+H_{03}:\ \beta_2 = 0 \mid \beta_3 = 0, \qquad
+H_{02}:\ \beta_1 = 0 \mid \beta_2 = \beta_3 = 0\]</div>
+<p>is Teräsvirta’s model-selection device: when the rejection of
+<span class="math notranslate nohighlight">\(H_{03}\)</span> is the strongest of the three, the quadratic term
+dominates and the transition is exponential; otherwise it is
+logistic.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series.</p></li>
-<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Autoregressive order.</p></li>
-<li><p><strong>delay</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Delay of the transition variable.</p></li>
+<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Autoregressive order <span class="math notranslate nohighlight">\(p\)</span>.</p></li>
+<li><p><strong>delay</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Delay <span class="math notranslate nohighlight">\(d\)</span> of the transition variable.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference internal" href="cultivars_engine.typing.FTest.html#cultivars_engine.typing.FTest" title="cultivars_engine.typing.FTest"><code class="xref py py-type docutils literal notranslate"><span class="pre">FTest</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference internal" href="cultivars_engine.typing.FTest.html#cultivars_engine.typing.FTest" title="cultivars_engine.typing.FTest"><code class="xref py py-type docutils literal notranslate"><span class="pre">FTest</span></code></a>, <a class="reference internal" href="cultivars_engine.typing.FTest.html#cultivars_engine.typing.FTest" title="cultivars_engine.typing.FTest"><code class="xref py py-type docutils literal notranslate"><span class="pre">FTest</span></code></a>, <a class="reference internal" href="cultivars_engine.typing.FTest.html#cultivars_engine.typing.FTest" title="cultivars_engine.typing.FTest"><code class="xref py py-type docutils literal notranslate"><span class="pre">FTest</span></code></a>]]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">((F,</span> <span class="pre">pvalue,</span> <span class="pre">df1,</span> <span class="pre">df2),</span> <span class="pre">(H04,</span> <span class="pre">H03,</span> <span class="pre">H02))</span></code>, each inner tuple
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(overall,</span> <span class="pre">(h04,</span> <span class="pre">h03,</span> <span class="pre">h02))</span></code>, each a tuple
 <code class="docutils literal notranslate"><span class="pre">(F,</span> <span class="pre">pvalue,</span> <span class="pre">df1,</span> <span class="pre">df2)</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the auxiliary regressions are degenerate.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If an auxiliary regression fits exactly or has no
+    degrees of freedom left.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">delay</span></code> exceeds <code class="docutils literal notranslate"><span class="pre">order</span></code> the transition variable is not
+one of the lags, and the regression still holds only products of
+the lags with its powers: the powers themselves are not added, so
+a nonlinearity in the intercept alone is not picked up. The
+powers of <span class="math notranslate nohighlight">\(z_t\)</span> are not rescaled, which is harmless for a
+series of unit scale and costs accuracy for a large one. On 1,000
+linear AR(1) series of 300 observations the overall test rejected
+in 4.0% at the nominal 5%.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._autoregressive_design.html#cultivars_engine._core._estimators._autoregressive_design" title="cultivars_engine._core._estimators._autoregressive_design"><code class="xref py py-func docutils literal notranslate"><span class="pre">_autoregressive_design()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._nested_f_test.html#cultivars_engine._core._estimators._nested_f_test" title="cultivars_engine._core._estimators._nested_f_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">_nested_f_test()</span></code></a> –
+the parts.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._tsay_arranged.html#cultivars_engine._core._estimators._tsay_arranged" title="cultivars_engine._core._estimators._tsay_arranged"><code class="xref py py-func docutils literal notranslate"><span class="pre">_tsay_arranged()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._hansen_threshold.html#cultivars_engine._core._estimators._hansen_threshold" title="cultivars_engine._core._estimators._hansen_threshold"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hansen_threshold()</span></code></a> – tests
+against an abrupt threshold.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.nonlinearity.terasvirta.html#cultivars.diagnostics.nonlinearity.terasvirta" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">terasvirta()</span></code></a> – the
+public test.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Luukkonen, R., Saikkonen, P., &amp; Teräsvirta, T. (1988). Testing
+linearity against smooth transition autoregressive models.
+<em>Biometrika</em>, 75(3), 491-499.</p>
+<p>Teräsvirta, T. (1994). Specification, estimation, and evaluation
+of smooth transition autoregressive models. <em>Journal of the
+American Statistical Association</em>, 89(425), 208-218.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">300</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">),</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_terasvirta_lm</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.01</span><span class="p">)</span>
-<span class="go">((3, 294), True)</span>
+<p>A linear autoregression passes; one whose coefficient depends on
+the sign of the last value does not:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">300</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">300</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">e</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
+<span class="gp">... </span>    <span class="n">x</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.8</span> <span class="k">if</span> <span class="n">x</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mf">0.0</span> <span class="k">else</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">x</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">e</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">),</span> <span class="n">steps</span> <span class="o">=</span> <span class="n">_terasvirta_lm</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="go">((3, 294), 3, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">_terasvirta_lm</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.001</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_terasvirta_lm</span><span class="p">(</span><span class="n">y</span><span class="p">[:</span><span class="mi">8</span><span class="p">],</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">the F test has no degrees of freedom left ...</span>
 </pre></div>
 </div>
 </div>
@@ -2230,7 +2283,7 @@ is the strongest of the three points to ESTAR, otherwise LSTAR.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

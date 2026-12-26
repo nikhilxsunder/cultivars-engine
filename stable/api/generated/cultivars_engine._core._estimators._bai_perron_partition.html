@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_bai_perron_partition &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._bai_perron_partition.e2af2e6f-c14e-4818-8676-57d97c8e01c6.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._bai_perron_partition.7c9c9158-2134-4153-943e-6bd55f8e8fd5.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._bai_perron_partition';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,86 @@
 <h1>_bai_perron_partition<a class="headerlink" href="#bai-perron-partition" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._bai_perron_partition">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_bai_perron_partition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_breaks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_size</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4036-L4074"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._bai_perron_partition" title="Link to this definition">#</a></dt>
-<dd><p>Global minimizer of the segmented sum of squares with <code class="docutils literal notranslate"><span class="pre">n_breaks</span></code> breaks.</p>
-<p>Dynamic programming over the segment table (Bai &amp; Perron, 2003).</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_bai_perron_partition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_breaks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_size</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4948-L5052"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._bai_perron_partition" title="Link to this definition">#</a></dt>
+<dd><p>Global minimizer of the segmented sum of squares for a given number of breaks.</p>
+<div class="math notranslate nohighlight">
+\[\min_{0 &lt; T_1 &lt; \dots &lt; T_m &lt; T}\;
+\sum_{i=0}^{m} \mathrm{SSR}(T_i, T_{i+1}),
+\qquad T_0 = 0,\; T_{m+1} = T ,\]</div>
+<p>subject to every segment holding at least <span class="math notranslate nohighlight">\(h\)</span> observations.
+The minimum over all partitions is found by dynamic programming on
+the table of <a class="reference internal" href="cultivars_engine._core._estimators._segment_ssr.html#cultivars_engine._core._estimators._segment_ssr" title="cultivars_engine._core._estimators._segment_ssr"><code class="xref py py-func docutils literal notranslate"><span class="pre">_segment_ssr()</span></code></a>: with <span class="math notranslate nohighlight">\(V_r(j)\)</span> the best fit of
+the first <span class="math notranslate nohighlight">\(j\)</span> observations using <span class="math notranslate nohighlight">\(r\)</span> breaks,</p>
+<div class="math notranslate nohighlight">
+\[V_r(j) = \min_{b}\; \bigl[ V_{r-1}(b) + \mathrm{SSR}(b, j) \bigr],
+\qquad V_0(j) = \mathrm{SSR}(0, j) ,\]</div>
+<p>which examines <span class="math notranslate nohighlight">\(O(m T^2)\)</span> candidates and not the
+<span class="math notranslate nohighlight">\(O(T^m)\)</span> partitions.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]]</span></p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ssr</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T</span> <span class="pre">+</span> <span class="pre">1,</span> <span class="pre">T</span> <span class="pre">+</span> <span class="pre">1)</span></code> table from <a class="reference internal" href="cultivars_engine._core._estimators._segment_ssr.html#cultivars_engine._core._estimators._segment_ssr" title="cultivars_engine._core._estimators._segment_ssr"><code class="xref py py-func docutils literal notranslate"><span class="pre">_segment_ssr()</span></code></a>.</p></li>
+<li><p><strong>n_breaks</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of breaks <span class="math notranslate nohighlight">\(m\)</span>.</p></li>
+<li><p><strong>min_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Minimum segment length <span class="math notranslate nohighlight">\(h\)</span>.</p></li>
+</ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(ssr,</span> <span class="pre">break_indices)</span></code> with each index the first observation of
-a new regime.</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(ssr,</span> <span class="pre">break_indices)</span></code> – the minimized sum of squares and the
+breaks in increasing order, each the zero-based position of the
+first observation of a new regime.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If no partition with that many breaks and
+    that segment length exists, or every one of them contains a
+    singular segment.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The table already encodes a minimum length; passing a larger one
+here restricts the search further and a smaller one has no effect.
+With no break the result is the full-sample entry, which is
+<code class="docutils literal notranslate"><span class="pre">inf</span></code> and not an error when the full regression is singular.
+The partition is optimal for the given count; choosing the count
+is the caller’s.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.breaks.bai_perron.html#cultivars.diagnostics.breaks.bai_perron" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">bai_perron()</span></code></a> – which
+chooses the number of breaks by a criterion or sequentially.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._bridge_functionals.html#cultivars_engine._core._estimators._bridge_functionals" title="cultivars_engine._core._estimators._bridge_functionals"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bridge_functionals()</span></code></a> – the null law of the sequential
+test.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Bai, J., &amp; Perron, P. (1998). Estimating and testing linear models
+with multiple structural changes. <em>Econometrica</em>, 66(1), 47-78.</p>
+<p>Bai, J., &amp; Perron, P. (2003). Computation and analysis of multiple
+structural change models. <em>Journal of Applied Econometrics</em>,
+18(1), 1-22.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A mean that steps twice is fitted exactly by its two breaks, and
+one break cannot do as well:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="mi">10</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">table</span> <span class="o">=</span> <span class="n">_segment_ssr</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">30</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="mi">5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_bai_perron_partition</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="go">(0.0, (10, 20))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">value</span><span class="p">,</span> <span class="n">breaks</span> <span class="o">=</span> <span class="n">_bai_perron_partition</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">value</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">breaks</span>
+<span class="go">(True, (10,))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_bai_perron_partition</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">6 breaks with segments of at least 5 ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2202,7 +2269,7 @@ a new regime.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

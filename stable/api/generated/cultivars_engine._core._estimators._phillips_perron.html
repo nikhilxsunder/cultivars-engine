@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_phillips_perron &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._phillips_perron.82d2ddf7-e202-4915-84f3-d3c5fb504008.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._phillips_perron.3f88bba9-0b50-41b0-ad75-73b6c67d3f1a.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._phillips_perron';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,22 +1960,80 @@
 <h1>_phillips_perron<a class="headerlink" href="#phillips-perron" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._phillips_perron">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_phillips_perron</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bandwidth</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3886-L3911"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._phillips_perron" title="Link to this definition">#</a></dt>
-<dd><p>Phillips-Perron <code class="docutils literal notranslate"><span class="pre">Z_t</span></code> from the un-augmented Dickey-Fuller regression.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_phillips_perron</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bandwidth</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4554-L4634"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._phillips_perron" title="Link to this definition">#</a></dt>
+<dd><p>Phillips and Perron’s (1988) statistic from the plain Dickey-Fuller regression.</p>
+<div class="math notranslate nohighlight">
+\[Z_t = \sqrt{\frac{\hat\gamma_0}{\hat\lambda^2}}\; \tau
+- \frac{\hat\lambda^2 - \hat\gamma_0}{2\, \hat\lambda}\,
+\frac{n \operatorname{se}(\hat\rho)}{s},\]</div>
+<p>with <span class="math notranslate nohighlight">\(\tau\)</span> and <span class="math notranslate nohighlight">\(\operatorname{se}(\hat\rho)\)</span> from the
+regression with no lagged differences, <span class="math notranslate nohighlight">\(s^2\)</span> its residual
+variance with the degrees-of-freedom divisor,
+<span class="math notranslate nohighlight">\(\hat\gamma_0\)</span> the residual variance with divisor <span class="math notranslate nohighlight">\(n\)</span>,
+and <span class="math notranslate nohighlight">\(\hat\lambda^2\)</span> the long-run variance of the residuals.
+The correction removes the effect of serial correlation on the law of
+<span class="math notranslate nohighlight">\(\tau\)</span> without modelling it, so <span class="math notranslate nohighlight">\(Z_t\)</span> has the same
+Dickey-Fuller law as an augmented statistic. With serially
+uncorrelated errors <span class="math notranslate nohighlight">\(\hat\lambda^2 \approx \hat\gamma_0\)</span> and
+<span class="math notranslate nohighlight">\(Z_t \approx \tau\)</span>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span></p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series.</p></li>
+<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"n"</span></code>, <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p></li>
+<li><p><strong>kernel</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Kernel of the long-run variance, as
+<a class="reference internal" href="cultivars_engine._core._estimators._long_run_variance.html#cultivars_engine._core._estimators._long_run_variance" title="cultivars_engine._core._estimators._long_run_variance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_long_run_variance()</span></code></a>.</p></li>
+<li><p><strong>bandwidth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Its bandwidth, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for the kernel’s default.</p></li>
+</ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(Z_t,</span> <span class="pre">long_run_variance,</span> <span class="pre">n_eff)</span></code>.</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(Z_t,</span> <span class="pre">long_run_variance,</span> <span class="pre">n_eff)</span></code>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the sample is too short or an argument is
+    refused downstream.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the regression is rank deficient.</p></li>
+</ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The test is known to over-reject badly when the errors have a
+negative moving-average component; the Ng-Perron statistics were
+built for that case. The regression is fitted and its design
+built twice.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._dickey_fuller_regression.html#cultivars_engine._core._estimators._dickey_fuller_regression" title="cultivars_engine._core._estimators._dickey_fuller_regression"><code class="xref py py-func docutils literal notranslate"><span class="pre">_dickey_fuller_regression()</span></code></a> – the regression.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._long_run_variance.html#cultivars_engine._core._estimators._long_run_variance" title="cultivars_engine._core._estimators._long_run_variance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_long_run_variance()</span></code></a> – the correction’s input.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._ng_perron_statistics.html#cultivars_engine._core._estimators._ng_perron_statistics" title="cultivars_engine._core._estimators._ng_perron_statistics"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ng_perron_statistics()</span></code></a> – the modified statistics.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.phillips_perron.html#cultivars.diagnostics.unit_roots.phillips_perron" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">phillips_perron()</span></code></a> – the
+public test.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Phillips, P. C. B., &amp; Perron, P. (1988). Testing for a unit root
+in time series regression. <em>Biometrika</em>, 75(2), 335-346.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">walk</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">400</span><span class="p">))</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">z</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_phillips_perron</span><span class="p">(</span><span class="n">walk</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="s2">"bartlett"</span><span class="p">,</span> <span class="n">bandwidth</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">z</span> <span class="o">&gt;</span> <span class="o">-</span><span class="mf">2.86</span><span class="p">)</span>
+<p>A random walk is not rejected, and a bandwidth of zero, which
+makes the two variances equal, returns the Dickey-Fuller
+statistic:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">walk</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.cumsum.html#numpy.cumsum" title="numpy.cumsum"><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span></a><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">400</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">z</span><span class="p">,</span> <span class="n">lrv</span><span class="p">,</span> <span class="n">n_eff</span> <span class="o">=</span> <span class="n">_phillips_perron</span><span class="p">(</span><span class="n">walk</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="s2">"bartlett"</span><span class="p">,</span> <span class="n">bandwidth</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">z</span> <span class="o">&gt;</span> <span class="o">-</span><span class="mf">2.86</span><span class="p">),</span> <span class="n">n_eff</span>
+<span class="go">(True, 399)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">z0</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_phillips_perron</span><span class="p">(</span><span class="n">walk</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="s2">"bartlett"</span><span class="p">,</span> <span class="n">bandwidth</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tau</span> <span class="o">=</span> <span class="n">_dickey_fuller_regression</span><span class="p">(</span><span class="n">walk</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">z0</span><span class="p">,</span> <span class="n">tau</span><span class="p">))</span>
 <span class="go">True</span>
 </pre></div>
 </div>
@@ -2209,7 +2268,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

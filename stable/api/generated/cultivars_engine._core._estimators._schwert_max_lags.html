@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_schwert_max_lags &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._schwert_max_lags.273250bd-3e7d-4ea1-9f72-c19b4783b6a9.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._schwert_max_lags.00f668d8-f9a9-4824-a27f-c8dea89f0d61.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._schwert_max_lags';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,8 +1960,48 @@
 <h1>_schwert_max_lags<a class="headerlink" href="#schwert-max-lags" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._schwert_max_lags">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_schwert_max_lags</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3556-L3563"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._schwert_max_lags" title="Link to this definition">#</a></dt>
-<dd><p>Schwert’s (1989) ceiling on the Dickey-Fuller augmentation, <code class="docutils literal notranslate"><span class="pre">floor(12</span> <span class="pre">(T/100)^(1/4))</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_schwert_max_lags</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3694-L3736"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._schwert_max_lags" title="Link to this definition">#</a></dt>
+<dd><p>Schwert’s (1989) ceiling on the Dickey-Fuller augmentation.</p>
+<div class="math notranslate nohighlight">
+\[k_{\max} = \bigl\lfloor 12\, (T / 100)^{1/4} \bigr\rfloor .\]</div>
+<p>The largest augmentation a lag search starts from. It grows with the
+sample so that the autoregressive approximation to a moving-average
+error improves, and slowly enough that the regression keeps its
+degrees of freedom.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Sample size <span class="math notranslate nohighlight">\(T\)</span>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The ceiling <span class="math notranslate nohighlight">\(k_{\max}\)</span>.</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The argument is not validated; see <a class="reference internal" href="cultivars_engine._core._estimators._newey_west_bandwidth.html#cultivars_engine._core._estimators._newey_west_bandwidth" title="cultivars_engine._core._estimators._newey_west_bandwidth"><code class="xref py py-func docutils literal notranslate"><span class="pre">_newey_west_bandwidth()</span></code></a>
+for what a non-positive count does. In a short sample the ceiling
+can exceed what the regression supports: at <span class="math notranslate nohighlight">\(T = 20\)</span> it is
+eight, and a search with a constant then fails in
+<a class="reference internal" href="cultivars_engine._core._estimators._dickey_fuller_design.html#cultivars_engine._core._estimators._dickey_fuller_design" title="cultivars_engine._core._estimators._dickey_fuller_design"><code class="xref py py-func docutils literal notranslate"><span class="pre">_dickey_fuller_design()</span></code></a> with a message that names seven
+lags, not the ceiling.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._resolve_dickey_fuller_lags.html#cultivars_engine._core._estimators._resolve_dickey_fuller_lags" title="cultivars_engine._core._estimators._resolve_dickey_fuller_lags"><code class="xref py py-func docutils literal notranslate"><span class="pre">_resolve_dickey_fuller_lags()</span></code></a> – which applies it when no
+ceiling is given.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.zivot_andrews.html#cultivars.diagnostics.unit_roots.zivot_andrews" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">zivot_andrews()</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.seasonality.hegy.html#cultivars.diagnostics.seasonality.hegy" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">hegy()</span></code></a> – which apply
+it themselves.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Schwert, G. W. (1989). Tests for unit roots: A Monte Carlo
+investigation. <em>Journal of Business &amp; Economic Statistics</em>, 7(2),
+147-159.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_schwert_max_lags</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="n">_schwert_max_lags</span><span class="p">(</span><span class="mi">400</span><span class="p">)</span>
@@ -1968,11 +2009,6 @@
 </pre></div>
 </div>
 </div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
-</dd>
-</dl>
 </dd></dl>
 </section>
 
@@ -2203,7 +2239,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

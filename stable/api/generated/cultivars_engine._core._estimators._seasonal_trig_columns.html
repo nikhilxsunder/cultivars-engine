@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_seasonal_trig_columns &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._seasonal_trig_columns.da533fc3-fb08-490c-ab6d-9ce197778df1.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._seasonal_trig_columns.8855a2d6-9e05-4e30-b59b-2f1fd993be75.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._seasonal_trig_columns';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,17 +1960,23 @@
 <h1>_seasonal_trig_columns<a class="headerlink" href="#seasonal-trig-columns" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._seasonal_trig_columns">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_seasonal_trig_columns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4705-L4733"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._seasonal_trig_columns" title="Link to this definition">#</a></dt>
-<dd><p>Trigonometric seasonal regressors, a <code class="docutils literal notranslate"><span class="pre">(cos,</span> <span class="pre">sin)</span></code> pair per harmonic and <code class="docutils literal notranslate"><span class="pre">(-1)^t</span></code> last.</p>
-<p>Spans the same space as <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">-</span> <span class="pre">1</span></code> centered seasonal dummies, ordered
-by frequency so that a test of one frequency selects a contiguous
-block: two columns per harmonic, one for the Nyquist frequency.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_seasonal_trig_columns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L6330-L6384"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._seasonal_trig_columns" title="Link to this definition">#</a></dt>
+<dd><p>Trigonometric seasonal regressors, ordered by frequency.</p>
+<div class="math notranslate nohighlight">
+\[\cos(\theta_k t),\ \sin(\theta_k t), \quad
+k = 1, \dots, s/2 - 1, \qquad \text{then} \quad (-1)^t ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\theta_k = 2\pi k / s\)</span>. Together with a constant the
+<span class="math notranslate nohighlight">\(s - 1\)</span> columns span the same space as <span class="math notranslate nohighlight">\(s\)</span> seasonal
+dummies, so the fit of a regression is the same under either
+parameterization; what the trigonometric form adds is that a test of
+one seasonal frequency selects a contiguous block, two columns for a
+harmonic and one for the Nyquist frequency.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>period</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Seasonal period <code class="docutils literal notranslate"><span class="pre">s</span></code>.</p></li>
-<li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Rows.</p></li>
-<li><p><strong>start</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Time index of the first row.</p></li>
+<li><p><strong>period</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Seasonal period <span class="math notranslate nohighlight">\(s\)</span>, even.</p></li>
+<li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of rows.</p></li>
+<li><p><strong>start</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Time index <span class="math notranslate nohighlight">\(t\)</span> of the first row.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1979,13 +1986,34 @@ block: two columns per harmonic, one for the Nyquist frequency.</p>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">s</span> <span class="pre">-</span> <span class="pre">1)</span></code> array.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The period is not validated. For an odd period the columns do not
+span the seasonal dummies: the top harmonic is missing and the
+last column is not a harmonic of the period.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._seasonal_deterministics.html#cultivars_engine._core._estimators._seasonal_deterministics" title="cultivars_engine._core._estimators._seasonal_deterministics"><code class="xref py py-func docutils literal notranslate"><span class="pre">_seasonal_deterministics()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._canova_hansen.html#cultivars_engine._core._estimators._canova_hansen" title="cultivars_engine._core._estimators._canova_hansen"><code class="xref py py-func docutils literal notranslate"><span class="pre">_canova_hansen()</span></code></a> –
+the callers.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._seasonal_frequencies.html#cultivars_engine._core._spectra._seasonal_frequencies" title="cultivars_engine._core._spectra._seasonal_frequencies"><code class="xref py py-func docutils literal notranslate"><span class="pre">_seasonal_frequencies()</span></code></a>
+– the harmonics.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_seasonal_trig_columns</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<p>With a constant the three quarterly columns have full rank over
+one year:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">columns</span> <span class="o">=</span> <span class="n">_seasonal_trig_columns</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">columns</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
 <span class="go">array([[ 0.,  1., -1.],</span>
 <span class="go">       [-1.,  0.,  1.],</span>
 <span class="go">       [-0., -1., -1.],</span>
 <span class="go">       [ 1., -0.,  1.]])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#int"><span class="nb">int</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.matrix_rank.html#numpy.linalg.matrix_rank" title="numpy.linalg.matrix_rank"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">matrix_rank</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html#numpy.column_stack" title="numpy.column_stack"><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="n">columns</span><span class="p">])))</span>
+<span class="go">4</span>
 </pre></div>
 </div>
 </div>
@@ -2219,7 +2247,7 @@ block: two columns per harmonic, one for the Nyquist frequency.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

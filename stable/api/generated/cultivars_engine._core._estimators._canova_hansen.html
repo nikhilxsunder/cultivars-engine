@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_canova_hansen &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._canova_hansen.e774b26c-685a-4ad5-a320-10008f9c45b6.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._canova_hansen.3be5080c-a272-4967-96ab-453f3b9e2bd0.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._canova_hansen';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,21 +1960,29 @@
 <h1>_canova_hansen<a class="headerlink" href="#canova-hansen" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._canova_hansen">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_canova_hansen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">bandwidth</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4981-L5056"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._canova_hansen" title="Link to this definition">#</a></dt>
-<dd><p>Canova and Hansen’s (1995) LM statistics of stationary against unit-root seasonality.</p>
-<p>Regress <code class="docutils literal notranslate"><span class="pre">y_t</span></code> on the deterministic block (trend terms, the <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">-</span> <span class="pre">1</span></code>
-trigonometric seasonal columns, <code class="docutils literal notranslate"><span class="pre">lags</span></code> lags of <code class="docutils literal notranslate"><span class="pre">y</span></code>) and form, for
-the seasonal columns <code class="docutils literal notranslate"><span class="pre">z_t</span></code> of the frequency under test, the partial
-sums <code class="docutils literal notranslate"><span class="pre">F_t</span> <span class="pre">=</span> <span class="pre">sum_{i&lt;=t}</span> <span class="pre">z_i</span> <span class="pre">e_i</span></code>. The statistic <code class="docutils literal notranslate"><span class="pre">T^{-2}</span> <span class="pre">sum_t</span> <span class="pre">F_t'</span>
-<span class="pre">Omega^{-1}</span> <span class="pre">F_t</span></code> uses the Bartlett long-run covariance of <code class="docutils literal notranslate"><span class="pre">z_t</span> <span class="pre">e_t</span></code>
-through <code class="docutils literal notranslate"><span class="pre">bandwidth</span></code> lags and converges to the generalized von
-Mises law with <code class="docutils literal notranslate"><span class="pre">q</span></code> the number of columns tested: one at the
-Nyquist frequency, two at each harmonic, <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">-</span> <span class="pre">1</span></code> jointly.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_canova_hansen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">bandwidth</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L6850-L6974"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._canova_hansen" title="Link to this definition">#</a></dt>
+<dd><p>Canova and Hansen’s (1995) statistics for stable against unit-root seasonality.</p>
+<p>The series is regressed on the trend terms, the <span class="math notranslate nohighlight">\(s - 1\)</span>
+trigonometric seasonal columns and <code class="docutils literal notranslate"><span class="pre">lags</span></code> of its own lags. With
+<span class="math notranslate nohighlight">\(z_t\)</span> the seasonal columns of the frequency under test,
+<span class="math notranslate nohighlight">\(\hat e_t\)</span> the residuals and
+<span class="math notranslate nohighlight">\(F_t = \sum_{i \le t} z_i \hat e_i\)</span> the partial sums of the
+scores,</p>
+<div class="math notranslate nohighlight">
+\[L = \frac{1}{T^2} \sum_{t=1}^{T} F_t^\top\, \hat\Omega^{-1} F_t ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\hat\Omega\)</span> is the Bartlett long-run covariance of
+<span class="math notranslate nohighlight">\(z_t \hat e_t\)</span> through <code class="docutils literal notranslate"><span class="pre">bandwidth</span></code> lags. The null is that the
+seasonal pattern is deterministic, so its coefficients are constant;
+under the alternative they follow a random walk, a seasonal unit
+root, and the partial sums grow. <span class="math notranslate nohighlight">\(L\)</span> converges to the
+generalized von Mises law of dimension <span class="math notranslate nohighlight">\(q\)</span>, the number of
+columns tested: one at the Nyquist frequency, two at each harmonic
+and <span class="math notranslate nohighlight">\(s - 1\)</span> jointly.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series.</p></li>
-<li><p><strong>period</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Seasonal period.</p></li>
+<li><p><strong>period</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Seasonal period <span class="math notranslate nohighlight">\(s\)</span>.</p></li>
 <li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"n"</span></code>, <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p></li>
 <li><p><strong>lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Lags of <code class="docutils literal notranslate"><span class="pre">y</span></code> among the regressors.</p></li>
 <li><p><strong>bandwidth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Bartlett lags of the long-run covariance.</p></li>
@@ -1984,21 +1993,62 @@ Nyquist frequency, two at each harmonic, <code class="docutils literal notransla
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(statistics,</span> <span class="pre">degrees,</span> <span class="pre">nobs)</span></code> – the statistics in the order
-<code class="docutils literal notranslate"><span class="pre">[Nyquist,</span> <span class="pre">harmonic_1,</span> <span class="pre">...,</span> <span class="pre">harmonic_{s/2-1},</span> <span class="pre">joint]</span></code>, their
-<code class="docutils literal notranslate"><span class="pre">q</span></code>, and the observations.</p>
+Nyquist, each harmonic, joint; their dimensions <span class="math notranslate nohighlight">\(q\)</span>; and
+the number of rows of the regression.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the long-run covariance is singular.</p>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If a long-run covariance block is exactly
+    singular.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the trend code is unknown.</p></li>
+</ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The lags of <code class="docutils literal notranslate"><span class="pre">y</span></code> are there to absorb short-run autocorrelation;
+lags at the seasonal distance would absorb the seasonal unit
+root the test is looking for, so the count is kept well below the
+period. At <span class="math notranslate nohighlight">\(s = 2\)</span> the Nyquist and the
+joint statistic are the same. Nothing is validated: a negative
+bandwidth acts as zero, and a constant series returns statistics
+computed from rounding error with no complaint.</p>
+<p>On 1,000 series of 200 observations with a deterministic
+quarterly pattern and four Bartlett lags, the joint test rejected
+in 4.3% and the Nyquist test in 5.1% at the nominal 5%. A
+seasonal random walk of the same length gave 3.1, 3.1 and 3.7
+against 5% points of 0.46, 0.75 and 1.01.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._von_mises_draws.html#cultivars_engine._core._estimators._von_mises_draws" title="cultivars_engine._core._estimators._von_mises_draws"><code class="xref py py-func docutils literal notranslate"><span class="pre">_von_mises_draws()</span></code></a> – the null law.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._seasonal_trig_columns.html#cultivars_engine._core._estimators._seasonal_trig_columns" title="cultivars_engine._core._estimators._seasonal_trig_columns"><code class="xref py py-func docutils literal notranslate"><span class="pre">_seasonal_trig_columns()</span></code></a> – the columns under test.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._hegy_statistics.html#cultivars_engine._core._estimators._hegy_statistics" title="cultivars_engine._core._estimators._hegy_statistics"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hegy_statistics()</span></code></a> – the test with the opposite null.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.seasonality.canova_hansen.html#cultivars.diagnostics.seasonality.canova_hansen" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">canova_hansen()</span></code></a> – the
+public test.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Canova, F., &amp; Hansen, B. E. (1995). Are seasonal patterns constant
+over time? A test for seasonal stability. <em>Journal of Business &amp;
+Economic Statistics</em>, 13(3), 237-252.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">400</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">400</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">stats</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">nobs</span> <span class="o">=</span> <span class="n">_canova_hansen</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">bandwidth</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">stats</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">q</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">nobs</span>
-<span class="go">((3,), [1, 2, 3], 400)</span>
+<p>A fixed seasonal cycle in noise stays below the joint 5% point
+of 1.01; a seasonal random walk does not:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mi">400</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stable</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.cos.html#numpy.cos" title="numpy.cos"><span class="n">np</span><span class="o">.</span><span class="n">cos</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">*</span> <span class="n">t</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">400</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stats</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">nobs</span> <span class="o">=</span> <span class="n">_canova_hansen</span><span class="p">(</span><span class="n">stable</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">bandwidth</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">q</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">nobs</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">stats</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">1.01</span><span class="p">)</span>
+<span class="go">([1, 2, 3], 400, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">walk</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">400</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">phase</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">walk</span><span class="p">[</span><span class="n">phase</span><span class="p">::</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.cumsum.html#numpy.cumsum" title="numpy.cumsum"><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span></a><span class="p">(</span><span class="n">walk</span><span class="p">[</span><span class="n">phase</span><span class="p">::</span><span class="mi">4</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">_canova_hansen</span><span class="p">(</span><span class="n">walk</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">bandwidth</span><span class="o">=</span><span class="mi">4</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">1.01</span><span class="p">)</span>
+<span class="go">True</span>
 </pre></div>
 </div>
 </div>
@@ -2232,7 +2282,7 @@ Nyquist frequency, two at each harmonic, <code class="docutils literal notransla
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

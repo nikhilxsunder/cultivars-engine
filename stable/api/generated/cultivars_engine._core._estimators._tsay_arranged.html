@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_tsay_arranged &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._tsay_arranged.dde05461-42ec-4553-93b5-067badd445e1.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._tsay_arranged.82f5c5a2-f19b-4d86-b32f-ffbac552af61.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._tsay_arranged';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,22 +1960,32 @@
 <h1>_tsay_arranged<a class="headerlink" href="#tsay-arranged" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._tsay_arranged">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_tsay_arranged</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4304-L4365"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._tsay_arranged" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_tsay_arranged</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L5568-L5677"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._tsay_arranged" title="Link to this definition">#</a></dt>
 <dd><p>Tsay’s (1989) arranged-autoregression test for a threshold.</p>
-<p>Sort the AR(<code class="docutils literal notranslate"><span class="pre">p</span></code>) rows by the threshold variable <code class="docutils literal notranslate"><span class="pre">y_{t-d}</span></code>, fit
-least squares recursively down the sorted sample, and collect the
-standardized one-step predictive residuals from <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">3</span> <span class="pre">sqrt(T)</span> <span class="pre">+</span> <span class="pre">p</span></code>
-on. Under linearity those residuals are orthogonal to the regressors;
-under a threshold their mean shifts as the recursion crosses it. The
-regression of the predictive residuals on <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">lags)</span></code> gives an
-<code class="docutils literal notranslate"><span class="pre">F(p</span> <span class="pre">+</span> <span class="pre">1,</span> <span class="pre">m'</span> <span class="pre">-</span> <span class="pre">p</span> <span class="pre">-</span> <span class="pre">1)</span></code> statistic, <code class="docutils literal notranslate"><span class="pre">m'</span></code> the number of predictive
-residuals.</p>
+<p>The rows of the AR(<span class="math notranslate nohighlight">\(p\)</span>) regression are sorted by the threshold
+variable <span class="math notranslate nohighlight">\(z_t = y_{t-d}\)</span> and least squares is run recursively
+down the sorted sample. From row
+<span class="math notranslate nohighlight">\(m = \lceil 3 \sqrt{n} \rceil + p\)</span> on, with <span class="math notranslate nohighlight">\(n\)</span> the
+number of rows, each new row gives a predictive residual</p>
+<div class="math notranslate nohighlight">
+\[\hat e_{(i)} = \frac{y_{(i)} - w_{(i)}^\top \hat\beta_{i-1}}
+{\sqrt{1 + w_{(i)}^\top (W_{i-1}^\top W_{i-1})^{-1} w_{(i)}}} .\]</div>
+<p>Under linearity these are orthogonal to the regressors; under a
+threshold the coefficients change as the recursion crosses it and the
+residuals become predictable. The regression of <span class="math notranslate nohighlight">\(\hat e\)</span> on
+<span class="math notranslate nohighlight">\(w = (1, \text{lags})\)</span> gives</p>
+<div class="math notranslate nohighlight">
+\[F = \frac{\bigl(\sum \hat e^2 - \sum \hat\varepsilon^2\bigr)
+/ (p + 1)}{\sum \hat\varepsilon^2 / (n' - p - 1)}
+\;\sim\; F(p + 1,\, n' - p - 1) ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\hat\varepsilon\)</span> its residuals and <span class="math notranslate nohighlight">\(n' = n - m\)</span> the
+number of predictive residuals.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series.</p></li>
-<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Autoregressive order.</p></li>
-<li><p><strong>delay</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Delay of the threshold variable.</p></li>
+<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Autoregressive order <span class="math notranslate nohighlight">\(p\)</span>.</p></li>
+<li><p><strong>delay</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Delay <span class="math notranslate nohighlight">\(d\)</span> of the threshold variable.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1984,19 +1995,53 @@ residuals.</p>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(statistic,</span> <span class="pre">pvalue,</span> <span class="pre">df1,</span> <span class="pre">df2)</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the arranged recursion cannot start or the
-    final regression is degenerate.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If too few rows remain after the start of the
+    recursion, or the final regression is degenerate.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The test needs no threshold value and no grid, which is its
+appeal over <a class="reference internal" href="cultivars_engine._core._estimators._hansen_threshold.html#cultivars_engine._core._estimators._hansen_threshold" title="cultivars_engine._core._estimators._hansen_threshold"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hansen_threshold()</span></code></a>; it has little to say about
+where the threshold is. Equal values of the threshold variable
+keep their time order. The starting fit uses a pseudo-inverse, so
+a rank-deficient start is not reported. On 1,000 linear AR(1)
+series of 300 observations the test rejected in 4.0% at the
+nominal 5%.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._recursive_residuals.html#cultivars_engine._core._estimators._recursive_residuals" title="cultivars_engine._core._estimators._recursive_residuals"><code class="xref py py-func docutils literal notranslate"><span class="pre">_recursive_residuals()</span></code></a> – the same recursion in time
+order.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._hansen_threshold.html#cultivars_engine._core._estimators._hansen_threshold" title="cultivars_engine._core._estimators._hansen_threshold"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hansen_threshold()</span></code></a> – the likelihood-ratio alternative.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.nonlinearity.tsay.html#cultivars.diagnostics.nonlinearity.tsay" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">tsay()</span></code></a> – the public
+test.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Tsay, R. S. (1989). Testing and modeling threshold autoregressive
+processes. <em>Journal of the American Statistical Association</em>,
+84(405), 231-240.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">300</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()</span>
+<p>The linear and the two-regime series of
+<a class="reference internal" href="cultivars_engine._core._estimators._terasvirta_lm.html#cultivars_engine._core._estimators._terasvirta_lm" title="cultivars_engine._core._estimators._terasvirta_lm"><code class="xref py py-func docutils literal notranslate"><span class="pre">_terasvirta_lm()</span></code></a>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">300</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">300</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">e</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
+<span class="gp">... </span>    <span class="n">x</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.8</span> <span class="k">if</span> <span class="n">x</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mf">0.0</span> <span class="k">else</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">x</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">e</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">stat</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">df1</span><span class="p">,</span> <span class="n">df2</span> <span class="o">=</span> <span class="n">_tsay_arranged</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">df1</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.01</span><span class="p">)</span>
-<span class="go">(2, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="go">((2, 244), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">_tsay_arranged</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.001</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_tsay_arranged</span><span class="p">(</span><span class="n">y</span><span class="p">[:</span><span class="mi">12</span><span class="p">],</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">the arranged autoregression needs more than ...</span>
 </pre></div>
 </div>
 </div>
@@ -2230,7 +2275,7 @@ residuals.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

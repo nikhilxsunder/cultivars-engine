@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_mackinnon_critical_values &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._mackinnon_critical_values.00054019-83a0-4d7c-8a55-a950e13d14df.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._mackinnon_critical_values.034f8eef-ac56-4c6a-8a78-7641c947fde1.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._mackinnon_critical_values';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,21 +1960,59 @@
 <h1>_mackinnon_critical_values<a class="headerlink" href="#mackinnon-critical-values" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._mackinnon_critical_values">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_mackinnon_critical_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3832-L3845"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._mackinnon_critical_values" title="Link to this definition">#</a></dt>
-<dd><p>MacKinnon’s (2010) finite-sample critical values of the Dickey-Fuller <code class="docutils literal notranslate"><span class="pre">tau</span></code> law.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_mackinnon_critical_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4385-L4435"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._mackinnon_critical_values" title="Link to this definition">#</a></dt>
+<dd><p>MacKinnon’s (2010) finite-sample critical values of the Dickey-Fuller law.</p>
+<div class="math notranslate nohighlight">
+\[c_\alpha(T) = \beta_\infty + \frac{\beta_1}{T}
++ \frac{\beta_2}{T^2} + \frac{\beta_3}{T^3},\]</div>
+<p>a response surface in the sample size for each of the 1%, 5% and 10%
+levels, with coefficients from
+<a class="reference internal" href="cultivars_engine._core._mappings._MACKINNON_CRITICAL_2010.html#cultivars_engine._core._mappings._MACKINNON_CRITICAL_2010" title="cultivars_engine._core._mappings._MACKINNON_CRITICAL_2010"><code class="xref py py-data docutils literal notranslate"><span class="pre">_MACKINNON_CRITICAL_2010</span></code></a>.
+The leading term is the asymptotic critical value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"n"</span></code>, <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p></li>
+<li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Sample size <span class="math notranslate nohighlight">\(T\)</span> of the regression.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The critical values keyed <code class="docutils literal notranslate"><span class="pre">"1%"</span></code>, <code class="docutils literal notranslate"><span class="pre">"5%"</span></code> and <code class="docutils literal notranslate"><span class="pre">"10%"</span></code>; the
+test rejects below them.</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The surfaces are for the regression without augmentation; with
+lags they are an approximation. An unknown trend raises a raw
+<code class="docutils literal notranslate"><span class="pre">KeyError</span></code> and a sample size of zero a <code class="docutils literal notranslate"><span class="pre">ZeroDivisionError</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._mackinnon_pvalue.html#cultivars_engine._core._estimators._mackinnon_pvalue" title="cultivars_engine._core._estimators._mackinnon_pvalue"><code class="xref py py-func docutils literal notranslate"><span class="pre">_mackinnon_pvalue()</span></code></a> – the asymptotic p-value.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._CRITICAL_LEVELS.html#cultivars_engine._core._defaults._CRITICAL_LEVELS" title="cultivars_engine._core._defaults._CRITICAL_LEVELS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_CRITICAL_LEVELS</span></code></a> –
+the keys.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>MacKinnon, J. G. (2010). Critical values for cointegration tests.
+Queen’s Economics Department Working Paper No. 1227.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
+<p>The 5% value moves toward its limit of <span class="math notranslate nohighlight">\(-2.8615\)</span> as the
+sample grows:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">cv</span> <span class="o">=</span> <span class="n">_mackinnon_critical_values</span><span class="p">(</span><span class="s2">"c"</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">cv</span><span class="p">[</span><span class="s2">"5%"</span><span class="p">],</span> <span class="mi">2</span><span class="p">)</span>
-<span class="go">-2.89</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#list"><span class="nb">list</span></a><span class="p">(</span><span class="n">cv</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">cv</span><span class="p">[</span><span class="s2">"5%"</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span>
+<span class="go">(['1%', '5%', '10%'], -2.891)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">_mackinnon_critical_values</span><span class="p">(</span><span class="s2">"c"</span><span class="p">,</span> <span class="mi">10</span><span class="o">**</span><span class="mi">6</span><span class="p">)[</span><span class="s2">"5%"</span><span class="p">],</span> <span class="mi">4</span><span class="p">)</span>
+<span class="go">-2.8615</span>
 </pre></div>
 </div>
 </div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
-</dd>
-</dl>
 </dd></dl>
 </section>
 
@@ -2204,7 +2243,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

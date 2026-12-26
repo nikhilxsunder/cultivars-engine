@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_kpss_pvalue &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._kpss_pvalue.2c2e0c85-215a-4449-af2a-f7c9acb3986b.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._kpss_pvalue.7bffb5aa-1aeb-4327-aae4-552be4b1a73d.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._kpss_pvalue';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,49 @@
 <h1>_kpss_pvalue<a class="headerlink" href="#kpss-pvalue" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._kpss_pvalue">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_kpss_pvalue</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">statistic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3869-L3883"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._kpss_pvalue" title="Link to this definition">#</a></dt>
-<dd><p>Interpolated p-value from the KPSS table, clipped to <code class="docutils literal notranslate"><span class="pre">[0.01,</span> <span class="pre">0.10]</span></code> at the ends.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_kpss_pvalue</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">statistic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4513-L4551"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._kpss_pvalue" title="Link to this definition">#</a></dt>
+<dd><p>P-value of a KPSS statistic by interpolation in the published table.</p>
+<p>The table of
+<a class="reference internal" href="cultivars_engine._core._mappings._KPSS_CRITICAL.html#cultivars_engine._core._mappings._KPSS_CRITICAL" title="cultivars_engine._core._mappings._KPSS_CRITICAL"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KPSS_CRITICAL</span></code></a> has four
+points, at 10%, 5%, 2.5% and 1%. Between them the p-value is linear
+in the statistic; outside them it is the nearest tabulated level.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>statistic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The statistic.</p></li>
+<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A p-value in <span class="math notranslate nohighlight">\([0.01, 0.10]\)</span>.</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The ends are bounds, not values: <code class="docutils literal notranslate"><span class="pre">0.10</span></code> means “at least 10%”
+and <code class="docutils literal notranslate"><span class="pre">0.01</span></code> “at most 1%”. Any other trend raises a raw
+<code class="docutils literal notranslate"><span class="pre">KeyError</span></code> and a <code class="docutils literal notranslate"><span class="pre">nan</span></code> statistic returns <code class="docutils literal notranslate"><span class="pre">nan</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._kpss_statistic.html#cultivars_engine._core._estimators._kpss_statistic" title="cultivars_engine._core._estimators._kpss_statistic"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kpss_statistic()</span></code></a> – the statistic.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.kpss.html#cultivars.diagnostics.unit_roots.kpss" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">kpss()</span></code></a> – the public
+test.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">_kpss_pvalue</span><span class="p">(</span><span class="mf">0.463</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
-<span class="go">0.05</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">_kpss_pvalue</span><span class="p">(</span><span class="mf">0.463</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">),</span> <span class="mi">2</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">_kpss_pvalue</span><span class="p">(</span><span class="mf">0.146</span><span class="p">,</span> <span class="s2">"ct"</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+<span class="go">(0.05, 0.05)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_kpss_pvalue</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">),</span> <span class="n">_kpss_pvalue</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">)</span>
+<span class="go">(0.1, 0.01)</span>
 </pre></div>
 </div>
 </div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
-</dd>
-</dl>
 </dd></dl>
 </section>
 
@@ -2203,7 +2233,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

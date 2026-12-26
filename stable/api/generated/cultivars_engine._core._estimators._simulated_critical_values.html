@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_simulated_critical_values &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._simulated_critical_values.6f993059-9c7e-4ef9-8ff7-d9800321289b.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._simulated_critical_values.413d969d-5ef3-4a74-bbab-d15ba3e7ba37.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._simulated_critical_values';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,13 +1960,19 @@
 <h1>_simulated_critical_values<a class="headerlink" href="#simulated-critical-values" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._simulated_critical_values">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_simulated_critical_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">statistic</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">lower_tail</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4113-L4142"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._simulated_critical_values" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_simulated_critical_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">statistic</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">lower_tail</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L5155-L5209"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._simulated_critical_values" title="Link to this definition">#</a></dt>
 <dd><p>P-value and critical values of a statistic against simulated null draws.</p>
+<div class="math notranslate nohighlight">
+\[\hat p = \frac{1}{R} \sum_{r=1}^{R} 1\{\xi_r \ge \xi\}\]</div>
+<p>for a test that rejects in the upper tail, with the inequality
+reversed for the lower tail, and the critical values are the
+empirical quantiles of the draws at the 1%, 5% and 10% levels of that
+tail.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>draws</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(R,)</span></code> draws from the null law.</p></li>
-<li><p><strong>statistic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The observed statistic.</p></li>
+<li><p><strong>statistic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The observed statistic <span class="math notranslate nohighlight">\(\xi\)</span>.</p></li>
 <li><p><strong>lower_tail</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether rejection lies in the lower tail.</p></li>
 </ul>
 </dd>
@@ -1973,19 +1980,39 @@
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(pvalue,</span> <span class="pre">critical_values)</span></code> with the p-value the share of draws
-at or beyond the statistic in the rejection direction and the
-critical values keyed by <code class="docutils literal notranslate"><span class="pre">_CRITICAL_LEVELS</span></code>.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(pvalue,</span> <span class="pre">critical_values)</span></code>, the second keyed <code class="docutils literal notranslate"><span class="pre">"1%"</span></code>, <code class="docutils literal notranslate"><span class="pre">"5%"</span></code>
+and <code class="docutils literal notranslate"><span class="pre">"10%"</span></code>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The p-value is a proportion of the draws: it moves in steps of
+<span class="math notranslate nohighlight">\(1/R\)</span> and is exactly zero when the statistic lies beyond
+every draw. A <code class="docutils literal notranslate"><span class="pre">nan</span></code> statistic compares false with every draw and
+returns zero, which reads as the strongest possible rejection. An
+empty array of draws raises a raw <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._bridge_functionals.html#cultivars_engine._core._estimators._bridge_functionals" title="cultivars_engine._core._estimators._bridge_functionals"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bridge_functionals()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._hegy_null_draws.html#cultivars_engine._core._estimators._hegy_null_draws" title="cultivars_engine._core._estimators._hegy_null_draws"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hegy_null_draws()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._von_mises_draws.html#cultivars_engine._core._estimators._von_mises_draws" title="cultivars_engine._core._estimators._von_mises_draws"><code class="xref py py-func docutils literal notranslate"><span class="pre">_von_mises_draws()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._hansen_threshold.html#cultivars_engine._core._estimators._hansen_threshold" title="cultivars_engine._core._estimators._hansen_threshold"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hansen_threshold()</span></code></a> – which
+produce the draws.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._CRITICAL_LEVELS.html#cultivars_engine._core._defaults._CRITICAL_LEVELS" title="cultivars_engine._core._defaults._CRITICAL_LEVELS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_CRITICAL_LEVELS</span></code></a> –
+the keys.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="p">,</span> <span class="n">cv</span> <span class="o">=</span> <span class="n">_simulated_critical_values</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">1000.0</span><span class="p">),</span> <span class="mf">950.0</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="p">,</span> <span class="n">cv</span> <span class="o">=</span> <span class="n">_simulated_critical_values</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">1000.0</span><span class="p">),</span> <span class="mf">950.0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">cv</span><span class="p">[</span><span class="s2">"5%"</span><span class="p">])</span>
 <span class="go">(0.05, 949)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="p">,</span> <span class="n">cv</span> <span class="o">=</span> <span class="n">_simulated_critical_values</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">1000.0</span><span class="p">),</span> <span class="mf">50.0</span><span class="p">,</span> <span class="n">lower_tail</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span><span class="p">,</span> <span class="n">cv</span> <span class="o">=</span> <span class="n">_simulated_critical_values</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">1000.0</span><span class="p">),</span> <span class="mf">50.0</span><span class="p">,</span> <span class="n">lower_tail</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">cv</span><span class="p">[</span><span class="s2">"5%"</span><span class="p">])</span>
 <span class="go">(0.05, 50)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_simulated_critical_values</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mf">1000.0</span><span class="p">),</span> <span class="mf">5000.0</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">0.0</span>
 </pre></div>
 </div>
 </div>
@@ -2219,7 +2246,7 @@ critical values keyed by <code class="docutils literal notranslate"><span class=
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

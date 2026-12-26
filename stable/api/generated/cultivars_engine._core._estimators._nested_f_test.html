@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_nested_f_test &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._nested_f_test.4e303f21-4d6e-4391-a694-c9713a25d53a.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._nested_f_test.310f80f9-da67-4e58-ae63-06a378c31a7f.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._nested_f_test';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,15 +1960,23 @@
 <h1>_nested_f_test<a class="headerlink" href="#nested-f-test" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._nested_f_test">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_nested_f_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssr_restricted</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ssr_unrestricted</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df_num</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df_den</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4192-L4222"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._nested_f_test" title="Link to this definition">#</a></dt>
-<dd><p>F statistic and p-value for nested least-squares fits.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_nested_f_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssr_restricted</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ssr_unrestricted</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df_num</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df_den</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L5353-L5407"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._nested_f_test" title="Link to this definition">#</a></dt>
+<dd><p>F statistic and p-value for two nested least-squares fits.</p>
+<div class="math notranslate nohighlight">
+\[F = \frac{(\mathrm{SSR}_0 - \mathrm{SSR}_1) / r}
+{\mathrm{SSR}_1 / \nu}
+\;\sim\; F(r, \nu) ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathrm{SSR}_0\)</span> from the restricted fit,
+<span class="math notranslate nohighlight">\(\mathrm{SSR}_1\)</span> from the unrestricted one, <span class="math notranslate nohighlight">\(r\)</span>
+restrictions and <span class="math notranslate nohighlight">\(\nu\)</span> residual degrees of freedom of the
+unrestricted fit.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ssr_restricted</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Residual sum of squares under the null.</p></li>
 <li><p><strong>ssr_unrestricted</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Residual sum of squares under the alternative.</p></li>
-<li><p><strong>df_num</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Restrictions.</p></li>
-<li><p><strong>df_den</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Residual degrees of freedom of the unrestricted fit.</p></li>
+<li><p><strong>df_num</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of restrictions <span class="math notranslate nohighlight">\(r\)</span>.</p></li>
+<li><p><strong>df_den</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Degrees of freedom <span class="math notranslate nohighlight">\(\nu\)</span>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1977,15 +1986,32 @@
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(statistic,</span> <span class="pre">pvalue)</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the unrestricted fit is exact or the degrees of
-    freedom are exhausted.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If either degrees-of-freedom count is below one,
+    or the unrestricted fit is exact.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A numerator that rounding has made negative is taken as zero.
+The two sums are not checked to be nested or finite; <code class="docutils literal notranslate"><span class="pre">nan</span></code>
+passes through to both results.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._terasvirta_lm.html#cultivars_engine._core._estimators._terasvirta_lm" title="cultivars_engine._core._estimators._terasvirta_lm"><code class="xref py py-func docutils literal notranslate"><span class="pre">_terasvirta_lm()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._tsay_arranged.html#cultivars_engine._core._estimators._tsay_arranged" title="cultivars_engine._core._estimators._tsay_arranged"><code class="xref py py-func docutils literal notranslate"><span class="pre">_tsay_arranged()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._estimators._reset_test.html#cultivars_engine._core._estimators._reset_test" title="cultivars_engine._core._estimators._reset_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">_reset_test()</span></code></a> – the tests built on it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._ols.html#cultivars_engine._core._estimators._ols" title="cultivars_engine._core._estimators._ols"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ols()</span></code></a> – which returns the sums of squares.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">stat</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">_nested_f_test</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">stat</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">p</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">stat</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">p</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">)</span>
 <span class="go">(10.0, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_nested_f_test</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">the F test has no degrees of freedom left ...</span>
 </pre></div>
 </div>
 </div>
@@ -2219,7 +2245,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

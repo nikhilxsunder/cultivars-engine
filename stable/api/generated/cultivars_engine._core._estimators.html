@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._estimators.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Functions: Type aliases and constants:" />
+<meta property="og:description" content="Estimators, test statistics and simulated null laws behind the diagnostics. The numerical layer under the public tests and estimators of cultivars: each function takes arrays that have already been validated and returns numbers, arrays or tuples of them. A test is split into its statistic and its..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Functions: Type aliases and constants:" />
+<meta name="description" content="Estimators, test statistics and simulated null laws behind the diagnostics. The numerical layer under the public tests and estimators of cultivars: each function takes arrays that have already been validated and returns numbers, arrays or tuples of them. A test is split into its statistic and its..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>cultivars_engine._core._estimators &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators.26d9630a-b8c0-4a30-8c82-eac14cf405b3.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators.c06e83cd-a38a-4be0-977d-d7ad8c1fa89e.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,6 +1957,98 @@
                   
   <section id="module-cultivars_engine._core._estimators">
 <span id="cultivars-engine-core-estimators"></span><h1>cultivars_engine._core._estimators<a class="headerlink" href="#module-cultivars_engine._core._estimators" title="Link to this heading">#</a></h1>
+<p>Estimators, test statistics and simulated null laws behind the diagnostics.</p>
+<p>The numerical layer under the public tests and estimators of
+<code class="docutils literal notranslate"><span class="pre">cultivars</span></code>: each function takes arrays that have already been
+validated and returns numbers, arrays or tuples of them. A test is
+split into its statistic and its reference law, and where the law is
+not standard it is drawn here,</p>
+<div class="math notranslate nohighlight">
+\[\hat p = \frac{1}{R} \sum_{r=1}^{R} 1\{\xi_r^{*} \ge \xi\},\]</div>
+<p>with <span class="math notranslate nohighlight">\(\xi\)</span> the statistic and <span class="math notranslate nohighlight">\(\xi_r^{*}\)</span> draws of the
+limit functional or of the statistic itself on data generated under
+the null.</p>
+<p>Two commitments shape the module. First, nothing here holds a result
+or knows about a public class: the functions return plain tuples, and
+the records, tables and wording live with the public callers and in
+<a class="reference internal" href="cultivars_engine._internals.html#module-cultivars_engine._internals" title="cultivars_engine._internals"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals</span></code></a>. Arguments are checked only where
+the numerics need it; the checks on user input are those of
+<a class="reference internal" href="cultivars_engine._core._validators.html#module-cultivars_engine._core._validators" title="cultivars_engine._core._validators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._core._validators</span></code></a>, run by the caller first,
+and each docstring says in a <code class="docutils literal notranslate"><span class="pre">Note</span></code> what is left unchecked. Second,
+a null law that depends on the specification is simulated at that
+specification and not interpolated from a table: the cointegration
+rank functionals, the break-test functionals, the seasonal unit-root
+statistics at the sample size in hand, the CUSUM-of-squares path and
+Hansen’s threshold statistic. Tables are used where a response
+surface or a short table is the published reference, for the
+Dickey-Fuller and KPSS laws, and they are held in
+<a class="reference internal" href="cultivars_engine._core._mappings.html#module-cultivars_engine._core._mappings" title="cultivars_engine._core._mappings"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._core._mappings</span></code></a>.</p>
+<p>Layout. The functions are grouped by the public module they serve, in
+this order. Regression and likelihood kernels: <a class="reference internal" href="cultivars_engine._core._estimators._ols.html#cultivars_engine._core._estimators._ols" title="cultivars_engine._core._estimators._ols"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ols()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._concentrated_gaussian.html#cultivars_engine._core._estimators._concentrated_gaussian" title="cultivars_engine._core._estimators._concentrated_gaussian"><code class="xref py py-func docutils literal notranslate"><span class="pre">_concentrated_gaussian()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._gaussian_negloglik.html#cultivars_engine._core._estimators._gaussian_negloglik" title="cultivars_engine._core._estimators._gaussian_negloglik"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gaussian_negloglik()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._periodogram.html#cultivars_engine._core._estimators._periodogram" title="cultivars_engine._core._estimators._periodogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">_periodogram()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._local_whittle_d.html#cultivars_engine._core._estimators._local_whittle_d" title="cultivars_engine._core._estimators._local_whittle_d"><code class="xref py py-func docutils literal notranslate"><span class="pre">_local_whittle_d()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._ewma_mean_square.html#cultivars_engine._core._estimators._ewma_mean_square" title="cultivars_engine._core._estimators._ewma_mean_square"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ewma_mean_square()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._ergodic_distribution.html#cultivars_engine._core._estimators._ergodic_distribution" title="cultivars_engine._core._estimators._ergodic_distribution"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ergodic_distribution()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._minnesota_scales.html#cultivars_engine._core._estimators._minnesota_scales" title="cultivars_engine._core._estimators._minnesota_scales"><code class="xref py py-func docutils literal notranslate"><span class="pre">_minnesota_scales()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._cumulant_slices.html#cultivars_engine._core._estimators._cumulant_slices" title="cultivars_engine._core._estimators._cumulant_slices"><code class="xref py py-func docutils literal notranslate"><span class="pre">_cumulant_slices()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._principal_components.html#cultivars_engine._core._estimators._principal_components" title="cultivars_engine._core._estimators._principal_components"><code class="xref py py-func docutils literal notranslate"><span class="pre">_principal_components()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._variance_ratio_test.html#cultivars_engine._core._estimators._variance_ratio_test" title="cultivars_engine._core._estimators._variance_ratio_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">_variance_ratio_test()</span></code></a>, with
+the cointegration null of <a class="reference internal" href="cultivars_engine._core._estimators._null_functional.html#cultivars_engine._core._estimators._null_functional" title="cultivars_engine._core._estimators._null_functional"><code class="xref py py-func docutils literal notranslate"><span class="pre">_null_functional()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._estimators._simulate_cointegration_null.html#cultivars_engine._core._estimators._simulate_cointegration_null" title="cultivars_engine._core._estimators._simulate_cointegration_null"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_cointegration_null()</span></code></a>. Marginal likelihoods and chain
+diagnostics: <a class="reference internal" href="cultivars_engine._core._estimators._gaussian_envelope.html#cultivars_engine._core._estimators._gaussian_envelope" title="cultivars_engine._core._estimators._gaussian_envelope"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gaussian_envelope()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._modified_harmonic_mean.html#cultivars_engine._core._estimators._modified_harmonic_mean" title="cultivars_engine._core._estimators._modified_harmonic_mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">_modified_harmonic_mean()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._bridge_sampling.html#cultivars_engine._core._estimators._bridge_sampling" title="cultivars_engine._core._estimators._bridge_sampling"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bridge_sampling()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._chib_independent_normal_wishart.html#cultivars_engine._core._estimators._chib_independent_normal_wishart" title="cultivars_engine._core._estimators._chib_independent_normal_wishart"><code class="xref py py-func docutils literal notranslate"><span class="pre">_chib_independent_normal_wishart()</span></code></a>, the convergence measures
+from <a class="reference internal" href="cultivars_engine._core._estimators._autocovariance.html#cultivars_engine._core._estimators._autocovariance" title="cultivars_engine._core._estimators._autocovariance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_autocovariance()</span></code></a> to <a class="reference internal" href="cultivars_engine._core._estimators._log_mean_mcse.html#cultivars_engine._core._estimators._log_mean_mcse" title="cultivars_engine._core._estimators._log_mean_mcse"><code class="xref py py-func docutils literal notranslate"><span class="pre">_log_mean_mcse()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._stacking_weights.html#cultivars_engine._core._estimators._stacking_weights" title="cultivars_engine._core._estimators._stacking_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_stacking_weights()</span></code></a>, and the posterior predictive checks of
+<a class="reference internal" href="cultivars_engine._core._estimators._discrepancy_statistics.html#cultivars_engine._core._estimators._discrepancy_statistics" title="cultivars_engine._core._estimators._discrepancy_statistics"><code class="xref py py-func docutils literal notranslate"><span class="pre">_discrepancy_statistics()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._predictive_pvalues.html#cultivars_engine._core._estimators._predictive_pvalues" title="cultivars_engine._core._estimators._predictive_pvalues"><code class="xref py py-func docutils literal notranslate"><span class="pre">_predictive_pvalues()</span></code></a>, whose
+statistics are registered in <a class="reference internal" href="cultivars_engine._core._estimators._DISCREPANCIES.html#cultivars_engine._core._estimators._DISCREPANCIES" title="cultivars_engine._core._estimators._DISCREPANCIES"><code class="xref py py-data docutils literal notranslate"><span class="pre">_DISCREPANCIES</span></code></a>. Forecast
+evaluation: <a class="reference internal" href="cultivars_engine._core._estimators._berkowitz_likelihood_ratio.html#cultivars_engine._core._estimators._berkowitz_likelihood_ratio" title="cultivars_engine._core._estimators._berkowitz_likelihood_ratio"><code class="xref py py-func docutils literal notranslate"><span class="pre">_berkowitz_likelihood_ratio()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._bartlett_long_run_variance.html#cultivars_engine._core._estimators._bartlett_long_run_variance" title="cultivars_engine._core._estimators._bartlett_long_run_variance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bartlett_long_run_variance()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._clark_west.html#cultivars_engine._core._estimators._clark_west" title="cultivars_engine._core._estimators._clark_west"><code class="xref py py-func docutils literal notranslate"><span class="pre">_clark_west()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._stationary_bootstrap_indices.html#cultivars_engine._core._estimators._stationary_bootstrap_indices" title="cultivars_engine._core._estimators._stationary_bootstrap_indices"><code class="xref py py-func docutils literal notranslate"><span class="pre">_stationary_bootstrap_indices()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._model_confidence_set.html#cultivars_engine._core._estimators._model_confidence_set" title="cultivars_engine._core._estimators._model_confidence_set"><code class="xref py py-func docutils literal notranslate"><span class="pre">_model_confidence_set()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._mincer_zarnowitz.html#cultivars_engine._core._estimators._mincer_zarnowitz" title="cultivars_engine._core._estimators._mincer_zarnowitz"><code class="xref py py-func docutils literal notranslate"><span class="pre">_mincer_zarnowitz()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._forecast_encompassing.html#cultivars_engine._core._estimators._forecast_encompassing" title="cultivars_engine._core._estimators._forecast_encompassing"><code class="xref py py-func docutils literal notranslate"><span class="pre">_forecast_encompassing()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._estimators._giacomini_white.html#cultivars_engine._core._estimators._giacomini_white" title="cultivars_engine._core._estimators._giacomini_white"><code class="xref py py-func docutils literal notranslate"><span class="pre">_giacomini_white()</span></code></a>. Unit roots: the bandwidth rules and
+<a class="reference internal" href="cultivars_engine._core._estimators._long_run_variance.html#cultivars_engine._core._estimators._long_run_variance" title="cultivars_engine._core._estimators._long_run_variance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_long_run_variance()</span></code></a>, the Dickey-Fuller regression with its lag
+selection and MacKinnon’s surfaces, <a class="reference internal" href="cultivars_engine._core._estimators._kpss_statistic.html#cultivars_engine._core._estimators._kpss_statistic" title="cultivars_engine._core._estimators._kpss_statistic"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kpss_statistic()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._phillips_perron.html#cultivars_engine._core._estimators._phillips_perron" title="cultivars_engine._core._estimators._phillips_perron"><code class="xref py py-func docutils literal notranslate"><span class="pre">_phillips_perron()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._ng_perron_statistics.html#cultivars_engine._core._estimators._ng_perron_statistics" title="cultivars_engine._core._estimators._ng_perron_statistics"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ng_perron_statistics()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._estimators._zivot_andrews.html#cultivars_engine._core._estimators._zivot_andrews" title="cultivars_engine._core._estimators._zivot_andrews"><code class="xref py py-func docutils literal notranslate"><span class="pre">_zivot_andrews()</span></code></a>. Structural breaks: <a class="reference internal" href="cultivars_engine._core._estimators._segment_ssr.html#cultivars_engine._core._estimators._segment_ssr" title="cultivars_engine._core._estimators._segment_ssr"><code class="xref py py-func docutils literal notranslate"><span class="pre">_segment_ssr()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._bai_perron_partition.html#cultivars_engine._core._estimators._bai_perron_partition" title="cultivars_engine._core._estimators._bai_perron_partition"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bai_perron_partition()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._bridge_functionals.html#cultivars_engine._core._estimators._bridge_functionals" title="cultivars_engine._core._estimators._bridge_functionals"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bridge_functionals()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._simulated_critical_values.html#cultivars_engine._core._estimators._simulated_critical_values" title="cultivars_engine._core._estimators._simulated_critical_values"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulated_critical_values()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._recursive_residuals.html#cultivars_engine._core._estimators._recursive_residuals" title="cultivars_engine._core._estimators._recursive_residuals"><code class="xref py py-func docutils literal notranslate"><span class="pre">_recursive_residuals()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._estimators._cusum_squares_quantiles.html#cultivars_engine._core._estimators._cusum_squares_quantiles" title="cultivars_engine._core._estimators._cusum_squares_quantiles"><code class="xref py py-func docutils literal notranslate"><span class="pre">_cusum_squares_quantiles()</span></code></a>. Nonlinearity:
+<a class="reference internal" href="cultivars_engine._core._estimators._nested_f_test.html#cultivars_engine._core._estimators._nested_f_test" title="cultivars_engine._core._estimators._nested_f_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">_nested_f_test()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._autoregressive_design.html#cultivars_engine._core._estimators._autoregressive_design" title="cultivars_engine._core._estimators._autoregressive_design"><code class="xref py py-func docutils literal notranslate"><span class="pre">_autoregressive_design()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._terasvirta_lm.html#cultivars_engine._core._estimators._terasvirta_lm" title="cultivars_engine._core._estimators._terasvirta_lm"><code class="xref py py-func docutils literal notranslate"><span class="pre">_terasvirta_lm()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._tsay_arranged.html#cultivars_engine._core._estimators._tsay_arranged" title="cultivars_engine._core._estimators._tsay_arranged"><code class="xref py py-func docutils literal notranslate"><span class="pre">_tsay_arranged()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._reset_test.html#cultivars_engine._core._estimators._reset_test" title="cultivars_engine._core._estimators._reset_test"><code class="xref py py-func docutils literal notranslate"><span class="pre">_reset_test()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._estimators._bds.html#cultivars_engine._core._estimators._bds" title="cultivars_engine._core._estimators._bds"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bds()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._hansen_threshold.html#cultivars_engine._core._estimators._hansen_threshold" title="cultivars_engine._core._estimators._hansen_threshold"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hansen_threshold()</span></code></a>. Long memory: <a class="reference internal" href="cultivars_engine._core._estimators._gph.html#cultivars_engine._core._estimators._gph" title="cultivars_engine._core._estimators._gph"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gph()</span></code></a>
+and <a class="reference internal" href="cultivars_engine._core._estimators._exact_local_whittle.html#cultivars_engine._core._estimators._exact_local_whittle" title="cultivars_engine._core._estimators._exact_local_whittle"><code class="xref py py-func docutils literal notranslate"><span class="pre">_exact_local_whittle()</span></code></a>. Seasonal unit roots: the HEGY
+functions from <a class="reference internal" href="cultivars_engine._core._estimators._hegy_regressors.html#cultivars_engine._core._estimators._hegy_regressors" title="cultivars_engine._core._estimators._hegy_regressors"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hegy_regressors()</span></code></a> to <a class="reference internal" href="cultivars_engine._core._estimators._hegy_null_draws.html#cultivars_engine._core._estimators._hegy_null_draws" title="cultivars_engine._core._estimators._hegy_null_draws"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hegy_null_draws()</span></code></a>,
+then <a class="reference internal" href="cultivars_engine._core._estimators._von_mises_draws.html#cultivars_engine._core._estimators._von_mises_draws" title="cultivars_engine._core._estimators._von_mises_draws"><code class="xref py py-func docutils literal notranslate"><span class="pre">_von_mises_draws()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._canova_hansen.html#cultivars_engine._core._estimators._canova_hansen" title="cultivars_engine._core._estimators._canova_hansen"><code class="xref py py-func docutils literal notranslate"><span class="pre">_canova_hansen()</span></code></a>. Trend and
+cycle: <a class="reference internal" href="cultivars_engine._core._estimators._hamilton_regression.html#cultivars_engine._core._estimators._hamilton_regression" title="cultivars_engine._core._estimators._hamilton_regression"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hamilton_regression()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._beveridge_nelson.html#cultivars_engine._core._estimators._beveridge_nelson" title="cultivars_engine._core._estimators._beveridge_nelson"><code class="xref py py-func docutils literal notranslate"><span class="pre">_beveridge_nelson()</span></code></a> and the
+turning-point rules <a class="reference internal" href="cultivars_engine._core._estimators._candidate_turns.html#cultivars_engine._core._estimators._candidate_turns" title="cultivars_engine._core._estimators._candidate_turns"><code class="xref py py-func docutils literal notranslate"><span class="pre">_candidate_turns()</span></code></a>, <a class="reference internal" href="cultivars_engine._core._estimators._alternate_turns.html#cultivars_engine._core._estimators._alternate_turns" title="cultivars_engine._core._estimators._alternate_turns"><code class="xref py py-func docutils literal notranslate"><span class="pre">_alternate_turns()</span></code></a>
+and <a class="reference internal" href="cultivars_engine._core._estimators._enforce_durations.html#cultivars_engine._core._estimators._enforce_durations" title="cultivars_engine._core._estimators._enforce_durations"><code class="xref py py-func docutils literal notranslate"><span class="pre">_enforce_durations()</span></code></a>. The module imports from its siblings
+in <code class="docutils literal notranslate"><span class="pre">_core</span></code> and from <a class="reference internal" href="cultivars_engine.exceptions.html#module-cultivars_engine.exceptions" title="cultivars_engine.exceptions"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine.exceptions</span></code></a> only.</p>
+<p class="rubric">References</p>
+<p>Hamilton, J. D. (1994). <em>Time Series Analysis</em>. Princeton
+University Press.</p>
+<p>Hayashi, F. (2000). <em>Econometrics</em>. Princeton University Press.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A statistic and its two kinds of reference law: a Dickey-Fuller
+statistic read against MacKinnon’s surface, and a break-test
+supremum read against simulated draws.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._estimators.html#module-cultivars_engine._core._estimators"><span class="nn">cultivars_engine._core._estimators</span></a><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._estimators._bridge_functionals.html#cultivars_engine._core._estimators._bridge_functionals" title="cultivars_engine._core._estimators._bridge_functionals"><span class="n">_bridge_functionals</span></a><span class="p">,</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._estimators._dickey_fuller_regression.html#cultivars_engine._core._estimators._dickey_fuller_regression" title="cultivars_engine._core._estimators._dickey_fuller_regression"><span class="n">_dickey_fuller_regression</span></a><span class="p">,</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._estimators._mackinnon_pvalue.html#cultivars_engine._core._estimators._mackinnon_pvalue" title="cultivars_engine._core._estimators._mackinnon_pvalue"><span class="n">_mackinnon_pvalue</span></a><span class="p">,</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._estimators._simulated_critical_values.html#cultivars_engine._core._estimators._simulated_critical_values" title="cultivars_engine._core._estimators._simulated_critical_values"><span class="n">_simulated_critical_values</span></a><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">noise</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tau</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._estimators._dickey_fuller_regression.html#cultivars_engine._core._estimators._dickey_fuller_regression" title="cultivars_engine._core._estimators._dickey_fuller_regression"><span class="n">_dickey_fuller_regression</span></a><span class="p">(</span><span class="n">noise</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._estimators._mackinnon_pvalue.html#cultivars_engine._core._estimators._mackinnon_pvalue" title="cultivars_engine._core._estimators._mackinnon_pvalue"><span class="n">_mackinnon_pvalue</span></a><span class="p">(</span><span class="n">tau</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sup</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._estimators._bridge_functionals.html#cultivars_engine._core._estimators._bridge_functionals" title="cultivars_engine._core._estimators._bridge_functionals"><span class="n">_bridge_functionals</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="n">n_draws</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pvalue</span><span class="p">,</span> <span class="n">critical</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._estimators._simulated_critical_values.html#cultivars_engine._core._estimators._simulated_critical_values" title="cultivars_engine._core._estimators._simulated_critical_values"><span class="n">_simulated_critical_values</span></a><span class="p">(</span><span class="n">sup</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pvalue</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#list"><span class="nb">list</span></a><span class="p">(</span><span class="n">critical</span><span class="p">)</span>
+<span class="go">(0.0, ['1%', '5%', '10%'])</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1970,34 +2063,34 @@
 <td><p>Biased sample autocovariance of every chain, all lags, via the FFT.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._autoregressive_design.html#cultivars_engine._core._estimators._autoregressive_design" title="cultivars_engine._core._estimators._autoregressive_design"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_autoregressive_design</span></code></a>(y, order, delay)</p></td>
-<td><p>Target, <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">lags]</span></code> design and delayed threshold variable of a nonlinearity test.</p></td>
+<td><p>Target, design and transition variable of an autoregressive nonlinearity test.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._bai_perron_partition.html#cultivars_engine._core._estimators._bai_perron_partition" title="cultivars_engine._core._estimators._bai_perron_partition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_bai_perron_partition</span></code></a>(ssr, n_breaks, min_size)</p></td>
-<td><p>Global minimizer of the segmented sum of squares with <code class="docutils literal notranslate"><span class="pre">n_breaks</span></code> breaks.</p></td>
+<td><p>Global minimizer of the segmented sum of squares for a given number of breaks.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._bartlett_long_run_variance.html#cultivars_engine._core._estimators._bartlett_long_run_variance" title="cultivars_engine._core._estimators._bartlett_long_run_variance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_bartlett_long_run_variance</span></code></a>(centered, horizon)</p></td>
 <td><p>Long-run variance of a demeaned series, Bartlett weights to lag <code class="docutils literal notranslate"><span class="pre">h</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._bds.html#cultivars_engine._core._estimators._bds" title="cultivars_engine._core._estimators._bds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_bds</span></code></a>(y, dimension, epsilon)</p></td>
-<td><p>Brock-Dechert-Scheinkman (1996) statistics for embedding dimensions <a href="#id1"><span class="problematic" id="id2">``</span></a>2 .</p></td>
+<td><p>Brock, Dechert, Scheinkman and LeBaron's (1996) test of independence.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._berkowitz_likelihood_ratio.html#cultivars_engine._core._estimators._berkowitz_likelihood_ratio" title="cultivars_engine._core._estimators._berkowitz_likelihood_ratio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_berkowitz_likelihood_ratio</span></code></a>(transformed)</p></td>
 <td><p>Berkowitz's (2001) likelihood ratio on the normal-quantile transforms of PITs.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._beveridge_nelson.html#cultivars_engine._core._estimators._beveridge_nelson" title="cultivars_engine._core._estimators._beveridge_nelson"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_beveridge_nelson</span></code></a>(z, resid, ar, ma)</p></td>
-<td><p>Sum of all future forecasts of a demeaned ARMA series at each date, in companion form.</p></td>
+<td><p>Sum of all future forecasts of a demeaned ARMA series, in companion form.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._bridge_functionals.html#cultivars_engine._core._estimators._bridge_functionals" title="cultivars_engine._core._estimators._bridge_functionals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_bridge_functionals</span></code></a>(q, trimming, *, n_draws, ...)</p></td>
-<td><p>Draws of the sup, exp and ave functionals of the Andrews (1993) limit.</p></td>
+<td><p>Draws of the sup, exp and ave functionals of the break-test limit process.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._bridge_sampling.html#cultivars_engine._core._estimators._bridge_sampling" title="cultivars_engine._core._estimators._bridge_sampling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_bridge_sampling</span></code></a>(draws, log_kernel, kernel, ...)</p></td>
 <td><p>Meng-Wong bridge-sampling estimate of the log evidence.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._candidate_turns.html#cultivars_engine._core._estimators._candidate_turns" title="cultivars_engine._core._estimators._candidate_turns"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_candidate_turns</span></code></a>(y, window)</p></td>
-<td><p>Local maxima and minima over a two-sided window of <code class="docutils literal notranslate"><span class="pre">window</span></code> observations.</p></td>
+<td><p>Local maxima and minima over a two-sided window.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._canova_hansen.html#cultivars_engine._core._estimators._canova_hansen" title="cultivars_engine._core._estimators._canova_hansen"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_canova_hansen</span></code></a>(y, period, trend, lags, *, ...)</p></td>
-<td><p>Canova and Hansen's (1995) LM statistics of stationary against unit-root seasonality.</p></td>
+<td><p>Canova and Hansen's (1995) statistics for stable against unit-root seasonality.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._chib_independent_normal_wishart.html#cultivars_engine._core._estimators._chib_independent_normal_wishart" title="cultivars_engine._core._estimators._chib_independent_normal_wishart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_chib_independent_normal_wishart</span></code></a>(target, ...)</p></td>
 <td><p>Chib's log marginal likelihood for the independent Normal-Wishart VAR.</p></td>
@@ -2012,13 +2105,13 @@
 <td><p>Third- and fourth-order cumulant slices of a whitened panel.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._cusum_squares_quantiles.html#cultivars_engine._core._estimators._cusum_squares_quantiles" title="cultivars_engine._core._estimators._cusum_squares_quantiles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_cusum_squares_quantiles</span></code></a>(count, levels, *, ...)</p></td>
-<td><p>Null quantiles of <code class="docutils literal notranslate"><span class="pre">max_t</span> <span class="pre">|S_t</span> <span class="pre">-</span> <span class="pre">t</span> <span class="pre">/</span> <span class="pre">n|</span></code> for the CUSUM-of-squares path.</p></td>
+<td><p>Null quantiles of the CUSUM-of-squares statistic, by simulation.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._dickey_fuller_design.html#cultivars_engine._core._estimators._dickey_fuller_design" title="cultivars_engine._core._estimators._dickey_fuller_design"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_dickey_fuller_design</span></code></a>(y, lags, trend, *[, drop])</p></td>
 <td><p>Target and design of the augmented Dickey-Fuller regression.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._dickey_fuller_regression.html#cultivars_engine._core._estimators._dickey_fuller_regression" title="cultivars_engine._core._estimators._dickey_fuller_regression"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_dickey_fuller_regression</span></code></a>(y, lags, trend, *)</p></td>
-<td><p>Fit the ADF regression and return the <code class="docutils literal notranslate"><span class="pre">tau</span></code> statistic on the level lag.</p></td>
+<td><p>Fit the Dickey-Fuller regression and return the statistic on the level.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._discrepancy_statistics.html#cultivars_engine._core._estimators._discrepancy_statistics" title="cultivars_engine._core._estimators._discrepancy_statistics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_discrepancy_statistics</span></code></a>(panel, statistics)</p></td>
 <td><p>Evaluate named discrepancy statistics on one <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code> panel.</p></td>
@@ -2027,7 +2120,7 @@
 <td><p>Geyer initial-monotone-sequence effective sample size of <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">N)</span></code> chains.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._enforce_durations.html#cultivars_engine._core._estimators._enforce_durations" title="cultivars_engine._core._estimators._enforce_durations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_enforce_durations</span></code></a>(y, turns, min_phase, ...)</p></td>
-<td><p>Drop turns until every phase lasts <code class="docutils literal notranslate"><span class="pre">min_phase</span></code> and every cycle <code class="docutils literal notranslate"><span class="pre">min_cycle</span></code> observations.</p></td>
+<td><p>Drop turns until every phase and every cycle meets its minimum length.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._ergodic_distribution.html#cultivars_engine._core._estimators._ergodic_distribution" title="cultivars_engine._core._estimators._ergodic_distribution"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ergodic_distribution</span></code></a>(transition)</p></td>
 <td><p>Stationary distribution of a row-stochastic Markov transition matrix.</p></td>
@@ -2045,7 +2138,7 @@
 <td><p>Exponentially weighted pre-sample variance estimate.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._exact_local_whittle.html#cultivars_engine._core._estimators._exact_local_whittle" title="cultivars_engine._core._estimators._exact_local_whittle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_exact_local_whittle</span></code></a>(y, m, *, bounds)</p></td>
-<td><p>Shimotsu and Phillips' (2005) exact local Whittle estimate of <code class="docutils literal notranslate"><span class="pre">d</span></code> with unknown mean.</p></td>
+<td><p>Shimotsu and Phillips' (2005) exact local Whittle estimate, unknown mean.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._excess_kurtosis.html#cultivars_engine._core._estimators._excess_kurtosis" title="cultivars_engine._core._estimators._excess_kurtosis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_excess_kurtosis</span></code></a>(panel)</p></td>
 <td><p>Excess kurtosis of each column of an <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code> panel.</p></td>
@@ -2066,31 +2159,31 @@
 <td><p>Giacomini and White's (2006) conditional predictive ability Wald statistic.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._gph.html#cultivars_engine._core._estimators._gph" title="cultivars_engine._core._estimators._gph"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_gph</span></code></a>(y, m)</p></td>
-<td><p>Geweke and Porter-Hudak's (1983) log-periodogram estimate of <code class="docutils literal notranslate"><span class="pre">d</span></code> with its standard error.</p></td>
+<td><p>Geweke and Porter-Hudak's (1983) log-periodogram estimate of <code class="docutils literal notranslate"><span class="pre">d</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._hamilton_regression.html#cultivars_engine._core._estimators._hamilton_regression" title="cultivars_engine._core._estimators._hamilton_regression"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_hamilton_regression</span></code></a>(y, horizon, lags)</p></td>
-<td><p>Hamilton's (2018) regression filter: <code class="docutils literal notranslate"><span class="pre">y_{t+h}</span></code> on a constant and <code class="docutils literal notranslate"><span class="pre">y_t,</span> <span class="pre">...,</span> <span class="pre">y_{t-p+1}</span></code>.</p></td>
+<td><p>Hamilton's (2018) regression filter.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._hansen_threshold.html#cultivars_engine._core._estimators._hansen_threshold" title="cultivars_engine._core._estimators._hansen_threshold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_hansen_threshold</span></code></a>(y, order, delays, *, trim, ...)</p></td>
-<td><p>Hansen's (1996) sup-F test of a threshold autoregression with simulated p-value.</p></td>
+<td><p>Hansen's (1996) sup-F test of a threshold autoregression, simulated p-value.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._hegy_design.html#cultivars_engine._core._estimators._hegy_design" title="cultivars_engine._core._estimators._hegy_design"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_hegy_design</span></code></a>(y, period, trend, lags, *, seasonal)</p></td>
-<td><p>Target, design and the column offset of the <code class="docutils literal notranslate"><span class="pre">pi</span></code> block in the HEGY regression.</p></td>
+<td><p>Target, design and the offset of the level block in the HEGY regression.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._hegy_null_draws.html#cultivars_engine._core._estimators._hegy_null_draws" title="cultivars_engine._core._estimators._hegy_null_draws"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_hegy_null_draws</span></code></a>(period, nobs, trend, *, ...)</p></td>
-<td><p>Draws of the HEGY statistics under the seasonal random walk with the same deterministics.</p></td>
+<td><p>Draws of the HEGY statistics under a seasonal random walk.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._hegy_regressors.html#cultivars_engine._core._estimators._hegy_regressors" title="cultivars_engine._core._estimators._hegy_regressors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_hegy_regressors</span></code></a>(y, period)</p></td>
-<td><p>The HEGY level regressors at every <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">&gt;=</span> <span class="pre">s</span> <span class="pre">-</span> <span class="pre">1</span></code>, one block per unit root of <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">L^s</span></code>.</p></td>
+<td><p>The HEGY level regressors, one block per unit root of <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">L^s</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._hegy_statistics.html#cultivars_engine._core._estimators._hegy_statistics" title="cultivars_engine._core._estimators._hegy_statistics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_hegy_statistics</span></code></a>(y, period, trend, lags, *, ...)</p></td>
-<td><p>HEGY statistics: <code class="docutils literal notranslate"><span class="pre">t</span></code> at the two real roots, <code class="docutils literal notranslate"><span class="pre">F</span></code> at each harmonic pair, and joint <code class="docutils literal notranslate"><span class="pre">F</span></code>.</p></td>
+<td><p>HEGY statistics: t at the two real roots, F at each harmonic, two joint F.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._kpss_pvalue.html#cultivars_engine._core._estimators._kpss_pvalue" title="cultivars_engine._core._estimators._kpss_pvalue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_kpss_pvalue</span></code></a>(statistic, trend)</p></td>
-<td><p>Interpolated p-value from the KPSS table, clipped to <code class="docutils literal notranslate"><span class="pre">[0.01,</span> <span class="pre">0.10]</span></code> at the ends.</p></td>
+<td><p>P-value of a KPSS statistic by interpolation in the published table.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._kpss_statistic.html#cultivars_engine._core._estimators._kpss_statistic" title="cultivars_engine._core._estimators._kpss_statistic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_kpss_statistic</span></code></a>(y, trend, *, kernel, bandwidth)</p></td>
-<td><p>Kwiatkowski-Phillips-Schmidt-Shin LM statistic and the long-run variance behind it.</p></td>
+<td><p>Kwiatkowski-Phillips-Schmidt-Shin statistic and its long-run variance.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._lag_one_autocorrelation.html#cultivars_engine._core._estimators._lag_one_autocorrelation" title="cultivars_engine._core._estimators._lag_one_autocorrelation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_lag_one_autocorrelation</span></code></a>(panel)</p></td>
 <td><p>Lag-one autocorrelation of each column of an <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code> panel.</p></td>
@@ -2102,13 +2195,13 @@
 <td><p>Log of the mean of <code class="docutils literal notranslate"><span class="pre">exp(log_terms)</span></code> and its Monte Carlo standard error.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._long_run_variance.html#cultivars_engine._core._estimators._long_run_variance" title="cultivars_engine._core._estimators._long_run_variance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_long_run_variance</span></code></a>(x, *[, kernel, bandwidth])</p></td>
-<td><p>Kernel estimate of the long-run variance <code class="docutils literal notranslate"><span class="pre">sum_j</span> <span class="pre">gamma_j</span></code> of a demeaned series.</p></td>
+<td><p>Kernel estimate of the long-run variance of a demeaned series.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._mackinnon_critical_values.html#cultivars_engine._core._estimators._mackinnon_critical_values" title="cultivars_engine._core._estimators._mackinnon_critical_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_mackinnon_critical_values</span></code></a>(trend, nobs)</p></td>
-<td><p>MacKinnon's (2010) finite-sample critical values of the Dickey-Fuller <code class="docutils literal notranslate"><span class="pre">tau</span></code> law.</p></td>
+<td><p>MacKinnon's (2010) finite-sample critical values of the Dickey-Fuller law.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._mackinnon_pvalue.html#cultivars_engine._core._estimators._mackinnon_pvalue" title="cultivars_engine._core._estimators._mackinnon_pvalue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_mackinnon_pvalue</span></code></a>(tau, trend)</p></td>
-<td><p>MacKinnon's (1994) response-surface p-value of a Dickey-Fuller <code class="docutils literal notranslate"><span class="pre">tau</span></code> statistic.</p></td>
+<td><p>MacKinnon's (1994) response-surface p-value of a Dickey-Fuller statistic.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._mcse_mean.html#cultivars_engine._core._estimators._mcse_mean" title="cultivars_engine._core._estimators._mcse_mean"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_mcse_mean</span></code></a>(draws)</p></td>
 <td><p>Monte Carlo standard error of the posterior mean.</p></td>
@@ -2126,13 +2219,13 @@
 <td><p>Geweke's truncated-Gaussian harmonic-mean estimate of the log evidence.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._nested_f_test.html#cultivars_engine._core._estimators._nested_f_test" title="cultivars_engine._core._estimators._nested_f_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_nested_f_test</span></code></a>(ssr_restricted, ...)</p></td>
-<td><p>F statistic and p-value for nested least-squares fits.</p></td>
+<td><p>F statistic and p-value for two nested least-squares fits.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._newey_west_bandwidth.html#cultivars_engine._core._estimators._newey_west_bandwidth" title="cultivars_engine._core._estimators._newey_west_bandwidth"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_newey_west_bandwidth</span></code></a>(nobs)</p></td>
-<td><p>Newey and West's (1994) rule-of-thumb Bartlett bandwidth <code class="docutils literal notranslate"><span class="pre">floor(4</span> <span class="pre">(T/100)^(2/9))</span></code>.</p></td>
+<td><p>Newey and West's (1994) rule-of-thumb Bartlett truncation lag.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._ng_perron_statistics.html#cultivars_engine._core._estimators._ng_perron_statistics" title="cultivars_engine._core._estimators._ng_perron_statistics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ng_perron_statistics</span></code></a>(detrended, lags, trend)</p></td>
-<td><p>Ng and Perron's (2001) <code class="docutils literal notranslate"><span class="pre">M</span></code> statistics on a GLS-detrended series.</p></td>
+<td><p>Ng and Perron's (2001) four statistics on a GLS-detrended series.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._null_functional.html#cultivars_engine._core._estimators._null_functional" title="cultivars_engine._core._estimators._null_functional"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_null_functional</span></code></a>(walk, grid, case)</p></td>
 <td><p>Build the regressor process the limiting distribution is written against.</p></td>
@@ -2144,7 +2237,7 @@
 <td><p>Positive Fourier frequencies and the periodogram, with the DC term dropped.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._phillips_perron.html#cultivars_engine._core._estimators._phillips_perron" title="cultivars_engine._core._estimators._phillips_perron"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_phillips_perron</span></code></a>(y, trend, *, kernel, bandwidth)</p></td>
-<td><p>Phillips-Perron <code class="docutils literal notranslate"><span class="pre">Z_t</span></code> from the un-augmented Dickey-Fuller regression.</p></td>
+<td><p>Phillips and Perron's (1988) statistic from the plain Dickey-Fuller regression.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._potential_scale_reduction.html#cultivars_engine._core._estimators._potential_scale_reduction" title="cultivars_engine._core._estimators._potential_scale_reduction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_potential_scale_reduction</span></code></a>(chains)</p></td>
 <td><p>Classical R-hat over already split (and possibly transformed) chains.</p></td>
@@ -2156,10 +2249,10 @@
 <td><p>Principal-component scores, loadings, and variance shares of a panel.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._recursive_residuals.html#cultivars_engine._core._estimators._recursive_residuals" title="cultivars_engine._core._estimators._recursive_residuals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_recursive_residuals</span></code></a>(y, x)</p></td>
-<td><p>Standardized recursive residuals of Brown, Durbin and Evans (1975).</p></td>
+<td><p>Recursive residuals of Brown, Durbin and Evans (1975).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._reset_test.html#cultivars_engine._core._estimators._reset_test" title="cultivars_engine._core._estimators._reset_test"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_reset_test</span></code></a>(y, order, powers)</p></td>
-<td><p>Ramsey's (1969) RESET on an AR(<code class="docutils literal notranslate"><span class="pre">p</span></code>): powers of the fitted values as omitted regressors.</p></td>
+<td><p>Ramsey's (1969) RESET on an autoregression.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._resolve_dickey_fuller_lags.html#cultivars_engine._core._estimators._resolve_dickey_fuller_lags" title="cultivars_engine._core._estimators._resolve_dickey_fuller_lags"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_resolve_dickey_fuller_lags</span></code></a>(y, lags, ...)</p></td>
 <td><p>The Dickey-Fuller augmentation to use, and a label saying how it was chosen.</p></td>
@@ -2168,22 +2261,22 @@
 <td><p>Rank-normalized split-R-hat with folding.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._schwert_max_lags.html#cultivars_engine._core._estimators._schwert_max_lags" title="cultivars_engine._core._estimators._schwert_max_lags"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_schwert_max_lags</span></code></a>(nobs)</p></td>
-<td><p>Schwert's (1989) ceiling on the Dickey-Fuller augmentation, <code class="docutils literal notranslate"><span class="pre">floor(12</span> <span class="pre">(T/100)^(1/4))</span></code>.</p></td>
+<td><p>Schwert's (1989) ceiling on the Dickey-Fuller augmentation.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._seasonal_deterministics.html#cultivars_engine._core._estimators._seasonal_deterministics" title="cultivars_engine._core._estimators._seasonal_deterministics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_seasonal_deterministics</span></code></a>(period, nobs, ...)</p></td>
 <td><p>Deterministic block of a seasonal regression: trend terms, then seasonal terms.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._seasonal_trig_columns.html#cultivars_engine._core._estimators._seasonal_trig_columns" title="cultivars_engine._core._estimators._seasonal_trig_columns"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_seasonal_trig_columns</span></code></a>(period, nobs, *[, start])</p></td>
-<td><p>Trigonometric seasonal regressors, a <code class="docutils literal notranslate"><span class="pre">(cos,</span> <span class="pre">sin)</span></code> pair per harmonic and <code class="docutils literal notranslate"><span class="pre">(-1)^t</span></code> last.</p></td>
+<td><p>Trigonometric seasonal regressors, ordered by frequency.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._segment_ssr.html#cultivars_engine._core._estimators._segment_ssr" title="cultivars_engine._core._estimators._segment_ssr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_segment_ssr</span></code></a>(y, x, min_size)</p></td>
-<td><p>Sum of squared residuals of every admissible segment <code class="docutils literal notranslate"><span class="pre">[i,</span> <span class="pre">j)</span></code>.</p></td>
+<td><p>Sum of squared residuals of every admissible segment of a regression.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._select_dickey_fuller_lags.html#cultivars_engine._core._estimators._select_dickey_fuller_lags" title="cultivars_engine._core._estimators._select_dickey_fuller_lags"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_select_dickey_fuller_lags</span></code></a>(y, max_lags, ...)</p></td>
-<td><p>Choose the ADF augmentation on a common sample.</p></td>
+<td><p>Choose the Dickey-Fuller augmentation on a common sample.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._select_hegy_lags.html#cultivars_engine._core._estimators._select_hegy_lags" title="cultivars_engine._core._estimators._select_hegy_lags"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_select_hegy_lags</span></code></a>(y, period, trend, ...)</p></td>
-<td><p>Choose the HEGY augmentation on the common sample the largest candidate leaves.</p></td>
+<td><p>Choose the HEGY augmentation on a common sample.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._simulate_cointegration_null.html#cultivars_engine._core._estimators._simulate_cointegration_null" title="cultivars_engine._core._estimators._simulate_cointegration_null"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_simulate_cointegration_null</span></code></a>(n, case, *[, ...])</p></td>
 <td><p>Draw from the asymptotic null distribution of the Johansen rank statistics.</p></td>
@@ -2204,7 +2297,7 @@
 <td><p>Politis and Romano's (1994) stationary bootstrap resampling indices.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._terasvirta_lm.html#cultivars_engine._core._estimators._terasvirta_lm" title="cultivars_engine._core._estimators._terasvirta_lm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_terasvirta_lm</span></code></a>(y, order, delay)</p></td>
-<td><p>Teräsvirta's (1994) linearity test against smooth transition, with its escalation.</p></td>
+<td><p>Teräsvirta's (1994) linearity tests against a smooth transition.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._tsay_arranged.html#cultivars_engine._core._estimators._tsay_arranged" title="cultivars_engine._core._estimators._tsay_arranged"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_tsay_arranged</span></code></a>(y, order, delay)</p></td>
 <td><p>Tsay's (1989) arranged-autoregression test for a threshold.</p></td>
@@ -2213,10 +2306,10 @@
 <td><p>Test, pair by pair, whether two shocks' variance ratio moves over time.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._von_mises_draws.html#cultivars_engine._core._estimators._von_mises_draws" title="cultivars_engine._core._estimators._von_mises_draws"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_von_mises_draws</span></code></a>(q, *, n_draws, grid, rng)</p></td>
-<td><p>Draws of the generalized von Mises law, <code class="docutils literal notranslate"><span class="pre">integral</span> <span class="pre">||B_q(r)||^2</span> <span class="pre">dr</span></code> over a Brownian bridge.</p></td>
+<td><p>Draws of the generalized von Mises law of dimension <code class="docutils literal notranslate"><span class="pre">q</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators._zivot_andrews.html#cultivars_engine._core._estimators._zivot_andrews" title="cultivars_engine._core._estimators._zivot_andrews"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_zivot_andrews</span></code></a>(y, *, model, lags, max_lags, ...)</p></td>
-<td><p>Minimum Dickey-Fuller <code class="docutils literal notranslate"><span class="pre">t</span></code> over candidate one-time breaks (Zivot &amp; Andrews, 1992).</p></td>
+<td><p>Minimum Dickey-Fuller statistic over candidate one-time breaks.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2466,7 +2559,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

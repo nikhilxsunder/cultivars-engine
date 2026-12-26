@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_gph &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._gph.c3580218-0d23-4f41-8574-9a3ddea29120.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._gph.19cb165a-4642-4e1c-81a6-393928f071ac.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._gph';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,18 +1960,29 @@
 <h1>_gph<a class="headerlink" href="#gph" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._gph">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_gph</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4571-L4606"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._gph" title="Link to this definition">#</a></dt>
-<dd><p>Geweke and Porter-Hudak’s (1983) log-periodogram estimate of <code class="docutils literal notranslate"><span class="pre">d</span></code> with its standard error.</p>
-<p><code class="docutils literal notranslate"><span class="pre">log</span> <span class="pre">I(lambda_j)</span> <span class="pre">=</span> <span class="pre">c</span> <span class="pre">-</span> <span class="pre">d</span> <span class="pre">log(4</span> <span class="pre">sin^2(lambda_j</span> <span class="pre">/</span> <span class="pre">2))</span> <span class="pre">+</span> <span class="pre">e_j</span></code> over the
-first <code class="docutils literal notranslate"><span class="pre">m</span></code> Fourier frequencies; the error is asymptotically
-<code class="docutils literal notranslate"><span class="pre">log</span> <span class="pre">chi^2_2</span> <span class="pre">/</span> <span class="pre">2</span></code> with variance <code class="docutils literal notranslate"><span class="pre">pi^2</span> <span class="pre">/</span> <span class="pre">6</span></code>, so the slope’s
-standard error is <code class="docutils literal notranslate"><span class="pre">sqrt(pi^2</span> <span class="pre">/</span> <span class="pre">(6</span> <span class="pre">sum</span> <span class="pre">(x_j</span> <span class="pre">-</span> <span class="pre">x_bar)^2))</span></code>, which is
-<code class="docutils literal notranslate"><span class="pre">pi</span> <span class="pre">/</span> <span class="pre">sqrt(24</span> <span class="pre">m)</span></code> in the limit.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_gph</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L6045-L6131"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._gph" title="Link to this definition">#</a></dt>
+<dd><p>Geweke and Porter-Hudak’s (1983) log-periodogram estimate of <code class="docutils literal notranslate"><span class="pre">d</span></code>.</p>
+<p>Near frequency zero the spectral density of a fractionally integrated
+series behaves like <span class="math notranslate nohighlight">\(\lvert 1 - e^{i\lambda} \rvert^{-2d}\)</span>, so
+over the first <span class="math notranslate nohighlight">\(m\)</span> Fourier frequencies</p>
+<div class="math notranslate nohighlight">
+\[\log I(\lambda_j) = c - d\, \log\bigl(4 \sin^2(\lambda_j / 2)\bigr)
++ u_j, \qquad j = 1, \dots, m ,\]</div>
+<p>and <span class="math notranslate nohighlight">\(\hat d\)</span> is minus the least-squares slope. The error is
+asymptotically the log of a <span class="math notranslate nohighlight">\(\chi^2_2 / 2\)</span> variate, with
+variance <span class="math notranslate nohighlight">\(\pi^2 / 6\)</span>, which gives</p>
+<div class="math notranslate nohighlight">
+\[\operatorname{se}(\hat d) =
+\sqrt{\frac{\pi^2}{6 \sum_j (x_j - \bar x)^2}}
+\;\approx\; \frac{\pi}{\sqrt{24 m}} ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(x_j\)</span> the regressor. Only the lowest frequencies enter, so
+the short-run dynamics need not be modelled; the price is a rate of
+<span class="math notranslate nohighlight">\(\sqrt{m}\)</span> and not <span class="math notranslate nohighlight">\(\sqrt{T}\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series.</p></li>
-<li><p><strong>m</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Fourier frequencies used.</p></li>
+<li><p><strong>m</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of Fourier frequencies used.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1984,12 +1996,47 @@ standard error is <code class="docutils literal notranslate"><span class="pre">s
     undefined.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The bandwidth is the caller’s and trades bias from the short-run
+dynamics, which grows with <code class="docutils literal notranslate"><span class="pre">m</span></code>, against variance. No frequency
+is trimmed and no taper is applied. If <code class="docutils literal notranslate"><span class="pre">m</span></code> exceeds the
+<span class="math notranslate nohighlight">\(\lfloor T/2 \rfloor\)</span> frequencies that exist, the
+regression runs on those and the standard error is theirs, while
+the caller still records <code class="docutils literal notranslate"><span class="pre">m</span></code>. <code class="docutils literal notranslate"><span class="pre">m</span></code> of one or zero raises a raw
+<code class="docutils literal notranslate"><span class="pre">ZeroDivisionError</span></code>.</p>
+<p>On 200 series of 1,000 observations with <span class="math notranslate nohighlight">\(d = 0.3\)</span> and
+<code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">31</span></code> the estimates averaged 0.306 with a standard deviation
+of 0.138, against a reported standard error of 0.137.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._periodogram.html#cultivars_engine._core._estimators._periodogram" title="cultivars_engine._core._estimators._periodogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">_periodogram()</span></code></a> – the ordinates.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._local_whittle_d.html#cultivars_engine._core._estimators._local_whittle_d" title="cultivars_engine._core._estimators._local_whittle_d"><code class="xref py py-func docutils literal notranslate"><span class="pre">_local_whittle_d()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._exact_local_whittle.html#cultivars_engine._core._estimators._exact_local_whittle" title="cultivars_engine._core._estimators._exact_local_whittle"><code class="xref py py-func docutils literal notranslate"><span class="pre">_exact_local_whittle()</span></code></a> – the
+likelihood-based estimators, with half the variance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_semiparametric.html#cultivars_engine._core._validators._validate_semiparametric" title="cultivars_engine._core._validators._validate_semiparametric"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_semiparametric()</span></code></a>
+– which sets <code class="docutils literal notranslate"><span class="pre">m</span></code> for the public estimators.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.long_memory.gph.html#cultivars.diagnostics.long_memory.gph" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">gph()</span></code></a> – the public
+estimator.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Geweke, J., &amp; Porter-Hudak, S. (1983). The estimation and
+application of long memory time series models. <em>Journal of Time
+Series Analysis</em>, 4(4), 221-238.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>White noise has <span class="math notranslate nohighlight">\(d = 0\)</span>, and the estimate is within three
+standard errors of it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">d</span><span class="p">,</span> <span class="n">se</span> <span class="o">=</span> <span class="n">_gph</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">1000</span><span class="p">),</span> <span class="mi">31</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">se</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">se</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">se</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">se</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="go">(True, 0.137)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_gph</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="mi">10</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">a periodogram ordinate is zero; the ...</span>
 </pre></div>
 </div>
 </div>
@@ -2223,7 +2270,7 @@ standard error is <code class="docutils literal notranslate"><span class="pre">s
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

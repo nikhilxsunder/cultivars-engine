@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_newey_west_bandwidth &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._newey_west_bandwidth.6a2430d0-827a-4350-a408-b94bfefccd41.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._newey_west_bandwidth.be9a64ec-b67a-4102-8438-93e88b6d7076.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._newey_west_bandwidth';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,20 +1960,58 @@
 <h1>_newey_west_bandwidth<a class="headerlink" href="#newey-west-bandwidth" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._newey_west_bandwidth">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_newey_west_bandwidth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3546-L3553"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._newey_west_bandwidth" title="Link to this definition">#</a></dt>
-<dd><p>Newey and West’s (1994) rule-of-thumb Bartlett bandwidth <code class="docutils literal notranslate"><span class="pre">floor(4</span> <span class="pre">(T/100)^(2/9))</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_newey_west_bandwidth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3645-L3691"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._newey_west_bandwidth" title="Link to this definition">#</a></dt>
+<dd><p>Newey and West’s (1994) rule-of-thumb Bartlett truncation lag.</p>
+<div class="math notranslate nohighlight">
+\[\ell = \bigl\lfloor 4\, (T / 100)^{2/9} \bigr\rfloor .\]</div>
+<p>The rate <span class="math notranslate nohighlight">\(T^{2/9}\)</span> is slower than the <span class="math notranslate nohighlight">\(T^{1/3}\)</span> that
+minimizes the mean squared error of a Bartlett estimate, and the rule
+looks at nothing but the sample size. It is the default of every
+Bartlett long-run variance in the module because it is reproducible
+and is what other software reports.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Sample size <span class="math notranslate nohighlight">\(T\)</span>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>The truncation lag</em> – the highest autocovariance that receives a
+positive weight.</p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The argument is not validated. Zero gives zero and a negative
+count raises a raw <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> from the fractional power.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._long_run_variance.html#cultivars_engine._core._estimators._long_run_variance" title="cultivars_engine._core._estimators._long_run_variance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_long_run_variance()</span></code></a> – which uses the rule when no
+bandwidth is given.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._andrews_bandwidth.html#cultivars_engine._core._estimators._andrews_bandwidth" title="cultivars_engine._core._estimators._andrews_bandwidth"><code class="xref py py-func docutils literal notranslate"><span class="pre">_andrews_bandwidth()</span></code></a> – the data-driven alternative.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.kpss.html#cultivars.diagnostics.unit_roots.kpss" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">kpss()</span></code></a>,
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.phillips_perron.html#cultivars.diagnostics.unit_roots.phillips_perron" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">phillips_perron()</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.seasonality.canova_hansen.html#cultivars.diagnostics.seasonality.canova_hansen" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">canova_hansen()</span></code></a> – which
+report it as the lag count.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Newey, W. K., &amp; West, K. D. (1994). Automatic lag selection in
+covariance matrix estimation. <em>Review of Economic Studies</em>, 61(4),
+631-653.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
+<p>The lag grows slowly: ten times the sample adds two lags.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_newey_west_bandwidth</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="n">_newey_west_bandwidth</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span>
 <span class="go">(4, 6)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_newey_west_bandwidth</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
+<span class="go">2</span>
 </pre></div>
 </div>
 </div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
-</dd>
-</dl>
 </dd></dl>
 </section>
 
@@ -2203,7 +2242,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

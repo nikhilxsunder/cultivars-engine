@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_long_run_variance &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._long_run_variance.187f743b-f3b1-4742-b265-ce2e5db30f81.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._long_run_variance.8aa4ddd9-94eb-489f-8c50-c4f307fd4181.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._long_run_variance';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,36 +1960,100 @@
 <h1>_long_run_variance<a class="headerlink" href="#long-run-variance" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._long_run_variance">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_long_run_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'bartlett'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bandwidth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3592-L3648"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._long_run_variance" title="Link to this definition">#</a></dt>
-<dd><p>Kernel estimate of the long-run variance <code class="docutils literal notranslate"><span class="pre">sum_j</span> <span class="pre">gamma_j</span></code> of a demeaned series.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_long_run_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'bartlett'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bandwidth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3817-L3945"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._long_run_variance" title="Link to this definition">#</a></dt>
+<dd><p>Kernel estimate of the long-run variance of a demeaned series.</p>
+<div class="math notranslate nohighlight">
+\[\hat\lambda^2 = \hat\gamma_0 + 2 \sum_{j \ge 1} w_j\, \hat\gamma_j,
+\qquad
+\hat\gamma_j = \frac{1}{T} \sum_{t=j+1}^{T} x_t x_{t-j},\]</div>
+<p>which estimates <span class="math notranslate nohighlight">\(\sum_{j=-\infty}^{\infty} \gamma_j\)</span>, that is
+<span class="math notranslate nohighlight">\(2\pi\)</span> times the spectral density at frequency zero. The weights
+are</p>
+<div class="math notranslate nohighlight">
+\[w_j = 1 - \frac{j}{\ell + 1}, \quad j \le \lfloor \ell \rfloor
+\qquad \text{(Bartlett)},\]</div>
+<div class="math notranslate nohighlight">
+\[w_j = \frac{3}{z_j^2}
+\Bigl(\frac{\sin z_j}{z_j} - \cos z_j\Bigr),
+\quad z_j = \frac{6 \pi j}{5 S}
+\qquad \text{(quadratic spectral)},\]</div>
+<p>with <span class="math notranslate nohighlight">\(\ell\)</span> or <span class="math notranslate nohighlight">\(S\)</span> the bandwidth. The Bartlett kernel is
+Newey and West’s estimator; the quadratic spectral kernel uses every
+lag, with weights that die out, and has the smaller asymptotic mean
+squared error.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>x</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series with its mean already removed.</p></li>
-<li><p><strong>kernel</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"bartlett"</span></code> (Newey-West) or <code class="docutils literal notranslate"><span class="pre">"quadratic-spectral"</span></code>
-(Andrews).</p></li>
-<li><p><strong>bandwidth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Kernel bandwidth. <code class="docutils literal notranslate"><span class="pre">None</span></code> selects Newey and West’s
-(1994) rule for the Bartlett kernel and Andrews’ (1991) AR(1)
-plug-in for the quadratic spectral.</p></li>
+<li><p><strong>kernel</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"bartlett"</span></code> or <code class="docutils literal notranslate"><span class="pre">"quadratic-spectral"</span></code>.</p></li>
+<li><p><strong>bandwidth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Kernel bandwidth. <code class="docutils literal notranslate"><span class="pre">None</span></code> selects
+<a class="reference internal" href="cultivars_engine._core._estimators._newey_west_bandwidth.html#cultivars_engine._core._estimators._newey_west_bandwidth" title="cultivars_engine._core._estimators._newey_west_bandwidth"><code class="xref py py-func docutils literal notranslate"><span class="pre">_newey_west_bandwidth()</span></code></a> for the Bartlett kernel and
+<a class="reference internal" href="cultivars_engine._core._estimators._andrews_bandwidth.html#cultivars_engine._core._estimators._andrews_bandwidth" title="cultivars_engine._core._estimators._andrews_bandwidth"><code class="xref py py-func docutils literal notranslate"><span class="pre">_andrews_bandwidth()</span></code></a> for the quadratic spectral.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The long-run variance, floored at a tiny positive number.</p>
+<dd class="field-odd"><p>The long-run variance, floored at <code class="docutils literal notranslate"><span class="pre">1e-300</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the kernel is unknown or the bandwidth is
     negative.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The series is taken as demeaned and is not centered here; a mean
+left in it enters every autocovariance and inflates the result. A
+bandwidth of zero returns the variance <span class="math notranslate nohighlight">\(\hat\gamma_0\)</span> under
+either kernel. A fractional Bartlett bandwidth is used as given in
+the weights and truncated in the lag count. The quadratic spectral
+sum stops at lag <span class="math notranslate nohighlight">\(20 S\)</span>, where the weights are below
+<span class="math notranslate nohighlight">\(10^{-3}\)</span> in absolute value. The floor means a constant
+series returns <code class="docutils literal notranslate"><span class="pre">1e-300</span></code> and not zero, so a ratio built on it is
+finite and meaningless. A <code class="docutils literal notranslate"><span class="pre">nan</span></code> bandwidth raises a raw
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> under the Bartlett kernel and an empty series a
+<code class="docutils literal notranslate"><span class="pre">ZeroDivisionError</span></code>.</p>
+<p>In a persistent series both defaults understate: for an AR(1)
+with coefficient one half, whose long-run variance is four times
+the innovation variance, 20,000 observations gave 3.36 with the
+Bartlett default and 3.59 with the quadratic spectral one.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._kpss_statistic.html#cultivars_engine._core._estimators._kpss_statistic" title="cultivars_engine._core._estimators._kpss_statistic"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kpss_statistic()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._phillips_perron.html#cultivars_engine._core._estimators._phillips_perron" title="cultivars_engine._core._estimators._phillips_perron"><code class="xref py py-func docutils literal notranslate"><span class="pre">_phillips_perron()</span></code></a> – which
+scale by it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._bartlett_long_run_variance.html#cultivars_engine._core._estimators._bartlett_long_run_variance" title="cultivars_engine._core._estimators._bartlett_long_run_variance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_bartlett_long_run_variance()</span></code></a> – the horizon-tied variant
+of the forecast tests.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.unit_roots.long_run_variance.html#cultivars.diagnostics.unit_roots.long_run_variance" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">long_run_variance()</span></code></a> –
+the public function, which demeans first.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Newey, W. K., &amp; West, K. D. (1987). A simple, positive
+semi-definite, heteroskedasticity and autocorrelation consistent
+covariance matrix. <em>Econometrica</em>, 55(3), 703-708.</p>
+<p>Andrews, D. W. K. (1991). Heteroskedasticity and autocorrelation
+consistent covariance matrix estimation. <em>Econometrica</em>, 59(3),
+817-858.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>White noise has a long-run variance equal to its variance. An
+alternating series has autocovariances of alternating sign, which
+the taper turns into a value below the variance:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">e</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">4000</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">_long_run_variance</span><span class="p">(</span><span class="n">e</span> <span class="o">-</span> <span class="n">e</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.15</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">_long_run_variance</span><span class="p">(</span><span class="n">e</span> <span class="o">-</span> <span class="n">e</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.15</span><span class="p">)</span>
 <span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_long_run_variance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">bandwidth</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">_long_run_variance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">bandwidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="go">(1.0, 0.25)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_long_run_variance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="s2">"parzen"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">kernel must be 'bartlett' or ...</span>
 </pre></div>
 </div>
 </div>
@@ -2222,7 +2287,7 @@ plug-in for the quadratic spectral.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

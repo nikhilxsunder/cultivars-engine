@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_select_dickey_fuller_lags &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._select_dickey_fuller_lags.1db07295-11ee-4e48-915b-7e0a974610fc.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._select_dickey_fuller_lags.dbf5bd5b-d728-4a72-98eb-ceeacb49a1b9.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._select_dickey_fuller_lags';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,17 +1960,33 @@
 <h1>_select_dickey_fuller_lags<a class="headerlink" href="#select-dickey-fuller-lags" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._select_dickey_fuller_lags">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_select_dickey_fuller_lags</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L3717-L3770"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._select_dickey_fuller_lags" title="Link to this definition">#</a></dt>
-<dd><p>Choose the ADF augmentation on a common sample.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_select_dickey_fuller_lags</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_lags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4119-L4254"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._select_dickey_fuller_lags" title="Link to this definition">#</a></dt>
+<dd><p>Choose the Dickey-Fuller augmentation on a common sample.</p>
+<p>Every candidate <span class="math notranslate nohighlight">\(k = 0, \dots, k_{\max}\)</span> is fitted on the rows
+that <span class="math notranslate nohighlight">\(k_{\max}\)</span> leaves, so the criteria compare like with like.
+With <span class="math notranslate nohighlight">\(\hat\sigma_k^2\)</span> the residual variance on <span class="math notranslate nohighlight">\(n\)</span> rows
+and <span class="math notranslate nohighlight">\(K\)</span> regressors,</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{AIC}(k) = \log \hat\sigma_k^2 + \frac{2K}{n}, \qquad
+\mathrm{BIC}(k) = \log \hat\sigma_k^2 + \frac{K \log n}{n},\]</div>
+<div class="math notranslate nohighlight">
+\[\mathrm{MAIC}(k) = \log \hat\sigma_k^2
++ \frac{2\,(\tau_k + k)}{n},
+\qquad
+\tau_k = \frac{\hat\rho_k^2 \sum_t y_{t-1}^2}{\hat\sigma_k^2} .\]</div>
+<p>The modified criterion of Ng and Perron adds <span class="math notranslate nohighlight">\(\tau_k\)</span>, which is
+large when the estimated root is far from one, and so guards against
+the short lags that the standard criteria pick when the errors have a
+negative moving-average root. <code class="docutils literal notranslate"><span class="pre">"t-stat"</span></code> is the general-to-specific
+rule: start at <span class="math notranslate nohighlight">\(k_{\max}\)</span> and drop the last lag until its
+t-ratio exceeds 1.6449 in absolute value, the two-sided 10% point.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series.</p></li>
-<li><p><strong>max_lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Largest augmentation considered.</p></li>
-<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Deterministic specification.</p></li>
-<li><p><strong>method</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;aic&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;bic&quot;</span></code> (Gaussian criteria on the common
-sample), <code class="docutils literal notranslate"><span class="pre">&quot;t-stat&quot;</span></code> (Ng-Perron 1995 general-to-specific at
-the 10% level), or <code class="docutils literal notranslate"><span class="pre">&quot;maic&quot;</span></code> (Ng-Perron 2001 modified AIC).</p></li>
+<li><p><strong>max_lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Largest augmentation considered, <span class="math notranslate nohighlight">\(k_{\max}\)</span>.</p></li>
+<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"n"</span></code>, <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p></li>
+<li><p><strong>method</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"aic"</span></code>, <code class="docutils literal notranslate"><span class="pre">"bic"</span></code>, <code class="docutils literal notranslate"><span class="pre">"t-stat"</span></code> or <code class="docutils literal notranslate"><span class="pre">"maic"</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1979,11 +1996,75 @@ the 10% level), or <code class="docutils literal notranslate"><span class="pre">
 <dd class="field-odd"><p>The chosen number of lags.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the method is unknown.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the method is unknown, or the sample is
+    too short for some candidate.</p>
 </dd>
 </dl>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Under <code class="docutils literal notranslate"><span class="pre">"maic"</span></code> the choice depends on the level of the series.
+<span class="math notranslate nohighlight">\(\tau_k\)</span> is built from the raw lagged level, and Ng and
+Perron define it on the detrended series. With a deterministic
+term in the regression, adding a constant to <code class="docutils literal notranslate"><span class="pre">y</span></code> leaves every
+<span class="math notranslate nohighlight">\(\hat\rho_k\)</span> and <span class="math notranslate nohighlight">\(\hat\sigma_k^2\)</span> unchanged and
+multiplies <span class="math notranslate nohighlight">\(\sum_t y_{t-1}^2\)</span>, so the penalty swamps the fit
+and the lag is picked by the smallest
+<span class="math notranslate nohighlight">\(\hat\rho_k^2 / \hat\sigma_k^2\)</span> alone. On random walks of
+200 observations with a ceiling of twelve, adding 100 changed the
+choice in 137 samples of 200. The public DF-GLS and Ng-Perron
+tests use this method by default and call it on the raw series
+with its deterministic term. With <code class="docutils literal notranslate"><span class="pre">trend="n"</span></code> and a series the
+caller has detrended, the criterion is the published one.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>In the information criteria the residual variance divides by
+<span class="math notranslate nohighlight">\(n\)</span>; in the t-ratio it divides by <span class="math notranslate nohighlight">\(n - K\)</span>. The
+t-ratio is compared with a normal point whatever the sample size.
+Ties keep the shorter lag.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._resolve_dickey_fuller_lags.html#cultivars_engine._core._estimators._resolve_dickey_fuller_lags" title="cultivars_engine._core._estimators._resolve_dickey_fuller_lags"><code class="xref py py-func docutils literal notranslate"><span class="pre">_resolve_dickey_fuller_lags()</span></code></a> – the caller that supplies
+the ceiling.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._zivot_andrews.html#cultivars_engine._core._estimators._zivot_andrews" title="cultivars_engine._core._estimators._zivot_andrews"><code class="xref py py-func docutils literal notranslate"><span class="pre">_zivot_andrews()</span></code></a> – which selects once with <code class="docutils literal notranslate"><span class="pre">"t-stat"</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._select_hegy_lags.html#cultivars_engine._core._estimators._select_hegy_lags" title="cultivars_engine._core._estimators._select_hegy_lags"><code class="xref py py-func docutils literal notranslate"><span class="pre">_select_hegy_lags()</span></code></a> – the seasonal counterpart.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Ng, S., &amp; Perron, P. (1995). Unit root tests in ARMA models with
+data-dependent methods for the selection of the truncation lag.
+<em>Journal of the American Statistical Association</em>, 90(429),
+268-281.</p>
+<p>Ng, S., &amp; Perron, P. (2001). Lag length selection and the
+construction of unit root tests with good size and power.
+<em>Econometrica</em>, 69(6), 1519-1554.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The difference of this series is an AR(2), which the Schwarz
+criterion finds. The modified criterion gives a different answer
+for the same series moved up by 1,000:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">e</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">600</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">600</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">600</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">dy</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">dy</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">dy</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">e</span><span class="p">[</span><span class="n">t</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">dy</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_select_dickey_fuller_lags</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="s2">"bic"</span><span class="p">)</span>
+<span class="go">2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">=</span> <span class="n">_select_dickey_fuller_lags</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="s2">"maic"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">b</span> <span class="o">=</span> <span class="n">_select_dickey_fuller_lags</span><span class="p">(</span><span class="n">y</span> <span class="o">+</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="s2">"maic"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">==</span> <span class="n">b</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_select_dickey_fuller_lags</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="s2">"hq"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">method must be 'aic', 'bic', 't-stat' ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2213,7 +2294,7 @@ the 10% level), or <code class="docutils literal notranslate"><span class="pre">
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

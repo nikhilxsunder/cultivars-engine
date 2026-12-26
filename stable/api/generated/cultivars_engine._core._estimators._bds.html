@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-25T18:21:11+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
     <title>_bds &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._bds.94d95a8b-b5b7-42aa-a540-eeeb99edc02e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._bds.f1d46f7a-0b3f-4deb-b6cc-d795c9798432.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._bds';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-25"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,42 +1960,97 @@
 <h1>_bds<a class="headerlink" href="#bds" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._bds">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_bds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dimension</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L4407-L4470"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._bds" title="Link to this definition">#</a></dt>
-<dd><p>Brock-Dechert-Scheinkman (1996) statistics for embedding dimensions <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">..</span> <span class="pre">dimension</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">W_m</span> <span class="pre">=</span> <span class="pre">sqrt(n_m)</span> <span class="pre">(C_m</span> <span class="pre">-</span> <span class="pre">C_1^m)</span> <span class="pre">/</span> <span class="pre">sigma_m</span></code> with <code class="docutils literal notranslate"><span class="pre">C_m</span></code> the
-correlation integral of the <code class="docutils literal notranslate"><span class="pre">m</span></code>-histories at radius <code class="docutils literal notranslate"><span class="pre">epsilon</span></code>,
-<code class="docutils literal notranslate"><span class="pre">C_1</span></code> re-computed on the same <code class="docutils literal notranslate"><span class="pre">n_m</span> <span class="pre">=</span> <span class="pre">T</span> <span class="pre">-</span> <span class="pre">m</span> <span class="pre">+</span> <span class="pre">1</span></code> points so the two
-are comparable, and <code class="docutils literal notranslate"><span class="pre">sigma_m</span></code> the Brock et al. asymptotic standard
-deviation built from the full-sample <code class="docutils literal notranslate"><span class="pre">C</span></code> and the three-point
-integral <code class="docutils literal notranslate"><span class="pre">K</span></code>. The pairwise indicator matrix is formed once and the
-<code class="docutils literal notranslate"><span class="pre">m</span></code>-history matrices follow by shifting and multiplying, so the
-cost is <code class="docutils literal notranslate"><span class="pre">O(m</span> <span class="pre">T^2)</span></code> memory-bound.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_bds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dimension</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_estimators.py#L5763-L5888"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._estimators._bds" title="Link to this definition">#</a></dt>
+<dd><p>Brock, Dechert, Scheinkman and LeBaron’s (1996) test of independence.</p>
+<p>The correlation integral at embedding dimension <span class="math notranslate nohighlight">\(m\)</span> is the
+share of pairs of <span class="math notranslate nohighlight">\(m\)</span>-histories that stay within a radius
+<span class="math notranslate nohighlight">\(\varepsilon\)</span> of each other in every coordinate,</p>
+<div class="math notranslate nohighlight">
+\[C_m = \frac{2}{n_m (n_m - 1)} \sum_{i &lt; j}\;
+\prod_{k=0}^{m-1} 1\{\lvert y_{i+k} - y_{j+k} \rvert \le
+\varepsilon\},
+\qquad n_m = T - m + 1 .\]</div>
+<p>For an independent and identically distributed series
+<span class="math notranslate nohighlight">\(C_m = C_1^m\)</span>, and</p>
+<div class="math notranslate nohighlight">
+\[W_m = \sqrt{n_m}\; \frac{C_m - C_1^m}{\sigma_m}
+\;\to\; \mathcal{N}(0, 1),\]</div>
+<div class="math notranslate nohighlight">
+\[\sigma_m^2 = 4 \Bigl[ K^m + 2 \sum_{j=1}^{m-1} K^{m-j} C^{2j}
++ (m - 1)^2 C^{2m} - m^2 K C^{2m-2} \Bigr] ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(C\)</span> the full-sample <span class="math notranslate nohighlight">\(C_1\)</span> and <span class="math notranslate nohighlight">\(K\)</span> the
+probability that two points both lie within <span class="math notranslate nohighlight">\(\varepsilon\)</span> of a
+third. <span class="math notranslate nohighlight">\(C_1\)</span> in the numerator is recomputed on the first
+<span class="math notranslate nohighlight">\(n_m\)</span> points so that it is comparable with <span class="math notranslate nohighlight">\(C_m\)</span>. The
+test has power against any departure from independence, linear or
+not, which is why it is run on the residuals of a fitted model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(T,)</span></code> series, typically residuals.</p></li>
 <li><p><strong>dimension</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Largest embedding dimension.</p></li>
-<li><p><strong>epsilon</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Radius, in the units of <code class="docutils literal notranslate"><span class="pre">y</span></code>.</p></li>
+<li><p><strong>epsilon</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Radius <span class="math notranslate nohighlight">\(\varepsilon\)</span>, in the units of <code class="docutils literal notranslate"><span class="pre">y</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(statistics,</span> <span class="pre">pvalues)</span></code> for <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">..</span> <span class="pre">dimension</span></code>, two-sided
-standard normal p-values.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(statistics,</span> <span class="pre">pvalues)</span></code> for <span class="math notranslate nohighlight">\(m = 2, \dots,\)</span>
+<code class="docutils literal notranslate"><span class="pre">dimension</span></code>, with two-sided standard normal p-values.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the radius leaves no pairs close or every pair
-    close.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the radius leaves no pair close or every pair
+    close, or the variance is not positive.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The pairwise indicator matrix is formed once and the
+<span class="math notranslate nohighlight">\(m\)</span>-history matrices follow by shifting and multiplying, so
+the cost is <span class="math notranslate nohighlight">\(O(m T^2)\)</span> time and three <span class="math notranslate nohighlight">\(T \times T\)</span>
+float arrays of memory: 600 MB at 5,000 observations.</p>
+<p>The normal approximation is poor in short samples. On independent
+Gaussian series with a radius of 1.5 standard deviations the test
+at <span class="math notranslate nohighlight">\(m = 2\)</span> rejected in 8.8% of samples of 200 and 5.3% of
+samples of 500 at the nominal 5%. A <code class="docutils literal notranslate"><span class="pre">nan</span></code> is close to nothing
+and passes through without an error. A dimension of one returns
+empty arrays and a negative radius is reported as an integral of
+zero.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._BDS_RADIUS.html#cultivars_engine._core._defaults._BDS_RADIUS" title="cultivars_engine._core._defaults._BDS_RADIUS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_BDS_RADIUS</span></code></a> – the
+default radius in standard deviations.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.diagnostics.nonlinearity.bds.html#cultivars.diagnostics.nonlinearity.bds" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">bds()</span></code></a> – the public
+test.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Brock, W. A., Dechert, W. D., Scheinkman, J. A., &amp; LeBaron, B.
+(1996). A test for independence based on the correlation
+dimension. <em>Econometric Reviews</em>, 15(3), 197-235.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<p>Independent draws pass. The logistic map is uncorrelated and
+fully determined by its last value, and fails by a wide margin:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">w</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">_bds</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">500</span><span class="p">),</span> <span class="mi">3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">w</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.001</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">w</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.001</span><span class="p">))</span>
 <span class="go">((2,), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.3</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">500</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">x</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">x</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">x</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">0.15</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">_bds</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">std</span><span class="p">())[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">10.0</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_bds</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">1e-12</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">a radius of 1e-12 leaves the correlation ...</span>
 </pre></div>
 </div>
 </div>
@@ -2228,7 +2284,7 @@ standard normal p-values.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-25 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
