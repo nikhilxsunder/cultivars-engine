@@ -20,10 +20,128 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-"""State-space substrates: the linear-Gaussian and nonlinear engines.
+r"""State-space substrates: the systems that filter, smooth and score data.
 
-Split out of :mod:`~cultivars_engine._internals._models` so that objectives,
-samplers, and models can all import the substrates without a cycle.
+A state-space model pairs a latent state with what is observed of it,
+
+.. math::
+
+   \alpha_1 \sim p(\alpha_1), \qquad
+   \alpha_{t+1} \sim p(\alpha_{t+1} \mid \alpha_t), \qquad
+   y_t \sim p(y_t \mid \alpha_t),
+
+and every substrate here answers the same three questions about a
+sample :math:`y_{1:n}`: the filtering law
+:math:`p(\alpha_t \mid y_{1:t})`, the smoothing law
+:math:`p(\alpha_t \mid y_{1:n})`, and the likelihood through its
+prediction-error decomposition
+:math:`\log L = \sum_t \log p(y_t \mid y_{1:t-1})`. They differ in the
+state they carry and therefore in how exactly they can answer.
+
+Two commitments shape the module. First, a substrate is a fully
+specified system and not an estimator. It holds the parameters it was
+given, filters whatever data it is handed, and estimates nothing: an
+objective builds one per draw of the optimizer, a sampler one per
+sweep, and a fitted result one at the estimate, which is what lets the
+same instance score a series other than the one it was fitted to.
+Second, each substrate says how exact its likelihood is. The Kalman
+filter of the linear-Gaussian model and the Hamilton filter of a
+discrete chain are exact; the Kim filter, the extended filter and the
+unscented filter are approximations; the particle filter returns an
+unbiased estimate with Monte Carlo noise.
+
+The substrates share two conventions. The initial law is that of the
+state at the first observation, so no transition is applied before the
+first update. A missing observation is ``numpy.nan``: the
+linear-Gaussian filter drops missing elements one by one, the
+nonlinear and regime-switching filters skip a row only when all of it
+is missing and refuse a partly observed one, and the switching
+autoregression refuses any, because its densities condition on lagged
+observations.
+
+Layout. The classes, by the state they carry:
+
+* :class:`_StateSpace` is the contract: two dimensions, ``filter``,
+  ``smooth`` and ``loglikelihood``.
+* :class:`_LinearGaussianStateSpace` carries a Gaussian state through
+  the Kalman filter and the Durbin-Koopman smoother, simulates, and
+  draws states given the data. Its class methods build the ARMA, the
+  structural, the Nelson-Siegel and the mixed-frequency forms.
+* :class:`_MarkovSwitchingStateSpace` carries a regime distribution
+  through the Hamilton filter and the Kim smoother, for an
+  autoregression whose parameters switch.
+* :class:`_RegimeSwitchingLinearStateSpace` carries both: a Gaussian
+  state per regime, collapsed each period by Kim's filter.
+* :class:`_NonlinearStateSpace` carries whatever its two maps imply,
+  read by the extended, unscented and particle filters and their
+  smoothers. It does not derive from :class:`_StateSpace`: it has
+  three filters and no single one to call ``filter``.
+
+Note:
+    The module was split out of
+    :mod:`~cultivars_engine._internals._models` so that objectives,
+    samplers and models can all import the substrates without a cycle.
+    It imports the result records, the Hamilton filter, the Kim
+    smoother and the structural system builder, and nothing that
+    estimates.
+
+References:
+    Durbin, J., & Koopman, S. J. (2002). A simple and efficient
+    simulation smoother for state space time series analysis.
+    *Biometrika*, 89(3), 603-616.
+
+    Durbin, J., & Koopman, S. J. (2012). *Time Series Analysis by State
+    Space Methods* (2nd ed.). Oxford University Press.
+
+    Gordon, N. J., Salmond, D. J., & Smith, A. F. M. (1993). Novel
+    approach to nonlinear/non-Gaussian Bayesian state estimation. *IEE
+    Proceedings F*, 140(2), 107-113.
+
+    Hamilton, J. D. (1989). A new approach to the economic analysis of
+    nonstationary time series and the business cycle. *Econometrica*,
+    57(2), 357-384.
+
+    Julier, S. J., & Uhlmann, J. K. (2004). Unscented filtering and
+    nonlinear estimation. *Proceedings of the IEEE*, 92(3), 401-422.
+
+    Kim, C.-J. (1994). Dynamic linear models with Markov-switching.
+    *Journal of Econometrics*, 60(1-2), 1-22.
+
+    Pitt, M. K., & Shephard, N. (1999). Filtering via simulation:
+    Auxiliary particle filters. *Journal of the American Statistical
+    Association*, 94(446), 590-599.
+
+Example:
+    One linear model stated twice. The Kalman filter is exact, the
+    unscented filter reproduces it, the extended filter differs by the
+    error of a numerical Jacobian, and the particle filter by Monte
+    Carlo noise:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._substrates import (
+    ...     _LinearGaussianStateSpace,
+    ...     _NonlinearStateSpace,
+    ... )
+    >>> linear = _LinearGaussianStateSpace(
+    ...     [[1.0]], [[1.0]], [[0.8]], [[1.0]], [[0.5]], initial_state_cov=[[1.0]]
+    ... )
+    >>> nonlinear = _NonlinearStateSpace(
+    ...     lambda states: 0.8 * states,
+    ...     lambda states: states,
+    ...     state_cov=[[0.5]],
+    ...     obs_cov=[[1.0]],
+    ...     initial_state=[0.0],
+    ...     initial_state_cov=[[1.0]],
+    ... )
+    >>> y = linear.simulate(60, seed=0)
+    >>> exact = linear.loglikelihood(y)
+    >>> bool(abs(nonlinear.unscented_filter(y).loglikelihood - exact) < 1e-9)
+    True
+    >>> bool(abs(nonlinear.extended_filter(y).loglikelihood - exact) < 1e-6)
+    True
+    >>> estimate = nonlinear.particle_filter(y, n_particles=4000, seed=0).loglikelihood
+    >>> bool(abs(estimate - exact) < 0.5)
+    True
 """
 
 from __future__ import annotations
@@ -97,18 +215,57 @@ class _StateSpace[F: _FilterResult, S: _SmootherResult](ABC):
     Parameterization (system matrices vs. transition functions) is
     deliberately NOT part of this contract; only the operations and the
     state/observation dimensions are.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._substrates._LinearGaussianStateSpace`
+          -- a Gaussian state: Kalman filter, Durbin-Koopman smoother.
+        * :class:`~cultivars_engine._internals._substrates._MarkovSwitchingStateSpace`
+          -- a regime chain: Hamilton filter, Kim smoother.
+        * :class:`~cultivars_engine._internals._substrates._RegimeSwitchingLinearStateSpace`
+          -- both: Kim's collapsing filter.
+        * :class:`~cultivars_engine._internals._results._FilterResult` -- the
+          bound of the first type parameter.
+        * :class:`~cultivars_engine._internals._results._SmootherResult` -- the
+          bound of the second.
+
+    Example:
+        Three of the four substrates implement the contract. The nonlinear
+        one has three filters and stands outside it:
+
+        >>> from cultivars_engine._internals._substrates import (
+        ...     _LinearGaussianStateSpace,
+        ...     _MarkovSwitchingStateSpace,
+        ...     _NonlinearStateSpace,
+        ...     _RegimeSwitchingLinearStateSpace,
+        ...     _StateSpace,
+        ... )
+        >>> issubclass(_LinearGaussianStateSpace, _StateSpace)
+        True
+        >>> issubclass(_MarkovSwitchingStateSpace, _StateSpace)
+        True
+        >>> issubclass(_RegimeSwitchingLinearStateSpace, _StateSpace)
+        True
+        >>> issubclass(_NonlinearStateSpace, _StateSpace)
+        False
     """
 
     @property
     @abstractmethod
     def k_endog(self) -> int:
-        """Number of observed variables."""
+        """Number of observed variables.
+
+        The width of one row of data.
+        """
         ...
 
     @property
     @abstractmethod
     def k_states(self) -> int:
-        """Number of states."""
+        """Number of states.
+
+        The dimension of a continuous state, or the number of regimes of a
+        discrete one.
+        """
         ...
 
     @abstractmethod
@@ -199,23 +356,80 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
             Defaults to zero.
         state_intercept: State intercept ``c``; shape ``(m,)`` or ``(n, m)``.
             Defaults to zero.
-        initial_state: Prior mean :math:`a_1`; shape ``(m,)``. Defaults to zero.
+        initial_state: Prior mean :math:`a_1`; shape ``(m,)``. Defaults to zero,
+            whatever the state intercept.
         initial_state_cov: Prior covariance :math:`P_1`; shape ``(m, m)``. Defaults
-            to the stationary covariance when the model is time-invariant and
-            stable, otherwise a large diffuse covariance.
+            to the stationary covariance when the transition, selection and
+            state covariance are time-invariant and the transition is stable,
+            otherwise to ``1e6`` times the identity.
 
     Raises:
         DimensionError: If any system matrix has an inconsistent shape or rank.
         NumericalError: If any system matrix contains non-finite values.
 
+    Warning:
+        The two defaults of the initial law do not agree for a stable system
+        with a state intercept: the covariance is the stationary one and the
+        mean is zero, where the stationary mean is :math:`(I - T)^{-1} c`. Pass
+        ``initial_state`` for such a system. A system that is not stable, or
+        that has a time-varying transition, starts from a variance of ``1e6``
+        whatever the units of the data, so its likelihood is not invariant to
+        their scale.
+
+    Note:
+        A time-varying matrix is indexed by the row of the data. Its leading
+        axis is not checked against the sample: a longer one is used up to the
+        sample length, and a shorter one fails with an :class:`IndexError`
+        part-way through. An observation counts as missing when it is not
+        finite, so ``inf`` is skipped like ``nan``.
+
     See Also:
         * :class:`~cultivars.state_space.linear_gaussian.LinearGaussianSSM` --
           the public name of this class.
-        * :meth:`.MFVAR._state_space` -- returns an instance.
-        * :meth:`.LongMemorySVResult.quasi_state_space` -- returns an instance.
-        * :meth:`.LinearGaussianSSM._from_arma` -- returns an instance.
-        * :meth:`.LinearGaussianSSM._from_nelson_siegel_system` -- returns an
-          instance.
+        * :class:`~cultivars_engine._internals._results._KalmanFilterResult` --
+          what ``filter`` returns.
+        * :class:`~cultivars_engine._internals._results._DurbinKoopmanSmootherResult`
+          -- what ``smooth`` returns.
+        * :func:`~cultivars_engine._internals._systems._structural_matrices` --
+          the matrices of the structural form.
+        * :func:`~cultivars_engine._internals._emitters._quasi_volatility_state_space`
+          -- builds an instance for a linearized volatility model.
+        * :meth:`~cultivars.multivariate.reduced_form.mixed_frequency.MFVAR.filter`
+          -- builds one for a mixed-frequency system and filters it.
+
+    Example:
+        A persistent state observed with noise, with one observation
+        missing. The likelihood is that of the jointly normal observed
+        values, and the first prediction is the prior:
+
+        >>> import numpy as np
+        >>> from scipy.stats import multivariate_normal
+        >>> from cultivars_engine._internals._substrates import _LinearGaussianStateSpace
+        >>> model = _LinearGaussianStateSpace([[1.0]], [[0.5]], [[0.8]], [[1.0]], [[0.36]])
+        >>> model.k_endog, model.k_states, model.k_posdef
+        (1, 1, 1)
+        >>> y = np.array([0.4, np.nan, -0.3, 0.9])
+        >>> seen = np.array([0, 2, 3])
+        >>> lags = np.abs(np.subtract.outer(seen, seen))
+        >>> covariance = 0.8**lags + 0.5 * np.eye(3)
+        >>> direct = multivariate_normal(np.zeros(3), covariance).logpdf(y[seen])
+        >>> bool(np.isclose(model.loglikelihood(y), direct))
+        True
+        >>> result = model.filter(y)
+        >>> result.predicted_state_cov[0].round(6).tolist()
+        [[1.0]]
+        >>> float(result.loglikelihood_contributions[1])
+        0.0
+        >>> bool(np.allclose(model.smooth(y).smoothed_state[-1], result.filtered_state[-1]))
+        True
+
+        The default initial mean ignores a state intercept:
+
+        >>> shifted = _LinearGaussianStateSpace(
+        ...     [[1.0]], [[0.5]], [[0.8]], [[1.0]], [[0.36]], state_intercept=[2.0]
+        ... )
+        >>> shifted.filter(y).predicted_state[0].tolist(), round(2.0 / (1.0 - 0.8), 6)
+        ([0.0], 10.0)
     """
 
     def __init__(
@@ -294,7 +508,10 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
     def _validate_matrix(
         value: npt.ArrayLike, name: str, *, ndim_static: int
     ) -> npt.NDArray[np.float64]:
-        """Coerce a system matrix and check that its rank is time-invariant or time-varying.
+        """Coerce a system matrix and check its rank and finiteness.
+
+        The rank is that of a time-invariant matrix or one more, for a leading
+        time axis.
 
         Args:
             value: The matrix, or a stack of matrices with time on the leading
@@ -357,6 +574,10 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
             of the transition is inside the unit circle by more than
             ``1e-10``. Otherwise ``1e6`` times the identity, as an
             approximately diffuse start.
+
+        Note:
+            The stationary mean is not computed: the default initial mean is zero
+            whether or not the system has a state intercept.
         """
         if self._T.ndim == 2 and self._R.ndim == 2 and self._Q.ndim == 2:
             eig = np.abs(np.linalg.eigvals(self._T))
@@ -420,7 +641,9 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
     # -- forward pass ------------------------------------------------------
 
     def _forward(self, y: npt.NDArray[np.float64]) -> _ForwardPass:
-        """One pass of the Kalman recursions, shared by the filter, likelihood, and smoother.
+        """One pass of the Kalman recursions.
+
+        Shared by the filter, the likelihood and the smoother.
 
         Args:
             y: Prepared observations, ``(n, p)``.
@@ -517,6 +740,17 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
             :class:`~cultivars_engine._internals._results._KalmanFilterResult`
             carrying predicted and filtered states with their covariances and
             the per-period likelihood.
+
+        Raises:
+            DimensionError: If the data cannot match the observation dimension.
+            NumericalError: If an innovation covariance is not positive
+                definite.
+
+        See Also:
+            * :meth:`._LinearGaussianStateSpace.smooth` -- the backward pass over
+              the same recursions.
+            * :meth:`._LinearGaussianStateSpace.loglikelihood` -- the likelihood
+              alone.
         """
         data = self._prepare_data(y)
         fwd = self._forward(data)
@@ -540,6 +774,8 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
 
         Raises:
             DimensionError: If the data cannot match the observation dimension.
+            NumericalError: If an innovation covariance is not positive
+                definite.
         """
         data = self._prepare_data(y)
         return float(self._forward(data).loglik_contrib.sum())
@@ -551,10 +787,18 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
             y: The observations, ``(n, p)`` or ``(n,)`` for one observable.
 
         Returns:
-            The smoothed states and their covariances.
+            The
+            :class:`~cultivars_engine._internals._results._DurbinKoopmanSmootherResult`
+            with the smoothed states and their covariances.
 
         Raises:
             DimensionError: If the data cannot match the observation dimension.
+            NumericalError: If an innovation covariance is not positive
+                definite.
+
+        See Also:
+            * :meth:`._LinearGaussianStateSpace.simulation_smoother` -- draws from
+              the law these moments describe.
         """
         data = self._prepare_data(y)
         fwd = self._forward(data)
@@ -633,6 +877,21 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
 
         Raises:
             DimensionError: If ``n`` is below 1.
+
+        Note:
+            The first state is drawn from the initial law. Under the diffuse
+            default that is a variance of ``1e6``, so a path simulated from a
+            system that is not stable starts far from zero.
+
+        Example:
+            >>> import numpy as np
+            >>> from cultivars_engine._internals._substrates import _LinearGaussianStateSpace
+            >>> model = _LinearGaussianStateSpace([[1.0]], [[0.5]], [[0.8]], [[1.0]], [[0.36]])
+            >>> path = model.simulate(2000, seed=0)
+            >>> path.shape, bool(np.array_equal(path, model.simulate(2000, seed=0)))
+            ((2000, 1), True)
+            >>> bool(abs(path.var() - 1.5) < 0.2)
+            True
         """
         if n < 1:
             raise DimensionError(f"simulate requires n >= 1; got {n}.")
@@ -647,10 +906,58 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
         n_sims: int = 1,
         seed: int | np.random.Generator | None = None,
     ) -> npt.NDArray[np.float64]:
-        r"""Draw states from :math:`p(\alpha \mid y)` via the Durbin-Koopman (2002) smoother.
+        r"""Draw states from their law given the data.
+
+        The Durbin-Koopman (2002) mean correction. A state path
+        :math:`\alpha^+` and observations :math:`y^+` are simulated from the
+        model, both samples are smoothed, and the draw is
+
+        .. math::
+
+           \tilde\alpha = \mathbb{E}[\alpha \mid y]
+           + \alpha^+ - \mathbb{E}[\alpha \mid y^+],
+
+        which has the law :math:`p(\alpha \mid y)` because the smoothing error
+        of a linear-Gaussian model does not depend on the data. The simulated
+        observations are masked where the data are missing, so that both
+        smoothers condition on the same pattern.
+
+        Args:
+            y: The observations, ``(n, p)`` or ``(n,)`` for one observable.
+            n_sims: Number of draws, at least 1.
+            seed: Seed or generator.
 
         Returns:
             An array of shape ``(n_sims, n, m)`` of state draws.
+
+        Raises:
+            DimensionError: If ``n_sims`` is below 1 or the data cannot match
+                the observation dimension.
+            NumericalError: If an innovation covariance is not positive
+                definite.
+
+        See Also:
+            * :meth:`._LinearGaussianStateSpace.smooth` -- the mean and the
+              covariance of the law drawn from.
+            * :func:`~cultivars_engine._core._samplers._scalar_ffbs` -- the
+              forward-filtering backward-sampling draw of a scalar state.
+
+        Example:
+            The draws average to the smoothed states and spread by the
+            smoothed variance:
+
+            >>> import numpy as np
+            >>> from cultivars_engine._internals._substrates import _LinearGaussianStateSpace
+            >>> model = _LinearGaussianStateSpace([[1.0]], [[0.5]], [[0.8]], [[1.0]], [[0.36]])
+            >>> y = np.array([0.4, np.nan, -0.3, 0.9, 0.2])
+            >>> draws = model.simulation_smoother(y, n_sims=4000, seed=0)
+            >>> smoothed = model.smooth(y)
+            >>> draws.shape
+            (4000, 5, 1)
+            >>> bool(np.abs(draws.mean(axis=0) - smoothed.smoothed_state).max() < 0.05)
+            True
+            >>> bool(np.abs(draws.var(axis=0) - smoothed.smoothed_state_cov[:, :, 0]).max() < 0.05)
+            True
         """
         if n_sims < 1:
             raise DimensionError(f"simulation_smoother requires n_sims >= 1; got {n_sims}.")
@@ -672,7 +979,7 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
     def stationary_covariance(
         cls, transition: npt.ArrayLike, selection: npt.ArrayLike, state_cov: npt.ArrayLike
     ) -> npt.NDArray[np.float64]:
-        """Solve the discrete Lyapunov equation for the stationary state covariance.
+        r"""Solve the discrete Lyapunov equation for the stationary state covariance.
 
         Args:
             transition: Time-invariant transition matrix :math:`T` (must be stable).
@@ -680,11 +987,27 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
             state_cov: State disturbance covariance :math:`Q`.
 
         Returns:
-            The stationary covariance :math:`P` solving ``P = T P T' + R Q R'``.
+            The stationary covariance :math:`P` solving
+            :math:`P = T P T^\top + R Q R^\top`.
 
         Raises:
             NumericalError: If :math:`T` is not stable (has an eigenvalue on or
                 outside the unit circle).
+
+        Example:
+            >>> import numpy as np
+            >>> from cultivars_engine._internals._substrates import _LinearGaussianStateSpace
+            >>> transition = np.array([[0.7, 0.2], [0.0, 0.5]])
+            >>> selection = np.array([[1.0], [0.5]])
+            >>> shock = np.array([[0.8]])
+            >>> p = _LinearGaussianStateSpace.stationary_covariance(transition, selection, shock)
+            >>> moved = transition @ p @ transition.T + selection @ shock @ selection.T
+            >>> bool(np.allclose(p, moved))
+            True
+            >>> solve = _LinearGaussianStateSpace.stationary_covariance
+            >>> solve(np.eye(1), np.eye(1), np.eye(1))  # doctest: +ELLIPSIS
+            Traceback (most recent call last):
+            cultivars_engine.exceptions.NumericalError: stationary_covariance requires a stable ...
         """
         t_mat = np.asarray(transition, dtype=np.float64)
         r_mat = np.asarray(selection, dtype=np.float64)
@@ -707,9 +1030,9 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
     ) -> _LinearGaussianStateSpace:
         r"""Build the Harvey state-space form of an ARMA process.
 
-        The state dimension is :math:`\max(p, q + 1)`, which is the minimal realization:
-        a larger companion would be observationally equivalent but would make the
-        Kalman recursion carry redundant states.
+        The state dimension is :math:`\max(p, q + 1)`, which is the minimal
+        realization: a larger companion would be observationally equivalent but
+        would make the Kalman recursion carry redundant states.
 
         Args:
             phi_star: Expanded AR coefficients.
@@ -772,16 +1095,49 @@ class _LinearGaussianStateSpace(_StateSpace[_KalmanFilterResult, _DurbinKoopmanS
             kinds: One :data:`~cultivars_engine._core._types.Frequency` per variable.
             period: Sub-periods per low-frequency period.
             weights: Optional per-variable flow weights; ``None`` entries take the
-                default from :func:`aggregation_weights`.
+                default from
+                :func:`~cultivars_engine._core._polynomials._aggregation_weights`.
 
         Returns:
-            A configured :class:`_LinearGaussianStateSpace` whose state is the
+            A configured
+            :class:`~cultivars_engine._internals._substrates._LinearGaussianStateSpace`
+            whose state is the
             latent path and whose observation is what the calendar reveals of it.
 
         Raises:
             DimensionError: If the coefficient stack and covariance disagree, or the
                 kinds do not cover the variables.
             SpecificationError: If a kind or the period is unrecognized.
+
+        Note:
+            Nothing in the engine or in ``cultivars`` calls this method. The
+            mixed-frequency model builds its system from
+            ``_mixed_frequency_system``, which returns the same matrices and
+            also takes an intercept.
+
+        See Also:
+            * :func:`~cultivars_engine._core._converters._mixed_frequency_system` --
+              the same system as matrices, with an intercept.
+
+        Example:
+            A monthly variable and a quarterly flow. The state stacks three
+            months of both, so that the flow's row can reach every month it
+            accumulates, and the model filters a sample in which the flow is
+            seen every third month:
+
+            >>> import numpy as np
+            >>> from cultivars_engine._internals._substrates import _LinearGaussianStateSpace
+            >>> lags = np.array([[[0.5, 0.1], [0.0, 0.6]]])
+            >>> sigma = np.array([[1.0, 0.2], [0.2, 0.5]])
+            >>> model = _LinearGaussianStateSpace.mixed_frequency_state_space(
+            ...     lags, sigma, kinds=("high", "flow"), period=3
+            ... )
+            >>> model.k_states, model.k_endog
+            (6, 2)
+            >>> y = np.random.default_rng(0).standard_normal((12, 2))
+            >>> y[np.arange(12) % 3 != 2, 1] = np.nan
+            >>> bool(np.isfinite(model.loglikelihood(y))), model.smooth(y).smoothed_state.shape
+            (True, (12, 6))
         """
         blocks = np.asarray(coefficients, dtype=np.float64)
         covariance = np.asarray(sigma_u, dtype=np.float64)
@@ -894,16 +1250,17 @@ class _MarkovSwitchingStateSpace(_StateSpace[_HamiltonFilterResult, _KimSmoother
     state and propagates a mean and a covariance; this one carries a state drawn
     from ``{0, ..., K-1}`` and propagates a probability vector.
 
-    That difference is why the filter is Hamilton's rather than Kalman's, and
-    why the likelihood is *exact*. Conditional on the observed lags, the density
-    :math:`\Pr(y_t \mid S_t, y_{1:t-1})` depends on :math:`S_t` alone -- the regime enters
-    contemporaneously through the intercept, not through the lags -- so the
-    K-vector of filtered regime probabilities is a sufficient statistic and the
-    sum over all :math:`K^T` regime paths is carried out implicitly. Nothing here
-    is approximated. That is a property of the intercept-switching form
-    specifically: under Hamilton's original *mean*-switching parameterization
-    the density at :math:`t` depends on :math:`(S_t, \ldots, S_{t-p})`, and exact filtering
-    then needs an augmented chain of :math:`K^{p+1}` states.
+    That difference is why the filter is Hamilton's rather than Kalman's,
+    and why the likelihood is *exact*. Conditional on the observed lags, the
+    density :math:`\Pr(y_t \mid S_t, y_{1:t-1})` depends on :math:`S_t`
+    alone -- the regime enters contemporaneously through the intercept, not
+    through the lags -- so the K-vector of filtered regime probabilities is
+    a sufficient statistic and the sum over all :math:`K^T` regime paths is
+    carried out implicitly. Nothing here is approximated. That is a property
+    of the intercept-switching form specifically: under Hamilton's original
+    *mean*-switching parameterization the density at :math:`t` depends on
+    :math:`(S_t, \ldots, S_{t-p})`, and exact filtering then needs an
+    augmented chain of :math:`K^{p+1}` states.
 
     Holding this as an object rather than as a pair of loose recursions is what
     lets a fitted model be re-applied: the same instance that produced an
@@ -931,8 +1288,51 @@ class _MarkovSwitchingStateSpace(_StateSpace[_HamiltonFilterResult, _KimSmoother
         NumericalError: If any block contains non-finite values.
 
     See Also:
-        * :class:`~cultivars.state_space.regime_switching.MarkovSwitchingSSM`
-          -- the public name of this class.
+        * :class:`~cultivars.state_space.regime_switching.MarkovSwitchingSSM` --
+          the public name of this class.
+        * :func:`~cultivars_engine._internals._filters._hamilton_filter` -- the
+          forward recursion.
+        * :func:`~cultivars_engine._internals._smoothers._kim_smoother` -- the
+          backward recursion.
+        * :class:`~cultivars_engine._internals._substrates._RegimeSwitchingLinearStateSpace`
+          -- the counterpart with a continuous state, which accepts missing
+          rows.
+
+    Example:
+        A switching mean around a first-order autoregression. The first
+        observation is conditioned on, and with identical regimes the chain
+        drops out of the likelihood:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._substrates import _MarkovSwitchingStateSpace
+        >>> chain = _MarkovSwitchingStateSpace(
+        ...     transition=[[0.9, 0.1], [0.2, 0.8]],
+        ...     intercepts=[0.0, 2.0],
+        ...     ar_params=[[0.5], [0.5]],
+        ...     variances=[1.0, 1.0],
+        ... )
+        >>> chain.n_regimes, chain.order, chain.initial_prob.round(4).tolist()
+        (2, 1, [0.6667, 0.3333])
+        >>> y = np.array([0.2, 0.1, -0.4, 2.3, 3.1, 3.4, 1.2])
+        >>> target, lags = chain.effective_sample(y)
+        >>> target.shape, lags.shape
+        ((6,), (6, 1))
+        >>> result = chain.filter(y)
+        >>> result.filtered_prob.shape, result.filtered_prob.argmax(axis=1).tolist()
+        ((6, 2), [0, 0, 1, 1, 1, 0])
+        >>> same = _MarkovSwitchingStateSpace(
+        ...     transition=[[0.9, 0.1], [0.2, 0.8]],
+        ...     intercepts=[0.0, 0.0],
+        ...     ar_params=[[0.5], [0.5]],
+        ...     variances=[1.0, 1.0],
+        ... )
+        >>> resid = y[1:] - 0.5 * y[:-1]
+        >>> gaussian = -0.5 * np.sum(np.log(2 * np.pi) + resid**2)
+        >>> bool(np.isclose(same.loglikelihood(y), gaussian))
+        True
+        >>> chain.filter(np.array([0.2, np.nan, 0.1]))  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: the series contains non-finite values, ...
     """
 
     __slots__ = ("_ar", "_c", "_k", "_p", "_pi0", "_sigma2", "_transition")
@@ -987,7 +1387,10 @@ class _MarkovSwitchingStateSpace(_StateSpace[_HamiltonFilterResult, _KimSmoother
 
     @property
     def k_states(self) -> int:
-        """Size of the state space: the number of regimes."""
+        """Size of the state space, which is the number of regimes.
+
+        The same number as ``n_regimes``.
+        """
         return self._k
 
     @property
@@ -1087,7 +1490,7 @@ class _MarkovSwitchingStateSpace(_StateSpace[_HamiltonFilterResult, _KimSmoother
     ) -> npt.NDArray[np.float64]:
         """The ``(T_eff, K)`` log-density matrix the recursions consume.
 
-        Exposed alongside :meth:`filter` so a caller that already holds the
+        Exposed alongside ``filter`` so a caller that already holds the
         trimmed target and lag block -- an EM loop, which rebuilds them once and
         reuses them across every iteration -- can skip re-deriving them from the
         raw series on each pass.
@@ -1181,12 +1584,18 @@ class _MarkovSwitchingStateSpace(_StateSpace[_HamiltonFilterResult, _KimSmoother
 
 
 class _NonlinearStateSpace:
-    """A nonlinear (and optionally non-Gaussian) state-space model.
+    r"""A nonlinear (and optionally non-Gaussian) state-space model.
 
-    The additive-Gaussian core is::
+    The additive-Gaussian core is
 
-        y_t = g(alpha_t) + eps_t,      eps_t ~ N(0, R)
-        alpha_{t+1} = f(alpha_t) + eta_t,   eta_t ~ N(0, Q)
+    .. math::
+
+       y_t = g(\alpha_t) + \varepsilon_t,
+       \qquad \varepsilon_t \sim \mathcal{N}(0, R),
+
+       \alpha_{t+1} = f(\alpha_t) + \eta_t,
+       \qquad \eta_t \sim \mathcal{N}(0, Q),
+       \qquad \alpha_1 \sim \mathcal{N}(a_1, P_1),
 
     with :math:`f` and :math:`g` arbitrary *batched* maps: each takes a
     ``(n, m)`` block of states and returns ``(n, m)`` or ``(n, p)``
@@ -1214,13 +1623,90 @@ class _NonlinearStateSpace:
     update and carries the prediction, matching the linear substrate's
     convention.
 
+    Note:
+        The class does not derive from
+        :class:`~cultivars_engine._internals._substrates._StateSpace`: it has
+        three filters and three smoothers and no single ``filter``. The two
+        maps are checked once, on a batch of two copies of the initial state,
+        for the shape of what they return; a map that is not batched can pass
+        that check when the state has two components and fail later inside a
+        filter. The Gaussian measurement density of the particle filter needs
+        a positive-definite ``obs_cov`` and raises
+        :class:`numpy.linalg.LinAlgError` without one, and the smoothers
+        raise :class:`IndexError` on an empty sample.
+
     See Also:
         * :class:`~cultivars.state_space.nonlinear.NonlinearSSM` -- the public
           name of this class.
-        * :meth:`.NonlinearSSM._lag_stack_state_space` -- returns an instance.
-        * :meth:`.ARNNResult.nonlinear_state_space` -- returns an instance.
-        * :meth:`.TARNNResult.nonlinear_state_space` -- returns an instance.
-        * :meth:`.STARResult.nonlinear_state_space` -- returns an instance.
+        * :meth:`._NonlinearStateSpace._lag_stack_state_space` -- builds an
+          instance from a fitted conditional mean.
+        * :meth:`~cultivars.univariate.mean_function.ARNNResult.nonlinear_state_space`
+          -- does so for a network.
+        * :meth:`~cultivars.univariate.smooth_transition.STARResult.nonlinear_state_space`
+          -- and for a smooth transition.
+        * :func:`~cultivars_engine._internals._emitters._decay_nelson_siegel_state_space`
+          -- builds one with a time-varying decay.
+        * :class:`~cultivars_engine._internals._substrates._LinearGaussianStateSpace`
+          -- the exact substrate when both maps are linear.
+
+    Example:
+        A linear model, on which the two approximating filters are exact
+        and their smoothers agree:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._substrates import (
+        ...     _LinearGaussianStateSpace,
+        ...     _NonlinearStateSpace,
+        ... )
+        >>> model = _NonlinearStateSpace(
+        ...     lambda states: 0.8 * states,
+        ...     lambda states: states,
+        ...     state_cov=[[0.5]],
+        ...     obs_cov=[[1.0]],
+        ...     initial_state=[0.0],
+        ...     initial_state_cov=[[1.0]],
+        ... )
+        >>> model.is_additive_gaussian, model.k_states, model.k_endog
+        (True, 1, 1)
+        >>> y = np.array([0.4, 1.1, np.nan, -0.2, 0.6, 1.4])
+        >>> kalman = _LinearGaussianStateSpace(
+        ...     [[1.0]], [[1.0]], [[0.8]], [[1.0]], [[0.5]], initial_state_cov=[[1.0]]
+        ... )
+        >>> exact = kalman.filter(y)
+        >>> unscented = model.unscented_filter(y)
+        >>> bool(np.allclose(unscented.filtered_state, exact.filtered_state))
+        True
+        >>> bool(np.isclose(model.extended_filter(y).loglikelihood, exact.loglikelihood))
+        True
+        >>> smoothed = model.unscented_smoother(y).smoothed_state
+        >>> bool(np.allclose(smoothed, kalman.smooth(y).smoothed_state))
+        True
+
+        A stochastic-volatility measurement enters through the density hook.
+        The model is then outside the additive form: the linearizing filters
+        refuse it and the particle filter reads it.
+
+        >>> def loglik(row, particles):
+        ...     h = particles[:, 0]
+        ...     return -0.5 * (np.log(2 * np.pi) + h + row[0] ** 2 * np.exp(-h))
+        >>> volatility = _NonlinearStateSpace(
+        ...     lambda states: 0.95 * states,
+        ...     lambda states: np.zeros_like(states),
+        ...     state_cov=[[0.04]],
+        ...     obs_cov=[[1.0]],
+        ...     initial_state=[0.0],
+        ...     initial_state_cov=[[0.4]],
+        ...     observation_loglik=loglik,
+        ... )
+        >>> volatility.is_additive_gaussian
+        False
+        >>> returns = np.random.default_rng(0).standard_normal(50)
+        >>> result = volatility.particle_filter(returns, n_particles=500, seed=0)
+        >>> bool(np.isfinite(result.loglikelihood)), result.filtered_state.shape
+        (True, (50, 1))
+        >>> volatility.extended_filter(returns)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: the extended filter is defined only for ...
     """
 
     def __init__(
@@ -1326,7 +1812,11 @@ class _NonlinearStateSpace:
 
     @property
     def is_additive_gaussian(self) -> bool:
-        """Whether the model is in the additive-Gaussian form all filters accept."""
+        """Whether the model is in the additive-Gaussian form all filters accept.
+
+        True when no transition sampler, observation density or
+        observation-conditioned transition was supplied.
+        """
         return self._sampler is None and self._obs_loglik is None and self._observed_f is None
 
     def _prepare(self, y: npt.ArrayLike) -> npt.NDArray[np.float64]:
@@ -1870,6 +2360,39 @@ class _NonlinearStateSpace:
             SpecificationError: If the method or bookkeeping is malformed.
             NumericalError: If every particle's weight underflows -- the
                 cloud has degenerated and the estimate is meaningless.
+
+        See Also:
+            * :meth:`._NonlinearStateSpace.particle_smoother` -- the backward pass
+              over stored clouds.
+            * :class:`~cultivars_engine._internals._objectives._ParticleLikelihoodObjective`
+              -- this estimate as an optimizer surface.
+            * :class:`~cultivars_engine._internals._chains._ParticleMarginalChain`
+              -- this estimate inside a sampler.
+
+        Example:
+            The estimate is unbiased for the likelihood, so its seed-to-seed
+            average, taken on the likelihood scale, sits at the exact value:
+
+            >>> import numpy as np
+            >>> from cultivars_engine._internals._substrates import _NonlinearStateSpace
+            >>> model = _NonlinearStateSpace(
+            ...     lambda states: 0.8 * states,
+            ...     lambda states: states,
+            ...     state_cov=[[0.5]],
+            ...     obs_cov=[[1.0]],
+            ...     initial_state=[0.0],
+            ...     initial_state_cov=[[1.0]],
+            ... )
+            >>> y = np.array([0.4, 1.1, 0.3, -0.2, 0.6, 1.4, 0.9, -0.1])
+            >>> exact = model.unscented_filter(y).loglikelihood
+            >>> runs = [model.particle_filter(y, n_particles=500, seed=s) for s in range(20)]
+            >>> values = np.array([run.loglikelihood for run in runs])
+            >>> pooled = np.log(np.mean(np.exp(values - values.max()))) + values.max()
+            >>> bool(abs(pooled - exact) < 0.05)
+            True
+            >>> auxiliary = model.particle_filter(y, n_particles=500, method="auxiliary", seed=0)
+            >>> auxiliary.method, bool(abs(auxiliary.loglikelihood - exact) < 0.3)
+            ('auxiliary', True)
         """
         if method not in ("bootstrap", "auxiliary"):
             raise SpecificationError(f"method must be 'bootstrap' or 'auxiliary'; got {method!r}.")
@@ -2114,11 +2637,32 @@ class _NonlinearStateSpace:
                 variance).
 
         Returns:
-            The :class:`_NonlinearStateSpace`.
+            The
+            :class:`~cultivars_engine._internals._substrates._NonlinearStateSpace`.
 
         Raises:
             SpecificationError: If the variances are not strictly positive or
                 the order is not at least 1.
+
+        Example:
+            A second-order threshold mean. The state is the two most recent
+            values, and only the first carries noise:
+
+            >>> import numpy as np
+            >>> from cultivars_engine._internals._substrates import _NonlinearStateSpace
+            >>> def mean(lags):
+            ...     return np.where(lags[:, 1] <= 0.0, 0.6 * lags[:, 0], -0.3 * lags[:, 0])
+            >>> model = _NonlinearStateSpace._lag_stack_state_space(
+            ...     mean, order=2, sigma2=1.0, measurement_variance=0.1, center=0.0, spread=1.0
+            ... )
+            >>> model.k_states, model.k_endog, model.is_additive_gaussian
+            (2, 1, True)
+            >>> y = np.array([0.2, -0.5, 0.4, 1.0, -0.3])
+            >>> model.unscented_filter(y).filtered_state.shape
+            (5, 2)
+            >>> model.particle_smoother(y, n_particles=50, seed=0)  # doctest: +ELLIPSIS
+            Traceback (most recent call last):
+            cultivars_engine.exceptions.NumericalError: state_cov is singular, so the transition ...
         """
         if order < 1:
             raise SpecificationError(f"order must be at least 1; got {order}.")
@@ -2159,13 +2703,23 @@ class _NonlinearStateSpace:
 class _RegimeSwitchingLinearStateSpace(_StateSpace[_KimFilterResult, _KimSmootherResult]):
     r"""A linear-Gaussian state space whose system matrices switch by regime.
 
-    The continuous-state half of the regime-switching layer -- the
-    :class:`_MarkovSwitchingStateSpace` docstring's promised
-    extension. Each regime :math:`j` of a :math:`K`-state Markov chain carries its
-    own linear-Gaussian system::
+    The continuous-state half of the regime-switching layer, beside
+    :class:`_MarkovSwitchingStateSpace`. Each regime :math:`j` of a
+    :math:`K`-state Markov chain :math:`S_t` carries its own linear-Gaussian
+    system,
 
-        y_t         = Z_j alpha_t + d_j + eps_t,   eps_t ~ N(0, H_j)
-        alpha_{t+1} = T_j alpha_t + c_j + eta_t,   eta_t ~ N(0, Q_j)
+    .. math::
+
+       y_t = d_{S_t} + Z_{S_t} \alpha_t + \varepsilon_t,
+       \qquad \varepsilon_t \sim \mathcal{N}(0, H_{S_t}),
+
+       \alpha_t = c_{S_t} + T_{S_t} \alpha_{t-1} + \eta_t,
+       \qquad \eta_t \sim \mathcal{N}(0, Q_{S_t}),
+       \qquad \alpha_1 \sim \mathcal{N}(a_1, P_1).
+
+    The regime of period :math:`t` governs the move of the state *into*
+    that period as well as the measurement taken in it, which is Kim's
+    timing, and the first state has the same prior in every regime.
 
     Exact filtering requires tracking every regime *path* -- :math:`K^t`
     Kalman filters by period :math:`t` -- so Kim (1994) collapses: run the
@@ -2174,17 +2728,82 @@ class _RegimeSwitchingLinearStateSpace(_StateSpace[_KimFilterResult, _KimSmoothe
     pair by moment matching. The likelihood is therefore an
     *approximation*, and is labeled one; it is exact in the two limits
     that matter for verification -- identical regimes (it is the Kalman
-    filter) and no state persistence (it is the Hamilton filter) -- and
-    the build measures its gap against brute-force path enumeration where
-    that is affordable.
+    filter) and no state persistence (it is the Hamilton filter). Against
+    enumeration of every regime path on samples of seven observations
+    with two regimes, it was within 0.004 log units when the regimes
+    differed in the transition, the state intercept or the state
+    variance.
 
     Missing observations are ``numpy.nan`` rows: the update is skipped and
     regime probabilities evolve by the chain alone.
 
+    Note:
+        The defaults differ from the linear-Gaussian substrate's: the initial
+        state covariance is 100 times the identity, whatever the system. The
+        checks differ too. ``initial_regime_prob`` is reshaped and not checked
+        to be a distribution, the system matrices are not checked for finite
+        values, and a chain matrix that is not row-stochastic raises
+        ``NumericalError`` where the sibling class raises
+        ``SpecificationError``.
+
     See Also:
         * :class:`~cultivars.state_space.regime_switching.RegimeSwitchingLinearSSM`
           -- the public name of this class.
-        * :meth:`.MarkovSwitchingDFM._build` -- returns an instance.
+        * :class:`~cultivars_engine._internals._results._KimFilterResult` --
+          what ``filter`` returns.
+        * :class:`~cultivars_engine._internals._results._KimSmootherResult` --
+          what ``smooth`` returns.
+        * :class:`~cultivars.multivariate.regime_switching.markov_switching.MarkovSwitchingDFM`
+          -- builds an instance at each iteration of its estimation.
+
+    Example:
+        The two exact limits. With identical regimes the filter is the
+        Kalman filter of the one system:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._substrates import (
+        ...     _LinearGaussianStateSpace,
+        ...     _RegimeSwitchingLinearStateSpace,
+        ... )
+        >>> ones = np.ones((2, 1, 1))
+        >>> chain = [[0.9, 0.1], [0.2, 0.8]]
+        >>> twin = _RegimeSwitchingLinearStateSpace(
+        ...     design=ones,
+        ...     obs_cov=0.5 * ones,
+        ...     transition=0.8 * ones,
+        ...     state_cov=0.3 * ones,
+        ...     regime_transition=chain,
+        ...     initial_state_cov=[[2.0]],
+        ... )
+        >>> single = _LinearGaussianStateSpace(
+        ...     [[1.0]], [[0.5]], [[0.8]], [[1.0]], [[0.3]], initial_state_cov=[[2.0]]
+        ... )
+        >>> y = np.array([0.3, -0.2, np.nan, 1.1, 0.7, -0.5])
+        >>> bool(np.isclose(twin.loglikelihood(y), single.loglikelihood(y)))
+        True
+        >>> result = twin.filter(y)
+        >>> bool(np.allclose(result.filtered_state, single.filter(y).filtered_state))
+        True
+        >>> bool(np.allclose(result.filtered_prob[2], result.filtered_prob[1] @ np.array(chain)))
+        True
+
+        With no persistence in the state the model is a switching mean, and
+        the filter is Hamilton's:
+
+        >>> from cultivars_engine._internals._substrates import _MarkovSwitchingStateSpace
+        >>> memoryless = _RegimeSwitchingLinearStateSpace(
+        ...     design=ones,
+        ...     obs_cov=0.5 * ones,
+        ...     transition=0.0 * ones,
+        ...     state_cov=0.3 * ones,
+        ...     regime_transition=chain,
+        ...     obs_intercept=[[0.0], [2.0]],
+        ...     initial_state_cov=[[0.3]],
+        ... )
+        >>> hamilton = _MarkovSwitchingStateSpace(chain, [0.0, 2.0], np.zeros((2, 0)), [0.8, 0.8])
+        >>> full = np.array([0.3, -0.2, 2.4, 1.9, 0.7, -0.5])
+        >>> bool(np.isclose(memoryless.loglikelihood(full), hamilton.loglikelihood(full)))
+        True
     """
 
     def __init__(
@@ -2213,10 +2832,10 @@ class _RegimeSwitchingLinearStateSpace(_StateSpace[_KimFilterResult, _KimSmoothe
             obs_intercept: Per-regime ``d``, ``(K, p)``; zero by default.
             state_intercept: Per-regime ``c``, ``(K, m)``; zero by default.
             initial_state: Prior state mean, ``(m,)``; zero by default.
-            initial_state_cov: Prior state covariance, ``(m, m)``; identity
-                scaled large by default.
+            initial_state_cov: Prior state covariance, ``(m, m)``; 100 times
+                the identity by default.
             initial_regime_prob: Initial regime distribution, ``(K,)``; the
-                chain's stationary distribution by default.
+                chain's stationary distribution by default. Not validated.
 
         Raises:
             DimensionError: If shapes disagree.
@@ -2310,7 +2929,14 @@ class _RegimeSwitchingLinearStateSpace(_StateSpace[_KimFilterResult, _KimSmoothe
             its log-likelihood is the collapse approximation.
 
         Raises:
+            DimensionError: If the data cannot match the observation dimension.
+            SpecificationError: If a row is partly observed.
             NumericalError: If an innovation covariance degenerates.
+
+        Note:
+            A transition probability of zero is floored at ``1e-300`` before its
+            logarithm is taken, so a regime the chain cannot reach keeps a
+            vanishing probability and is never exactly zero.
         """
         data = np.asarray(y, dtype=np.float64)
         if data.ndim == 1 and self._p == 1:
@@ -2426,7 +3052,19 @@ class _RegimeSwitchingLinearStateSpace(_StateSpace[_KimFilterResult, _KimSmoothe
             y: Data, ``(n, p)``; ``numpy.nan`` rows are missing.
 
         Returns:
-            The :class:`~cultivars_engine._internals._results._KimSmootherResult` over regimes.
+            The
+            :class:`~cultivars_engine._internals._results._KimSmootherResult`
+            over regimes.
+
+        Note:
+            The smoothed probabilities are approximate twice over: the filtered
+            probabilities are those of the collapse, and the backward recursion
+            treats the regime at the next date as carrying everything the later
+            data say about the regime at this one, which holds for a chain and
+            not when a persistent state links the periods. Against enumeration of
+            every regime path on samples of seven observations, the largest error
+            in a smoothed probability was between 0.16 and 0.19 when the regimes
+            differed in the state equation, and zero in the two exact limits.
         """
         forward = self.filter(y)
         record = _HamiltonFilterResult(

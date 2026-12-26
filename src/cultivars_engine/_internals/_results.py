@@ -19,38 +19,89 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""Result records: what filters, smoothers, and estimators hand back.
+r"""Result records: what filters, smoothers, and estimators hand back.
 
-Two families of record live here.
+Two families of record live here. The first is the output of a pass
+over a state-space model. Whatever the state is, a forward pass yields
+the prediction-error decomposition of the likelihood,
 
-Filter and smoother output. :class:`_FilterResult` and
-:class:`_SmootherResult` are the common ancestors of every forward and
-backward pass over a state-space model, and each substrate returns its own
-pair: :class:`_KalmanFilterResult` and :class:`_DurbinKoopmanSmootherResult`
-from the linear-Gaussian substrate, :class:`_HamiltonFilterResult` and
-:class:`_KimSmootherResult` from a discrete regime chain,
-:class:`_KimFilterResult` from the regime-switching linear state space,
-:class:`_RtsSmootherResult` from the linearizing passes of the nonlinear
-substrate, and :class:`_ParticleFilterResult` and
-:class:`_ParticleSmootherResult` from sequential Monte Carlo.
+.. math::
 
-Result bases. These are what the public result classes subclass, one per
-group of model families, and they hold the surface a group shares so that
-each family adds only what is its own. :class:`_FittedResult` is the root,
-carrying the likelihood summary. :class:`_MeanResult`,
-:class:`_ConditionalVarianceResult`, :class:`_MeanFunctionResult`, and
-:class:`_ObservedRegimeResult` serve the univariate groups.
-:class:`_VectorResult`, :class:`_ErrorCorrectionResult`,
-:class:`_VectorObservedRegimeResult`, and
-:class:`_VectorPosteriorDrawsResult` serve the multivariate ones, and
-:class:`_RegimeSystemResult` presents one regime of a regime model as a
-closed linear system so that the propagation tools can read it.
+   \log L = \sum_{t=1}^{n} \log p(y_t \mid y_{1:t-1}),
+
+and that sum with its terms is all the filters have in common. The
+second is the set of bases the public result classes subclass, one per
+group of model families.
+
+Two commitments shape the module. First, a record stores what was
+computed and derives the rest: information criteria, volatilities,
+half-lives, regime shares and stability verdicts are properties read
+from the stored fields, so none of them can drift out of step with the
+numbers it is a function of. Second, a base holds only the surface its
+whole group shares. :class:`_FilterResult` carries the likelihood and
+nothing else, because a Gaussian state and a regime distribution are
+different objects; :class:`_VectorResult` has no ``coefficients``,
+because a conditional model has none; and a member that every family
+of a group has but computes differently -- ``persistence``,
+``regime_weight``, ``n_learner_parameters`` -- is declared on the base
+and raises :class:`NotImplementedError` until a family supplies it.
+
+Layout. The records, by family:
+
+* Filter output under :class:`_FilterResult`:
+  :class:`_KalmanFilterResult` from the linear-Gaussian substrate and
+  from the two linearizing filters of the nonlinear one,
+  :class:`_HamiltonFilterResult` from a discrete regime chain,
+  :class:`_KimFilterResult` from the regime-switching linear state
+  space, and :class:`_ParticleFilterResult` from sequential Monte
+  Carlo.
+* Smoother output under :class:`_SmootherResult`:
+  :class:`_DurbinKoopmanSmootherResult`, :class:`_KimSmootherResult`,
+  :class:`_RtsSmootherResult` and :class:`_ParticleSmootherResult`.
+* Univariate result bases: :class:`_ConditionalVarianceResult`,
+  :class:`_MeanFunctionResult` and :class:`_ObservedRegimeResult`,
+  with :class:`_FittedResult` and :class:`_MeanResult`.
+* Multivariate result bases: :class:`_VectorResult` with
+  :class:`_ErrorCorrectionResult`,
+  :class:`_VectorObservedRegimeResult`,
+  :class:`_VectorPosteriorDrawsResult`, and
+  :class:`_RegimeSystemResult`, which presents one regime of a regime
+  model as a closed linear system so that the propagation tools can
+  read it.
 
 The raw output of an estimator, before it becomes a result, is in
-:mod:`~cultivars_engine._internals._fits`; the behavior that result records
-share across groups (summaries, series, comparison, inference, convergence) is
-in :mod:`~cultivars_engine._internals._mixins`; the posterior records of the
-samplers are in :mod:`~cultivars_engine._internals._posteriors`.
+:mod:`~cultivars_engine._internals._fits`; the behavior that result
+records share across groups (summaries, series, comparison, inference,
+convergence) is in :mod:`~cultivars_engine._internals._mixins`; the
+posterior records of the samplers are in
+:mod:`~cultivars_engine._internals._posteriors`.
+
+Note:
+    :class:`_FittedResult` and :class:`_MeanResult` have no subclass in
+    the engine or in ``cultivars``. The univariate groups take their
+    likelihood summary and criteria from
+    :class:`~cultivars_engine._internals._mixins._ComparisonMixin`.
+
+Example:
+    A local-level model filtered and smoothed. The likelihood is the
+    sum of its terms, and conditioning on the whole sample never raises
+    a variance:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._substrates import _LinearGaussianStateSpace
+    >>> one = np.ones((1, 1))
+    >>> model = _LinearGaussianStateSpace(one, one, one, one, 0.5 * one, initial_state_cov=one)
+    >>> y = np.array([0.3, 1.2, 0.8, 1.9, 1.4])
+    >>> forward = model.filter(y)
+    >>> type(forward).__name__, forward.filtered_state.shape
+    ('_KalmanFilterResult', (5, 1))
+    >>> bool(np.isclose(forward.loglikelihood, forward.loglikelihood_contributions.sum()))
+    True
+    >>> backward = model.smooth(y)
+    >>> bool(np.all(backward.smoothed_state_cov <= forward.filtered_state_cov + 1e-12))
+    True
+    >>> bool(np.isclose(backward.smoothed_state_cov[-1], forward.filtered_state_cov[-1]))
+    True
 """
 
 from __future__ import annotations
@@ -121,11 +172,11 @@ __all__ = [
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _FittedResult:
-    """Root of every fitted-result object.
+    """A likelihood summary with the information criteria derived from it.
 
-    Carries the likelihood summary every estimator produces and derives the
-    information criteria from it, so no subclass stores ``aic``/``bic``/``hqic``
-    as fields that could drift out of sync with ``llf``.
+    Carries the three numbers every likelihood fit produces and derives the
+    criteria from them, so no subclass stores ``aic``/``bic``/``hqic`` as
+    fields that could drift out of sync with ``llf``.
 
     Attributes:
         llf: Maximized log-likelihood.
@@ -135,6 +186,25 @@ class _FittedResult:
             than nominal freedom, and the criteria must charge what was
             actually used.
         schema_version: Serialization schema version.
+
+    Note:
+        Only :class:`_MeanResult` descends from this class, and no public
+        result descends from either. The result bases below take the same
+        summary from the comparison mixin.
+
+    See Also:
+        * :class:`~cultivars_engine._core._containers._InformationCriteria` --
+          the criteria and their formulas.
+        * :attr:`._ComparisonMixin.information_criteria` -- the same derivation
+          on the result bases.
+
+    Example:
+        >>> from cultivars_engine._internals._results import _FittedResult
+        >>> fit = _FittedResult(llf=-120.0, nobs=100, n_params=3.0)
+        >>> fit.aic, round(fit.bic, 3), round(fit.hqic, 3)
+        (246.0, 253.816, 249.163)
+        >>> fit.information_criteria.aic == fit.aic, fit.schema_version
+        (True, 1)
     """
 
     llf: float
@@ -152,22 +222,34 @@ class _FittedResult:
 
     @property
     def information_criteria(self) -> _InformationCriteria:
-        """All three model-selection criteria for this fit."""
+        """All three model-selection criteria for this fit.
+
+        Computed from ``llf``, ``nobs`` and ``n_params`` at each access.
+        """
         return _InformationCriteria.from_likelihood(self.llf, self.nobs, self.n_params)
 
     @property
     def aic(self) -> float:
-        """Akaike information criterion."""
+        """Akaike information criterion.
+
+        ``-2 llf + 2 n_params``.
+        """
         return self.information_criteria.aic
 
     @property
     def bic(self) -> float:
-        """Bayesian (Schwarz) information criterion."""
+        """Bayesian (Schwarz) information criterion.
+
+        ``-2 llf + n_params log(nobs)``.
+        """
         return self.information_criteria.bic
 
     @property
     def hqic(self) -> float:
-        """Hannan-Quinn information criterion."""
+        """Hannan-Quinn information criterion.
+
+        ``-2 llf + 2 n_params log(log(nobs))``.
+        """
         return self.information_criteria.hqic
 
 
@@ -184,6 +266,18 @@ class _FilterResult:
     Attributes:
         loglikelihood: Total log-likelihood of the data under the model.
         loglikelihood_contributions: Per-period contributions, shape ``(n,)``.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._results._KalmanFilterResult` --
+          a Gaussian state: means and covariances.
+        * :class:`~cultivars_engine._internals._results._HamiltonFilterResult`
+          -- a discrete state: regime probabilities.
+        * :class:`~cultivars_engine._internals._results._KimFilterResult` --
+          both at once, by collapsing.
+        * :class:`~cultivars_engine._internals._results._ParticleFilterResult`
+          -- moments of a particle cloud.
+        * :class:`~cultivars_engine._internals._substrates._StateSpace` -- the
+          contract whose ``filter`` returns one.
     """
 
     loglikelihood: float
@@ -199,7 +293,18 @@ class _SmootherResult:
     Deliberately empty of fields: smoothed states and smoothed regime
     probabilities share no data, only the fact that both condition on the
     full sample. This exists to bound the :math:`S` parameter of
-    :class:`~cultivars_engine._internals._substrates._StateSpace`, not to factor out shared state.
+    :class:`~cultivars_engine._internals._substrates._StateSpace`, not to
+    factor out shared state.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._results._DurbinKoopmanSmootherResult`
+          -- smoothed Gaussian moments.
+        * :class:`~cultivars_engine._internals._results._KimSmootherResult` --
+          smoothed regime probabilities.
+        * :class:`~cultivars_engine._internals._results._RtsSmootherResult` --
+          smoothed moments of a nonlinear model.
+        * :class:`~cultivars_engine._internals._results._ParticleSmootherResult`
+          -- smoothed cloud moments.
     """
 
 
@@ -212,11 +317,22 @@ class _MeanResult(_FittedResult):
             the result alone without holding a reference to the model.
         resid: One-step residuals on the estimation sample.
         fittedvalues: One-step fitted values on the estimation sample.
+
+    Note:
+        No result in the engine or in ``cultivars`` subclasses this record.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._results._FittedResult` -- the
+          likelihood summary this extends.
+        * :class:`~cultivars_engine._internals._mixins._SeriesMixin` -- the same
+          three series on the result bases.
     """
 
     endog: npt.NDArray[np.float64] = field(repr=False)
-    """The observed series, retained so forecasts can be produced from the result
-    alone without holding a reference to the model.
+    """The observed series.
+
+    Retained so forecasts can be produced from the result alone, without
+    holding a reference to the model.
     """
     resid: npt.NDArray[np.float64] = field(repr=False)
     """One-step residuals on the estimation sample."""
@@ -259,18 +375,48 @@ class _KalmanFilterResult(_FilterResult):
     :attr:`filtered_state` and :attr:`filtered_state_cov` the second.
 
     Attributes:
-        predicted_state: One-step-ahead predicted states :math:`a_{t \mid t-1}`, ``(n, m)``.
-        predicted_state_cov: Predicted state covariances :math:`P_{t \mid t-1}`, ``(n, m, m)``.
-        filtered_state: Contemporaneously filtered states :math:`a_{t \mid t}`, ``(n, m)``.
-        filtered_state_cov: Filtered state covariances :math:`P_{t \mid t}`, ``(n, m, m)``.
+        predicted_state: One-step-ahead predicted states
+            :math:`a_{t \mid t-1}`, ``(n, m)``.
+        predicted_state_cov: Predicted state covariances
+            :math:`P_{t \mid t-1}`, ``(n, m, m)``.
+        filtered_state: Contemporaneously filtered states
+            :math:`a_{t \mid t}`, ``(n, m)``.
+        filtered_state_cov: Filtered state covariances
+            :math:`P_{t \mid t}`, ``(n, m, m)``.
 
     See Also:
         * :class:`~cultivars.state_space.linear_gaussian.KalmanFilterResult` --
           the public name of this class.
-        * :meth:`.MFVAR.filter` -- returns an instance.
-        * :meth:`.LinearGaussianSSM.filter` -- returns an instance.
-        * :meth:`.NonlinearSSM.extended_filter` -- returns an instance.
-        * :meth:`.NonlinearSSM.unscented_filter` -- returns an instance.
+        * :meth:`._LinearGaussianStateSpace.filter` -- returns an instance.
+        * :meth:`._NonlinearStateSpace.extended_filter` -- returns an instance,
+          from a linearization.
+        * :meth:`._NonlinearStateSpace.unscented_filter` -- returns an instance,
+          from sigma points.
+        * :meth:`~cultivars.state_space.linear_gaussian.LinearGaussianSSM.filter`
+          -- the first of these under its public name.
+        * :meth:`~cultivars.multivariate.reduced_form.mixed_frequency.MFVAR.filter`
+          -- returns an instance for a mixed-frequency system.
+
+    Example:
+        A local level observed with noise. The first prediction is the
+        prior, and the first update weighs the observation by the share of
+        the prior variance in the innovation variance:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._substrates import _LinearGaussianStateSpace
+        >>> one = np.ones((1, 1))
+        >>> half, prior = 0.5 * one, 4.0 * one
+        >>> model = _LinearGaussianStateSpace(one, one, one, one, half, initial_state_cov=prior)
+        >>> result = model.filter(np.array([2.0, 1.0, 3.0]))
+        >>> result.predicted_state[0].tolist(), result.predicted_state_cov[0].tolist()
+        ([0.0], [[4.0]])
+        >>> gain = 4.0 / (4.0 + 1.0)
+        >>> bool(np.isclose(result.filtered_state[0, 0], gain * 2.0))
+        True
+        >>> bool(np.isclose(result.filtered_state_cov[0, 0, 0], 4.0 * (1.0 - gain)))
+        True
+        >>> bool(np.isclose(result.predicted_state_cov[1, 0, 0], 4.0 * (1.0 - gain) + 0.5))
+        True
     """
 
     predicted_state: npt.NDArray[np.float64]
@@ -294,10 +440,11 @@ class _DurbinKoopmanSmootherResult(_SmootherResult):
        a_{t \mid n} = \mathbb{E}[\alpha_t \mid y_{1:n}], \qquad
        V_{t \mid n} = \operatorname{Var}[\alpha_t \mid y_{1:n}],
 
-    held in :attr:`smoothed_state` and :attr:`smoothed_state_cov`. The smoothed
-    moments satisfy the backward recursion of Durbin and Koopman (2012, section
-    4.4). With :math:`L_t = T_t - K_t Z_t`, :math:`K_t = T_t P_{t \mid t-1} Z_t^\top
-    F_t^{-1}`, and the terminal values :math:`r_n = 0`, :math:`N_n = 0`,
+    held in :attr:`smoothed_state` and :attr:`smoothed_state_cov`. The
+    smoothed moments satisfy the backward recursion of Durbin and Koopman
+    (2012, section 4.4). With :math:`L_t = T_t - K_t Z_t`,
+    :math:`K_t = T_t P_{t \mid t-1} Z_t^\top F_t^{-1}`, and the terminal
+    values :math:`r_n = 0`, :math:`N_n = 0`,
 
     .. math::
 
@@ -314,13 +461,32 @@ class _DurbinKoopmanSmootherResult(_SmootherResult):
 
     Attributes:
         smoothed_state: Smoothed states :math:`a_{t \mid n}`, shape ``(n, m)``.
-        smoothed_state_cov: Smoothed state covariances :math:`V_{t \mid n}`, ``(n, m, m)``.
+        smoothed_state_cov: Smoothed state covariances
+            :math:`V_{t \mid n}`, ``(n, m, m)``.
 
     See Also:
         * :class:`~cultivars.state_space.linear_gaussian.DurbinKoopmanSmootherResult`
           -- the public name of this class.
-        * :meth:`.LinearGaussianSSM.smooth` -- returns an instance.
         * :meth:`._LinearGaussianStateSpace.smooth` -- returns an instance.
+        * :meth:`~cultivars.state_space.linear_gaussian.LinearGaussianSSM.smooth`
+          -- the same method under its public name.
+        * :class:`~cultivars_engine._internals._results._KalmanFilterResult` --
+          the forward pass the recursion reads.
+
+    Example:
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._substrates import _LinearGaussianStateSpace
+        >>> one = np.ones((1, 1))
+        >>> half, prior = 0.5 * one, 4.0 * one
+        >>> model = _LinearGaussianStateSpace(one, one, one, one, half, initial_state_cov=prior)
+        >>> y = np.array([2.0, 1.0, 3.0, 2.5])
+        >>> smoothed, filtered = model.smooth(y), model.filter(y)
+        >>> smoothed.smoothed_state.shape, smoothed.smoothed_state_cov.shape
+        ((4, 1), (4, 1, 1))
+        >>> bool(np.all(smoothed.smoothed_state_cov[:-1] < filtered.filtered_state_cov[:-1]))
+        True
+        >>> bool(np.allclose(smoothed.smoothed_state[-1], filtered.filtered_state[-1]))
+        True
     """
 
     smoothed_state: npt.NDArray[np.float64]
@@ -360,23 +526,60 @@ class _HamiltonFilterResult(_FilterResult):
             :math:`\Pr(S_t = j \mid y_{1:t})`, shape ``(T, K)``.
         predicted_prob: One-step-ahead regime probabilities
             :math:`\Pr(S_t = j \mid y_{1:t-1})`, shape ``(T, K)``.
-        loglikelihood: Total log-likelihood :math:`\sum_t \log \Pr(y_t \mid y_{1:t-1})`.
+        loglikelihood: Total log-likelihood
+            :math:`\sum_t \log \Pr(y_t \mid y_{1:t-1})`.
         loglikelihood_contributions: Per-period contributions, shape ``(T,)``.
 
     See Also:
         * :class:`~cultivars.state_space.regime_switching.HamiltonFilterResult`
           -- the public name of this class.
-        * :meth:`.MarkovSwitchingSSM.filter` -- returns an instance.
-        * :meth:`.MarkovSwitchingSSM.filter_densities` -- returns an instance.
-        * :func:`._hamilton_filter` -- returns an instance.
-        * :meth:`._MarkovSwitchingStateSpace.filter` -- returns an instance.
+        * :func:`~cultivars_engine._internals._filters._hamilton_filter` --
+          returns an instance.
+        * :meth:`._MarkovSwitchingStateSpace.filter` -- returns an instance,
+          from data.
+        * :meth:`._MarkovSwitchingStateSpace.filter_densities` -- returns an
+          instance, from a density matrix.
+        * :meth:`~cultivars.state_space.regime_switching.MarkovSwitchingSSM.filter`
+          -- the same method under its public name.
+
+    Example:
+        A switching mean with no dynamics. Each row of probabilities is a
+        distribution, the first prediction is the ergodic distribution of
+        the chain, and each later one is the previous filtered row moved
+        through the transition matrix:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._substrates import _MarkovSwitchingStateSpace
+        >>> chain = _MarkovSwitchingStateSpace(
+        ...     transition=[[0.9, 0.1], [0.2, 0.8]],
+        ...     intercepts=[0.0, 3.0],
+        ...     ar_params=np.zeros((2, 0)),
+        ...     variances=[1.0, 1.0],
+        ... )
+        >>> y = np.array([0.1, -0.4, 2.9, 3.3, 0.2])
+
+        >>> result = chain.filter(y)
+        >>> result.filtered_prob.sum(axis=1).round(12).tolist()
+        [1.0, 1.0, 1.0, 1.0, 1.0]
+        >>> result.predicted_prob[0].round(4).tolist()
+        [0.6667, 0.3333]
+        >>> moved = result.filtered_prob[:-1] @ chain.transition
+        >>> bool(np.allclose(result.predicted_prob[1:], moved))
+        True
+        >>> result.filtered_prob.argmax(axis=1).tolist()
+        [0, 0, 1, 1, 0]
     """
 
     filtered_prob: npt.NDArray[np.float64]
-    r"""Contemporaneous regime probabilities :math:`\Pr(S_t = j \mid y_{1:t})`, shape ``(T, K)``."""
+    r"""Contemporaneous regime probabilities, shape ``(T, K)``.
+
+    :math:`\Pr(S_t = j \mid y_{1:t})`.
+    """
     predicted_prob: npt.NDArray[np.float64]
-    r"""One-step-ahead regime probabilities
-    :math:`\Pr(S_t = j \mid y_{1:t-1})`, shape ``(T, K)``."""
+    r"""One-step-ahead regime probabilities, shape ``(T, K)``.
+
+    :math:`\Pr(S_t = j \mid y_{1:t-1})`.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -410,18 +613,52 @@ class _KimSmootherResult(_SmootherResult):
     See Also:
         * :class:`~cultivars.state_space.regime_switching.KimSmootherResult` --
           the public name of this class.
-        * :meth:`.MarkovSwitchingSSM.smooth` -- returns an instance.
-        * :meth:`.MarkovSwitchingSSM.smooth_densities` -- returns an instance.
-        * :meth:`.RegimeSwitchingLinearSSM.smooth` -- returns an instance.
-        * :func:`._kim_smoother` -- returns an instance.
+        * :func:`~cultivars_engine._internals._smoothers._kim_smoother` --
+          returns an instance.
+        * :meth:`._MarkovSwitchingStateSpace.smooth` -- returns an instance,
+          from data.
+        * :meth:`._RegimeSwitchingLinearStateSpace.smooth` -- returns an
+          instance over the regimes of a switching system.
+        * :meth:`~cultivars.state_space.regime_switching.MarkovSwitchingSSM.smooth`
+          -- the first method under its public name.
+
+    Example:
+        The last smoothed row is the last filtered row, and the pair
+        probabilities have the smoothed rows as their margins:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._substrates import _MarkovSwitchingStateSpace
+        >>> chain = _MarkovSwitchingStateSpace(
+        ...     transition=[[0.9, 0.1], [0.2, 0.8]],
+        ...     intercepts=[0.0, 3.0],
+        ...     ar_params=np.zeros((2, 0)),
+        ...     variances=[1.0, 1.0],
+        ... )
+        >>> y = np.array([0.1, -0.4, 2.9, 3.3, 0.2])
+
+        >>> smoothed, filtered = chain.smooth(y), chain.filter(y)
+        >>> bool(np.allclose(smoothed.smoothed_prob[-1], filtered.filtered_prob[-1]))
+        True
+        >>> pairs = smoothed.smoothed_joint_prob
+        >>> pairs.shape
+        (4, 2, 2)
+        >>> bool(np.allclose(pairs.sum(axis=2), smoothed.smoothed_prob[:-1]))
+        True
+        >>> bool(np.allclose(pairs.sum(axis=1), smoothed.smoothed_prob[1:]))
+        True
     """
 
     smoothed_prob: npt.NDArray[np.float64]
-    r"""Full-sample regime probabilities :math:`\Pr(S_t = j \mid y_{1:T})`, shape ``(T, K)``."""
+    r"""Full-sample regime probabilities, shape ``(T, K)``.
+
+    :math:`\Pr(S_t = j \mid y_{1:T})`.
+    """
     smoothed_joint_prob: npt.NDArray[np.float64]
-    r"""Consecutive-pair probabilities :math:`\Pr(S_t = i, S_{t+1} = j \mid y_{1:T})`, shape
-    ``(T - 1, K, K)``; entry ``[t]`` links period :math:`t` to :math:`t + 1`. Empty when
-    ``T == 1``. These are the expected-transition weights of the EM M-step.
+    r"""Consecutive-pair probabilities, shape ``(T - 1, K, K)``.
+
+    :math:`\Pr(S_t = i, S_{t+1} = j \mid y_{1:T})`; entry ``[t]`` links period
+    :math:`t` to :math:`t + 1`. Empty when ``T == 1``. These are the
+    expected-transition weights of the EM M-step.
     """
 
 
@@ -448,18 +685,51 @@ class _ParticleFilterResult(_FilterResult):
     See Also:
         * :class:`~cultivars.state_space.nonlinear.ParticleFilterResult` -- the
           public name of this class.
-        * :meth:`.NonlinearSSM.particle_filter` -- returns an instance.
         * :meth:`._NonlinearStateSpace.particle_filter` -- returns an instance.
+        * :meth:`~cultivars.state_space.nonlinear.NonlinearSSM.particle_filter`
+          -- the same method under its public name.
+
+    Example:
+        A linear model, so the Kalman filter gives the exact answer the
+        cloud approximates:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._substrates import _NonlinearStateSpace
+        >>> model = _NonlinearStateSpace(
+        ...     lambda states: 0.8 * states,
+        ...     lambda states: states,
+        ...     state_cov=[[0.5]],
+        ...     obs_cov=[[1.0]],
+        ...     initial_state=[0.0],
+        ...     initial_state_cov=[[1.0]],
+        ... )
+        >>> y = np.array([0.4, 1.1, 0.3, -0.2, 0.6, 1.4])
+
+        >>> result = model.particle_filter(y, n_particles=4000, seed=0)
+        >>> result.method, result.n_particles, result.filtered_state.shape
+        ('bootstrap', 4000, (6, 1))
+        >>> ess = result.effective_sample_size
+        >>> bool(np.all((ess > 0) & (ess <= 4000)))
+        True
+        >>> exact = model.extended_filter(y)
+        >>> bool(abs(result.loglikelihood - exact.loglikelihood) < 0.1)
+        True
+        >>> bool(np.abs(result.filtered_state - exact.filtered_state).max() < 0.1)
+        True
     """
 
     filtered_state: npt.NDArray[np.float64]
-    r"""Particle-cloud means :math:`\mathbb{E}[\alpha_t \mid y_{1:t}]`, shape ``(n, m)``."""
+    r"""Particle-cloud means, shape ``(n, m)``.
+
+    :math:`\mathbb{E}[\alpha_t \mid y_{1:t}]`, estimated by the weighted cloud.
+    """
     filtered_state_std: npt.NDArray[np.float64]
     """Per-component cloud standard deviations, shape ``(n, m)``."""
     effective_sample_size: npt.NDArray[np.float64]
-    """The weight-degeneracy diagnostic per period, in ``(0, n_particles]``; values
-    collapsing toward one mean the likelihood estimate is untrustworthy at that
-    period.
+    """The weight-degeneracy diagnostic per period, in ``(0, n_particles]``.
+
+    Values collapsing toward one mean the likelihood estimate is
+    untrustworthy at that period.
     """
     n_particles: int
     """Particles carried."""
@@ -481,8 +751,9 @@ class _KimFilterResult(_FilterResult):
 
     .. math::
 
-       a^{j}_{t \mid t} = \frac{\sum_{i=1}^{K} \Pr(S_{t-1} = i, S_t = j \mid y_{1:t})\,
-       a^{(i,j)}_{t \mid t}}{\Pr(S_t = j \mid y_{1:t})},
+       a^{j}_{t \mid t} = \frac{\sum_{i=1}^{K}
+       \Pr(S_{t-1} = i, S_t = j \mid y_{1:t})\, a^{(i,j)}_{t \mid t}}
+       {\Pr(S_t = j \mid y_{1:t})},
 
     with the matching expression for the covariance, which adds the spread of the
     :math:`a^{(i,j)}_{t \mid t}` around :math:`a^{j}_{t \mid t}`. The collapse is
@@ -506,9 +777,36 @@ class _KimFilterResult(_FilterResult):
     See Also:
         * :class:`~cultivars.state_space.regime_switching.KimFilterResult` --
           the public name of this class.
-        * :meth:`.RegimeSwitchingLinearSSM.filter` -- returns an instance.
         * :meth:`._RegimeSwitchingLinearStateSpace.filter` -- returns an
           instance.
+        * :meth:`~cultivars.state_space.regime_switching.RegimeSwitchingLinearSSM.filter`
+          -- the same method under its public name.
+        * :class:`~cultivars_engine._internals._results._KalmanFilterResult` --
+          the output when there is one regime.
+
+    Example:
+        Two regimes that differ in the measurement intercept:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._substrates import _RegimeSwitchingLinearStateSpace
+        >>> ones = np.ones((2, 1, 1))
+        >>> model = _RegimeSwitchingLinearStateSpace(
+        ...     design=ones,
+        ...     obs_cov=0.5 * ones,
+        ...     transition=0.8 * ones,
+        ...     state_cov=0.3 * ones,
+        ...     regime_transition=[[0.9, 0.1], [0.2, 0.8]],
+        ...     obs_intercept=[[0.0], [4.0]],
+        ...     initial_state_cov=[[1.0]],
+        ... )
+        >>> result = model.filter(np.array([0.2, -0.3, 4.1, 3.8, 0.1]))
+        >>> result.filtered_prob.shape, result.regime_state.shape, result.filtered_state.shape
+        ((5, 2), (5, 2, 1), (5, 1))
+        >>> result.filtered_prob.argmax(axis=1).tolist()
+        [0, 0, 1, 1, 0]
+        >>> mixed = np.einsum("tj,tjm->tm", result.filtered_prob, result.regime_state)
+        >>> bool(np.allclose(result.filtered_state, mixed))
+        True
     """
 
     filtered_prob: npt.NDArray[np.float64]
@@ -518,8 +816,9 @@ class _KimFilterResult(_FilterResult):
     filtered_state: npt.NDArray[np.float64]
     """Regime-marginal filtered state means, ``(n, m)``."""
     filtered_state_cov: npt.NDArray[np.float64]
-    """Regime-marginal filtered covariances, ``(n, m, m)`` -- mixture covariances,
-    including the between-regime spread.
+    """Regime-marginal filtered covariances, ``(n, m, m)``.
+
+    Mixture covariances, including the between-regime spread.
     """
     regime_state: npt.NDArray[np.float64]
     """Per-regime collapsed state means, ``(n, K, m)``."""
@@ -533,7 +832,7 @@ class _ConditionalVarianceResult(
 
     Abstract in intent: it carries the mean intercept, the variance intercept
     and the fitted variance path, and derives from the path alone everything
-    that does not depend on how the path was produced. :attr:`persistence` is
+    that does not depend on how the path was produced. ``persistence`` is
     declared here and implemented by each subclass, because the two arms of the
     group measure it in incompatible ways.
 
@@ -548,6 +847,55 @@ class _ConditionalVarianceResult(
         const: Mean intercept, or ``None`` when the mean is zero.
         omega: Variance intercept.
         conditional_variance: The fitted variance path.
+
+    See Also:
+        * :class:`~cultivars.univariate.conditional_variance.GARCHResult` -- the
+          finite-order family.
+        * :class:`~cultivars.univariate.conditional_variance.FIGARCHResult` --
+          the fractionally integrated family.
+        * :class:`~cultivars_engine._internals._fits._ConditionalVarianceFit` --
+          the raw record it is assembled from.
+        * :class:`~cultivars_engine._internals._mixins._ConditionalVarianceMixin`
+          -- supplies ``conditional_volatility``.
+
+    Example:
+        A family supplies its persistence, and the base derives the rest:
+
+        >>> import numpy as np
+        >>> from dataclasses import dataclass, replace
+        >>> from cultivars_engine._core._containers import _SummaryTable
+        >>> from cultivars_engine._internals._results import _ConditionalVarianceResult
+        >>> @dataclass(frozen=True, kw_only=True, slots=True, repr=False)
+        ... class Result(_ConditionalVarianceResult):
+        ...     rho: float
+        ...
+        ...     @property
+        ...     def persistence(self):
+        ...         return self.rho
+        ...
+        ...     def _summary_table(self):
+        ...         return _SummaryTable(title="t", metadata=(), columns=("",), rows=())
+        >>> result = Result(
+        ...     endog=np.array([0.0, 1.0, -2.0, 3.0]),
+        ...     fittedvalues=np.zeros(3),
+        ...     resid=np.array([1.0, -2.0, 3.0]),
+        ...     llf=-5.0,
+        ...     nobs=3,
+        ...     n_params=4.0,
+        ...     mean="zero",
+        ...     const=None,
+        ...     omega=0.1,
+        ...     conditional_variance=np.array([1.0, 4.0, 9.0]),
+        ...     rho=0.9,
+        ... )
+        >>> result.standardized_resid.tolist(), result.is_covariance_stationary
+        ([1.0, -1.0, 1.0], True)
+        >>> bool(np.isclose(result.half_life, np.log(0.5) / np.log(0.9)))
+        True
+        >>> replace(result, rho=1.0).half_life
+        inf
+        >>> list(result.to_dict())[3:]
+        ['conditional_variance', 'conditional_volatility', 'standardized_resid']
     """
 
     endog: npt.NDArray[np.float64]
@@ -590,30 +938,40 @@ class _ConditionalVarianceResult(
 
     @property
     def standardized_resid(self) -> npt.NDArray[np.float64]:
-        """Mean residuals scaled by the fitted conditional volatility."""
+        """Mean residuals scaled by the fitted conditional volatility.
+
+        Shape ``(nobs,)``; unit variance under a correctly specified model.
+        """
         return self.resid / self.conditional_volatility
 
     @property
     def persistence(self) -> float:
         """The decay rate of a shock to the conditional variance.
 
-        Raises:
-            NotImplementedError: If a concrete result does not define it.
+        Supplied by each family, which measure it differently.
+
+        Note:
+            The base raises :class:`NotImplementedError`.
         """
         raise NotImplementedError
 
     @property
     def is_covariance_stationary(self) -> bool:
-        """Whether the variance process has a finite unconditional level."""
+        """Whether the variance process has a finite unconditional level.
+
+        ``persistence < 1``.
+        """
         return self.persistence < 1.0
 
     @property
     def half_life(self) -> float:
-        """Periods for a variance shock to decay by half.
+        r"""Periods for a variance shock to decay by half.
 
         Returns:
-            ``inf`` when the process is not covariance stationary, since a
-            shock to an integrated variance never halves.
+            :math:`\log 0.5 / \log \rho` for a persistence :math:`\rho` in
+            :math:`(0, 1)`, and ``inf`` otherwise: a shock to an integrated
+            variance never halves, and a non-positive persistence has no
+            monotone decay to time.
         """
         p = self.persistence
         if not 0.0 < p < 1.0:
@@ -645,6 +1003,50 @@ class _MeanFunctionResult(_SummaryMixin, _SeriesMixin, _ComparisonMixin):
         sigma2: Concentrated innovation variance, ``ssr / nobs``.
         engine: Class name of the training backend.
         engine_config: Full repr of the backend, so the fit is reproducible.
+
+    See Also:
+        * :class:`~cultivars.univariate.mean_function.ARNNResult` -- one learner
+          for the whole sample.
+        * :class:`~cultivars.univariate.mean_function.TARNNResult` -- one
+          learner per regime.
+        * :class:`~cultivars_engine._internals._fits._MeanFunctionFit` -- the
+          raw record it is assembled from.
+
+    Example:
+        A family reports its learner's size, and the base derives the fit
+        measures and refuses the likelihood-ratio test:
+
+        >>> import numpy as np
+        >>> from dataclasses import dataclass
+        >>> from cultivars_engine._core._containers import _SummaryTable
+        >>> from cultivars_engine._internals._results import _MeanFunctionResult
+        >>> @dataclass(frozen=True, kw_only=True, slots=True, repr=False)
+        ... class Result(_MeanFunctionResult):
+        ...     @property
+        ...     def n_learner_parameters(self):
+        ...         return 9
+        ...
+        ...     def _summary_table(self):
+        ...         return _SummaryTable(title="t", metadata=(), columns=("",), rows=())
+        >>> y = np.array([0.0, 1.0, 2.0, 4.0, 3.0])
+        >>> fitted = np.array([1.2, 1.8, 3.5, 3.3])
+        >>> result = Result(
+        ...     endog=y,
+        ...     fittedvalues=fitted,
+        ...     resid=y[1:] - fitted,
+        ...     llf=-3.0,
+        ...     nobs=4,
+        ...     n_params=10.0,
+        ...     order=1,
+        ...     sigma2=0.1,
+        ...     engine="numpy",
+        ...     engine_config="NumpyMLPEngine()",
+        ... )
+        >>> round(result.ssr, 4), round(result.r_squared, 4), result.parameters_per_observation
+        (0.42, 0.916, 2.25)
+        >>> result.likelihood_ratio_test(result)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: a chi-squared likelihood-ratio test ...
     """
 
     endog: npt.NDArray[np.float64]
@@ -662,8 +1064,9 @@ class _MeanFunctionResult(_SummaryMixin, _SeriesMixin, _ComparisonMixin):
     nobs: int
     """Effective sample size after trimming for lags and delay."""
     n_params: float
-    """Learner parameters plus the concentrated variance, and the threshold where one
-    is estimated.
+    """Learner parameters plus the concentrated variance.
+
+    And the threshold, where one is estimated.
     """
     order: int
     """Number of lagged levels fed to the learner."""
@@ -681,8 +1084,8 @@ class _MeanFunctionResult(_SummaryMixin, _SeriesMixin, _ComparisonMixin):
         Returns:
             The nominal count.
 
-        Raises:
-            NotImplementedError: If the concrete result does not supply one.
+        Note:
+            The base raises :class:`NotImplementedError`.
         """
         raise NotImplementedError(
             f"{type(self).__name__} must report how many parameters its learners hold."
@@ -690,7 +1093,10 @@ class _MeanFunctionResult(_SummaryMixin, _SeriesMixin, _ComparisonMixin):
 
     @property
     def ssr(self) -> float:
-        """Sum of squared residuals over the effective sample."""
+        """Sum of squared residuals over the effective sample.
+
+        ``resid @ resid``.
+        """
         return float(self.resid @ self.resid)
 
     @property
@@ -701,13 +1107,13 @@ class _MeanFunctionResult(_SummaryMixin, _SeriesMixin, _ComparisonMixin):
         table and the log-likelihood is not a maximized one. Computed against
         the effective sample's own total sum of squares, so it is comparable
         across specifications only when they trim the same number of leading
-        observations -- which is why :meth:`compare` refuses mismatched
+        observations -- which is why ``compare`` refuses mismatched
         samples.
 
         Note this is an *in-sample* figure for a flexible learner, so it
         rewards capacity: a network with enough hidden units will drive it
         toward one without having learned anything that generalizes. Read it
-        next to :attr:`parameters_per_observation`.
+        next to ``parameters_per_observation``.
         """
         target = self.endog[self.endog.shape[0] - self.nobs :]
         centered = target - target.mean()
@@ -843,6 +1249,61 @@ class _ObservedRegimeResult(_SummaryMixin, _SeriesMixin, _ComparisonMixin):
         upper_params: Upper-regime coefficients, intercept first.
         sigma2: Innovation variance, ``ssr / nobs``.
         ssr: Sum of squared residuals at the optimum.
+
+    See Also:
+        * :class:`~cultivars.univariate.threshold.SETARResult` -- an abrupt
+          split.
+        * :class:`~cultivars.univariate.smooth_transition.STARResult` -- a
+          continuous transition.
+        * :class:`~cultivars_engine._internals._results._VectorObservedRegimeResult`
+          -- the multivariate counterpart.
+        * :func:`~cultivars_engine._internals._simulators._simulate_two_regime`
+          -- the recursion behind ``simulate``.
+
+    Example:
+        A family supplies the regime weight, here an abrupt split at zero:
+
+        >>> import numpy as np
+        >>> from dataclasses import dataclass
+        >>> from cultivars_engine._core._containers import _SummaryTable
+        >>> from cultivars_engine._internals._results import _ObservedRegimeResult
+        >>> @dataclass(frozen=True, kw_only=True, slots=True, repr=False)
+        ... class Result(_ObservedRegimeResult):
+        ...     @property
+        ...     def regime_weight(self):
+        ...         return (self.threshold_values > self.threshold).astype(float)
+        ...
+        ...     def _weight_at(self, z):
+        ...         return float(z > self.threshold)
+        ...
+        ...     def _summary_table(self):
+        ...         return _SummaryTable(title="t", metadata=(), columns=("",), rows=())
+        >>> result = Result(
+        ...     endog=np.array([0.2, -1.0, 0.5, 2.0, -0.3]),
+        ...     fittedvalues=np.zeros(4),
+        ...     resid=np.zeros(4),
+        ...     llf=-6.0,
+        ...     nobs=4,
+        ...     n_params=6.0,
+        ...     order=1,
+        ...     delay=1,
+        ...     threshold=0.0,
+        ...     threshold_values=np.array([0.2, -1.0, 0.5, 2.0]),
+        ...     lower_params=np.array([0.5, 0.9]),
+        ...     upper_params=np.array([-0.5, 0.4]),
+        ...     sigma2=1.0,
+        ...     ssr=4.0,
+        ... )
+        >>> list(result.params)
+        ['lower.const', 'lower.ar.L1', 'upper.const', 'upper.ar.L1', 'threshold', 'sigma2']
+        >>> result.upper_fraction, result.is_regimewise_stationary
+        (0.75, True)
+        >>> lower, upper = result.lower_stability, result.upper_stability
+        >>> round(lower.max_modulus, 4), round(upper.max_modulus, 4)
+        (0.9, 0.4)
+        >>> path = result.simulate(50, seed=0)
+        >>> path.shape, bool(np.array_equal(path, result.simulate(50, seed=0)))
+        ((50,), True)
     """
 
     endog: npt.NDArray[np.float64]
@@ -977,12 +1438,20 @@ class _ObservedRegimeResult(_SummaryMixin, _SeriesMixin, _ComparisonMixin):
 
     @property
     def lower_stability(self) -> _StabilityAssessment:
-        """Companion-eigenvalue verdict for the lower-regime AR block."""
+        """Companion-eigenvalue verdict for the lower-regime AR block.
+
+        The intercept is dropped; the lower regime is read as a linear
+        autoregression.
+        """
         return _StabilityAssessment.assess_stability(self.lower_params[1:])
 
     @property
     def upper_stability(self) -> _StabilityAssessment:
-        """Companion-eigenvalue verdict for the upper-regime AR block."""
+        """Companion-eigenvalue verdict for the upper-regime AR block.
+
+        The intercept is dropped; the upper regime is read as a linear
+        autoregression.
+        """
         return _StabilityAssessment.assess_stability(self.upper_params[1:])
 
     @property
@@ -1003,7 +1472,11 @@ class _ObservedRegimeResult(_SummaryMixin, _SeriesMixin, _ComparisonMixin):
 
     @property
     def params(self) -> dict[str, float]:
-        """Estimated parameters keyed by display name, in table order."""
+        """Estimated parameters keyed by display name, in table order.
+
+        The lower block, the upper block, the threshold, whatever the
+        transition adds, and the innovation variance.
+        """
         out: dict[str, float] = {}
         for label, block in (("lower", self.lower_params), ("upper", self.upper_params)):
             out[f"{label}.const"] = float(block[0])
@@ -1066,7 +1539,7 @@ class _ObservedRegimeResult(_SummaryMixin, _SeriesMixin, _ComparisonMixin):
 class _VectorResult:
     """What every fitted multivariate result carries, whatever the family.
 
-    Twelve fields, and the test for membership is narrow: a field belongs here
+    Fourteen fields, and the test for membership is narrow: a field belongs here
     only if it means the same thing for a reduced-form autoregression, a
     fixed-effects panel, and an error-correction model. ``coefficients`` fails
     that test -- for a VECM it is a derived levels representation and for a
@@ -1099,6 +1572,48 @@ class _VectorResult:
             otherwise ``None``. Carried rather than rebuilt because under a
             prior there is nothing to rebuild it from.
         prior_label: What the prior was, for the summary.
+
+    Note:
+        Array fields are held as read-only views, so writing through the
+        result raises. The view shares memory with the array it was given:
+        whoever still holds that array can write to it, and the result then
+        shows the change.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._mixins._VectorInferenceMixin` --
+          reads these fields.
+        * :class:`~cultivars_engine._internals._fits._VectorAutoRegressionFit`
+          -- the raw record it is assembled from.
+        * :class:`~cultivars_engine._internals._results._ErrorCorrectionResult`
+          -- adds the error-correction coordinates.
+        * :class:`~cultivars.multivariate.reduced_form.vector_autoregression.VARResult`
+          -- a public result built on it.
+
+    Example:
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._results import _VectorResult
+        >>> covariance = np.eye(2)
+        >>> result = _VectorResult(
+        ...     endog=np.zeros((5, 2)),
+        ...     names=("x", "y"),
+        ...     order=1,
+        ...     trend="c",
+        ...     sigma_u=covariance,
+        ...     sigma_ml=np.eye(2),
+        ...     resid=np.zeros((4, 2)),
+        ...     fittedvalues=np.zeros((4, 2)),
+        ...     design=np.ones((4, 3)),
+        ...     llf=-1.0,
+        ...     nobs=4,
+        ...     n_params=9.0,
+        ... )
+        >>> result.posterior is None, result.prior_label
+        (True, 'none')
+        >>> result.sigma_u[0, 0] = 5.0
+        Traceback (most recent call last):
+        ValueError: assignment destination is read-only
+        >>> covariance.flags.writeable, bool(np.shares_memory(covariance, result.sigma_u))
+        (True, True)
     """
 
     endog: npt.NDArray[np.float64]
@@ -1178,6 +1693,14 @@ class _ErrorCorrectionResult(_VectorResult):
         gamma: ``(p - 1, k_y, ...)`` coefficients on lagged differences.
         short_run_deterministic: ``(d_s, k_y)`` unrestricted deterministic terms.
         eigenvalues: The squared canonical correlations, descending.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._fits._VectorErrorCorrectionFit`
+          -- the raw record it is assembled from.
+        * :class:`~cultivars.multivariate.reduced_form.error_correction.VECMResult`
+          -- the closed family.
+        * :class:`~cultivars.multivariate.reduced_form.error_correction.VECMXResult`
+          -- the conditional family.
     """
 
     rank: int
@@ -1241,6 +1764,81 @@ class _VectorObservedRegimeResult(_SummaryMixin, _ComparisonMixin):
         llf: Gaussian log-likelihood at the optimum.
         nobs: Effective sample size after trimming for lags and delay.
         n_params: Free parameters, covariances and transition included.
+
+    See Also:
+        * :class:`~cultivars.multivariate.nonlinear.threshold.TVARResult` -- an
+          abrupt split.
+        * :class:`~cultivars.multivariate.nonlinear.smooth_transition.STVARResult`
+          -- a continuous transition.
+        * :class:`~cultivars_engine._internals._results._ObservedRegimeResult`
+          -- the univariate counterpart.
+        * :class:`~cultivars_engine._internals._results._RegimeSystemResult` --
+          one regime as a closed linear system.
+
+    Example:
+        A family supplies the regime weight and the covariance a regime
+        propagates. The first forecast step reads the last observation of
+        the transition variable, which is above the split, so it is the
+        upper regime's map; the second reads the first forecast:
+
+        >>> import numpy as np
+        >>> from dataclasses import dataclass
+        >>> from cultivars_engine._core._containers import _SummaryTable
+        >>> from cultivars_engine._internals._results import _VectorObservedRegimeResult
+        >>> @dataclass(frozen=True, kw_only=True, slots=True, repr=False)
+        ... class Result(_VectorObservedRegimeResult):
+        ...     sigma_u: np.ndarray
+        ...
+        ...     @property
+        ...     def regime_weight(self):
+        ...         return self._weight_at(self.threshold_values)
+        ...
+        ...     def _weight_at(self, values):
+        ...         return (np.asarray(values) > self.threshold).astype(float)
+        ...
+        ...     def _regime_sigma(self, regime):
+        ...         return self.sigma_u
+        ...
+        ...     def _summary_table(self):
+        ...         return _SummaryTable(title="t", metadata=(), columns=("",), rows=())
+        >>> lower = np.array([[[0.5, 0.0], [0.2, 0.3]]])
+        >>> upper = np.array([[[0.1, 0.0], [0.0, 0.1]]])
+        >>> endog = np.array([[0.0, 0.0], [1.0, 0.5], [-0.5, 0.2], [0.8, -0.1]])
+        >>> result = Result(
+        ...     endog=endog,
+        ...     names=("x", "y"),
+        ...     order=1,
+        ...     trend="c",
+        ...     delay=1,
+        ...     threshold=0.0,
+        ...     threshold_name="x",
+        ...     threshold_values=endog[:-1, 0],
+        ...     transition_series=endog[:, 0],
+        ...     lower_coefficients=lower,
+        ...     upper_coefficients=upper,
+        ...     lower_deterministic=np.array([[1.0, 0.0]]),
+        ...     upper_deterministic=np.array([[-1.0, 0.0]]),
+        ...     resid=np.zeros((3, 2)),
+        ...     fittedvalues=np.zeros((3, 2)),
+        ...     llf=-9.0,
+        ...     nobs=3,
+        ...     n_params=15.0,
+        ...     sigma_u=np.array([[1.0, 0.5], [0.5, 2.0]]),
+        ... )
+        >>> result.regime_weight.tolist(), result.is_regimewise_stationary
+        ([0.0, 1.0, 0.0], True)
+        >>> forecast = result.forecast(2)
+        >>> first = np.array([-1.0, 0.0]) + upper[0] @ endog[-1]
+        >>> second = np.array([1.0, 0.0]) + lower[0] @ first
+        >>> bool(np.allclose(forecast, [first, second]))
+        True
+        >>> bool(np.allclose(result.ma_representation(2, regime="lower")[2], lower[0] @ lower[0]))
+        True
+        >>> result.equation("y", regime="lower")
+        {'const': 0.0, 'x.L1': 0.2, 'y.L1': 0.3}
+        >>> result.irf(2, regime="middle")  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: regime must be one of ...
     """
 
     endog: npt.NDArray[np.float64]
@@ -1256,16 +1854,20 @@ class _VectorObservedRegimeResult(_SummaryMixin, _ComparisonMixin):
     threshold: float
     """The regime split point, in the transition variable's units."""
     threshold_name: str
-    """The transition variable's label -- a variable name when self-exciting,
-    ``"external"`` otherwise.
+    """The transition variable's label.
+
+    A variable name when self-exciting, ``"external"`` otherwise.
     """
     threshold_values: npt.NDArray[np.float64]
-    """The *delayed* transition variable :math:`z_t`, aligned with ``resid``; what the
-    regime weight is evaluated on.
+    """The *delayed* transition variable :math:`z_t`, aligned with ``resid``.
+
+    What the regime weight is evaluated on.
     """
     transition_series: npt.NDArray[np.float64]
-    """The raw transition series, aligned with ``endog`` -- the column of ``endog``
-    when self-exciting, the external variable otherwise. Carried because a forecast
+    """The raw transition series, aligned with ``endog``.
+
+    The column of ``endog`` when self-exciting, the external variable
+    otherwise. Carried because a forecast
     needs the last ``delay`` raw values, which the delayed alignment cannot supply.
     """
     lower_coefficients: npt.NDArray[np.float64]
@@ -1289,7 +1891,10 @@ class _VectorObservedRegimeResult(_SummaryMixin, _ComparisonMixin):
 
     @property
     def k_endog(self) -> int:
-        """Number of endogenous variables."""
+        """Number of endogenous variables.
+
+        The length of ``names``.
+        """
         return len(self.names)
 
     @property
@@ -1456,7 +2061,7 @@ class _VectorObservedRegimeResult(_SummaryMixin, _ComparisonMixin):
 
         Returns:
             An array of shape ``(horizon + 1, k, k)`` whose rows sum to one.
-            Inherits both caveats of :meth:`irf`: the regime is frozen and the
+            Inherits both caveats of ``irf``: the regime is frozen and the
             ordering of ``names`` is an identifying assumption.
         """
         theta = self.irf(horizon, regime=regime, orthogonalized=True)
@@ -1644,10 +2249,13 @@ class _VectorObservedRegimeResult(_SummaryMixin, _ComparisonMixin):
         """Per-variable first-own-lag coefficients, one row per equation.
 
         The full stacks are ``k * k * p`` numbers per regime and belong in
-        :attr:`lower_coefficients` / :attr:`upper_coefficients` or
-        :meth:`equation`, not in a summary table; the own first lag is the
+        ``lower_coefficients`` / ``upper_coefficients`` or
+        ``equation``, not in a summary table; the own first lag is the
         one coefficient per equation a reader scans to see how the regimes
         differ.
+
+        Returns:
+            One ``(name, lower, upper)`` row of formatted cells per variable.
         """
         return tuple(
             (
@@ -1678,7 +2286,7 @@ class _RegimeSystemResult:
     float, because under a latent chain no date belongs to a regime with
     certainty. ``resid`` is the full-sample residuals under this regime's
     parameters, weighted by the square root of the regime weights and scaled
-    so their second moment matches :attr:`sigma_u`; a scheme that only reads
+    so their second moment matches ``sigma_u``; a scheme that only reads
     the covariance (recursive, long-run, short-run) is unaffected, while a
     scheme that reads residual moments directly is consuming a
     weight-averaged object and should be interpreted accordingly.
@@ -1700,7 +2308,36 @@ class _RegimeSystemResult:
     See Also:
         * :class:`~cultivars.multivariate.regime_switching.markov_switching.RegimeSystemResult`
           -- the public name of this class.
-        * :meth:`.MarkovSwitchingVARResult.regime` -- returns an instance.
+        * :mod:`~cultivars.multivariate.regime_switching.markov_switching` --
+          whose results build one per regime, through their ``regime`` method.
+        * :class:`~cultivars_engine._core._protocols.ClosedSystemResult` -- the
+          protocol this record satisfies.
+
+    Example:
+        The record is built by hand here. It satisfies the closed-system
+        protocol an identification scheme reads, and its moving-average
+        matrices are powers of the lag matrix:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._core._protocols import ClosedSystemResult
+        >>> from cultivars_engine._internals._results import _RegimeSystemResult
+        >>> lag = np.array([[0.5, 0.0], [0.2, 0.3]])
+        >>> regime = _RegimeSystemResult(
+        ...     index=0,
+        ...     names=("x", "y"),
+        ...     order=1,
+        ...     trend="c",
+        ...     coefficients=lag[None],
+        ...     deterministic=np.zeros((1, 2)),
+        ...     sigma_u=np.eye(2),
+        ...     resid=np.zeros((3, 2)),
+        ...     weight=np.array([0.9, 0.8, 0.1]),
+        ...     nobs=1.8,
+        ... )
+        >>> isinstance(regime, ClosedSystemResult), regime.is_stable, regime.k_endog
+        (True, True, 2)
+        >>> bool(np.allclose(regime.ma_representation(3)[3], np.linalg.matrix_power(lag, 3)))
+        True
     """
 
     index: int
@@ -1720,15 +2357,19 @@ class _RegimeSystemResult:
     resid: npt.NDArray[np.float64] = field(repr=False)
     """Probability-weighted residuals, aligned with the effective sample."""
     weight: npt.NDArray[np.float64] = field(repr=False)
-    """This regime's weights -- smoothed probabilities for a latent chain -- one per
-    effective row.
+    """This regime's weights, one per effective row.
+
+    Smoothed probabilities for a latent chain.
     """
     nobs: float
     """Expected periods governed by this regime."""
 
     @property
     def k_endog(self) -> int:
-        """Number of endogenous variables."""
+        """Number of endogenous variables.
+
+        The length of ``names``.
+        """
         return len(self.names)
 
     def stability_check(self) -> _StabilityAssessment:
@@ -1737,7 +2378,10 @@ class _RegimeSystemResult:
 
     @property
     def is_stable(self) -> bool:
-        """Whether this regime, read as a linear VAR, is stable."""
+        """Whether this regime, read as a linear VAR, is stable.
+
+        The ``is_stable`` field of ``stability_check()``.
+        """
         return self.stability_check().is_stable
 
     def ma_representation(self, horizon: int = 20) -> npt.NDArray[np.float64]:
@@ -1801,6 +2445,74 @@ class _VectorPosteriorDrawsResult(_SummaryMixin, _ConvergenceMixin, _Replication
         resid: Residuals at the posterior mean.
         fittedvalues: One-step means at the posterior mean.
         nobs: Effective sample size.
+
+    See Also:
+        * :class:`~cultivars.multivariate.large_dim.bayesian.BVARResult` -- the
+          conjugate member.
+        * :class:`~cultivars_engine._internals._mixins._ReplicationMixin` --
+          supplies the replications and ``simulate``.
+        * :class:`~cultivars_engine._internals._mixins._ConvergenceMixin` --
+          supplies ``convergence``.
+        * :class:`~cultivars_engine._internals._fits._VectorConjugateFit` -- one
+          of the raw records it is assembled from.
+
+    Example:
+        The base declares the fields and a family makes them a dataclass.
+        Two hundred draws around a known lag matrix:
+
+        >>> import numpy as np
+        >>> from dataclasses import dataclass
+        >>> from cultivars_engine._core._containers import _SummaryTable
+        >>> from cultivars_engine._internals._results import _VectorPosteriorDrawsResult
+        >>> @dataclass(frozen=True, kw_only=True, repr=False)
+        ... class Result(_VectorPosteriorDrawsResult):
+        ...     endog: np.ndarray
+        ...     names: tuple
+        ...     order: int
+        ...     trend: str
+        ...     coefficients: np.ndarray
+        ...     deterministic: np.ndarray
+        ...     beta_mean: np.ndarray
+        ...     sigma_u: np.ndarray
+        ...     beta_draws: np.ndarray
+        ...     sigma_draws: np.ndarray
+        ...     resid: np.ndarray
+        ...     fittedvalues: np.ndarray
+        ...     nobs: int
+        ...
+        ...     def _summary_table(self):
+        ...         return _SummaryTable(title="t", metadata=(), columns=("",), rows=())
+        >>> rng = np.random.default_rng(0)
+        >>> lag = np.array([[0.5, 0.0], [0.4, 0.3]])
+        >>> beta = np.zeros((200, 3, 2))
+        >>> beta[:, 1:] = lag.T + 0.05 * rng.standard_normal((200, 2, 2))
+        >>> sigma = np.tile(np.array([[1.0, 0.5], [0.5, 2.0]]), (200, 1, 1))
+        >>> mean = beta.mean(axis=0)
+        >>> result = Result(
+        ...     endog=rng.standard_normal((30, 2)),
+        ...     names=("x", "y"),
+        ...     order=1,
+        ...     trend="c",
+        ...     coefficients=mean[1:].T[None],
+        ...     deterministic=mean[:1],
+        ...     beta_mean=mean,
+        ...     sigma_u=sigma.mean(axis=0),
+        ...     beta_draws=beta,
+        ...     sigma_draws=sigma,
+        ...     resid=np.zeros((29, 2)),
+        ...     fittedvalues=np.zeros((29, 2)),
+        ...     nobs=29,
+        ... )
+        >>> result.n_kept, result.stable_share
+        (200, 1.0)
+        >>> low, centre, high = result.credible_interval("y", "x.L1")
+        >>> bool(low < 0.4 < high), bool(np.isclose(centre, beta[:, 1, 1].mean()))
+        (True, True)
+        >>> bands = result.irf_bands(4)
+        >>> bands.shape, bool(np.allclose(bands[..., 1], result.irf(4)))
+        ((5, 2, 2, 3), True)
+        >>> result.forecast(3, seed=0).shape, result.forecast_paths(3, seed=0).shape
+        ((3, 2, 3), (200, 3, 2))
     """
 
     endog: npt.NDArray[np.float64]
@@ -1818,8 +2530,9 @@ class _VectorPosteriorDrawsResult(_SummaryMixin, _ConvergenceMixin, _Replication
     beta_mean: npt.NDArray[np.float64]
     """``(w, k)`` full posterior mean coefficient matrix."""
     sigma_u: npt.NDArray[np.float64]
-    """``(k, k)`` posterior mean innovation covariance -- for a heteroskedastic
-    member, the covariance its own docstring names.
+    """``(k, k)`` posterior mean innovation covariance.
+
+    For a heteroskedastic member, the covariance its own docstring names.
     """
     beta_draws: npt.NDArray[np.float64]
     """``(S, w, k)`` coefficient draws."""
@@ -1834,7 +2547,10 @@ class _VectorPosteriorDrawsResult(_SummaryMixin, _ConvergenceMixin, _Replication
 
     @property
     def k_endog(self) -> int:
-        """Number of endogenous variables."""
+        """Number of endogenous variables.
+
+        The length of ``names``.
+        """
         return len(self.names)
 
     @property
@@ -1858,7 +2574,7 @@ class _VectorPosteriorDrawsResult(_SummaryMixin, _ConvergenceMixin, _Replication
         a spillover table, a spectral view, or an identification scheme, each
         of which reads the reduced form at a point.
 
-        The matrices are those of :attr:`coefficients`, the lag stack at the
+        The matrices are those of ``coefficients``, the lag stack at the
         posterior mean. They are not the posterior mean of the moving-average
         matrices: :math:`\Psi_h` is a polynomial of degree :math:`h` in the
         lag matrices, so the mean of the matrices and the matrices of the mean
@@ -2119,8 +2835,8 @@ class _VectorPosteriorDrawsResult(_SummaryMixin, _ConvergenceMixin, _Replication
         Each retained draw simulates its own future -- its coefficients, its
         covariance, its innovations -- and this method hands the paths over
         unsummarized: the object a forecast evaluation actually scores, and
-        what a fan chart takes quantiles of. :meth:`forecast` is these
-        paths' three-number summary.
+        what a fan chart takes quantiles of. ``forecast`` is these paths'
+        three-number summary.
 
         Args:
             steps: Horizons ahead.
@@ -2162,7 +2878,7 @@ class _VectorPosteriorDrawsResult(_SummaryMixin, _ConvergenceMixin, _Replication
     ) -> npt.NDArray[np.float64]:
         """The posterior predictive: parameter *and* shock uncertainty.
 
-        The three-number summary of :meth:`forecast_paths` -- the bands are
+        The three-number summary of ``forecast_paths`` -- the bands are
         bands of the predictive distribution, which is the object a
         forecast evaluation actually scores through the raw paths.
 
@@ -2193,7 +2909,10 @@ class _VectorPosteriorDrawsResult(_SummaryMixin, _ConvergenceMixin, _Replication
         A summary must be cheap to print, and the exact stability share
         costs a dense eigendecomposition of the companion per draw. Past a
         500-dimensional companion the summary says so and defers instead of
-        stalling; :attr:`stable_share` computes the exact number on demand.
+        stalling; ``stable_share`` computes the exact number on demand.
+
+        Returns:
+            One sentence for the notes of the summary table.
         """
         if self.order and self.order * self.k_endog > 500:
             return (
@@ -2244,10 +2963,36 @@ class _RtsSmootherResult(_SmootherResult):
     See Also:
         * :class:`~cultivars.state_space.nonlinear.RtsSmootherResult` -- the
           public name of this class.
-        * :meth:`.NonlinearSSM._rts_backward` -- returns an instance.
-        * :meth:`.NonlinearSSM.extended_smoother` -- returns an instance.
-        * :meth:`.NonlinearSSM.unscented_smoother` -- returns an instance.
-        * :meth:`._NonlinearStateSpace._rts_backward` -- returns an instance.
+        * :meth:`._NonlinearStateSpace.extended_smoother` -- returns an
+          instance.
+        * :meth:`._NonlinearStateSpace.unscented_smoother` -- returns an
+          instance.
+        * :meth:`~cultivars.state_space.nonlinear.NonlinearSSM.extended_smoother`
+          -- the first method under its public name.
+
+    Example:
+        On a linear model the two approximations are exact and agree:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._substrates import _NonlinearStateSpace
+        >>> model = _NonlinearStateSpace(
+        ...     lambda states: 0.8 * states,
+        ...     lambda states: states,
+        ...     state_cov=[[0.5]],
+        ...     obs_cov=[[1.0]],
+        ...     initial_state=[0.0],
+        ...     initial_state_cov=[[1.0]],
+        ... )
+        >>> y = np.array([0.4, 1.1, 0.3, -0.2, 0.6, 1.4])
+
+        >>> extended, unscented = model.extended_smoother(y), model.unscented_smoother(y)
+        >>> extended.method, unscented.method
+        ('extended', 'unscented')
+        >>> bool(np.allclose(extended.smoothed_state, unscented.smoothed_state, atol=1e-6))
+        True
+        >>> last = model.extended_filter(y).filtered_state[-1]
+        >>> bool(np.allclose(extended.smoothed_state[-1], last))
+        True
     """
 
     smoothed_state: npt.NDArray[np.float64]
@@ -2276,13 +3021,37 @@ class _ParticleSmootherResult(_SmootherResult):
     See Also:
         * :class:`~cultivars.state_space.nonlinear.ParticleSmootherResult` --
           the public name of this class.
-        * :meth:`.NonlinearSSM.particle_smoother` -- returns an instance.
         * :meth:`._NonlinearStateSpace.particle_smoother` -- returns an
           instance.
+        * :meth:`~cultivars.state_space.nonlinear.NonlinearSSM.particle_smoother`
+          -- the same method under its public name.
+
+    Example:
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._substrates import _NonlinearStateSpace
+        >>> model = _NonlinearStateSpace(
+        ...     lambda states: 0.8 * states,
+        ...     lambda states: states,
+        ...     state_cov=[[0.5]],
+        ...     obs_cov=[[1.0]],
+        ...     initial_state=[0.0],
+        ...     initial_state_cov=[[1.0]],
+        ... )
+        >>> y = np.array([0.4, 1.1, 0.3, -0.2, 0.6, 1.4])
+
+        >>> result = model.particle_smoother(y, n_particles=500, seed=0)
+        >>> result.n_particles, result.smoothed_state.shape, result.smoothed_state_std.shape
+        (500, (6, 1), (6, 1))
+        >>> exact = model.extended_smoother(y)
+        >>> bool(np.abs(result.smoothed_state - exact.smoothed_state).max() < 0.25)
+        True
     """
 
     smoothed_state: npt.NDArray[np.float64]
-    r"""Smoothed cloud means :math:`\mathbb{E}[\alpha_t \mid y_{1:n}]`, shape ``(n, m)``."""
+    r"""Smoothed cloud means, shape ``(n, m)``.
+
+    :math:`\mathbb{E}[\alpha_t \mid y_{1:n}]`, estimated by the reweighted clouds.
+    """
     smoothed_state_std: npt.NDArray[np.float64]
     """Per-component smoothed cloud standard deviations, shape ``(n, m)``."""
     n_particles: int

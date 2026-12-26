@@ -19,24 +19,103 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""Optimizer surfaces: the estimation context an objective function closes over.
+r"""Optimizer surfaces: the estimation context an objective function closes over.
 
-An objective function is a closure over the estimation context — the data, the
-design blocks, the pre-sample constants, the specification orders. This module
-makes that context an object instead of a lexical scope, so the criterion, the
-parameter map, and the intermediate quantities every fit method needs after
-convergence are all reachable by name rather than trapped inside a ``def``
-nested in a classmethod.
+An objective here is a scalar function :math:`Q` of an unconstrained
+vector :math:`\theta`, together with the map :math:`u` from that vector to
+the parameters of the model. A fit is
 
-Each concrete objective is a frozen, slotted dataclass whose fields are exactly
-the variables the old closures captured, and whose methods are exactly the old
-closures. ``__call__`` makes the instance directly passable to
-:func:`scipy.optimize.minimize` with no ``functools.partial`` and no ``args=``.
+.. math::
 
-The optimizer configuration lives on the objective, not at the call site,
-because the choice of algorithm is a property of the surface: a concentrated
-sum of squares that is non-smooth in the threshold wants Nelder-Mead, while a
-reparameterized Gaussian likelihood wants L-BFGS-B.
+   \hat\theta = \arg\min_{\theta} Q(\theta), \qquad
+   \hat\psi = u(\hat\theta), \qquad
+   Q(\theta) =
+   \begin{cases}
+   -\ell\bigl(u(\theta)\bigr), & \text{where it can be evaluated}, \\
+   10^{10}, & \text{otherwise},
+   \end{cases}
+
+with :math:`\ell` a log likelihood for most members and a sum of squares,
+a restriction violation or a spectral criterion for the rest. The search
+is unconstrained because :math:`u` carries the constraints: a variance is
+an exponential, a stationary block a map from the reals to the
+stationary region, a bounded parameter a scaled ``tanh`` or logistic.
+
+Two commitments shape the module. First, the estimation context is an
+object and not a lexical scope. Each concrete objective is a frozen,
+slotted dataclass whose fields are what a closure would have captured
+-- the data, the design blocks, the pre-sample constants, the orders --
+and whose methods are what the closure would have computed, so the
+criterion, the parameter map and the intermediate quantities a fit
+needs after convergence are reachable by name. ``__call__`` makes the
+instance itself the function handed to
+:func:`scipy.optimize.minimize`. Second, what an optimizer needs to
+know about a surface lives on the surface: the algorithm and its
+options are class attributes, the starting points are a method, and a
+draw that cannot be evaluated returns the penalty instead of raising,
+because an exception inside a line search ends the fit and a large
+value only ends the step.
+
+Layout. The surfaces, by criterion:
+
+* :class:`_Objective` is the interface: ``starts``, ``unpack`` and
+  ``__call__``, with ``method`` and ``options``.
+* Exact Kalman likelihoods of univariate models:
+  :class:`_AutoRegressionObjective`, :class:`_BoxJenkinsObjective` and
+  :class:`_FractionalIntegrationObjective`.
+* Gaussian likelihoods with a variance recursion:
+  :class:`_VarianceObjective` with :class:`_ConditionalVarianceObjective`
+  and :class:`_FractionalVarianceObjective`.
+* Concentrated criteria, searched without derivatives from several
+  starts: :class:`_SmoothTransitionObjective`,
+  :class:`_VectorSmoothTransitionObjective` and
+  :class:`_MidasProfileObjective`.
+* Structural identification: :class:`_ShortRunObjective`,
+  :class:`_MixedHorizonObjective` and :class:`_CoDiagonalObjective`.
+* Likelihoods of latent-state models: :class:`_StructuralObjective`,
+  :class:`_NelsonSiegelObjective`, :class:`_QuasiVolatilityObjective`
+  and, in the frequency domain, :class:`_WhittleVolatilityObjective`;
+  :class:`_NonlinearLikelihoodObjective` with
+  :class:`_DecayNelsonSiegelObjective`,
+  :class:`_ParticleLikelihoodObjective` and
+  :class:`_PerturbationObjective` on the nonlinear substrate.
+
+Note:
+    The penalty is :data:`~cultivars_engine._core._defaults._PENALTY`.
+    The consumer is
+    :func:`~cultivars_engine._internals._solvers._solve`, which runs the
+    optimizer from every start and keeps the smallest value; it does not
+    read the optimizer's convergence flag, so a surface that returns the
+    penalty at every point yields its first start with the penalty as
+    the criterion.
+
+Example:
+    The exact likelihood of a Gaussian AR(1), against its closed form:
+    the stationary density of the first observation and the conditional
+    densities of the rest.
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._objectives import _AutoRegressionObjective
+    >>> y = np.array([0.4, 1.1, 0.3, -0.2, 0.6, 1.4, 0.9])
+    >>> surface = _AutoRegressionObjective(
+    ...     y=y,
+    ...     order=1,
+    ...     has_const=True,
+    ...     state_unit=np.array([1.0]),
+    ...     identity=np.eye(1),
+    ...     theta0=np.array([0.2, 0.5, 0.0]),
+    ... )
+    >>> params = surface.unpack(surface.theta0)
+    >>> c, phi, s2 = params.const, float(params.ar_params[0]), params.sigma2
+    >>> round(phi, 4), s2
+    (0.4621, 1.0)
+    >>> first = -0.5 * (np.log(2 * np.pi * s2 / (1 - phi**2)))
+    >>> first -= 0.5 * (y[0] - c / (1 - phi)) ** 2 * (1 - phi**2) / s2
+    >>> rest = -0.5 * np.sum(np.log(2 * np.pi * s2) + (y[1:] - c - phi * y[:-1]) ** 2 / s2)
+    >>> bool(np.isclose(-surface(surface.theta0), first + rest))
+    True
+    >>> surface(np.array([0.2, 40.0, 0.0]))
+    10000000000.0
 """
 
 from __future__ import annotations
@@ -148,7 +227,7 @@ class _Objective[P](ABC):
     """A scalar surface an optimizer minimizes, plus the map back to parameters.
 
     Subclasses hold the estimation context as fields and expose the criterion
-    through :meth:`__call__`, so an instance is itself the callable handed to
+    through ``__call__``, so an instance is itself the callable handed to
     :func:`scipy.optimize.minimize`.
 
     The type parameter :math:`P` is the structured parameter record the flat
@@ -160,6 +239,40 @@ class _Objective[P](ABC):
             wants. Overridden by objectives whose criterion is not smooth.
         options: Algorithm options passed through to the optimizer, or ``None``
             for the scipy defaults.
+
+    See Also:
+        * :func:`~cultivars_engine._internals._solvers._solve` -- minimizes a
+          surface from every start and unpacks the best point.
+        * :func:`~cultivars_engine._internals._solvers._maximize_likelihood` --
+          the same, returning a log likelihood.
+        * :data:`~cultivars_engine._core._defaults._PENALTY` -- the value a
+          surface returns where it cannot be evaluated.
+
+    Example:
+        A surface written against the interface and handed to the solver:
+
+        >>> import numpy as np
+        >>> from dataclasses import dataclass
+        >>> from cultivars_engine._internals._objectives import _Objective
+        >>> from cultivars_engine._internals._solvers import _solve
+        >>> @dataclass(frozen=True, slots=True)
+        ... class Location(_Objective[float]):
+        ...     data: np.ndarray
+        ...
+        ...     def starts(self):
+        ...         return (np.zeros(1),)
+        ...
+        ...     def unpack(self, theta):
+        ...         return float(theta[0])
+        ...
+        ...     def __call__(self, theta):
+        ...         return float(np.sum((self.data - theta[0]) ** 2))
+        >>> surface = Location(np.array([1.0, 2.0, 6.0]))
+        >>> surface.method, surface.options
+        ('L-BFGS-B', None)
+        >>> estimate, value = _solve(surface)
+        >>> round(estimate, 4), round(value, 4)
+        (3.0, 14.0)
     """
 
     method: ClassVar[OptimizerMethod] = "L-BFGS-B"
@@ -168,7 +281,10 @@ class _Objective[P](ABC):
     Overridden by objectives whose criterion is not smooth.
     """
     options: ClassVar[OptimizerOptions | None] = None
-    """Algorithm options passed through to the optimizer, or ``None`` for the scipy defaults."""
+    """Algorithm options passed through to the optimizer.
+
+    ``None`` for the scipy defaults.
+    """
 
     __slots__ = ()
 
@@ -212,8 +328,9 @@ class _AutoRegressionObjective(_Objective[_AutoRegressionParameters]):
     """Exact Kalman likelihood of an AR(p) in companion state-space form.
 
     The observation vector, selection vector, and observation covariance are
-    all determined by the first unit vector :math:`e_1`, so only :math:`e_1` and the
-    identity are stored; the rest are reshaped views built on demand.
+    all determined by the first unit vector :math:`e_1`, so only :math:`e_1`
+    and the identity are stored; the rest are reshaped views built on
+    demand.
 
     Attributes:
         y: The endogenous series, used at full length.
@@ -224,9 +341,15 @@ class _AutoRegressionObjective(_Objective[_AutoRegressionParameters]):
             mean of the state when a constant is present.
         theta0: The warm start, from the CSS fit.
 
+    Note:
+        The flat vector is the intercept when there is one, then the
+        autoregressive block in the stationary reparameterization, then the
+        log innovation variance. Every draw is therefore stationary, and the
+        initial state law is the stationary one, centred at the mean the
+        intercept implies.
+
     See Also:
-        * :meth:`._AutoRegressionModel._build_objective` -- returns an
-          instance.
+        * :meth:`._AutoRegressionModel._build_objective` -- returns an instance.
     """
 
     y: npt.NDArray[np.float64]
@@ -238,25 +361,36 @@ class _AutoRegressionObjective(_Objective[_AutoRegressionParameters]):
     state_unit: npt.NDArray[np.float64]
     """The first unit vector :math:`e_1` of length ``p``."""
     identity: npt.NDArray[np.float64]
-    """The ``p`` by ``p`` identity, used to solve for the stationary mean of the state
-    when a constant is present.
+    """The ``p`` by ``p`` identity.
+
+    Used to solve for the stationary mean of the state when a constant is
+    present.
     """
     theta0: npt.NDArray[np.float64]
     """The warm start, from the CSS fit."""
 
     @property
     def design(self) -> npt.NDArray[np.float64]:
-        """The observation matrix :math:`Z`, which selects the first state."""
+        """The observation matrix :math:`Z`, which selects the first state.
+
+        Shape ``(1, p)``, a view of ``state_unit``.
+        """
         return self.state_unit.reshape(1, self.order)
 
     @property
     def selection(self) -> npt.NDArray[np.float64]:
-        """The selection matrix :math:`R`, which loads the shock on the first state."""
+        """The selection matrix :math:`R`, which loads the shock on the first state.
+
+        Shape ``(p, 1)``, a view of ``state_unit``.
+        """
         return self.state_unit.reshape(self.order, 1)
 
     @property
     def obs_cov(self) -> npt.NDArray[np.float64]:
-        """The observation covariance :math:`H`, identically zero for an AR."""
+        """The observation covariance :math:`H`, identically zero for an AR.
+
+        Shape ``(1, 1)``.
+        """
         return np.zeros((1, 1), dtype=np.float64)
 
     def starts(self) -> tuple[npt.NDArray[np.float64], ...]:
@@ -329,11 +463,23 @@ class _AutoRegressionObjective(_Objective[_AutoRegressionParameters]):
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _BoxJenkinsObjective(_Objective[_BoxJenkinsParameters]):
-    """Exact Kalman likelihood of a multiplicative seasonal ARMA with regressors.
+    r"""Exact Kalman likelihood of a multiplicative seasonal ARMA with regressors.
 
     Differencing is applied once when the objective is built, so the surface is
     defined on the stationary modeling series ``w`` and the optimizer never
     re-differences.
+
+    With :math:`\phi^*(L) = \phi(L)\,\Phi(L^s)` and
+    :math:`\theta^*(L) = \theta(L)\,\Theta(L^s)` the expanded polynomials,
+    the surface is the exact Gaussian likelihood of
+
+    .. math::
+
+       \phi^*(L)\, (w_t - x_t^\top \beta) = \theta^*(L)\, \varepsilon_t,
+       \qquad \varepsilon_t \sim \mathcal{N}(0, \sigma^2),
+
+    evaluated by the Kalman filter on Harvey's state-space form, with the
+    regression entering as a time-varying observation intercept.
 
     Attributes:
         w: The differenced modeling series.
@@ -345,12 +491,35 @@ class _BoxJenkinsObjective(_Objective[_BoxJenkinsParameters]):
 
     See Also:
         * :meth:`._BoxJenkinsModel._build_objective` -- returns an instance.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass
+        that supplies one stands in for the public model. The blocks of the
+        flat vector end at ``bounds``, and the last entry is the log
+        variance:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _BoxJenkinsModel
+        >>> class Model(_BoxJenkinsModel[object]):
+        ...     def fit(self): ...
+        >>> w = np.random.default_rng(0).standard_normal(80)
+        >>> surface = Model(w, order=(1, 0, 1))._build_objective()
+        >>> surface.k_beta, surface.bounds.tolist(), surface.theta0.shape
+        (1, [1, 2, 2, 3, 3], (4,))
+        >>> params = surface.unpack(surface.theta0)
+        >>> params.ar_params.shape, params.ma_params.shape, params.seasonal_ar_params.shape
+        ((1,), (1,), (0,))
+        >>> bool(surface(surface.theta0) < 1e10)
+        True
     """
 
     w: npt.NDArray[np.float64]
     """The differenced modeling series."""
     design_x: npt.NDArray[np.float64]
-    """The deterministic and exogenous block, differenced alongside ``w``; may have zero columns."""
+    """The deterministic and exogenous block, differenced alongside ``w``.
+
+    May have zero columns.
+    """
     order: tuple[int, int, int]
     """Non-seasonal ``(p, d, q)``."""
     seasonal_order: tuple[int, int, int, int]
@@ -360,12 +529,20 @@ class _BoxJenkinsObjective(_Objective[_BoxJenkinsParameters]):
 
     @property
     def k_beta(self) -> int:
-        """Width of the regression block."""
+        """Width of the regression block.
+
+        The number of columns of ``design_x``; zero when there is no regression.
+        """
         return self.design_x.shape[1]
 
     @property
     def bounds(self) -> npt.NDArray[np.int_]:
-        """Cumulative block boundaries within the flat parameter vector."""
+        """Cumulative block boundaries within the flat parameter vector.
+
+        The end positions of the regression, autoregressive, seasonal
+        autoregressive, moving-average and seasonal moving-average blocks, in
+        that order. The log variance sits at the last of them.
+        """
         p, _d, q = self.order
         cap_p, _cap_d, cap_q, _s = self.seasonal_order
         return np.cumsum([self.k_beta, p, cap_p, q, cap_q])
@@ -454,7 +631,7 @@ class _BoxJenkinsObjective(_Objective[_BoxJenkinsParameters]):
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _FractionalIntegrationObjective(_Objective[_FractionalIntegrationParameters]):
-    """Exact likelihood of an ARFIMA(p, d, q) on the fractionally differenced series.
+    r"""Likelihood of an ARFIMA(p, d, q) on the fractionally differenced series.
 
     ``d`` and the short-memory block are estimated jointly: the fractional
     filter is re-applied at every draw, since the differenced series depends on
@@ -468,9 +645,35 @@ class _FractionalIntegrationObjective(_Objective[_FractionalIntegrationParameter
         truncation: Length of the fractional-difference filter.
         theta0: The warm start, with ``d`` seeded from a local Whittle estimate.
 
+    Note:
+        The likelihood is exact in the short-memory block and approximate in
+        :math:`d`: the filter :math:`(1 - L)^d` is truncated at the start of the
+        sample (and at ``truncation`` terms), so the differenced series is
+        treated as an ARMA process from its first observation. The memory
+        parameter is :math:`d = d_{\max} \tanh(\cdot)` with
+        :math:`d_{\max} = 0.499`.
+
     See Also:
         * :meth:`._FractionalIntegrationModel._build_objective` -- returns an
           instance.
+
+    Example:
+        At :math:`d = 0` the filter is the identity, and the surface is the
+        ARMA likelihood of the demeaned series:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _FractionalIntegrationModel
+        >>> class Model(_FractionalIntegrationModel[object]):
+        ...     def fit(self): ...
+        >>> y = np.random.default_rng(0).standard_normal(80)
+        >>> surface = Model(y, order=(1, 0))._build_objective()
+        >>> theta = surface.theta0.copy()
+        >>> theta[surface.offset] = 0.0
+        >>> params = surface.unpack(theta)
+        >>> params.d
+        0.0
+        >>> bool(np.allclose(surface.differenced(params), y - params.mean))
+        True
     """
 
     y: npt.NDArray[np.float64]
@@ -488,7 +691,10 @@ class _FractionalIntegrationObjective(_Objective[_FractionalIntegrationParameter
 
     @property
     def offset(self) -> int:
-        """Index of ``d`` in the flat vector: ``1`` with a mean, ``0`` without."""
+        """Index of ``d`` in the flat vector.
+
+        ``1`` with a mean, ``0`` without.
+        """
         return 1 if self.estimate_mean else 0
 
     def starts(self) -> tuple[npt.NDArray[np.float64], ...]:
@@ -571,7 +777,7 @@ class _FractionalIntegrationObjective(_Objective[_FractionalIntegrationParameter
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _VarianceObjective[P: _VarianceParameters](_Objective[P]):
-    """Gaussian likelihood of a conditional-mean model with a time-varying variance.
+    r"""Gaussian likelihood of a conditional-mean model with a time-varying variance.
 
     Holds the estimation context every conditional-variance family shares: the
     series being explained, the conditional-mean design block, and the
@@ -580,6 +786,16 @@ class _VarianceObjective[P: _VarianceParameters](_Objective[P]):
     exists — what differs is how the path is produced and which draws are
     admissible, and those are the two abstract hooks.
 
+    With :math:`\hat\varepsilon_t` the mean residuals and :math:`h_t` the
+    variance path at a draw, the criterion is
+
+    .. math::
+
+       Q(\theta) = \frac{1}{2} \sum_{t} \Bigl( \log 2\pi + \log h_t
+       + \frac{\hat\varepsilon_t^2}{h_t} \Bigr),
+
+    or the penalty when the draw is not admissible.
+
     Attributes:
         mean: The conditional-mean layer, which owns its own data and turns a
             parameter block into residuals. Delegating rather than holding a
@@ -587,11 +803,23 @@ class _VarianceObjective[P: _VarianceParameters](_Objective[P]):
             and a moving-average recursion alike.
         backcast: Pre-sample variance, an exponentially weighted mean square.
         theta0: The warm start.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._objectives._ConditionalVarianceObjective`
+          -- the finite-order families.
+        * :class:`~cultivars_engine._internals._objectives._FractionalVarianceObjective`
+          -- the fractionally integrated family.
+        * :class:`~cultivars_engine._internals._means._MeanLayer` -- the
+          conditional-mean layer the residuals come from.
+        * :func:`~cultivars_engine._core._estimators._gaussian_negloglik` -- the
+          criterion.
     """
 
     mean: _MeanLayer
-    """The conditional-mean layer, which owns its own data and turns a parameter block
-    into residuals. Delegating rather than holding a design matrix is what lets one
+    """The conditional-mean layer.
+
+    It owns its own data and turns a parameter block into residuals.
+    Delegating to it, in place of holding a design matrix, is what lets one
     criterion serve a regression mean and a moving-average recursion alike.
     """
     backcast: float
@@ -601,12 +829,19 @@ class _VarianceObjective[P: _VarianceParameters](_Objective[P]):
 
     @property
     def target(self) -> npt.NDArray[np.float64]:
-        """The series the mean model explains, as the layer trimmed it."""
+        """The series the mean model explains, as the layer trimmed it.
+
+        Shape ``(nobs,)``.
+        """
         return self.mean.target
 
     @property
     def k_mean(self) -> int:
-        """Width of the conditional-mean parameter block."""
+        """Width of the conditional-mean parameter block.
+
+        The mean block comes first in the flat vector; the variance block
+        starts at this position.
+        """
         return self.mean.n_parameters
 
     def starts(self) -> tuple[npt.NDArray[np.float64], ...]:
@@ -681,7 +916,17 @@ class _VarianceObjective[P: _VarianceParameters](_Objective[P]):
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _ConditionalVarianceObjective(_VarianceObjective[_ConditionalVarianceParameters]):
-    """Joint Gaussian likelihood of an AR mean with a finite-order variance.
+    r"""Joint Gaussian likelihood of an AR mean with a finite-order variance.
+
+    The variance block of the flat vector depends on the family. For
+    GARCH the intercept is an exponential and the two lag blocks are
+    softplus transforms, so every draw has non-negative coefficients. For
+    GJR the asymmetry block is free and a draw is admissible when
+    :math:`\alpha_i + \gamma_i \ge 0` at every lag. For EGARCH the whole
+    block is free, since the recursion is in the log variance. In every
+    family a draw is refused when its persistence reaches 0.999:
+    :math:`\sum \alpha + \tfrac{1}{2} \sum \gamma + \sum \beta` for the level
+    recursions and :math:`|\sum \beta|` for the log recursion.
 
     Attributes:
         vol: Family key selecting the recursion and the reparameterization.
@@ -692,6 +937,35 @@ class _ConditionalVarianceObjective(_VarianceObjective[_ConditionalVarianceParam
     See Also:
         * :meth:`._ShortMemoryVarianceModel._build_objective` -- returns an
           instance.
+        * :class:`~cultivars_engine._internals._parameters._ConditionalVarianceParameters`
+          -- what ``unpack`` returns.
+        * :func:`~cultivars_engine._core._recursions._linear_variance_recursion`
+          -- the GARCH and GJR path.
+        * :func:`~cultivars_engine._core._recursions._log_variance_recursion` --
+          the EGARCH path.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass
+        that supplies one stands in for the public model. The criterion is
+        the Gaussian likelihood of the residuals at the variance path, and a
+        draw at the persistence bound is refused:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _ShortMemoryVarianceModel
+        >>> class Model(_ShortMemoryVarianceModel[object]):
+        ...     def fit(self): ...
+        >>> returns = np.random.default_rng(0).standard_normal(300)
+        >>> surface = Model(returns, vol="GARCH", p=1, o=0, q=1)._build_objective()
+        >>> params = surface.unpack(surface.theta0)
+        >>> resid = surface.residuals(params)
+        >>> path = surface.variance_path(resid, params)
+        >>> by_hand = 0.5 * np.sum(np.log(2 * np.pi) + np.log(path) + resid**2 / path)
+        >>> bool(np.isclose(surface(surface.theta0), by_hand))
+        True
+        >>> explosive = surface.theta0.copy()
+        >>> explosive[-1] = 10.0
+        >>> surface.is_admissible(surface.unpack(explosive)), surface(explosive)
+        (False, 10000000000.0)
     """
 
     vol: str
@@ -793,7 +1067,13 @@ class _ConditionalVarianceObjective(_VarianceObjective[_ConditionalVarianceParam
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _FractionalVarianceObjective(_VarianceObjective[_FractionalVarianceParameters]):
-    """Gaussian likelihood of a fractionally integrated variance process.
+    r"""Gaussian likelihood of a fractionally integrated variance process.
+
+    The variance is the ARCH(:math:`\infty`) form
+    :math:`h_t = \omega + \sum_{j \ge 1} \lambda_j \varepsilon_{t-j}^2`
+    truncated at ``truncation`` lags, with the weights :math:`\lambda_j`
+    implied by :math:`(\phi, d, \beta)`. All three are logistic transforms,
+    so each lies in :math:`(0, 1)`.
 
     Attributes:
         truncation: Number of infinite-order weights retained.
@@ -801,6 +1081,10 @@ class _FractionalVarianceObjective(_VarianceObjective[_FractionalVarianceParamet
     See Also:
         * :meth:`._FractionalVarianceModel._build_objective` -- returns an
           instance.
+        * :class:`~cultivars_engine._internals._parameters._FractionalVarianceParameters`
+          -- what ``unpack`` returns.
+        * :func:`~cultivars_engine._core._recursions._arch_infinity_weights` --
+          the weights and their sign condition.
     """
 
     truncation: int
@@ -870,7 +1154,7 @@ class _FractionalVarianceObjective(_VarianceObjective[_FractionalVarianceParamet
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _SmoothTransitionObjective(_Objective[_SmoothTransitionParameters]):
-    """Concentrated sum of squares of a smooth-transition autoregression.
+    r"""Concentrated sum of squares of a smooth-transition autoregression.
 
     Only the two transition parameters are searched; conditional on them the
     model is linear, so the regime coefficients come from one least-squares
@@ -881,6 +1165,21 @@ class _SmoothTransitionObjective(_Objective[_SmoothTransitionParameters]):
     The transition variable is standardized by ``scale`` before entering the
     transition function, so ``gamma`` is scale-free and comparable across
     series.
+
+    In symbols, with :math:`u_t = (z_t - c) / s` the standardized transition
+    variable,
+
+    .. math::
+
+       Q(\gamma, c) = \min_{\beta_L, \beta_U} \sum_t \Bigl( y_t
+       - (1 - G_t)\, x_t^\top \beta_L - G_t\, x_t^\top \beta_U \Bigr)^2,
+       \qquad
+       G_t = \frac{1}{1 + e^{-\gamma u_t}} \ \text{ or } \ 1 - e^{-\gamma u_t^2},
+
+    for the logistic and the exponential transition. A draw is refused when
+    the threshold lies outside the range of the transition variable, or
+    when either regime carries fewer effective observations than it has
+    coefficients plus one.
 
     Attributes:
         target: The series the model explains, trimmed by the lag and the delay.
@@ -894,10 +1193,43 @@ class _SmoothTransitionObjective(_Objective[_SmoothTransitionParameters]):
     See Also:
         * :meth:`._SmoothTransitionModel._build_objective` -- returns an
           instance.
+        * :class:`~cultivars_engine._internals._parameters._SmoothTransitionParameters`
+          -- what ``unpack`` returns.
+        * :class:`~cultivars_engine._internals._objectives._VectorSmoothTransitionObjective`
+          -- the multivariate counterpart, without the two refusals.
+
+    Example:
+        A noiseless two-regime line. At the true split with a steep
+        transition the two regressions fit exactly, and a threshold beyond
+        the data is refused:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._objectives import _SmoothTransitionObjective
+        >>> z = np.linspace(-2.0, 2.0, 41)
+        >>> design = np.column_stack([np.ones(41), z])
+        >>> target = np.where(z <= 0.0, 1.0, -1.0) + 0.5 * z
+        >>> surface = _SmoothTransitionObjective(
+        ...     target=target,
+        ...     design=design,
+        ...     z=z,
+        ...     scale=1.0,
+        ...     transition="logistic",
+        ...     seeds=(np.array([3.0, 0.1]),),
+        ... )
+        >>> params = surface.unpack(np.array([10.0, 0.05]))
+        >>> ssr, beta, _ = surface.least_squares(params)
+        >>> beta.round(3).tolist(), bool(ssr < 1e-12)
+        ([1.0, 0.5, -1.0, 0.5], True)
+        >>> surface.weights(surface.unpack(np.zeros(2)))[[0, 20, 40]].round(4).tolist()
+        [0.1192, 0.5, 0.8808]
+        >>> surface(np.array([0.0, 3.0]))
+        10000000000.0
     """
 
     method: ClassVar[OptimizerMethod] = "Nelder-Mead"
-    """Nelder-Mead simplex search, the algorithm chosen for this concentrated sum of squares.
+    """Nelder-Mead simplex search.
+
+    The concentrated sum of squares has no reliable gradient in the threshold.
     """
     options: ClassVar[OptimizerOptions | None] = {
         "xatol": 1e-4,
@@ -917,7 +1249,10 @@ class _SmoothTransitionObjective(_Objective[_SmoothTransitionParameters]):
     transition: str
     """``"logistic"`` or ``"exponential"``."""
     seeds: tuple[npt.NDArray[np.float64], ...]
-    """Starting points, crossed over a grid of transition speeds and two candidate thresholds."""
+    """Starting points of the search.
+
+    A grid of transition speeds crossed with two candidate thresholds.
+    """
 
     def starts(self) -> tuple[npt.NDArray[np.float64], ...]:
         """Return the multi-start grid."""
@@ -1021,6 +1356,11 @@ class _VectorSmoothTransitionObjective(_Objective[_SmoothTransitionParameters]):
     for the same flat-in-``gamma``, multimodal-in-``c`` reasons as the
     univariate surface.
 
+    The criterion is :math:`\log \det \bigl( \hat U^\top \hat U / n \bigr)`
+    with :math:`\hat U` the residuals of the multivariate least-squares fit
+    at :math:`(\gamma, c)`, which is the concentrated negative log
+    likelihood up to a constant and a factor :math:`n / 2`.
+
     Attributes:
         target: ``(nobs, k)`` block being explained, trimmed for lags and
             delay.
@@ -1030,13 +1370,54 @@ class _VectorSmoothTransitionObjective(_Objective[_SmoothTransitionParameters]):
         transition: ``"logistic"`` or ``"exponential"``.
         seeds: Starting points over :math:`[\log \gamma,\; c]`.
 
+    Warning:
+        Unlike the univariate surface, this one has no admissible region. A
+        threshold outside the range of the transition variable, or a regime
+        left with fewer effective observations than it has coefficients, is
+        scored like any other point, and the log determinant rewards a regime
+        that a handful of observations fit exactly. On linear data the search
+        can therefore end at a split that gives one regime two observations
+        and coefficients of arbitrary size.
+
     See Also:
         * :meth:`._SmoothTransitionVectorAutoRegressionModel._build_objective`
           -- returns an instance.
+        * :class:`~cultivars_engine._internals._parameters._SmoothTransitionParameters`
+          -- what ``unpack`` returns.
+        * :class:`~cultivars_engine._internals._objectives._SmoothTransitionObjective`
+          -- the univariate counterpart.
+
+    Example:
+        The same two-regime line in two equations. A threshold far beyond
+        the data leaves the upper regime empty and is still scored:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._objectives import _VectorSmoothTransitionObjective
+        >>> z = np.linspace(-2.0, 2.0, 41)
+        >>> design = np.column_stack([np.ones(41), z])
+        >>> line = np.where(z <= 0.0, 1.0, -1.0) + 0.5 * z
+        >>> noise = 0.01 * np.random.default_rng(0).standard_normal((41, 2))
+        >>> surface = _VectorSmoothTransitionObjective(
+        ...     target=np.column_stack([line, -line]) + noise,
+        ...     design=design,
+        ...     z=z,
+        ...     scale=1.0,
+        ...     transition="logistic",
+        ...     seeds=(np.array([3.0, 0.1]),),
+        ... )
+        >>> beyond = np.array([3.0, 30.0])
+        >>> bool(surface.weights(surface.unpack(beyond)).sum() < 1e-12)
+        True
+        >>> bool(np.isfinite(surface(beyond))), bool(surface(beyond) < 1e10)
+        (True, True)
+        >>> bool(surface(np.array([3.0, 0.05])) < surface(beyond))
+        True
     """
 
     method: ClassVar[OptimizerMethod] = "Nelder-Mead"
-    """Nelder-Mead simplex search, the algorithm chosen for this concentrated criterion.
+    """Nelder-Mead simplex search.
+
+    The concentrated criterion has no reliable gradient in the threshold.
     """
     options: ClassVar[OptimizerOptions | None] = {
         "xatol": 1e-4,
@@ -1129,13 +1510,18 @@ class _VectorSmoothTransitionObjective(_Objective[_SmoothTransitionParameters]):
 
         Returns:
             The value to minimize.
+
+        Note:
+            The value is ``inf``, not the penalty, when the residual covariance
+            is singular, and no draw is refused for its threshold or its regime
+            sizes.
         """
         return self.concentrated(self.unpack(theta))[0]
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _MidasProfileObjective(_Objective[npt.NDArray[np.float64]]):
-    """Concentrated Gaussian likelihood of a MIDAS vector autoregression.
+    r"""Concentrated Gaussian likelihood of a MIDAS vector autoregression.
 
     Only the lag-polynomial parameters are searched: conditional on them, each
     high-frequency history collapses to one regressor column per series, the
@@ -1144,6 +1530,15 @@ class _MidasProfileObjective(_Objective[npt.NDArray[np.float64]]):
     surface is smooth but can be multi-modal in the decay parameter, which is
     why the algorithm is derivative-free and the search is multi-start.
 
+    With :math:`X(\theta)` the design at the polynomial parameters and
+    :math:`\hat\Sigma(\theta)` the residual covariance of the least-squares
+    fit on it, the criterion is
+
+    .. math::
+
+       Q(\theta) = \frac{n}{2} \Bigl( k \log 2\pi
+       + \log \det \hat\Sigma(\theta) + k \Bigr).
+
     Attributes:
         target: ``(nobs, k)`` low-frequency block being explained.
         base_design: ``(nobs, d + k p)`` deterministic and endogenous-lag
@@ -1151,6 +1546,36 @@ class _MidasProfileObjective(_Objective[npt.NDArray[np.float64]]):
         windows: ``(nobs, lags, m)`` high-frequency history behind each
             low-frequency row, most recent sub-period first.
         seeds: Starting points, two polynomial parameters per series.
+
+    See Also:
+        * :meth:`~cultivars.multivariate.reduced_form.mixed_frequency.MIDASVAR.fit`
+          -- builds an instance and searches it.
+        * :func:`~cultivars_engine._core._polynomials._midas_weights` -- the lag
+          polynomial.
+
+    Example:
+        At the origin the lag polynomial is flat, so each high-frequency
+        history is compressed to its mean:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._objectives import _MidasProfileObjective
+        >>> rng = np.random.default_rng(0)
+        >>> windows = rng.standard_normal((50, 3, 1))
+        >>> target = 0.5 + windows.mean(axis=1) + 0.1 * rng.standard_normal((50, 1))
+        >>> surface = _MidasProfileObjective(
+        ...     target=target,
+        ...     base_design=np.ones((50, 1)),
+        ...     windows=windows,
+        ...     seeds=(np.zeros(2),),
+        ... )
+        >>> surface.unpack(np.zeros(2)).tolist()
+        [[0.0, 0.0]]
+        >>> bool(np.allclose(surface.compressed(np.zeros(2)), windows.mean(axis=1)))
+        True
+        >>> surface.design(np.zeros(2)).shape
+        (50, 2)
+        >>> surface(np.array([np.nan, 0.0]))
+        10000000000.0
     """
 
     method: ClassVar[OptimizerMethod] = "Nelder-Mead"
@@ -1165,10 +1590,14 @@ class _MidasProfileObjective(_Objective[npt.NDArray[np.float64]]):
     target: npt.NDArray[np.float64]
     """``(nobs, k)`` low-frequency block being explained."""
     base_design: npt.NDArray[np.float64]
-    """``(nobs, d + k p)`` deterministic and endogenous-lag columns, fixed across the search."""
+    """``(nobs, d + k p)`` deterministic and endogenous-lag columns.
+
+    Fixed across the search.
+    """
     windows: npt.NDArray[np.float64]
-    """``(nobs, lags, m)`` high-frequency history behind each low-frequency row, most
-    recent sub-period first.
+    """``(nobs, lags, m)`` high-frequency history behind each low-frequency row.
+
+    Most recent sub-period first.
     """
     seeds: tuple[npt.NDArray[np.float64], ...]
     """Starting points, two polynomial parameters per series."""
@@ -1242,7 +1671,7 @@ class _MidasProfileObjective(_Objective[npt.NDArray[np.float64]]):
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _ShortRunObjective(_Objective[tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]]):
-    """Concentrated Gaussian likelihood of an AB-model contemporaneous structure.
+    r"""Concentrated Gaussian likelihood of an AB-model contemporaneous structure.
 
     :math:`A u_t = B e_t` with unit-variance shocks implies ``Sigma_u =
     A^{-1} B B' A^{-1}'``, and the reduced-form coefficients concentrate out,
@@ -1252,6 +1681,18 @@ class _ShortRunObjective(_Objective[tuple[npt.NDArray[np.float64], npt.NDArray[n
     by the sample, so that twice the gap to the saturated model is directly
     the over-identification statistic.
 
+    With :math:`K = B^{-1} A`, the log likelihood is
+
+    .. math::
+
+       \ell(A, B) = n \Bigl( -\frac{k}{2} \log 2\pi + \log |\det A|
+       - \log |\det B| - \frac{1}{2} \operatorname{tr}\bigl( K^\top K\,
+       \hat\Sigma_u \bigr) \Bigr),
+
+    and the saturated value, attained by any exactly identified pattern, is
+    :math:`n \bigl( -\tfrac{k}{2} \log 2\pi - \tfrac{1}{2} \log \det
+    \hat\Sigma_u - \tfrac{k}{2} \bigr)`.
+
     Attributes:
         sigma: The ``(k, k)`` estimated innovation covariance.
         nobs: Effective sample size behind ``sigma``.
@@ -1259,6 +1700,42 @@ class _ShortRunObjective(_Objective[tuple[npt.NDArray[np.float64], npt.NDArray[n
         a_free: Free cell coordinates of :math:`A`.
         b_base: Fixed values of :math:`B`, zeros in the free cells.
         b_free: Free cell coordinates of :math:`B`.
+
+    Note:
+        The likelihood is exact when ``sigma`` is the maximum-likelihood
+        covariance. The public caller passes the degrees-of-freedom-adjusted
+        one, so its over-identification statistic is the same formula at that
+        estimate.
+
+    See Also:
+        * :meth:`~cultivars.multivariate.structural.zero_restrictions.ShortRunSVAR.identify`
+          -- builds an instance and maximizes it.
+        * :func:`~cultivars_engine._internals._solvers._maximize_likelihood` --
+          the solver it is handed to.
+
+    Example:
+        A lower-triangular :math:`B` is exactly identified and attains the
+        saturated likelihood at the Cholesky factor. A diagonal :math:`B`
+        is over-identified by one restriction, and twice the gap is the
+        likelihood-ratio statistic for a zero covariance:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._objectives import _ShortRunObjective
+        >>> from cultivars_engine._internals._solvers import _solve
+        >>> sigma = np.array([[1.0, 0.5], [0.5, 2.0]])
+        >>> blank = np.zeros((2, 2))
+        >>> common = dict(sigma=sigma, nobs=200, a_base=np.eye(2), a_free=(), b_base=blank)
+        >>> recursive = _ShortRunObjective(**common, b_free=((0, 0), (1, 0), (1, 1)))
+        >>> saturated = 200 * (-np.log(2 * np.pi) - 0.5 * np.log(np.linalg.det(sigma)) - 1.0)
+        >>> bool(np.isclose(-recursive(recursive.starts()[0]), saturated))
+        True
+        >>> diagonal = _ShortRunObjective(**common, b_free=((0, 0), (1, 1)))
+        >>> (a, b), value = _solve(diagonal)
+        >>> np.diag(b).round(3).tolist()
+        [1.0, 1.414]
+        >>> closed_form = 200 * (np.log(sigma[0, 0] * sigma[1, 1]) - np.log(np.linalg.det(sigma)))
+        >>> bool(np.isclose(2 * (saturated + value), closed_form))
+        True
     """
 
     sigma: npt.NDArray[np.float64]
@@ -1297,7 +1774,17 @@ class _ShortRunObjective(_Objective[tuple[npt.NDArray[np.float64], npt.NDArray[n
         return a, b
 
     def starts(self) -> tuple[npt.NDArray[np.float64], ...]:
-        """Warm starts: free :math:`B` cells from the Cholesky factor, free :math:`A` at zero."""
+        """Warm starts from the Cholesky factor of the covariance.
+
+        Returns:
+            Two points. The first sets the free cells of :math:`B` to the
+            matching cells of the Cholesky factor and the free cells of
+            :math:`A` to zero; the second is half the first plus 0.01.
+
+        Note:
+            Raises :class:`numpy.linalg.LinAlgError` if ``sigma`` is not
+            positive definite.
+        """
         factor = np.linalg.cholesky(self.sigma)
         warm = np.concatenate(
             [
@@ -1363,6 +1850,14 @@ class _MixedHorizonObjective(_Objective[npt.NDArray[np.float64]]):
     zero and the minimizer is the identification; a strictly positive minimum
     is the rank condition failing, and the caller reports it as exactly that.
 
+    With :math:`P` the impact factor, :math:`L` the long-run factor and
+    :math:`Q(\theta)` the rotation the angles compose, the criterion is
+
+    .. math::
+
+       \sum_{(i, j, v) \in \text{impact}} \bigl( [P\, Q(\theta)]_{ij} - v \bigr)^2
+       + \sum_{(i, j, v) \in \text{long}} \bigl( [L\, Q(\theta)]_{ij} - v \bigr)^2 .
+
     Attributes:
         impact_factor: ``(k, k)`` Cholesky factor of the innovation
             covariance, possibly sign-flipped in its last column when the
@@ -1372,6 +1867,39 @@ class _MixedHorizonObjective(_Objective[npt.NDArray[np.float64]]):
             matrix.
         long_cells: ``(row, column, value)`` restrictions on the long-run
             matrix.
+
+    Note:
+        For a system of one variable there is no angle, and the fourth start
+        still has one entry; evaluating the surface there raises
+        ``DimensionError``.
+
+    See Also:
+        * :meth:`~cultivars.multivariate.structural.zero_restrictions.MixedSVAR.identify`
+          -- builds an instance and searches it.
+        * :func:`~cultivars_engine._core._matrices._orthogonal_from_angles` --
+          the rotation.
+
+    Example:
+        One long-run zero identifies a bivariate system. The minimum is
+        zero, and the rotation found puts the zero where it was declared:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._objectives import _MixedHorizonObjective
+        >>> from cultivars_engine._internals._solvers import _solve
+        >>> impact = np.linalg.cholesky(np.array([[1.0, 0.5], [0.5, 2.0]]))
+        >>> lag = np.array([[0.5, 0.1], [0.2, 0.3]])
+        >>> long_run = np.linalg.inv(np.eye(2) - lag) @ impact
+        >>> surface = _MixedHorizonObjective(
+        ...     impact_factor=impact,
+        ...     long_factor=long_run,
+        ...     impact_cells=(),
+        ...     long_cells=((0, 1, 0.0),),
+        ... )
+        >>> rotation, violation = _solve(surface)
+        >>> bool(violation < 1e-10), bool(abs((long_run @ rotation)[0, 1]) < 1e-5)
+        (True, True)
+        >>> bool(np.allclose(rotation @ rotation.T, np.eye(2)))
+        True
     """
 
     options: ClassVar[OptimizerOptions | None] = {
@@ -1382,9 +1910,10 @@ class _MixedHorizonObjective(_Objective[npt.NDArray[np.float64]]):
     """Algorithm options passed through to the optimizer for this surface."""
 
     impact_factor: npt.NDArray[np.float64]
-    """``(k, k)`` Cholesky factor of the innovation covariance, possibly sign-flipped
-    in its last column when the caller explores the reflection component of the
-    orthogonal group.
+    """``(k, k)`` Cholesky factor of the innovation covariance.
+
+    Possibly sign-flipped in its last column when the caller explores the
+    reflection component of the orthogonal group.
     """
     long_factor: npt.NDArray[np.float64]
     """``(k, k)`` long-run matrix times the same factor."""
@@ -1442,7 +1971,7 @@ class _MixedHorizonObjective(_Objective[npt.NDArray[np.float64]]):
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _CoDiagonalObjective(_Objective[npt.NDArray[np.float64]]):
-    """Joint approximate diagonalization of regime covariances by one rotation.
+    r"""Joint approximate diagonalization of regime covariances by one rotation.
 
     With more than two variance regimes the constant impact matrix is
     over-identified: no single rotation exactly diagonalizes every whitened
@@ -1452,9 +1981,43 @@ class _CoDiagonalObjective(_Objective[npt.NDArray[np.float64]]):
     the search there, so the angles parameterize a refinement around the
     exactly-solvable pair.
 
+    With :math:`C_r` the targets and :math:`Q(\theta)` the rotation, the
+    criterion is the off-diagonal energy
+
+    .. math::
+
+       \sum_{r} \sum_{i \ne j} \bigl[ Q(\theta)^\top C_r\, Q(\theta) \bigr]_{ij}^2 .
+
     Attributes:
         targets: The whitened regime covariances to diagonalize jointly, each
             ``(k, k)`` symmetric.
+
+    See Also:
+        * :meth:`~cultivars.multivariate.structural.heteroskedasticity.HeteroskedasticSVAR.identify`
+          -- builds an instance for three or more variance regimes.
+        * :meth:`~cultivars.multivariate.structural.non_gaussian.NonGaussianSVAR.identify`
+          -- builds one over cumulant slices.
+        * :func:`~cultivars_engine._core._matrices._orthogonal_from_angles` --
+          the rotation.
+
+    Example:
+        Three symmetric matrices with common eigenvectors. The energy at
+        the identity is the sum of their squared off-diagonal cells, and it
+        vanishes at the common rotation:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._core._matrices import _orthogonal_from_angles
+        >>> from cultivars_engine._internals._objectives import _CoDiagonalObjective
+        >>> angles = np.array([0.4, -0.2, 0.7])
+        >>> common = _orthogonal_from_angles(angles, 3)
+        >>> spectra = ([1.0, 2.0, 3.0], [3.0, 1.0, 0.5], [0.2, 5.0, 1.0])
+        >>> targets = tuple(common @ np.diag(values) @ common.T for values in spectra)
+        >>> surface = _CoDiagonalObjective(targets=targets)
+        >>> by_hand = sum((t**2).sum() - (np.diag(t) ** 2).sum() for t in targets)
+        >>> bool(np.isclose(surface(np.zeros(3)), by_hand))
+        True
+        >>> bool(surface(angles) < 1e-20)
+        True
     """
 
     options: ClassVar[OptimizerOptions | None] = {
@@ -1465,7 +2028,10 @@ class _CoDiagonalObjective(_Objective[npt.NDArray[np.float64]]):
     """Algorithm options passed through to the optimizer for this surface."""
 
     targets: tuple[npt.NDArray[np.float64], ...]
-    """The whitened regime covariances to diagonalize jointly, each ``(k, k)`` symmetric."""
+    """The whitened regime covariances to diagonalize jointly.
+
+    Each ``(k, k)`` and symmetric.
+    """
 
     def starts(self) -> tuple[npt.NDArray[np.float64], ...]:
         """Start at the warm point the caller built into the targets."""
@@ -1525,6 +2091,40 @@ class _StructuralObjective(_Objective[_StructuralParameters]):
         trend: ``"level"``, ``"lltrend"``, or ``"smooth"``.
         cycle: Whether the damped stochastic cycle is present.
         seasonal: Trigonometric seasonal period, or ``None``.
+
+    Note:
+        The start values are scaled to the variance of the first difference
+        of the data, but the initial state law is not: the level starts at a
+        fixed variance, so the likelihood depends on the units and the level
+        of the series.
+
+    See Also:
+        * :meth:`._UnobservedComponentsModel._fit_structural` -- builds an
+          instance and searches it.
+        * :class:`~cultivars_engine._internals._parameters._StructuralParameters`
+          -- what ``unpack`` returns.
+        * :func:`~cultivars_engine._internals._systems._structural_matrices` --
+          the system at a parameter record.
+
+    Example:
+        A local-level model has two log variances, started from the variance
+        of the first difference:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._objectives import _StructuralObjective
+        >>> y = np.cumsum(np.random.default_rng(0).standard_normal(40))
+        >>> surface = _StructuralObjective(endog=y, trend="level", cycle=False, seasonal=None)
+        >>> (start,) = surface.starts()
+        >>> params = surface.unpack(start)
+        >>> scale = float(np.var(np.diff(y)))
+        >>> bool(np.isclose(params.sigma2_irregular, 0.5 * scale))
+        True
+        >>> bool(np.isclose(params.sigma2_level, 0.1 * scale)), params.sigma2_slope
+        (True, None)
+        >>> bool(surface(start) < 1e10), surface(np.array([61.0, 0.0]))
+        (True, 10000000000.0)
+        >>> len(_StructuralObjective(endog=y, trend="level", cycle=True, seasonal=None).starts())
+        2
     """
 
     endog: npt.NDArray[np.float64]
@@ -1537,12 +2137,24 @@ class _StructuralObjective(_Objective[_StructuralParameters]):
     """Trigonometric seasonal period, or ``None``."""
 
     def _scale(self) -> float:
-        """A positive variance scale read off the data."""
+        """A positive variance scale read off the data.
+
+        Returns:
+            The variance of the first difference of the series, floored at
+            ``1e-8``.
+        """
         step = np.diff(self.endog) if self.endog.shape[0] > 1 else self.endog
         return max(float(np.var(step)), 1e-8)
 
     def starts(self) -> tuple[npt.NDArray[np.float64], ...]:
-        """Data-scaled variance starts; two cycle configurations."""
+        """Data-scaled variance starts; two cycle configurations.
+
+        Returns:
+            One point without a cycle, two with one. The irregular, level,
+            slope and seasonal variances start at 0.5, 0.1, 0.01 and 0.01 of
+            the scale; the two cycle starts differ in damping, frequency and
+            variance.
+        """
         scale = np.log(self._scale())
         head = [scale + np.log(0.5)]
         if self.trend in ("level", "lltrend"):
@@ -1640,11 +2252,40 @@ class _NelsonSiegelObjective(_Objective[_NelsonSiegelParameters]):
             missing and skipped element-wise by the filter.
         maturities: Strictly positive maturities, shape ``(p,)``.
         fixed_decay: A decay to hold fixed, or ``None`` to estimate it.
+
+    See Also:
+        * :meth:`~cultivars.multivariate.reduced_form.term_structure.DynamicNelsonSiegel.fit`
+          -- builds an instance and searches it.
+        * :meth:`._DecayNelsonSiegelModel._fit_decay` -- builds one for the warm
+          start of the time-varying decay.
+        * :class:`~cultivars_engine._internals._parameters._NelsonSiegelParameters`
+          -- what ``unpack`` returns.
+
+    Example:
+        Six maturities give nineteen coordinates, one fewer when the decay
+        is fixed, and the decay starts where the curvature loading peaks at
+        the median maturity:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._objectives import _NelsonSiegelObjective
+        >>> maturities = np.array([3.0, 6.0, 12.0, 24.0, 60.0, 120.0])
+        >>> panel = 5.0 + 0.1 * np.random.default_rng(0).standard_normal((40, 6))
+        >>> surface = _NelsonSiegelObjective(panel=panel, maturities=maturities, fixed_decay=None)
+        >>> (start,) = surface.starts()
+        >>> params = surface.unpack(start)
+        >>> start.shape, bool(np.isclose(params.decay, 1.79 / np.median(maturities)))
+        ((19,), True)
+        >>> fixed = _NelsonSiegelObjective(panel=panel, maturities=maturities, fixed_decay=0.06)
+        >>> fixed.starts()[0].shape, fixed.unpack(fixed.starts()[0]).decay
+        ((18,), 0.06)
+        >>> bool(surface(start) < 1e10)
+        True
     """
 
     panel: npt.NDArray[np.float64]
-    """The ``(nobs, p)`` yield panel; ``numpy.nan`` entries are missing and skipped
-    element-wise by the filter.
+    """The ``(nobs, p)`` yield panel.
+
+    ``numpy.nan`` entries are missing and skipped element-wise by the filter.
     """
     maturities: npt.NDArray[np.float64]
     """Strictly positive maturities, shape ``(p,)``."""
@@ -1652,7 +2293,16 @@ class _NelsonSiegelObjective(_Objective[_NelsonSiegelParameters]):
     """A decay to hold fixed, or ``None`` to estimate it."""
 
     def starts(self) -> tuple[npt.NDArray[np.float64], ...]:
-        """The Diebold-Li two-step warm start."""
+        """The Diebold-Li two-step warm start.
+
+        Returns:
+            One point. The factors are the cross-section regressions of each
+            curve on the loadings, with missing cells filled by the column
+            mean for this step only; their sample means, first-order
+            autocorrelations (clipped at 0.97 in absolute value) and
+            innovation covariance fill the dynamics, and the residual
+            variances the measurement block.
+        """
         decay = (
             self.fixed_decay
             if self.fixed_decay is not None
@@ -1747,11 +2397,23 @@ class _NonlinearLikelihoodObjective[P](_Objective[P]):
     its log-likelihood. Both filters produce a *deterministic* surface, so the
     L-BFGS-B default of the base class applies unchanged; what they produce is
     not the exact likelihood, and every result built on this surface says so. A
-    system carrying non-Gaussian hooks is refused by both filters, which the
-    criterion reports as the penalty rather than swallowing.
+    system carrying non-Gaussian hooks is refused by both filters, and the
+    criterion turns that refusal into the penalty.
 
     Attributes:
         filter_name: ``"extended"`` or ``"unscented"``.
+
+    Note:
+        A ``filter_name`` other than the two also yields the penalty at every
+        draw, with no error: the refusal is caught with the numerical failures.
+        The model that builds the one concrete surface validates the name
+        first.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._objectives._DecayNelsonSiegelObjective`
+          -- the one concrete member.
+        * :meth:`._NonlinearStateSpace.extended_filter` -- the first filter.
+        * :meth:`._NonlinearStateSpace.unscented_filter` -- the second.
     """
 
     __slots__ = ()
@@ -1837,10 +2499,58 @@ class _ParticleLikelihoodObjective(_Objective[npt.NDArray[np.float64]]):
         n_particles: Particles per evaluation.
         filter_method: Particle filter flavor.
         seed: The common seed.
+
+    See Also:
+        * :meth:`._StochasticVolatilityModel._fit_particle` -- builds an
+          instance.
+        * :meth:`._PerturbationModel._fit_point` -- builds one for a
+          perturbation model under the particle filter.
+        * :meth:`._NonlinearStateSpace.particle_filter` -- the likelihood
+          estimate.
+        * :class:`~cultivars_engine._internals._chains._ParticleMarginalChain`
+          -- the sampler on the same estimate.
+
+    Example:
+        The generator is rebuilt from the seed at every evaluation, so the
+        surface is a function: the same point gives the same value, and a
+        different seed gives a different surface.
+
+        >>> import dataclasses
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._objectives import _ParticleLikelihoodObjective
+        >>> from cultivars_engine._internals._substrates import _NonlinearStateSpace
+        >>> def build(theta):
+        ...     phi = float(np.tanh(theta[0]))
+        ...     return _NonlinearStateSpace(
+        ...         lambda states: phi * states,
+        ...         lambda states: states,
+        ...         state_cov=[[1.0]],
+        ...         obs_cov=[[0.5]],
+        ...         initial_state=[0.0],
+        ...         initial_state_cov=[[1.0]],
+        ...     )
+        >>> data = np.random.default_rng(1).standard_normal(30)
+        >>> surface = _ParticleLikelihoodObjective(
+        ...     data=data,
+        ...     build=build,
+        ...     theta0=np.zeros(1),
+        ...     n_particles=200,
+        ...     filter_method="bootstrap",
+        ...     seed=0,
+        ... )
+        >>> point = np.array([0.3])
+        >>> surface(point) == surface(point)
+        True
+        >>> dataclasses.replace(surface, seed=1)(point) == surface(point)
+        False
+        >>> surface.method, surface(np.array([70.0]))
+        ('Nelder-Mead', 10000000000.0)
     """
 
     method: ClassVar[OptimizerMethod] = "Nelder-Mead"
-    """Nelder-Mead simplex search, which needs no derivative of the particle likelihood estimate.
+    """Nelder-Mead simplex search.
+
+    It needs no derivative of the particle likelihood estimate.
     """
     options: ClassVar[OptimizerOptions | None] = {"maxiter": 2000, "xatol": 1e-4, "fatol": 1e-3}
     """Simplex tolerances and iteration cap for this surface."""
@@ -1920,19 +2630,54 @@ class _QuasiVolatilityObjective(_Objective[_StochasticVolatilityParameters]):
         endog: The observed series.
         mean: The observation mean ``c`` used to demean, already resolved
             (the sample mean or zero).
+
+    Note:
+        Under ``heavy_tailed`` the degrees of freedom are
+        ``2 + exp(theta[3])``, admissible between 2.05 and 500. On Gaussian
+        data the search runs to the upper bound and reports it as the
+        estimate.
+
+    See Also:
+        * :meth:`._StochasticVolatilityModel._quasi_start` -- builds an
+          instance.
+        * :class:`~cultivars_engine._internals._parameters._StochasticVolatilityParameters`
+          -- what ``unpack`` returns.
+        * :func:`~cultivars_engine._internals._emitters._quasi_volatility_state_space`
+          -- the linearized system the likelihood is evaluated on.
+
+    Example:
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._objectives import _QuasiVolatilityObjective
+        >>> returns = np.random.default_rng(0).standard_normal(300)
+        >>> surface = _QuasiVolatilityObjective(endog=returns, mean=0.0)
+        >>> first, second = surface.starts()
+        >>> params = surface.unpack(second)
+        >>> round(params.phi, 4), params.nu
+        (0.9, None)
+        >>> bool(surface(first) < 1e10), surface(np.array([0.0, 20.0, 0.0]))
+        (True, 10000000000.0)
     """
 
     endog: npt.NDArray[np.float64]
     """The observed series."""
     mean: float
-    """The observation mean ``c`` used to demean, already resolved (the sample mean or zero)."""
+    """The observation mean ``c`` used to demean.
+
+    Already resolved: the sample mean or zero.
+    """
     heavy_tailed: bool = False
-    """Whether the observation noise is Student-t, which adds the degrees of freedom
-    to the parameter vector.
+    """Whether the observation noise is Student-t.
+
+    If so the degrees of freedom join the parameter vector.
     """
 
     def _log_squared(self) -> npt.NDArray[np.float64]:
-        r""":math:`\log\bigl((y - c)^2 + \mathrm{offset}\bigr)`, the linearized observation."""
+        r"""The linearized observation, the log of the squared demeaned series.
+
+        Returns:
+            :math:`\log\bigl((y - c)^2 + 10^{-6}\bigr)`, shape ``(nobs,)``. The
+            offset keeps an exact zero finite.
+        """
         return np.log((self.endog - self.mean) ** 2 + 1e-6)
 
     def starts(self) -> tuple[npt.NDArray[np.float64], ...]:
@@ -2015,11 +2760,21 @@ class _DecayNelsonSiegelObjective(_NonlinearLikelihoodObjective[_DecayNelsonSieg
         maturities: Strictly positive maturities, shape ``(p,)``.
         warm: The constant-decay parameter record used as the warm start.
         filter_name: ``"extended"`` or ``"unscented"``.
+
+    See Also:
+        * :meth:`._DecayNelsonSiegelModel._fit_decay` -- builds an instance and
+          searches it.
+        * :class:`~cultivars_engine._internals._parameters._DecayNelsonSiegelParameters`
+          -- what ``unpack`` returns.
+        * :func:`~cultivars_engine._internals._emitters._decay_nelson_siegel_state_space`
+          -- the nonlinear system at a parameter record.
     """
 
     panel: npt.NDArray[np.float64]
-    """The ``(nobs, p)`` yield panel; a row with any missing entry is treated as
-    wholly missing by the nonlinear substrate.
+    """The ``(nobs, p)`` yield panel.
+
+    A row with any missing entry is treated as wholly missing by the
+    nonlinear substrate.
     """
     maturities: npt.NDArray[np.float64]
     """Strictly positive maturities, shape ``(p,)``."""
@@ -2087,15 +2842,21 @@ class _DecayNelsonSiegelObjective(_NonlinearLikelihoodObjective[_DecayNelsonSieg
 class _PerturbationObjective(_Objective[npt.NDArray[np.float64]]):
     """Deterministic-filter likelihood surface of a perturbation model.
 
-    Lives beside the engine rather than in
-    :mod:`~cultivars_engine._internals._objectives` because its criterion is
-    the engine's own ``_loglikelihood``: the surface is a closure over a model
-    specification, not over a parameter record.
+    Differs from the other surfaces in what it closes over: its criterion
+    is the perturbation model's own ``_loglikelihood``, so the context is a
+    model and its specification, not a parameter record, and ``unpack``
+    returns the unconstrained vector unchanged.
 
     Attributes:
         engine: The perturbation engine.
         theta0: The warm start, unconstrained.
         filter_name: ``"kalman"``, ``"extended"``, or ``"unscented"``.
+
+    See Also:
+        * :meth:`._PerturbationModel._fit_point` -- builds an instance for the
+          three deterministic filters.
+        * :class:`~cultivars_engine._internals._objectives._ParticleLikelihoodObjective`
+          -- the surface used under the particle filter.
     """
 
     engine: _PerturbationModel[object]
@@ -2157,15 +2918,16 @@ class _WhittleVolatilityObjective(_Objective[_LongMemoryVolatilityParameters]):
     r"""Whittle quasi-likelihood of the long-memory stochastic-volatility model.
 
     Squaring and taking logs gives ``x_t = log((y_t - c)**2) = mu + E[log
-    eps**2] + v_t + xi_t`` with :math:`v_t` ARFIMA(1, d, 0) and :math:`\xi_t` white
-    noise of variance :math:`\pi^2 / 2`, so the spectrum of :math:`x` is the
-    fractional spectrum plus a flat floor :math:`\pi / 4`. The Whittle criterion
-    :math:`\sum_j \bigl[ \log f(\lambda_j) + I(\lambda_j) / f(\lambda_j) \bigr]` over the positive
-    Fourier frequencies is the frequency-domain quasi-likelihood (Breidt,
-    Crato, and de Lima 1998): consistent and asymptotically normal for
-    ``(d, sigma2, phi)`` under Gaussian ``eta``, and indifferent to the
-    level, which the zero frequency alone carries and which is therefore
-    read off the sample mean of :math:`x`.
+    eps**2] + v_t + xi_t`` with :math:`v_t` ARFIMA(1, d, 0) and
+    :math:`\xi_t` white noise of variance :math:`\pi^2 / 2`, so the spectrum
+    of :math:`x` is the fractional spectrum plus a flat floor
+    :math:`\pi / 4`. The Whittle criterion
+    :math:`\sum_j \bigl[ \log f(\lambda_j) + I(\lambda_j) / f(\lambda_j) \bigr]`
+    over the positive Fourier frequencies is the frequency-domain
+    quasi-likelihood (Breidt, Crato, and de Lima 1998): consistent and
+    asymptotically normal for ``(d, sigma2, phi)`` under Gaussian ``eta``,
+    and indifferent to the level, which the zero frequency alone carries and
+    which is therefore read off the sample mean of :math:`x`.
 
     The flat vector holds ``arctanh(2d)`` so that ``d`` lives on
     ``(-0.5, 0.5)``, the log innovation variance and, under a short-memory
@@ -2175,6 +2937,37 @@ class _WhittleVolatilityObjective(_Objective[_LongMemoryVolatilityParameters]):
         endog: The observed series.
         mean: The observation mean ``c`` used to demean, already resolved.
         short_memory: Whether the log variance carries the AR(1) factor.
+
+    See Also:
+        * :meth:`._LongMemoryVolatilityModel._fit_whittle` -- builds an instance
+          and searches it.
+        * :class:`~cultivars_engine._internals._parameters._LongMemoryVolatilityParameters`
+          -- what ``unpack`` returns.
+        * :func:`~cultivars_engine._core._spectra._fractional_spectrum` -- the
+          signal part of the spectrum.
+
+    References:
+        Breidt, F. J., Crato, N., & de Lima, P. (1998). The detection and
+        estimation of long memory in stochastic volatility. *Journal of
+        Econometrics*, 83(1-2), 325-348.
+
+    Example:
+        The memory parameter is confined to the stationary and invertible
+        range, and the level is read off the mean of the linearized series:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._core._defaults import _LOG_CHI2_MEAN
+        >>> from cultivars_engine._internals._objectives import _WhittleVolatilityObjective
+        >>> returns = np.random.default_rng(0).standard_normal(256)
+        >>> surface = _WhittleVolatilityObjective(endog=returns, mean=0.0)
+        >>> params = surface.unpack(np.array([0.5, 0.0]))
+        >>> round(params.d, 4), params.sigma2, params.phi
+        (0.2311, 1.0, 0.0)
+        >>> linearized = np.log(returns**2 + 1e-6)
+        >>> bool(np.isclose(params.mu, linearized.mean() - _LOG_CHI2_MEAN))
+        True
+        >>> bool(surface(surface.starts()[0]) < 1e10), surface(np.array([10.0, 0.0]))
+        (True, 10000000000.0)
     """
 
     method: ClassVar[OptimizerMethod] = "Nelder-Mead"
@@ -2190,11 +2983,21 @@ class _WhittleVolatilityObjective(_Objective[_LongMemoryVolatilityParameters]):
     """Whether the log variance carries the AR(1) factor."""
 
     def _log_squared(self) -> npt.NDArray[np.float64]:
-        r""":math:`\log\bigl((y - c)^2 + \mathrm{offset}\bigr)`, the linearized observation."""
+        r"""The linearized observation, the log of the squared demeaned series.
+
+        Returns:
+            :math:`\log\bigl((y - c)^2 + 10^{-6}\bigr)`, shape ``(nobs,)``. The
+            offset keeps an exact zero finite.
+        """
         return np.log((self.endog - self.mean) ** 2 + 1e-6)
 
     def _level(self) -> float:
-        """The log-variance level the zero frequency carries."""
+        r"""The log-variance level the zero frequency carries.
+
+        Returns:
+            The sample mean of the linearized series less
+            :math:`\mathbb{E}[\log \varepsilon^2]` for a standard normal, about -1.27.
+        """
         return float(np.mean(self._log_squared())) - _LOG_CHI2_MEAN
 
     def starts(self) -> tuple[npt.NDArray[np.float64], ...]:

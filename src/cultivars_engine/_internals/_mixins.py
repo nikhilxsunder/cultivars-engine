@@ -724,16 +724,25 @@ class _ComparisonMixin:
             The :class:`~cultivars_engine._internals._tests._LikelihoodRatioTest` verdict.
 
         Raises:
-            SpecificationError: If ``unrestricted`` does not have strictly more
-                parameters, or its likelihood is lower -- either indicates the
-                two models are not nested the way the call assumes.
+            SpecificationError: If either result refuses the pairing, if
+                ``unrestricted`` does not have strictly more parameters, or if
+                its likelihood is lower -- the last two indicate that the models
+                are not nested the way the call assumes.
             DimensionError: If the two were fitted to different samples.
 
         Note:
-            Nesting is the caller's claim. Only its two visible consequences are
-            checked, the parameter counts and the order of the likelihoods, so
-            two unrelated models that happen to satisfy both produce a statistic
-            with no chi-squared reading.
+            Nesting is the caller's claim. What is checked is a common sample, a
+            positive difference in the parameter counts and the order of the
+            likelihoods, so two unrelated models that satisfy all three produce a
+            statistic with no chi-squared reading. Either result can refuse the
+            pairing outright by defining ``_likelihood_ratio_obstacle``, which
+            returns the reason or ``None``; the learned-mean and regime results
+            use it where the chi-squared law does not hold.
+
+            A positive difference that is not a whole number, as between two
+            shrunk fits, is not refused: the p-value is computed at the
+            fractional degrees of freedom and the record stores their integer
+            part.
         """
         for owner, other in ((self, unrestricted), (unrestricted, self)):
             obstacle = getattr(owner, "_likelihood_ratio_obstacle", None)
