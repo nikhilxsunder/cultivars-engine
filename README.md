@@ -15,6 +15,32 @@
 
 > **This is not the package to install for modelling.** Install [`cultivars`](https://github.com/nikhilxsunder/cultivars). It depends on the one engine release it was built against and brings it along. Install `cultivars-engine` directly only to work on the engine, or to build on its internals with an exact pin of your own.
 
+## Used by & Featured In
+
+> Note: Listing does not imply endorsement or affiliation.
+
+### Institutions / Organizations
+
+<a href="https://herbert.miami.edu/" title="University of Miami Herbert Business School">
+    <img src="https://mbaworldsummit.com/wp-content/uploads/2019/06/Miami-BU-Logo.png"
+         alt="University of Miami Herbert Business School"
+         height="150">
+</a>
+
+### Projects
+
+<a href="https://github.com/nikhilxsunder/cultivars" title="cultivars">
+    <img src="https://raw.githubusercontent.com/nikhilxsunder/cultivars/main/assets/exported/cultivars_banner_transparent.png"
+         alt="cultivars Logo"
+         height="100">
+</a>
+
+<a href="https://github.com/erskordi/Autonomous_Fed" title="Autonomous Fed">
+    <img src="https://raw.githubusercontent.com/erskordi/Autonomous_Fed/src/assets/exported/autofed_banner.png"
+         alt="AutoFed Logo"
+         height="100">
+</a>
+
 ## What it is
 
 cultivars ships as two distributions. `cultivars` holds the public models, results and tests. `cultivars-engine` (import name `cultivars_engine`) holds what sits beneath them: about 42,000 lines of numerical primitives and model machinery that the public classes subclass, call and re-export, plus three small public modules that both layers share.
