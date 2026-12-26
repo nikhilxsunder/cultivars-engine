@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-26T02:17:42+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>_DISCREPANCIES &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._DISCREPANCIES.7b9bfc8e-3c00-4129-8405-d602e101a13f.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._estimators._DISCREPANCIES.8901ef35-b7fb-4fd6-ae79-0e7d814c1704.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._estimators._DISCREPANCIES';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -1960,9 +1961,30 @@
 <dl class="py data">
 <dt class="sig sig-object py" id="cultivars_engine._core._estimators._DISCREPANCIES">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._estimators.</span></span><span class="sig-name descname"><span class="pre">_DISCREPANCIES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'acf1':</span> <span class="pre">&lt;function</span> <span class="pre">_lag_one_autocorrelation&gt;,</span> <span class="pre">'arch1':</span> <span class="pre">&lt;function</span> <span class="pre">&lt;lambda&gt;&gt;,</span> <span class="pre">'kurtosis':</span> <span class="pre">&lt;function</span> <span class="pre">_excess_kurtosis&gt;,</span> <span class="pre">'max':</span> <span class="pre">&lt;function</span> <span class="pre">&lt;lambda&gt;&gt;,</span> <span class="pre">'mean':</span> <span class="pre">&lt;function</span> <span class="pre">&lt;lambda&gt;&gt;,</span> <span class="pre">'min':</span> <span class="pre">&lt;function</span> <span class="pre">&lt;lambda&gt;&gt;,</span> <span class="pre">'sd':</span> <span class="pre">&lt;function</span> <span class="pre">&lt;lambda&gt;&gt;,</span> <span class="pre">'skewness':</span> <span class="pre">&lt;function</span> <span class="pre">_skewness&gt;}</span></span><a class="headerlink" href="#cultivars_engine._core._estimators._DISCREPANCIES" title="Link to this definition">#</a></dt>
-<dd><p>Named per-variable discrepancy statistics, each <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span> <span class="pre">-&gt;</span> <span class="pre">(k,)</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">kurtosis</span></code> is excess kurtosis; <code class="docutils literal notranslate"><span class="pre">arch1</span></code> is the lag-one autocorrelation
-of the squared demeaned series, the volatility-clustering statistic.</p>
+<dd><p>Discrepancy statistics of a predictive check, by name.</p>
+<p>Each value maps an <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code> panel to the <code class="docutils literal notranslate"><span class="pre">(k,)</span></code> statistics of its
+columns. <code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">sd</span></code> (with divisor <span class="math notranslate nohighlight">\(n - 1\)</span>), <code class="docutils literal notranslate"><span class="pre">min</span></code> and
+<code class="docutils literal notranslate"><span class="pre">max</span></code> are the sample quantities. <code class="docutils literal notranslate"><span class="pre">skewness</span></code> and <code class="docutils literal notranslate"><span class="pre">kurtosis</span></code> are
+the third and the excess fourth standardized moments, from
+<a class="reference internal" href="cultivars_engine._core._estimators._skewness.html#cultivars_engine._core._estimators._skewness" title="cultivars_engine._core._estimators._skewness"><code class="xref py py-func docutils literal notranslate"><span class="pre">_skewness()</span></code></a> and <a class="reference internal" href="cultivars_engine._core._estimators._excess_kurtosis.html#cultivars_engine._core._estimators._excess_kurtosis" title="cultivars_engine._core._estimators._excess_kurtosis"><code class="xref py py-func docutils literal notranslate"><span class="pre">_excess_kurtosis()</span></code></a>. <code class="docutils literal notranslate"><span class="pre">acf1</span></code> is the
+lag-one autocorrelation of <a class="reference internal" href="cultivars_engine._core._estimators._lag_one_autocorrelation.html#cultivars_engine._core._estimators._lag_one_autocorrelation" title="cultivars_engine._core._estimators._lag_one_autocorrelation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_lag_one_autocorrelation()</span></code></a>, and
+<code class="docutils literal notranslate"><span class="pre">arch1</span></code> the same autocorrelation of the squared standardized
+series, the statistic that detects volatility clustering.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The registry sits here and not with the other tables in
+<a class="reference internal" href="cultivars_engine._core._mappings.html#module-cultivars_engine._core._mappings" title="cultivars_engine._core._mappings"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._core._mappings</span></code></a> because its values are
+functions of this module, which that module could not import
+without a cycle.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._discrepancy_statistics.html#cultivars_engine._core._estimators._discrepancy_statistics" title="cultivars_engine._core._estimators._discrepancy_statistics"><code class="xref py py-func docutils literal notranslate"><span class="pre">_discrepancy_statistics()</span></code></a> – which evaluates a selection.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._DISCREPANCY_STATISTICS.html#cultivars_engine._core._defaults._DISCREPANCY_STATISTICS" title="cultivars_engine._core._defaults._DISCREPANCY_STATISTICS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_DISCREPANCY_STATISTICS</span></code></a>
+– the five computed by default.</p></li>
+</ul>
+</div>
 </dd></dl>
 
 </section>

@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._types.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Public type aliases for categorical specification arguments. These are PEP 695 alias statements, so they are lazily evaluated and carry no import-time cost. Every model constructor that takes a categorical option annotates it with one of these rather than a bare str, which is what lets a type che..." />
+<meta property="og:description" content="Type aliases for the options a specification takes in words. Where the aliases of cultivars_engine.typing are defined. A model specification is a few numbers and a few words, trend=&quot;ct&quot;, vol=&quot;GJR&quot;, frequency=&quot;flow&quot;, and each word comes from a closed list. The lists a..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Public type aliases for categorical specification arguments. These are PEP 695 alias statements, so they are lazily evaluated and carry no import-time cost. Every model constructor that takes a categorical option annotates it with one of these rather than a bare str, which is what lets a type che..." />
+<meta name="description" content="Type aliases for the options a specification takes in words. Where the aliases of cultivars_engine.typing are defined. A model specification is a few numbers and a few words, trend=&quot;ct&quot;, vol=&quot;GJR&quot;, frequency=&quot;flow&quot;, and each word comes from a closed list. The lists a..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>cultivars_engine._core._types &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.b9869098-bb5d-4cba-8c95-2b8e507d66b2.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.1f2a7104-a41a-48f2-8a5b-d92bbf2da001.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._types';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,11 +1956,64 @@
                   
   <section id="module-cultivars_engine._core._types">
 <span id="cultivars-engine-core-types"></span><h1>cultivars_engine._core._types<a class="headerlink" href="#module-cultivars_engine._core._types" title="Link to this heading">#</a></h1>
-<p>Public type aliases for categorical specification arguments.</p>
-<p>These are PEP 695 alias statements, so they are lazily evaluated and carry
-no import-time cost. Every model constructor that takes a categorical
-option annotates it with one of these rather than a bare <code class="docutils literal notranslate"><span class="pre">str</span></code>, which is
-what lets a type checker reject a misspelled option at the call site.</p>
+<p>Type aliases for the options a specification takes in words.</p>
+<p>Where the aliases of <a class="reference internal" href="cultivars_engine.typing.html#module-cultivars_engine.typing" title="cultivars_engine.typing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine.typing</span></code></a> are defined. A
+model specification is a few numbers and a few words, <code class="docutils literal notranslate"><span class="pre">trend="ct"</span></code>,
+<code class="docutils literal notranslate"><span class="pre">vol="GJR"</span></code>, <code class="docutils literal notranslate"><span class="pre">frequency="flow"</span></code>, and each word comes from a closed
+list. The lists are stated here once, as PEP 695 <code class="docutils literal notranslate"><span class="pre">type</span></code> aliases over
+<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>, and the public module re-exports every name
+in this one.</p>
+<p>Two commitments shape the module. First, one statement of a list
+serves both the type checker and the run-time check. An alias used as
+an annotation lets a checker reject a misspelled option where the
+call is written, and
+<a class="reference internal" href="cultivars_engine._core._validators._validate_choice.html#cultivars_engine._core._validators._validate_choice" title="cultivars_engine._core._validators._validate_choice"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_choice()</span></code></a> unwraps
+the same alias to its permitted values, so the annotation and the
+error message cannot drift apart. Second, a value of an alias is a
+specification choice with statistical content and never a display
+option: <a class="reference internal" href="cultivars_engine._core._types.CointegrationTrend.html#cultivars_engine._core._types.CointegrationTrend" title="cultivars_engine._core._types.CointegrationTrend"><code class="xref py py-data docutils literal notranslate"><span class="pre">CointegrationTrend</span></code></a> selects the null law of the rank
+test, <a class="reference internal" href="cultivars_engine._core._types.Frequency.html#cultivars_engine._core._types.Frequency" title="cultivars_engine._core._types.Frequency"><code class="xref py py-data docutils literal notranslate"><span class="pre">Frequency</span></code></a> what a low-frequency reading constrains,
+<a class="reference internal" href="cultivars_engine._core._types.PanelEffects.html#cultivars_engine._core._types.PanelEffects" title="cultivars_engine._core._types.PanelEffects"><code class="xref py py-data docutils literal notranslate"><span class="pre">PanelEffects</span></code></a> whether the estimator carries the Nickell bias.
+A family that needs different arguments is a different surface and is
+left out of the list on purpose, as the fractionally integrated
+family is left out of <a class="reference internal" href="cultivars_engine._core._types.Vol.html#cultivars_engine._core._types.Vol" title="cultivars_engine._core._types.Vol"><code class="xref py py-data docutils literal notranslate"><span class="pre">Vol</span></code></a>.</p>
+<p>Layout, by the surface an alias governs. Conditional mean:
+<a class="reference internal" href="cultivars_engine._core._types.Trend.html#cultivars_engine._core._types.Trend" title="cultivars_engine._core._types.Trend"><code class="xref py py-data docutils literal notranslate"><span class="pre">Trend</span></code></a>, <a class="reference internal" href="cultivars_engine._core._types.Method.html#cultivars_engine._core._types.Method" title="cultivars_engine._core._types.Method"><code class="xref py py-data docutils literal notranslate"><span class="pre">Method</span></code></a>, <a class="reference internal" href="cultivars_engine._core._types.Transition.html#cultivars_engine._core._types.Transition" title="cultivars_engine._core._types.Transition"><code class="xref py py-data docutils literal notranslate"><span class="pre">Transition</span></code></a>, <a class="reference internal" href="cultivars_engine._core._types.Activation.html#cultivars_engine._core._types.Activation" title="cultivars_engine._core._types.Activation"><code class="xref py py-data docutils literal notranslate"><span class="pre">Activation</span></code></a>
+and <a class="reference internal" href="cultivars_engine._core._types.LongMemoryMethod.html#cultivars_engine._core._types.LongMemoryMethod" title="cultivars_engine._core._types.LongMemoryMethod"><code class="xref py py-data docutils literal notranslate"><span class="pre">LongMemoryMethod</span></code></a>. Conditional variance: <a class="reference internal" href="cultivars_engine._core._types.Mean.html#cultivars_engine._core._types.Mean" title="cultivars_engine._core._types.Mean"><code class="xref py py-data docutils literal notranslate"><span class="pre">Mean</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._types.Vol.html#cultivars_engine._core._types.Vol" title="cultivars_engine._core._types.Vol"><code class="xref py py-data docutils literal notranslate"><span class="pre">Vol</span></code></a>. Systems: <a class="reference internal" href="cultivars_engine._core._types.CointegrationTrend.html#cultivars_engine._core._types.CointegrationTrend" title="cultivars_engine._core._types.CointegrationTrend"><code class="xref py py-data docutils literal notranslate"><span class="pre">CointegrationTrend</span></code></a>, <a class="reference internal" href="cultivars_engine._core._types.PanelEffects.html#cultivars_engine._core._types.PanelEffects" title="cultivars_engine._core._types.PanelEffects"><code class="xref py py-data docutils literal notranslate"><span class="pre">PanelEffects</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._types.Penalty.html#cultivars_engine._core._types.Penalty" title="cultivars_engine._core._types.Penalty"><code class="xref py py-data docutils literal notranslate"><span class="pre">Penalty</span></code></a>, <a class="reference internal" href="cultivars_engine._core._types.Frequency.html#cultivars_engine._core._types.Frequency" title="cultivars_engine._core._types.Frequency"><code class="xref py py-data docutils literal notranslate"><span class="pre">Frequency</span></code></a> and <a class="reference internal" href="cultivars_engine._core._types.FunctionalBasis.html#cultivars_engine._core._types.FunctionalBasis" title="cultivars_engine._core._types.FunctionalBasis"><code class="xref py py-data docutils literal notranslate"><span class="pre">FunctionalBasis</span></code></a>.
+Regimes: <a class="reference internal" href="cultivars_engine._core._types.ProbabilityType.html#cultivars_engine._core._types.ProbabilityType" title="cultivars_engine._core._types.ProbabilityType"><code class="xref py py-data docutils literal notranslate"><span class="pre">ProbabilityType</span></code></a> and <a class="reference internal" href="cultivars_engine._core._types.Regime.html#cultivars_engine._core._types.Regime" title="cultivars_engine._core._types.Regime"><code class="xref py py-data docutils literal notranslate"><span class="pre">Regime</span></code></a>. Optimization:
+<a class="reference internal" href="cultivars_engine._core._types.OptimizerMethod.html#cultivars_engine._core._types.OptimizerMethod" title="cultivars_engine._core._types.OptimizerMethod"><code class="xref py py-data docutils literal notranslate"><span class="pre">OptimizerMethod</span></code></a> and <a class="reference internal" href="cultivars_engine._core._types.OptimizerOptions.html#cultivars_engine._core._types.OptimizerOptions" title="cultivars_engine._core._types.OptimizerOptions"><code class="xref py py-data docutils literal notranslate"><span class="pre">OptimizerOptions</span></code></a>. Two names are
+structural types and not lists of options: <a class="reference internal" href="cultivars_engine._core._types.Residuals.html#cultivars_engine._core._types.Residuals" title="cultivars_engine._core._types.Residuals"><code class="xref py py-data docutils literal notranslate"><span class="pre">Residuals</span></code></a>, the
+signature of a model’s equilibrium conditions, and <a class="reference internal" href="cultivars_engine._core._types.FTest.html#cultivars_engine._core._types.FTest" title="cultivars_engine._core._types.FTest"><code class="xref py py-data docutils literal notranslate"><span class="pre">FTest</span></code></a>, the
+tuple the nonlinearity tests return.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The aliases are lazily evaluated, so importing the module
+evaluates no <code class="docutils literal notranslate"><span class="pre">Literal</span></code>. Not every signature uses them: a number
+of constructors, in the engine and in <code class="docutils literal notranslate"><span class="pre">cultivars</span></code>, annotate a
+categorical option as <code class="docutils literal notranslate"><span class="pre">str</span></code> and rely on the run-time check
+alone, so a type checker sees those calls as taking any string.
+<a class="reference internal" href="cultivars_engine._core._types.Activation.html#cultivars_engine._core._types.Activation" title="cultivars_engine._core._types.Activation"><code class="xref py py-data docutils literal notranslate"><span class="pre">Activation</span></code></a> and <a class="reference internal" href="cultivars_engine._core._types.LongMemoryMethod.html#cultivars_engine._core._types.LongMemoryMethod" title="cultivars_engine._core._types.LongMemoryMethod"><code class="xref py py-data docutils literal notranslate"><span class="pre">LongMemoryMethod</span></code></a> annotate nothing
+in either distribution at present.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>An alias lists its own values, and the validator reads them from
+it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">typing</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cultivars_engine._core._types</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trend</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cultivars_engine._core._validators</span><span class="w"> </span><span class="kn">import</span> <span class="n">_validate_choice</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">typing</span><span class="o">.</span><span class="n">get_args</span><span class="p">(</span><span class="n">Trend</span><span class="o">.</span><span class="n">__value__</span><span class="p">)</span>
+<span class="go">('n', 'c', 'ct')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_choice</span><span class="p">(</span><span class="s2">"ct"</span><span class="p">,</span> <span class="n">Trend</span><span class="p">,</span> <span class="s2">"trend"</span><span class="p">)</span>
+<span class="go">'ct'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_validate_choice</span><span class="p">(</span><span class="s2">"linear"</span><span class="p">,</span> <span class="n">Trend</span><span class="p">,</span> <span class="s2">"trend"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">trend must be one of ('n', 'c', 'ct'); ...</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1977,52 +2030,52 @@ what lets a type checker reject a misspelled option at the call site.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._types.Activation.html#cultivars_engine._core._types.Activation" title="cultivars_engine._core._types.Activation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Activation</span></code></a></p></td>
-<td><p>Hidden-layer activation for a neural mean function.</p></td>
+<td><p>Hidden-layer activation of a neural mean function.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._types.CointegrationTrend.html#cultivars_engine._core._types.CointegrationTrend" title="cultivars_engine._core._types.CointegrationTrend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CointegrationTrend</span></code></a></p></td>
 <td><p>Where a deterministic term sits relative to the cointegrating space.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._types.FTest.html#cultivars_engine._core._types.FTest" title="cultivars_engine._core._types.FTest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FTest</span></code></a></p></td>
-<td><p>F-test result: (statistic, p-value, numerator df, denominator df).</p></td>
+<td><p>An F test as <code class="docutils literal notranslate"><span class="pre">(statistic,</span> <span class="pre">p-value,</span> <span class="pre">numerator</span> <span class="pre">df,</span> <span class="pre">denominator</span> <span class="pre">df)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._types.Frequency.html#cultivars_engine._core._types.Frequency" title="cultivars_engine._core._types.Frequency"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Frequency</span></code></a></p></td>
 <td><p>How often a variable is seen, and what a low-frequency reading measures.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._types.FunctionalBasis.html#cultivars_engine._core._types.FunctionalBasis" title="cultivars_engine._core._types.FunctionalBasis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FunctionalBasis</span></code></a></p></td>
-<td><p>Functional bases for representing curves: functional principal components, Nelson-Siegel, or B-splines.</p></td>
+<td><p>Basis in which a functional model represents its curves.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._types.LongMemoryMethod.html#cultivars_engine._core._types.LongMemoryMethod" title="cultivars_engine._core._types.LongMemoryMethod"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LongMemoryMethod</span></code></a></p></td>
-<td><p>Semiparametric estimator for the fractional differencing parameter.</p></td>
+<td><p>Semiparametric estimator of the fractional differencing parameter.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._types.Mean.html#cultivars_engine._core._types.Mean" title="cultivars_engine._core._types.Mean"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Mean</span></code></a></p></td>
-<td><p>Conditional-mean specification for a volatility model.</p></td>
+<td><p>Conditional-mean specification of a volatility model.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._types.Method.html#cultivars_engine._core._types.Method" title="cultivars_engine._core._types.Method"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Method</span></code></a></p></td>
-<td><p>Estimator for a conditional-mean model: conditional sum of squares or exact ML.</p></td>
+<td><p>Estimator of a conditional-mean model.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._types.OptimizerMethod.html#cultivars_engine._core._types.OptimizerMethod" title="cultivars_engine._core._types.OptimizerMethod"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OptimizerMethod</span></code></a></p></td>
-<td><p>Numerical minimizer an objective surface asks <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html#scipy.optimize.minimize" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.minimize()</span></code></a> for.</p></td>
+<td><p>Minimizer an objective asks <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html#scipy.optimize.minimize" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.minimize()</span></code></a> to use.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._types.PanelEffects.html#cultivars_engine._core._types.PanelEffects" title="cultivars_engine._core._types.PanelEffects"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PanelEffects</span></code></a></p></td>
 <td><p>Which intercepts a panel vector autoregression lets vary across units.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._types.Penalty.html#cultivars_engine._core._types.Penalty" title="cultivars_engine._core._types.Penalty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Penalty</span></code></a></p></td>
-<td><p>Sparse-VAR penalty families: elementwise, reweighted, nonconvex, and lag-group.</p></td>
+<td><p>Penalty family of a sparse vector autoregression.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._types.ProbabilityType.html#cultivars_engine._core._types.ProbabilityType" title="cultivars_engine._core._types.ProbabilityType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ProbabilityType</span></code></a></p></td>
-<td><p>The three posteriors a Hamilton filter and Kim smoother produce.</p></td>
+<td><p>Which regime probabilities of a Markov-switching model are meant.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._types.Regime.html#cultivars_engine._core._types.Regime" title="cultivars_engine._core._types.Regime"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Regime</span></code></a></p></td>
 <td><p>Which regime of an observed-regime model an operation reads.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._types.Residuals.html#cultivars_engine._core._types.Residuals" title="cultivars_engine._core._types.Residuals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Residuals</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Signature of a model's equilibrium conditions, for the perturbation solver.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._types.Transition.html#cultivars_engine._core._types.Transition" title="cultivars_engine._core._types.Transition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transition</span></code></a></p></td>
-<td><p>Smooth-transition function: logistic (LSTAR) or exponential (ESTAR).</p></td>
+<td><p>Transition function of a smooth-transition model.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._types.Trend.html#cultivars_engine._core._types.Trend" title="cultivars_engine._core._types.Trend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Trend</span></code></a></p></td>
-<td><p>Deterministic terms: none, constant, or constant plus linear trend.</p></td>
+<td><p>Deterministic terms of a regression, as <code class="docutils literal notranslate"><span class="pre">"n"</span></code>, <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._types.Vol.html#cultivars_engine._core._types.Vol" title="cultivars_engine._core._types.Vol"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Vol</span></code></a></p></td>
 <td><p>Finite-order conditional-variance family.</p></td>
@@ -2261,7 +2314,7 @@ what lets a type checker reject a misspelled option at the call site.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

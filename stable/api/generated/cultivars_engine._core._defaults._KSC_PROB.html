@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>_KSC_PROB &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._defaults._KSC_PROB.03369733-c308-4e70-adfb-4ad67a0e801c.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._defaults._KSC_PROB.5f627651-3096-4040-8007-0b74b30af648.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._defaults._KSC_PROB';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,7 +1961,24 @@
 <dl class="py data">
 <dt class="sig sig-object py" id="cultivars_engine._core._defaults._KSC_PROB">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._defaults.</span></span><span class="sig-name descname"><span class="pre">_KSC_PROB</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Final" title="(in Python v3.15)"><span class="pre">Final</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">array([7.3000e-03,</span> <span class="pre">1.0556e-01,</span> <span class="pre">2.0000e-05,</span> <span class="pre">4.3950e-02,</span> <span class="pre">3.4001e-01,</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">2.4566e-01,</span> <span class="pre">2.5750e-01])</span></span><a class="headerlink" href="#cultivars_engine._core._defaults._KSC_PROB" title="Link to this definition">#</a></dt>
-<dd><p>Mixture weights of the KSC seven-component log chi-squared approximation.</p>
+<dd><p>Mixture weights of the seven-component log chi-squared approximation.</p>
+<p>Kim, Shephard and Chib (1998) approximate the law of
+<span class="math notranslate nohighlight">\(\log \varepsilon_t^2\)</span>, for standard normal
+<span class="math notranslate nohighlight">\(\varepsilon_t\)</span>, by a mixture of seven normals, which turns the
+stochastic-volatility model into a conditionally linear Gaussian
+state space. The weights sum to one.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._KSC_MEAN.html#cultivars_engine._core._defaults._KSC_MEAN" title="cultivars_engine._core._defaults._KSC_MEAN"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_MEAN</span></code></a> and <a class="reference internal" href="cultivars_engine._core._defaults._KSC_VAR.html#cultivars_engine._core._defaults._KSC_VAR" title="cultivars_engine._core._defaults._KSC_VAR"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_VAR</span></code></a> – the components.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._samplers._draw_mixture_indicators.html#cultivars_engine._core._samplers._draw_mixture_indicators" title="cultivars_engine._core._samplers._draw_mixture_indicators"><code class="xref py py-func docutils literal notranslate"><span class="pre">_draw_mixture_indicators()</span></code></a>
+– which draws the component of each observation.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Kim, S., Shephard, N., &amp; Chib, S. (1998). Stochastic volatility:
+Likelihood inference and comparison with ARCH models. <em>Review of
+Economic Studies</em>, 65(3), 361-393.</p>
 </dd></dl>
 
 </section>
@@ -2192,7 +2210,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

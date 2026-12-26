@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>_MACKINNON_TAU_SMALL &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._mappings._MACKINNON_TAU_SMALL.d08b5329-b22c-4b25-9d38-a2be79a1e0cd.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._mappings._MACKINNON_TAU_SMALL.f1ab54eb-7b69-45a9-bc92-43b7c79423cd.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._mappings._MACKINNON_TAU_SMALL';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,9 +1960,22 @@
 <dl class="py data">
 <dt class="sig sig-object py" id="cultivars_engine._core._mappings._MACKINNON_TAU_SMALL">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._mappings.</span></span><span class="sig-name descname"><span class="pre">_MACKINNON_TAU_SMALL</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Final" title="(in Python v3.15)"><span class="pre">Final</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'c':</span> <span class="pre">(2.1659,</span> <span class="pre">1.4412,</span> <span class="pre">0.038269),</span> <span class="pre">'ct':</span> <span class="pre">(3.2512,</span> <span class="pre">1.6047,</span> <span class="pre">0.049588),</span> <span class="pre">'n':</span> <span class="pre">(0.6344,</span> <span class="pre">1.2378,</span> <span class="pre">0.032496)}</span></span><a class="headerlink" href="#cultivars_engine._core._mappings._MACKINNON_TAU_SMALL" title="Link to this definition">#</a></dt>
-<dd><p>MacKinnon (1994) response-surface coefficients for the lower tail of the DF <code class="docutils literal notranslate"><span class="pre">tau</span></code> law.</p>
-<p>Keyed by deterministic specification; a polynomial in the statistic whose
-value the standard normal CDF turns into a p-value, used below <code class="docutils literal notranslate"><span class="pre">_MACKINNON_TAU_STAR</span></code>.</p>
+<dd><p>MacKinnon’s (1994) lower-tail p-value surface for the Dickey-Fuller law.</p>
+<p>Keyed by trend code. The three coefficients are those of a quadratic
+in the statistic, in increasing power, whose value the standard
+normal distribution function turns into a p-value. It applies at and
+below <a class="reference internal" href="cultivars_engine._core._mappings._MACKINNON_TAU_STAR.html#cultivars_engine._core._mappings._MACKINNON_TAU_STAR" title="cultivars_engine._core._mappings._MACKINNON_TAU_STAR"><code class="xref py py-data docutils literal notranslate"><span class="pre">_MACKINNON_TAU_STAR</span></code></a>, the region where the test rejects.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._mackinnon_pvalue.html#cultivars_engine._core._estimators._mackinnon_pvalue" title="cultivars_engine._core._estimators._mackinnon_pvalue"><code class="xref py py-func docutils literal notranslate"><span class="pre">_mackinnon_pvalue()</span></code></a> –
+which evaluates it.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>MacKinnon, J. G. (1994). Approximate asymptotic distribution
+functions for unit-root and cointegration tests. <em>Journal of
+Business &amp; Economic Statistics</em>, 12(2), 167-176.</p>
 </dd></dl>
 
 </section>
@@ -2194,7 +2207,7 @@ value the standard normal CDF turns into a p-value, used below <code class="docu
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

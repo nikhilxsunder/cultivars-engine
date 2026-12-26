@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>Frequency &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.Frequency.78015848-d318-4052-ba4a-6002d1d5a50a.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.Frequency.e0bae378-3565-4532-9bec-ee6f9447894f.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._types.Frequency';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,16 +1962,24 @@
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._types.</span></span><span class="sig-name descname"><span class="pre">Frequency</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Frequency</span></span><a class="headerlink" href="#cultivars_engine._core._types.Frequency" title="Link to this definition">#</a></dt>
 <dd><p>Alias of <code class="docutils literal notranslate"><span class="pre">Literal['high',</span> <span class="pre">'stock',</span> <span class="pre">'flow']</span></code>.</p>
 <p>How often a variable is seen, and what a low-frequency reading measures.</p>
-<p><code class="docutils literal notranslate"><span class="pre">&quot;high&quot;</span></code> is observed every sub-period. <code class="docutils literal notranslate"><span class="pre">&quot;stock&quot;</span></code> is a level read at the end
-of the low-frequency period – a survey balance, an end-of-quarter position –
-so the reading is the last sub-period’s value and nothing else. <code class="docutils literal notranslate"><span class="pre">&quot;flow&quot;</span></code> is
-accumulated across the period – output, spending, hours – so the reading is a
-weighted combination of every sub-period in it.</p>
-<p>The distinction is not presentational. A stock reading pins down one latent
-value; a flow reading pins down a weighted sum and leaves the individual
-sub-periods free to move against each other. Treating a flow as a stock throws
-away two thirds of a quarterly constraint and silently changes what the model
-is fitted to.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;high&quot;</span></code> is observed every sub-period. <code class="docutils literal notranslate"><span class="pre">&quot;stock&quot;</span></code> is a level read
+at the end of the low-frequency period – a survey balance, an
+end-of-quarter position – so the reading is the last sub-period’s
+value and nothing else. <code class="docutils literal notranslate"><span class="pre">&quot;flow&quot;</span></code> is accumulated across the period
+– output, spending, hours – so the reading is a weighted
+combination of every sub-period in it.</p>
+<p>The distinction is not presentational. A stock reading pins down one
+latent value; a flow reading pins down a weighted sum and leaves the
+individual sub-periods free to move against each other. Treating a
+flow as a stock throws away two thirds of a quarterly constraint and
+silently changes what the model is fitted to.</p>
+<dl class="simple">
+<dt>See Also:</dt><dd><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._polynomials._aggregation_weights.html#cultivars_engine._core._polynomials._aggregation_weights" title="cultivars_engine._core._polynomials._aggregation_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_aggregation_weights()</span></code></a>
+– the weights a flow reading puts on its sub-periods.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -2203,7 +2211,7 @@ is fitted to.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

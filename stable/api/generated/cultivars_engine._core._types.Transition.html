@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>Transition &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.Transition.3c739da0-d660-4775-ab8d-29083bf61a2d.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.Transition.d38a73ae-66f3-449b-9644-889b77b4568a.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._types.Transition';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1961,12 @@
 <dt class="sig sig-object py" id="cultivars_engine._core._types.Transition">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._types.</span></span><span class="sig-name descname"><span class="pre">Transition</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Transition</span></span><a class="headerlink" href="#cultivars_engine._core._types.Transition" title="Link to this definition">#</a></dt>
 <dd><p>Alias of <code class="docutils literal notranslate"><span class="pre">Literal['logistic',</span> <span class="pre">'exponential']</span></code>.</p>
-<p>Smooth-transition function: logistic (LSTAR) or exponential (ESTAR).</p>
+<p>Transition function of a smooth-transition model.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;logistic&quot;</span></code> moves monotonically from one regime to the other as
+the transition variable crosses the location, the LSTAR model, so the
+regimes are low and high values. <code class="docutils literal notranslate"><span class="pre">&quot;exponential&quot;</span></code> is symmetric about
+the location, the ESTAR model, so the regimes are near it and far
+from it.</p>
 </dd></dl>
 
 </section>
@@ -2193,7 +2198,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

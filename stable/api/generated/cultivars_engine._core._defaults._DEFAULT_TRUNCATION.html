@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>_DEFAULT_TRUNCATION &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._defaults._DEFAULT_TRUNCATION.19600c1b-3c2b-4354-9818-1a57a1f25860.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._defaults._DEFAULT_TRUNCATION.7bd6d79b-4cd3-475c-a9d8-356e03c630bc.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._defaults._DEFAULT_TRUNCATION';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,7 +1961,17 @@
 <dl class="py data">
 <dt class="sig sig-object py" id="cultivars_engine._core._defaults._DEFAULT_TRUNCATION">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._defaults.</span></span><span class="sig-name descname"><span class="pre">_DEFAULT_TRUNCATION</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Final" title="(in Python v3.15)"><span class="pre">Final</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000</span></span><a class="headerlink" href="#cultivars_engine._core._defaults._DEFAULT_TRUNCATION" title="Link to this definition">#</a></dt>
-<dd><p>Default ARCH(infinity) / AR(infinity) truncation lag.</p>
+<dd><p>Default truncation lag of an ARCH(<span class="math notranslate nohighlight">\(\infty\)</span>) representation.</p>
+<p>The fractionally integrated variance models write the conditional
+variance as an infinite weighted sum of past squared shocks whose
+weights decay hyperbolically, and keep this many terms.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._recursions._arch_infinity_weights.html#cultivars_engine._core._recursions._arch_infinity_weights" title="cultivars_engine._core._recursions._arch_infinity_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_arch_infinity_weights()</span></code></a>
+– the weights that are truncated.</p></li>
+</ul>
+</div>
 </dd></dl>
 
 </section>
@@ -2192,7 +2203,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

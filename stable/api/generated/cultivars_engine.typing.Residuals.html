@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.Residuals.cad0405b-b952-4051-874e-bb305205f93f.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.Residuals.7d12df8c-ef0b-49ac-85f1-85513102c5ae.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine.typing.Residuals';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -1958,6 +1959,18 @@
 <dt class="sig sig-object py" id="cultivars_engine.typing.Residuals">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine.typing.</span></span><span class="sig-name descname"><span class="pre">Residuals</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Residuals</span></span><a class="headerlink" href="#cultivars_engine.typing.Residuals" title="Link to this definition">#</a></dt>
 <dd><p>Alias of <code class="docutils literal notranslate"><span class="pre">collections.abc.Callable[[NDArray[numpy.float64],</span> <span class="pre">NDArray[numpy.float64],</span> <span class="pre">NDArray[numpy.float64],</span> <span class="pre">NDArray[numpy.float64]],</span> <span class="pre">NDArray[numpy.float64]]</span></code>.</p>
+<p>Signature of a model’s equilibrium conditions, for the perturbation solver.</p>
+<p>A callable taking four vectors, the controls of the next period and of
+this one and the states of the next period and of this one,
+<code class="docutils literal notranslate"><span class="pre">(y_next,</span> <span class="pre">y,</span> <span class="pre">x_next,</span> <span class="pre">x)</span></code>, and returning the residuals of the
+<span class="math notranslate nohighlight">\(n_x + n_y\)</span> conditions, which are zero at the steady state.</p>
+<dl class="simple">
+<dt>See Also:</dt><dd><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._solvers._solve_perturbation.html#cultivars_engine._internals._solvers._solve_perturbation" title="cultivars_engine._internals._solvers._solve_perturbation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve_perturbation()</span></code></a>
+– which differentiates the callable around the steady state.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </section>

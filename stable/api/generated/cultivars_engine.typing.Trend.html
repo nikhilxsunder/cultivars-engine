@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.Trend.649c45ff-7b85-4b50-9eed-810b1b3fdd1d.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.Trend.63f00c68-5d87-4a10-acbc-d9a1430032c9.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine.typing.Trend';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -1958,7 +1958,20 @@
 <dt class="sig sig-object py" id="cultivars_engine.typing.Trend">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine.typing.</span></span><span class="sig-name descname"><span class="pre">Trend</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Trend</span></span><a class="headerlink" href="#cultivars_engine.typing.Trend" title="Link to this definition">#</a></dt>
 <dd><p>Alias of <code class="docutils literal notranslate"><span class="pre">Literal['n',</span> <span class="pre">'c',</span> <span class="pre">'ct']</span></code>.</p>
-<p>Deterministic terms: none, constant, or constant plus linear trend.</p>
+<p>Deterministic terms of a regression, as <code class="docutils literal notranslate"><span class="pre">&quot;n&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;c&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;ct&quot;</span></code>.</p>
+<p>None, a constant, or a constant and a linear trend. The same three
+codes are used wherever a deterministic block is built, so a unit-root
+test, an autoregression and the levels form of an error-correction
+model mean the same thing by them.</p>
+<dl class="simple">
+<dt>See Also:</dt><dd><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._matrices._deterministic_columns.html#cultivars_engine._core._matrices._deterministic_columns" title="cultivars_engine._core._matrices._deterministic_columns"><code class="xref py py-func docutils literal notranslate"><span class="pre">_deterministic_columns()</span></code></a>
+– the columns each code produces.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._TREND_WIDTH.html#cultivars_engine._core._defaults._TREND_WIDTH" title="cultivars_engine._core._defaults._TREND_WIDTH"><code class="xref py py-data docutils literal notranslate"><span class="pre">_TREND_WIDTH</span></code></a> – how
+many there are.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </section>

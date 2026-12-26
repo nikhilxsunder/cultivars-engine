@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.OptimizerMethod.f99ac758-4370-4075-9ab5-52d9e5989b86.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.OptimizerMethod.fc837c89-3ca6-47fb-b1e5-8f72454a7e12.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine.typing.OptimizerMethod';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -1958,10 +1958,13 @@
 <dt class="sig sig-object py" id="cultivars_engine.typing.OptimizerMethod">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine.typing.</span></span><span class="sig-name descname"><span class="pre">OptimizerMethod</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">OptimizerMethod</span></span><a class="headerlink" href="#cultivars_engine.typing.OptimizerMethod" title="Link to this definition">#</a></dt>
 <dd><p>Alias of <code class="docutils literal notranslate"><span class="pre">Literal['L-BFGS-B',</span> <span class="pre">'Nelder-Mead']</span></code>.</p>
-<p>Numerical minimizer an objective surface asks <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html#scipy.optimize.minimize" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.minimize()</span></code></a> for.</p>
-<p>Deliberately narrower than the full scipy list: an objective that needs a third
-algorithm adds it here, which keeps the set of minimizers the package actually
-exercises visible in one place.</p>
+<p>Minimizer an objective asks <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html#scipy.optimize.minimize" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.minimize()</span></code></a> to use.</p>
+<p>Deliberately narrower than the full scipy list: an objective that
+needs a third algorithm adds it here, which keeps the set of
+minimizers the package actually exercises visible in one place.
+<code class="docutils literal notranslate"><span class="pre">&quot;L-BFGS-B&quot;</span></code> is the quasi-Newton method with box bounds, for smooth
+likelihoods; <code class="docutils literal notranslate"><span class="pre">&quot;Nelder-Mead&quot;</span></code> is the derivative-free simplex, for
+objectives that are simulated or not differentiable.</p>
 </dd></dl>
 
 </section>

@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.Method.8c0c2075-be94-43bd-ae77-fe0aa88b6063.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.Method.138f1631-60dd-4ff9-ba21-aad986d43288.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine.typing.Method';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -1958,7 +1958,12 @@
 <dt class="sig sig-object py" id="cultivars_engine.typing.Method">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine.typing.</span></span><span class="sig-name descname"><span class="pre">Method</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Method</span></span><a class="headerlink" href="#cultivars_engine.typing.Method" title="Link to this definition">#</a></dt>
 <dd><p>Alias of <code class="docutils literal notranslate"><span class="pre">Literal['css',</span> <span class="pre">'exact']</span></code>.</p>
-<p>Estimator for a conditional-mean model: conditional sum of squares or exact ML.</p>
+<p>Estimator of a conditional-mean model.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;css&quot;</span></code> minimizes the conditional sum of squares, which treats the
+observations before the sample as fixed and is a least-squares
+problem. <code class="docutils literal notranslate"><span class="pre">&quot;exact&quot;</span></code> maximizes the exact Gaussian likelihood, which
+integrates over them. The two agree asymptotically for a stationary
+model and differ most in a short sample or near a unit root.</p>
 </dd></dl>
 
 </section>

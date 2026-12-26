@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>_KSC_MEAN &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._defaults._KSC_MEAN.3905c4d4-8482-44d5-92bd-55ea5d80fb61.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._defaults._KSC_MEAN.61ba2ee8-4464-4199-a7a4-dd1886fcdfca.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._defaults._KSC_MEAN';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,7 +1961,11 @@
 <dl class="py data">
 <dt class="sig sig-object py" id="cultivars_engine._core._defaults._KSC_MEAN">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._defaults.</span></span><span class="sig-name descname"><span class="pre">_KSC_MEAN</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Final" title="(in Python v3.15)"><span class="pre">Final</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">array([-11.40039,</span>&#160; <span class="pre">-5.24321,</span>&#160; <span class="pre">-9.83726,</span>&#160;&#160; <span class="pre">1.50746,</span>&#160; <span class="pre">-0.65098,</span>&#160;&#160; <span class="pre">0.52478,</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">-2.35859])</span></span><a class="headerlink" href="#cultivars_engine._core._defaults._KSC_MEAN" title="Link to this definition">#</a></dt>
-<dd><p>Component means, already shifted by the log chi-squared mean of -1.2704.</p>
+<dd><p>Component means of the mixture, shifted by the log chi-squared mean.</p>
+<p>The published means are for <span class="math notranslate nohighlight">\(\log \varepsilon_t^2 + 1.2704\)</span>;
+subtracting the constant here gives means for
+<span class="math notranslate nohighlight">\(\log \varepsilon_t^2\)</span> itself, so the mixture mean is
+<a class="reference internal" href="cultivars_engine._core._defaults._LOG_CHI2_MEAN.html#cultivars_engine._core._defaults._LOG_CHI2_MEAN" title="cultivars_engine._core._defaults._LOG_CHI2_MEAN"><code class="xref py py-data docutils literal notranslate"><span class="pre">_LOG_CHI2_MEAN</span></code></a>.</p>
 </dd></dl>
 
 </section>
@@ -2192,7 +2197,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

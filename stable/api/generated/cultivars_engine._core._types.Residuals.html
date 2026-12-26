@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>Residuals &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.Residuals.0092b1cc-4826-430d-bb4c-581e751615d2.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.Residuals.a30f4eb7-7754-4c58-a71e-72a72aac2c48.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._types.Residuals';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,6 +1962,18 @@
 <dt class="sig sig-object py" id="cultivars_engine._core._types.Residuals">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._types.</span></span><span class="sig-name descname"><span class="pre">Residuals</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Residuals</span></span><a class="headerlink" href="#cultivars_engine._core._types.Residuals" title="Link to this definition">#</a></dt>
 <dd><p>Alias of <code class="docutils literal notranslate"><span class="pre">collections.abc.Callable[[NDArray[numpy.float64],</span> <span class="pre">NDArray[numpy.float64],</span> <span class="pre">NDArray[numpy.float64],</span> <span class="pre">NDArray[numpy.float64]],</span> <span class="pre">NDArray[numpy.float64]]</span></code>.</p>
+<p>Signature of a model’s equilibrium conditions, for the perturbation solver.</p>
+<p>A callable taking four vectors, the controls of the next period and of
+this one and the states of the next period and of this one,
+<code class="docutils literal notranslate"><span class="pre">(y_next,</span> <span class="pre">y,</span> <span class="pre">x_next,</span> <span class="pre">x)</span></code>, and returning the residuals of the
+<span class="math notranslate nohighlight">\(n_x + n_y\)</span> conditions, which are zero at the steady state.</p>
+<dl class="simple">
+<dt>See Also:</dt><dd><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._solvers._solve_perturbation.html#cultivars_engine._internals._solvers._solve_perturbation" title="cultivars_engine._internals._solvers._solve_perturbation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve_perturbation()</span></code></a>
+– which differentiates the callable around the steady state.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -2192,7 +2205,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

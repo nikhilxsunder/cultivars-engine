@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._defaults.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Package-wide numeric constants and estimator defaults. Every magic number in the package resolves here. Constants are private by naming convention (leading underscore) because they are implementation detail: changing one changes fitted output, so they are not public API. Type aliases and constants:" />
+<meta property="og:description" content="Named numerical constants and estimator defaults. The numbers the engine and cultivars share: mathematical constants, bounds that keep a parameter inside its admissible region, tolerances, default tuning values of estimators and samplers, minimum sample sizes, simulation counts, published approxi..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Package-wide numeric constants and estimator defaults. Every magic number in the package resolves here. Constants are private by naming convention (leading underscore) because they are implementation detail: changing one changes fitted output, so they are not public API. Type aliases and constants:" />
+<meta name="description" content="Named numerical constants and estimator defaults. The numbers the engine and cultivars share: mathematical constants, bounds that keep a parameter inside its admissible region, tolerances, default tuning values of estimators and samplers, minimum sample sizes, simulation counts, published approxi..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>cultivars_engine._core._defaults &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._defaults.bf3d56c8-b3e2-46a3-88fe-ac2688b6760e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._defaults.207951e1-1b5a-4b35-b722-8adf5f1366a8.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._defaults';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,10 +1957,65 @@
                   
   <section id="module-cultivars_engine._core._defaults">
 <span id="cultivars-engine-core-defaults"></span><h1>cultivars_engine._core._defaults<a class="headerlink" href="#module-cultivars_engine._core._defaults" title="Link to this heading">#</a></h1>
-<p>Package-wide numeric constants and estimator defaults.</p>
-<p>Every magic number in the package resolves here. Constants are private by
-naming convention (leading underscore) because they are implementation
-detail: changing one changes fitted output, so they are not public API.</p>
+<p>Named numerical constants and estimator defaults.</p>
+<p>The numbers the engine and <code class="docutils literal notranslate"><span class="pre">cultivars</span></code> share: mathematical
+constants, bounds that keep a parameter inside its admissible region,
+tolerances, default tuning values of estimators and samplers, minimum
+sample sizes, simulation counts, published approximations and priors,
+and a few display labels. Each is a <code class="docutils literal notranslate"><span class="pre">Final</span></code> module attribute with a
+docstring that says what it is for and, where the value is a choice,
+why it is this one.</p>
+<p>Two commitments shape the module. First, a number that more than one
+function must agree on, or that a user would want to look up, has one
+definition here and is imported where it is used, so a default cannot
+differ between a model and the diagnostic that reproduces it. Second,
+the constants are private by naming convention because they are
+implementation detail: changing one changes fitted output, so none is
+public API, and a default that a user may want to change is an
+argument of the function that reads it.</p>
+<p>Layout, in the order of the file. Mathematical constants and
+parameter bounds (<a class="reference internal" href="cultivars_engine._core._defaults._LOG_2PI.html#cultivars_engine._core._defaults._LOG_2PI" title="cultivars_engine._core._defaults._LOG_2PI"><code class="xref py py-data docutils literal notranslate"><span class="pre">_LOG_2PI</span></code></a> to <a class="reference internal" href="cultivars_engine._core._defaults._TINY.html#cultivars_engine._core._defaults._TINY" title="cultivars_engine._core._defaults._TINY"><code class="xref py py-data docutils literal notranslate"><span class="pre">_TINY</span></code></a>); estimator
+defaults (<a class="reference internal" href="cultivars_engine._core._defaults._DEFAULT_TRUNCATION.html#cultivars_engine._core._defaults._DEFAULT_TRUNCATION" title="cultivars_engine._core._defaults._DEFAULT_TRUNCATION"><code class="xref py py-data docutils literal notranslate"><span class="pre">_DEFAULT_TRUNCATION</span></code></a> to <a class="reference internal" href="cultivars_engine._core._defaults._RANK_TOL.html#cultivars_engine._core._defaults._RANK_TOL" title="cultivars_engine._core._defaults._RANK_TOL"><code class="xref py py-data docutils literal notranslate"><span class="pre">_RANK_TOL</span></code></a>); the
+stochastic-volatility approximation of Kim, Shephard and Chib and the
+sampler settings around it (<a class="reference internal" href="cultivars_engine._core._defaults._KSC_PROB.html#cultivars_engine._core._defaults._KSC_PROB" title="cultivars_engine._core._defaults._KSC_PROB"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_PROB</span></code></a> to
+<a class="reference internal" href="cultivars_engine._core._defaults._LEVERAGE_START_GRID.html#cultivars_engine._core._defaults._LEVERAGE_START_GRID" title="cultivars_engine._core._defaults._LEVERAGE_START_GRID"><code class="xref py py-data docutils literal notranslate"><span class="pre">_LEVERAGE_START_GRID</span></code></a>); convergence diagnostics, marginal
+likelihoods and predictive checks (<a class="reference internal" href="cultivars_engine._core._defaults._MIN_CHAIN_DRAWS.html#cultivars_engine._core._defaults._MIN_CHAIN_DRAWS" title="cultivars_engine._core._defaults._MIN_CHAIN_DRAWS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_MIN_CHAIN_DRAWS</span></code></a> to
+<a class="reference internal" href="cultivars_engine._core._defaults._EXTREME_PVALUE.html#cultivars_engine._core._defaults._EXTREME_PVALUE" title="cultivars_engine._core._defaults._EXTREME_PVALUE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_EXTREME_PVALUE</span></code></a>); priors (<a class="reference internal" href="cultivars_engine._core._defaults._KSC_MU_PRIOR.html#cultivars_engine._core._defaults._KSC_MU_PRIOR" title="cultivars_engine._core._defaults._KSC_MU_PRIOR"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_MU_PRIOR</span></code></a> to
+<a class="reference internal" href="cultivars_engine._core._defaults._UCSV_VOL_OF_VOL_PRIOR.html#cultivars_engine._core._defaults._UCSV_VOL_OF_VOL_PRIOR" title="cultivars_engine._core._defaults._UCSV_VOL_OF_VOL_PRIOR"><code class="xref py py-data docutils literal notranslate"><span class="pre">_UCSV_VOL_OF_VOL_PRIOR</span></code></a>); forecast comparison
+(<a class="reference internal" href="cultivars_engine._core._defaults._MIN_COMPARISON_ORIGINS.html#cultivars_engine._core._defaults._MIN_COMPARISON_ORIGINS" title="cultivars_engine._core._defaults._MIN_COMPARISON_ORIGINS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_MIN_COMPARISON_ORIGINS</span></code></a> to <a class="reference internal" href="cultivars_engine._core._defaults._MCS_ALPHA.html#cultivars_engine._core._defaults._MCS_ALPHA" title="cultivars_engine._core._defaults._MCS_ALPHA"><code class="xref py py-data docutils literal notranslate"><span class="pre">_MCS_ALPHA</span></code></a>); test
+conventions and simulation counts (<a class="reference internal" href="cultivars_engine._core._defaults._CRITICAL_LEVELS.html#cultivars_engine._core._defaults._CRITICAL_LEVELS" title="cultivars_engine._core._defaults._CRITICAL_LEVELS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_CRITICAL_LEVELS</span></code></a> to
+<a class="reference internal" href="cultivars_engine._core._defaults._MIN_SEASONAL_CYCLES.html#cultivars_engine._core._defaults._MIN_SEASONAL_CYCLES" title="cultivars_engine._core._defaults._MIN_SEASONAL_CYCLES"><code class="xref py py-data docutils literal notranslate"><span class="pre">_MIN_SEASONAL_CYCLES</span></code></a>); filters, spectra and wavelets
+(<a class="reference internal" href="cultivars_engine._core._defaults._METHOD_TITLES.html#cultivars_engine._core._defaults._METHOD_TITLES" title="cultivars_engine._core._defaults._METHOD_TITLES"><code class="xref py py-data docutils literal notranslate"><span class="pre">_METHOD_TITLES</span></code></a> to <a class="reference internal" href="cultivars_engine._core._defaults._SCALING_FILTERS.html#cultivars_engine._core._defaults._SCALING_FILTERS" title="cultivars_engine._core._defaults._SCALING_FILTERS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_SCALING_FILTERS</span></code></a>).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Not every number in the package is here. Literals remain in the
+functions, <code class="docutils literal notranslate"><span class="pre">1e-300</span></code> among them although <a class="reference internal" href="cultivars_engine._core._defaults._TINY.html#cultivars_engine._core._defaults._TINY" title="cultivars_engine._core._defaults._TINY"><code class="xref py py-data docutils literal notranslate"><span class="pre">_TINY</span></code></a> holds the
+same value, and two constants are read by nothing at present:
+<a class="reference internal" href="cultivars_engine._core._defaults._PERSISTENCE_MAX.html#cultivars_engine._core._defaults._PERSISTENCE_MAX" title="cultivars_engine._core._defaults._PERSISTENCE_MAX"><code class="xref py py-data docutils literal notranslate"><span class="pre">_PERSISTENCE_MAX</span></code></a> and <a class="reference internal" href="cultivars_engine._core._defaults._STABILITY_TOL.html#cultivars_engine._core._defaults._STABILITY_TOL" title="cultivars_engine._core._defaults._STABILITY_TOL"><code class="xref py py-data docutils literal notranslate"><span class="pre">_STABILITY_TOL</span></code></a>, whose values
+are written out where they are used. Some values carry a
+guarantee that a test pins: see <code class="docutils literal notranslate"><span class="pre">tests/_core/test_defaults.py</span></code>
+and <code class="docutils literal notranslate"><span class="pre">tests/_core/test_named_floors.py</span></code>.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The seven-component mixture reproduces the first two moments of
+the law it approximates, the log of a <span class="math notranslate nohighlight">\(\chi^2_1\)</span> variate,
+and the wavelet filters have unit energy and sum to
+<span class="math notranslate nohighlight">\(\sqrt{2}\)</span>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core.html#module-cultivars_engine._core"><span class="nn">cultivars_engine._core</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults.html#module-cultivars_engine._core._defaults" title="cultivars_engine._core._defaults"><span class="n">_defaults</span></a> <span class="k">as</span> <span class="n">d</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">mean</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_PROB.html#cultivars_engine._core._defaults._KSC_PROB" title="cultivars_engine._core._defaults._KSC_PROB"><span class="n">d</span><span class="o">.</span><span class="n">_KSC_PROB</span></a> <span class="o">@</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_MEAN.html#cultivars_engine._core._defaults._KSC_MEAN" title="cultivars_engine._core._defaults._KSC_MEAN"><span class="n">d</span><span class="o">.</span><span class="n">_KSC_MEAN</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">second</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_PROB.html#cultivars_engine._core._defaults._KSC_PROB" title="cultivars_engine._core._defaults._KSC_PROB"><span class="n">d</span><span class="o">.</span><span class="n">_KSC_PROB</span></a> <span class="o">@</span> <span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_VAR.html#cultivars_engine._core._defaults._KSC_VAR" title="cultivars_engine._core._defaults._KSC_VAR"><span class="n">d</span><span class="o">.</span><span class="n">_KSC_VAR</span></a> <span class="o">+</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._KSC_MEAN.html#cultivars_engine._core._defaults._KSC_MEAN" title="cultivars_engine._core._defaults._KSC_MEAN"><span class="n">d</span><span class="o">.</span><span class="n">_KSC_MEAN</span></a><span class="o">**</span><span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">mean</span></a><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._LOG_CHI2_MEAN.html#cultivars_engine._core._defaults._LOG_CHI2_MEAN" title="cultivars_engine._core._defaults._LOG_CHI2_MEAN"><span class="n">d</span><span class="o">.</span><span class="n">_LOG_CHI2_MEAN</span></a>
+<span class="go">(-1.27, -1.2704)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">second</span></a> <span class="o">-</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">mean</span></a><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._LOG_CHI2_VAR.html#cultivars_engine._core._defaults._LOG_CHI2_VAR" title="cultivars_engine._core._defaults._LOG_CHI2_VAR"><span class="n">d</span><span class="o">.</span><span class="n">_LOG_CHI2_VAR</span></a><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="go">(4.93, 4.93)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">name</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sum.html#numpy.sum" title="numpy.sum"><span class="n">np</span><span class="o">.</span><span class="n">sum</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.square.html#numpy.square" title="numpy.square"><span class="n">np</span><span class="o">.</span><span class="n">square</span></a><span class="p">(</span><span class="n">g</span><span class="p">))),</span> <span class="mi">8</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#sum"><span class="nb">sum</span></a><span class="p">(</span><span class="n">g</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._defaults._SQRT2.html#cultivars_engine._core._defaults._SQRT2" title="cultivars_engine._core._defaults._SQRT2"><span class="n">d</span><span class="o">.</span><span class="n">_SQRT2</span></a><span class="p">)))</span>
+<span class="gp">... </span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict.items" title="dict.items"><span class="n">d</span><span class="o">.</span><span class="n">_SCALING_FILTERS</span><span class="o">.</span><span class="n">items</span></a><span class="p">()]</span>
+<span class="go">[('haar', 1.0, True), ('d4', 1.0, True), ('la8', 1.0, True)]</span>
+</pre></div>
+</div>
+</div>
 <section id="type-aliases-and-constants">
 <h2>Type aliases and constants<a class="headerlink" href="#type-aliases-and-constants" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1971,10 +2027,10 @@ detail: changing one changes fitted output, so they are not public API.</p>
 <td><p>Smallest pilot magnitude used in an adaptive-lasso weight.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._ADAPT_FLOOR.html#cultivars_engine._core._defaults._ADAPT_FLOOR" title="cultivars_engine._core._defaults._ADAPT_FLOOR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ADAPT_FLOOR</span></code></a></p></td>
-<td><p>Diagonal jitter added to the adapted covariance so it never degenerates.</p></td>
+<td><p>Diagonal jitter added to the adapted proposal covariance.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._BDS_RADIUS.html#cultivars_engine._core._defaults._BDS_RADIUS" title="cultivars_engine._core._defaults._BDS_RADIUS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_BDS_RADIUS</span></code></a></p></td>
-<td><p>BDS radius in standard deviations of the series; the best-sized choice in Brock et al.</p></td>
+<td><p>Default BDS radius, in standard deviations of the series.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._BRIDGE_MAX_ITER.html#cultivars_engine._core._defaults._BRIDGE_MAX_ITER" title="cultivars_engine._core._defaults._BRIDGE_MAX_ITER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_BRIDGE_MAX_ITER</span></code></a></p></td>
 <td><p>Iterations of the bridge recursion before it is declared not to converge.</p></td>
@@ -1983,16 +2039,16 @@ detail: changing one changes fitted output, so they are not public API.</p>
 <td><p>Relative change in the log evidence at which the bridge recursion stops.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._CAPACITY_WARNING.html#cultivars_engine._core._defaults._CAPACITY_WARNING" title="cultivars_engine._core._defaults._CAPACITY_WARNING"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_CAPACITY_WARNING</span></code></a></p></td>
-<td><p>Learner parameters per observation above which the summary flags capacity.</p></td>
+<td><p>Parameters per observation above which a neural summary flags capacity.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._COHERENCE_SURROGATES.html#cultivars_engine._core._defaults._COHERENCE_SURROGATES" title="cultivars_engine._core._defaults._COHERENCE_SURROGATES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_COHERENCE_SURROGATES</span></code></a></p></td>
 <td><p>AR(1) surrogate pairs behind a wavelet-coherence significance level.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._CRITICAL_ALPHAS.html#cultivars_engine._core._defaults._CRITICAL_ALPHAS" title="cultivars_engine._core._defaults._CRITICAL_ALPHAS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_CRITICAL_ALPHAS</span></code></a></p></td>
-<td><p>The sizes behind <code class="docutils literal notranslate"><span class="pre">_CRITICAL_LEVELS</span></code>, in the same order.</p></td>
+<td><p>The sizes behind <a class="reference internal" href="cultivars_engine._core._defaults._CRITICAL_LEVELS.html#cultivars_engine._core._defaults._CRITICAL_LEVELS" title="cultivars_engine._core._defaults._CRITICAL_LEVELS"><code class="xref py py-data docutils literal notranslate"><span class="pre">_CRITICAL_LEVELS</span></code></a>, in the same order.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._CRITICAL_LEVELS.html#cultivars_engine._core._defaults._CRITICAL_LEVELS" title="cultivars_engine._core._defaults._CRITICAL_LEVELS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_CRITICAL_LEVELS</span></code></a></p></td>
-<td><p>Labels of the three levels every tabulated critical-value record carries, in this order.</p></td>
+<td><p>Labels of the three levels every critical-value record carries, in order.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._DEFAULT_ALPHA.html#cultivars_engine._core._defaults._DEFAULT_ALPHA" title="cultivars_engine._core._defaults._DEFAULT_ALPHA"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_DEFAULT_ALPHA</span></code></a></p></td>
 <td><p>Significance level assumed by a bare <code class="docutils literal notranslate"><span class="pre">reject()</span></code> call and by the repr.</p></td>
@@ -2001,34 +2057,34 @@ detail: changing one changes fitted output, so they are not public API.</p>
 <td><p>Default number of candidate thresholds in a threshold grid search.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._DEFAULT_MAX_ITER.html#cultivars_engine._core._defaults._DEFAULT_MAX_ITER" title="cultivars_engine._core._defaults._DEFAULT_MAX_ITER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_DEFAULT_MAX_ITER</span></code></a></p></td>
-<td><p>Default maximum EM iterations.</p></td>
+<td><p>Default cap on the iterations of an iterative estimator.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._DEFAULT_STARTS.html#cultivars_engine._core._defaults._DEFAULT_STARTS" title="cultivars_engine._core._defaults._DEFAULT_STARTS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_DEFAULT_STARTS</span></code></a></p></td>
-<td><p>Default number of random restarts for multimodal likelihoods.</p></td>
+<td><p>Default number of random restarts for a multimodal likelihood.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._DEFAULT_TOL.html#cultivars_engine._core._defaults._DEFAULT_TOL" title="cultivars_engine._core._defaults._DEFAULT_TOL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_DEFAULT_TOL</span></code></a></p></td>
-<td><p>Default relative convergence tolerance for iterative estimators.</p></td>
+<td><p>Default convergence tolerance of the EM algorithm.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._DEFAULT_TRIM.html#cultivars_engine._core._defaults._DEFAULT_TRIM" title="cultivars_engine._core._defaults._DEFAULT_TRIM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_DEFAULT_TRIM</span></code></a></p></td>
 <td><p>Default fraction trimmed from each tail of a threshold grid.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._DEFAULT_TRUNCATION.html#cultivars_engine._core._defaults._DEFAULT_TRUNCATION" title="cultivars_engine._core._defaults._DEFAULT_TRUNCATION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_DEFAULT_TRUNCATION</span></code></a></p></td>
-<td><p>Default ARCH(infinity) / AR(infinity) truncation lag.</p></td>
+<td><p>Default truncation lag of an ARCH(<span class="math notranslate nohighlight">\(\infty\)</span>) representation.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._DISCREPANCY_STATISTICS.html#cultivars_engine._core._defaults._DISCREPANCY_STATISTICS" title="cultivars_engine._core._defaults._DISCREPANCY_STATISTICS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_DISCREPANCY_STATISTICS</span></code></a></p></td>
 <td><p>Per-variable discrepancy statistics a predictive check computes by default.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._D_MAX.html#cultivars_engine._core._defaults._D_MAX" title="cultivars_engine._core._defaults._D_MAX"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_D_MAX</span></code></a></p></td>
-<td><p>Upper bound on the fractional differencing parameter (stationary region).</p></td>
+<td><p>Bound on the absolute fractional differencing parameter.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._ELW_BOUNDS.html#cultivars_engine._core._defaults._ELW_BOUNDS" title="cultivars_engine._core._defaults._ELW_BOUNDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ELW_BOUNDS</span></code></a></p></td>
-<td><p>Bounds for the exact local Whittle estimator.</p></td>
+<td><p>Search interval of the exact local Whittle estimator for <span class="math notranslate nohighlight">\(d\)</span>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._EXTRA.html#cultivars_engine._core._defaults._EXTRA" title="cultivars_engine._core._defaults._EXTRA"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_EXTRA</span></code></a></p></td>
-<td><p>Distribution name for each optional frame backend, keyed by module name.</p></td>
+<td><p>Distribution to install for each optional frame backend, by module name.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._EXTREME_PVALUE.html#cultivars_engine._core._defaults._EXTREME_PVALUE" title="cultivars_engine._core._defaults._EXTREME_PVALUE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_EXTREME_PVALUE</span></code></a></p></td>
-<td><p>Predictive p-value below which, or above one minus which, a statistic is flagged.</p></td>
+<td><p>Predictive p-value beyond which a statistic is flagged, in either tail.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._FACTOR_SV_MIN_OBS.html#cultivars_engine._core._defaults._FACTOR_SV_MIN_OBS" title="cultivars_engine._core._defaults._FACTOR_SV_MIN_OBS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_FACTOR_SV_MIN_OBS</span></code></a></p></td>
 <td><p>Fewest observations a factor stochastic-volatility model is fitted to.</p></td>
@@ -2040,7 +2096,7 @@ detail: changing one changes fitted output, so they are not public API.</p>
 <td><p>Parameter floor below which a GIG boundary face is drawn as its limit.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._GPH_EXPONENT.html#cultivars_engine._core._defaults._GPH_EXPONENT" title="cultivars_engine._core._defaults._GPH_EXPONENT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_GPH_EXPONENT</span></code></a></p></td>
-<td><p>Default bandwidth exponent <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">floor(n</span> <span class="pre">**</span> <span class="pre">0.5)</span></code> for the GPH estimator.</p></td>
+<td><p>Default bandwidth exponent of the log-periodogram estimator.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._HANSEN_REPLICATIONS.html#cultivars_engine._core._defaults._HANSEN_REPLICATIONS" title="cultivars_engine._core._defaults._HANSEN_REPLICATIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_HANSEN_REPLICATIONS</span></code></a></p></td>
 <td><p>Fixed-regressor simulations behind Hansen's sup-F p-value.</p></td>
@@ -2049,37 +2105,37 @@ detail: changing one changes fitted output, so they are not public API.</p>
 <td><p>Seasonal random walks simulated behind the HEGY p-values.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._KSC_MEAN.html#cultivars_engine._core._defaults._KSC_MEAN" title="cultivars_engine._core._defaults._KSC_MEAN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_KSC_MEAN</span></code></a></p></td>
-<td><p>Component means, already shifted by the log chi-squared mean of -1.2704.</p></td>
+<td><p>Component means of the mixture, shifted by the log chi-squared mean.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._KSC_MU_PRIOR.html#cultivars_engine._core._defaults._KSC_MU_PRIOR" title="cultivars_engine._core._defaults._KSC_MU_PRIOR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_KSC_MU_PRIOR</span></code></a></p></td>
-<td><p>Kim, Shephard and Chib's <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">variance)</span></code> of the Gaussian prior on the log-variance mean.</p></td>
+<td><p>Gaussian <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">variance)</span></code> prior on the mean of the log variance.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._KSC_PHI_PRIOR.html#cultivars_engine._core._defaults._KSC_PHI_PRIOR" title="cultivars_engine._core._defaults._KSC_PHI_PRIOR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_KSC_PHI_PRIOR</span></code></a></p></td>
 <td><p>Kim, Shephard and Chib's <code class="docutils literal notranslate"><span class="pre">(a,</span> <span class="pre">b)</span></code> of the Beta prior on <code class="docutils literal notranslate"><span class="pre">(phi</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">/</span> <span class="pre">2</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._KSC_PROB.html#cultivars_engine._core._defaults._KSC_PROB" title="cultivars_engine._core._defaults._KSC_PROB"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_KSC_PROB</span></code></a></p></td>
-<td><p>Mixture weights of the KSC seven-component log chi-squared approximation.</p></td>
+<td><p>Mixture weights of the seven-component log chi-squared approximation.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._KSC_SIGMA2_PRIOR.html#cultivars_engine._core._defaults._KSC_SIGMA2_PRIOR" title="cultivars_engine._core._defaults._KSC_SIGMA2_PRIOR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_KSC_SIGMA2_PRIOR</span></code></a></p></td>
-<td><p>Kim, Shephard and Chib's <code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code> of the inverse-gamma prior on <code class="docutils literal notranslate"><span class="pre">sigma2</span></code>.</p></td>
+<td><p>Inverse-gamma <code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code> prior on the log-variance step variance.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._KSC_VAR.html#cultivars_engine._core._defaults._KSC_VAR" title="cultivars_engine._core._defaults._KSC_VAR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_KSC_VAR</span></code></a></p></td>
-<td><p>Component variances.</p></td>
+<td><p>Component variances of the mixture, in the order of <a class="reference internal" href="cultivars_engine._core._defaults._KSC_PROB.html#cultivars_engine._core._defaults._KSC_PROB" title="cultivars_engine._core._defaults._KSC_PROB"><code class="xref py py-data docutils literal notranslate"><span class="pre">_KSC_PROB</span></code></a>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._LEVERAGE_START_GRID.html#cultivars_engine._core._defaults._LEVERAGE_START_GRID" title="cultivars_engine._core._defaults._LEVERAGE_START_GRID"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_LEVERAGE_START_GRID</span></code></a></p></td>
-<td><p>Leverage correlations the stochastic-volatility particle fit profiles to choose its start.</p></td>
+<td><p>Leverage correlations profiled to choose the start of the particle fit.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._LOG_2PI.html#cultivars_engine._core._defaults._LOG_2PI" title="cultivars_engine._core._defaults._LOG_2PI"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_LOG_2PI</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">log(2</span> <span class="pre">*</span> <span class="pre">pi)</span></code>; the Gaussian log-likelihood constant.</p></td>
+<td><p>The Gaussian log-likelihood constant, <span class="math notranslate nohighlight">\(\log 2\pi\)</span>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._LOG_CHI2_MEAN.html#cultivars_engine._core._defaults._LOG_CHI2_MEAN" title="cultivars_engine._core._defaults._LOG_CHI2_MEAN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_LOG_CHI2_MEAN</span></code></a></p></td>
-<td><p>Mean of <code class="docutils literal notranslate"><span class="pre">log(eps**2)</span></code> for standard-normal <code class="docutils literal notranslate"><span class="pre">eps</span></code>.</p></td>
+<td><p>Mean of <span class="math notranslate nohighlight">\(\log \varepsilon^2\)</span> for standard normal <span class="math notranslate nohighlight">\(\varepsilon\)</span>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._LOG_CHI2_VAR.html#cultivars_engine._core._defaults._LOG_CHI2_VAR" title="cultivars_engine._core._defaults._LOG_CHI2_VAR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_LOG_CHI2_VAR</span></code></a></p></td>
-<td><p>Variance of <code class="docutils literal notranslate"><span class="pre">log(eps**2)</span></code> for standard-normal <code class="docutils literal notranslate"><span class="pre">eps</span></code>.</p></td>
+<td><p>Variance of <span class="math notranslate nohighlight">\(\log \varepsilon^2\)</span> for standard normal <span class="math notranslate nohighlight">\(\varepsilon\)</span>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._LW_BOUNDS.html#cultivars_engine._core._defaults._LW_BOUNDS" title="cultivars_engine._core._defaults._LW_BOUNDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_LW_BOUNDS</span></code></a></p></td>
-<td><p>Bounds for the local Whittle estimator.</p></td>
+<td><p>Search interval of the local Whittle estimator for <span class="math notranslate nohighlight">\(d\)</span>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._MCS_ALPHA.html#cultivars_engine._core._defaults._MCS_ALPHA" title="cultivars_engine._core._defaults._MCS_ALPHA"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_MCS_ALPHA</span></code></a></p></td>
 <td><p>Confidence level complement of the model confidence set.</p></td>
@@ -2088,13 +2144,13 @@ detail: changing one changes fitted output, so they are not public API.</p>
 <td><p>Stationary-bootstrap replications behind the model confidence set.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._METHOD_LABELS.html#cultivars_engine._core._defaults._METHOD_LABELS" title="cultivars_engine._core._defaults._METHOD_LABELS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_METHOD_LABELS</span></code></a></p></td>
-<td><p>Labels for the long-memory estimation methods.</p></td>
+<td><p>Display names of the long-memory estimators, by method code.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._METHOD_TITLES.html#cultivars_engine._core._defaults._METHOD_TITLES" title="cultivars_engine._core._defaults._METHOD_TITLES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_METHOD_TITLES</span></code></a></p></td>
-<td><p>Titles for the trend-cycle decomposition methods.</p></td>
+<td><p>Display names of the trend-cycle decompositions, by method code.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._MHM_TAU.html#cultivars_engine._core._defaults._MHM_TAU" title="cultivars_engine._core._defaults._MHM_TAU"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_MHM_TAU</span></code></a></p></td>
-<td><p>Probability mass of the Gaussian envelope Geweke's harmonic mean retains.</p></td>
+<td><p>Probability mass of the Gaussian envelope the harmonic mean retains.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._MIN_CHAIN_DRAWS.html#cultivars_engine._core._defaults._MIN_CHAIN_DRAWS" title="cultivars_engine._core._defaults._MIN_CHAIN_DRAWS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_MIN_CHAIN_DRAWS</span></code></a></p></td>
 <td><p>Fewest kept draws per chain a convergence diagnostic will accept.</p></td>
@@ -2106,19 +2162,19 @@ detail: changing one changes fitted output, so they are not public API.</p>
 <td><p>Bulk and tail effective draws per chain below which a parameter is flagged.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._MIN_LONG_MEMORY_OBS.html#cultivars_engine._core._defaults._MIN_LONG_MEMORY_OBS" title="cultivars_engine._core._defaults._MIN_LONG_MEMORY_OBS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_MIN_LONG_MEMORY_OBS</span></code></a></p></td>
-<td><p>Minimum number of observations required for long-memory estimation.</p></td>
+<td><p>Fewest observations a semiparametric long-memory estimate accepts.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._MIN_REPLICATIONS.html#cultivars_engine._core._defaults._MIN_REPLICATIONS" title="cultivars_engine._core._defaults._MIN_REPLICATIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_MIN_REPLICATIONS</span></code></a></p></td>
 <td><p>Fewest replicated data sets a predictive p-value is reported from.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._MIN_SEASONAL_CYCLES.html#cultivars_engine._core._defaults._MIN_SEASONAL_CYCLES" title="cultivars_engine._core._defaults._MIN_SEASONAL_CYCLES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_MIN_SEASONAL_CYCLES</span></code></a></p></td>
-<td><p>Minimum number of seasonal cycles required for a seasonal unit-root test.</p></td>
+<td><p>Fewest full seasonal cycles a seasonal unit-root test accepts.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._MIN_SPECTRUM_OBS.html#cultivars_engine._core._defaults._MIN_SPECTRUM_OBS" title="cultivars_engine._core._defaults._MIN_SPECTRUM_OBS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_MIN_SPECTRUM_OBS</span></code></a></p></td>
-<td><p>Minimum number of observations required for spectral estimation.</p></td>
+<td><p>Fewest observations a spectral or wavelet estimate accepts.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._MORLET_OMEGA0.html#cultivars_engine._core._defaults._MORLET_OMEGA0" title="cultivars_engine._core._defaults._MORLET_OMEGA0"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_MORLET_OMEGA0</span></code></a></p></td>
-<td><p>Morlet centre frequency; at 6 the wavelet is admissible and scale ~ Fourier period.</p></td>
+<td><p>Default centre frequency <span class="math notranslate nohighlight">\(\omega_0\)</span> of the Morlet wavelet.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._NS_MIN_DATES.html#cultivars_engine._core._defaults._NS_MIN_DATES" title="cultivars_engine._core._defaults._NS_MIN_DATES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_NS_MIN_DATES</span></code></a></p></td>
 <td><p>Fewest dates a Nelson-Siegel state space is fitted to.</p></td>
@@ -2127,13 +2183,13 @@ detail: changing one changes fitted output, so they are not public API.</p>
 <td><p>Fewest maturities a Nelson-Siegel state space is fitted to.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._NU_PRIOR_RATE.html#cultivars_engine._core._defaults._NU_PRIOR_RATE" title="cultivars_engine._core._defaults._NU_PRIOR_RATE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_NU_PRIOR_RATE</span></code></a></p></td>
-<td><p>Rate parameter for the prior on the degrees of freedom of the Student-t innovations.</p></td>
+<td><p>Rate of the exponential prior on the Student-t degrees of freedom.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._OFFSET.html#cultivars_engine._core._defaults._OFFSET" title="cultivars_engine._core._defaults._OFFSET"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_OFFSET</span></code></a></p></td>
-<td><p>Offset inside <code class="docutils literal notranslate"><span class="pre">log(e**2</span> <span class="pre">+</span> <span class="pre">offset)</span></code>, guarding the log at exact zeros.</p></td>
+<td><p>Offset <span class="math notranslate nohighlight">\(c\)</span> in the transform <span class="math notranslate nohighlight">\(\log(e_t^2 + c)\)</span>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._PACF_CLIP.html#cultivars_engine._core._defaults._PACF_CLIP" title="cultivars_engine._core._defaults._PACF_CLIP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_PACF_CLIP</span></code></a></p></td>
-<td><p>Clip applied to partial autocorrelations before the arctanh transform.</p></td>
+<td><p>Bound applied to partial autocorrelations before the arctanh transform.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._PENALTY.html#cultivars_engine._core._defaults._PENALTY" title="cultivars_engine._core._defaults._PENALTY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_PENALTY</span></code></a></p></td>
 <td><p>Criterion value returned for an inadmissible or numerically failed draw.</p></td>
@@ -2142,19 +2198,19 @@ detail: changing one changes fitted output, so they are not public API.</p>
 <td><p>Upper bound on total variance persistence for a covariance-stationary fit.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._RANK_TOL.html#cultivars_engine._core._defaults._RANK_TOL" title="cultivars_engine._core._defaults._RANK_TOL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_RANK_TOL</span></code></a></p></td>
-<td><p>Tolerance for determining the numerical rank of a matrix.</p></td>
+<td><p>Relative tolerance for the numerical rank of a matrix.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._RHAT_TOL.html#cultivars_engine._core._defaults._RHAT_TOL" title="cultivars_engine._core._defaults._RHAT_TOL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_RHAT_TOL</span></code></a></p></td>
 <td><p>Rank-normalized split-R-hat above which a parameter is flagged.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._ROW_SUM_ATOL.html#cultivars_engine._core._defaults._ROW_SUM_ATOL" title="cultivars_engine._core._defaults._ROW_SUM_ATOL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ROW_SUM_ATOL</span></code></a></p></td>
-<td><p>Absolute tolerance when checking that transition-matrix rows sum to one.</p></td>
+<td><p>Absolute tolerance when checking that probabilities sum to one.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._SCALES_PER_OCTAVE.html#cultivars_engine._core._defaults._SCALES_PER_OCTAVE" title="cultivars_engine._core._defaults._SCALES_PER_OCTAVE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_SCALES_PER_OCTAVE</span></code></a></p></td>
-<td><p>Voices per octave on the wavelet scale grid.</p></td>
+<td><p>Default number of scales per octave on the wavelet scale grid.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._SCALING_FILTERS.html#cultivars_engine._core._defaults._SCALING_FILTERS" title="cultivars_engine._core._defaults._SCALING_FILTERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_SCALING_FILTERS</span></code></a></p></td>
-<td><p>Orthonormal DWT scaling filters <code class="docutils literal notranslate"><span class="pre">g</span></code>, unit energy, from Percival and Walden (2000).</p></td>
+<td><p>Orthonormal wavelet scaling filters <span class="math notranslate nohighlight">\(g\)</span>, by name.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._SCHEMA_VERSION.html#cultivars_engine._core._defaults._SCHEMA_VERSION" title="cultivars_engine._core._defaults._SCHEMA_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_SCHEMA_VERSION</span></code></a></p></td>
 <td><p>Serialization schema version stamped onto every result object.</p></td>
@@ -2163,13 +2219,13 @@ detail: changing one changes fitted output, so they are not public API.</p>
 <td><p>Periods a fresh simulated sample discards before the kept part begins.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._SPECTRAL_METHOD_TITLES.html#cultivars_engine._core._defaults._SPECTRAL_METHOD_TITLES" title="cultivars_engine._core._defaults._SPECTRAL_METHOD_TITLES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_SPECTRAL_METHOD_TITLES</span></code></a></p></td>
-<td><p>Titles for the spectral estimation methods.</p></td>
+<td><p>Display names of the nonparametric spectral estimators, by method code.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._SQRT2.html#cultivars_engine._core._defaults._SQRT2" title="cultivars_engine._core._defaults._SQRT2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_SQRT2</span></code></a></p></td>
-<td><p></p></td>
+<td><p>The square root of two.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._SQRT_2_OVER_PI.html#cultivars_engine._core._defaults._SQRT_2_OVER_PI" title="cultivars_engine._core._defaults._SQRT_2_OVER_PI"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_SQRT_2_OVER_PI</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">E|z|</span></code> for standard normal <code class="docutils literal notranslate"><span class="pre">z</span></code>; the EGARCH asymmetry centering term.</p></td>
+<td><p>The mean absolute value <span class="math notranslate nohighlight">\(\sqrt{2/\pi}\)</span> of a standard normal variate.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._STABILITY_TOL.html#cultivars_engine._core._defaults._STABILITY_TOL" title="cultivars_engine._core._defaults._STABILITY_TOL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_STABILITY_TOL</span></code></a></p></td>
 <td><p>Default modulus tolerance for unit-root and explosive-root classification.</p></td>
@@ -2181,19 +2237,19 @@ detail: changing one changes fitted output, so they are not public API.</p>
 <td><p>Where the chain for an estimated tail index starts.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._TARGET_ACCEPTANCE.html#cultivars_engine._core._defaults._TARGET_ACCEPTANCE" title="cultivars_engine._core._defaults._TARGET_ACCEPTANCE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_TARGET_ACCEPTANCE</span></code></a></p></td>
-<td><p>Roberts-Gelman-Gilks optimal random-walk acceptance rate, the tuning target.</p></td>
+<td><p>Acceptance rate a random-walk Metropolis proposal is tuned toward.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._TINY.html#cultivars_engine._core._defaults._TINY" title="cultivars_engine._core._defaults._TINY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_TINY</span></code></a></p></td>
-<td><p>Floor guarding logarithms of mixture densities against underflow.</p></td>
+<td><p>Floor guarding logarithms and ratios against underflow to zero.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._TREND_WIDTH.html#cultivars_engine._core._defaults._TREND_WIDTH" title="cultivars_engine._core._defaults._TREND_WIDTH"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_TREND_WIDTH</span></code></a></p></td>
-<td><p>Number of deterministic columns implied by each trend specification.</p></td>
+<td><p>Number of deterministic columns implied by each trend code.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._UCSV_VOL_OF_VOL_PRIOR.html#cultivars_engine._core._defaults._UCSV_VOL_OF_VOL_PRIOR" title="cultivars_engine._core._defaults._UCSV_VOL_OF_VOL_PRIOR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_UCSV_VOL_OF_VOL_PRIOR</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code> of the inverse-gamma prior on each random-walk log-variance step variance.</p></td>
+<td><p>Inverse-gamma <code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code> prior on a log-variance step variance.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults._WHITTLE_EXPONENT.html#cultivars_engine._core._defaults._WHITTLE_EXPONENT" title="cultivars_engine._core._defaults._WHITTLE_EXPONENT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_WHITTLE_EXPONENT</span></code></a></p></td>
-<td><p>Default bandwidth exponent for the local Whittle estimator.</p></td>
+<td><p>Default bandwidth exponent of the local Whittle estimators.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2428,7 +2484,7 @@ detail: changing one changes fitted output, so they are not public API.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

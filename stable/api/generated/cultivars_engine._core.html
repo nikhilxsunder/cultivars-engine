@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Primitive layer: constants, value objects, contracts, and pure functions. Nothing in this subpackage knows what a model is. Every symbol here has more than one consumer – that is the test for belonging in_core rather than in_internals, which houses mono-consumer mechanism plumbing. Modules:" />
+<meta property="og:description" content="Primitive layer: constants, value records, contracts and pure functions. Nothing in this subpackage knows what a model is. Its functions take arrays and plain values and return arrays, tuples and small records; the models, the results and the estimation mechanisms that call them live in cultivars..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Primitive layer: constants, value objects, contracts, and pure functions. Nothing in this subpackage knows what a model is. Every symbol here has more than one consumer – that is the test for belonging in_core rather than in_internals, which houses mono-consumer mechanism plumbing. Modules:" />
+<meta name="description" content="Primitive layer: constants, value records, contracts and pure functions. Nothing in this subpackage knows what a model is. Its functions take arrays and plain values and return arrays, tuples and small records; the models, the results and the estimation mechanisms that call them live in cultivars..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>cultivars_engine._core &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core.ef18d09c-020f-4bef-8daf-8fa34e58f93e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core.84ba6491-194a-4c31-86a2-7ff53493a6bf.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1953,10 +1953,72 @@
                   
   <section id="module-cultivars_engine._core">
 <span id="cultivars-engine-core"></span><h1>cultivars_engine._core<a class="headerlink" href="#module-cultivars_engine._core" title="Link to this heading">#</a></h1>
-<p>Primitive layer: constants, value objects, contracts, and pure functions.</p>
-<p>Nothing in this subpackage knows what a model is. Every symbol here has more
-than one consumer – that is the test for belonging in <code class="docutils literal notranslate"><span class="pre">_core</span></code> rather than
-in <code class="docutils literal notranslate"><span class="pre">_internals</span></code>, which houses mono-consumer mechanism plumbing.</p>
+<p>Primitive layer: constants, value records, contracts and pure functions.</p>
+<p>Nothing in this subpackage knows what a model is. Its functions take
+arrays and plain values and return arrays, tuples and small records;
+the models, the results and the estimation mechanisms that call them
+live in <a class="reference internal" href="cultivars_engine._internals.html#module-cultivars_engine._internals" title="cultivars_engine._internals"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals</span></code></a>, and the public classes in
+<code class="docutils literal notranslate"><span class="pre">cultivars</span></code>.</p>
+<p>Two commitments shape the layer. First, the dependency runs one way.
+No module here imports from <a class="reference internal" href="cultivars_engine._internals.html#module-cultivars_engine._internals" title="cultivars_engine._internals"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals</span></code></a>, so
+anything in the layer can be read, tested and reused without a model
+in sight, and every module above it may import from it freely.
+Second, a symbol belongs here when it has more than one consumer.
+That is the test for <code class="docutils literal notranslate"><span class="pre">_core</span></code> rather than <code class="docutils literal notranslate"><span class="pre">_internals</span></code>, which
+houses the plumbing of a single mechanism beside the mechanism that
+uses it.</p>
+<p>Layout. Constants and vocabulary:
+<a class="reference internal" href="cultivars_engine._core._defaults.html#module-cultivars_engine._core._defaults" title="cultivars_engine._core._defaults"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_defaults</span></code></a> (numbers),
+<a class="reference internal" href="cultivars_engine._core._mappings.html#module-cultivars_engine._core._mappings" title="cultivars_engine._core._mappings"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_mappings</span></code></a> (published tables and code
+maps), <a class="reference internal" href="cultivars_engine._core._notes.html#module-cultivars_engine._core._notes" title="cultivars_engine._core._notes"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_notes</span></code></a> (shared wording) and
+<a class="reference internal" href="cultivars_engine._core._types.html#module-cultivars_engine._core._types" title="cultivars_engine._core._types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_types</span></code></a> (option aliases). Records and
+contracts: <a class="reference internal" href="cultivars_engine._core._containers.html#module-cultivars_engine._core._containers" title="cultivars_engine._core._containers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_containers</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._protocols.html#module-cultivars_engine._core._protocols" title="cultivars_engine._core._protocols"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_protocols</span></code></a>. Input and output:
+<a class="reference internal" href="cultivars_engine._core._validators.html#module-cultivars_engine._core._validators" title="cultivars_engine._core._validators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_validators</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._converters.html#module-cultivars_engine._core._converters" title="cultivars_engine._core._converters"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_converters</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._loaders.html#module-cultivars_engine._core._loaders" title="cultivars_engine._core._loaders"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_loaders</span></code></a>. Linear algebra and lag
+polynomials: <a class="reference internal" href="cultivars_engine._core._matrices.html#module-cultivars_engine._core._matrices" title="cultivars_engine._core._matrices"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_matrices</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._polynomials.html#module-cultivars_engine._core._polynomials" title="cultivars_engine._core._polynomials"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_polynomials</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._rotations.html#module-cultivars_engine._core._rotations" title="cultivars_engine._core._rotations"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_rotations</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._scales.html#module-cultivars_engine._core._scales" title="cultivars_engine._core._scales"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_scales</span></code></a>. Transforms and recursions:
+<a class="reference internal" href="cultivars_engine._core._transforms.html#module-cultivars_engine._core._transforms" title="cultivars_engine._core._transforms"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_transforms</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._reparams.html#module-cultivars_engine._core._reparams" title="cultivars_engine._core._reparams"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_reparams</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._recursions.html#module-cultivars_engine._core._recursions" title="cultivars_engine._core._recursions"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_recursions</span></code></a>. Estimation, testing and
+sampling: <a class="reference internal" href="cultivars_engine._core._estimators.html#module-cultivars_engine._core._estimators" title="cultivars_engine._core._estimators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_estimators</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._scores.html#module-cultivars_engine._core._scores" title="cultivars_engine._core._scores"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_scores</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._samplers.html#module-cultivars_engine._core._samplers" title="cultivars_engine._core._samplers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_samplers</span></code></a>. The frequency domain:
+<a class="reference internal" href="cultivars_engine._core._spectra.html#module-cultivars_engine._core._spectra" title="cultivars_engine._core._spectra"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_spectra</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._wavelets.html#module-cultivars_engine._core._wavelets" title="cultivars_engine._core._wavelets"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_wavelets</span></code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The second commitment is the intent and does not hold for every
+name at present. Some have a single consumer, as the Kalman
+record <a class="reference internal" href="cultivars_engine._core._containers._ForwardPass.html#cultivars_engine._core._containers._ForwardPass" title="cultivars_engine._core._containers._ForwardPass"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ForwardPass</span></code></a>
+has, and some have none, as
+<a class="reference internal" href="cultivars_engine._core._containers._LagPolynomial.html#cultivars_engine._core._containers._LagPolynomial" title="cultivars_engine._core._containers._LagPolynomial"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LagPolynomial</span></code></a> has;
+the docstring of each such name says so. Every name is private:
+the public surface of the engine is
+<a class="reference internal" href="cultivars_engine.typing.html#module-cultivars_engine.typing" title="cultivars_engine.typing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine.typing</span></code></a>, <a class="reference internal" href="cultivars_engine.summary.html#module-cultivars_engine.summary" title="cultivars_engine.summary"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine.summary</span></code></a>
+and <a class="reference internal" href="cultivars_engine.exceptions.html#module-cultivars_engine.exceptions" title="cultivars_engine.exceptions"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine.exceptions</span></code></a>.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The layer has twenty-one modules, and none of them imports from
+the layer above:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/ast.html#module-ast"><span class="nn">ast</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/pathlib.html#module-pathlib"><span class="nn">pathlib</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core.html#module-cultivars_engine._core"><span class="nn">cultivars_engine._core</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">core</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#len"><span class="nb">len</span></a><span class="p">(</span><span class="n">core</span><span class="o">.</span><span class="n">__all__</span><span class="p">),</span> <span class="n">core</span><span class="o">.</span><span class="n">__all__</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">core</span><span class="o">.</span><span class="n">__all__</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="go">(21, '_containers', '_wavelets')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">imported</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">tree</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/ast.html#ast.parse"><span class="n">ast</span><span class="o">.</span><span class="n">parse</span></a><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="p">{</span><span class="n">n</span><span class="o">.</span><span class="n">module</span> <span class="ow">or</span> <span class="s2">""</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/ast.html#ast.walk"><span class="n">ast</span><span class="o">.</span><span class="n">walk</span></a><span class="p">(</span><span class="n">tree</span><span class="p">)</span> <span class="k">if</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">n</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/ast.html#ast.ImportFrom"><span class="n">ast</span><span class="o">.</span><span class="n">ImportFrom</span></a><span class="p">)}</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/pathlib.html#pathlib.PurePath.parent" title="pathlib.PurePath.parent"><span class="n">root</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path"><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span></a><span class="p">(</span><span class="n">core</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/pathlib.html#pathlib.PurePath.parent" title="pathlib.PurePath.parent"><span class="n">parent</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#any"><span class="nb">any</span></a><span class="p">(</span><span class="s2">"_internals"</span> <span class="ow">in</span> <span class="n">name</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.py"</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">imported</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+<span class="go">False</span>
+</pre></div>
+</div>
+</div>
 <section id="modules">
 <h2>Modules<a class="headerlink" href="#modules" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1968,7 +2030,7 @@ in <code class="docutils literal notranslate"><span class="pre">_internals</span
 <td><p>Converters: frames, chain layouts, labels and a mixed-frequency form.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._defaults.html#module-cultivars_engine._core._defaults" title="cultivars_engine._core._defaults"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_defaults</span></code></a></p></td>
-<td><p>Package-wide numeric constants and estimator defaults.</p></td>
+<td><p>Named numerical constants and estimator defaults.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._estimators.html#module-cultivars_engine._core._estimators" title="cultivars_engine._core._estimators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_estimators</span></code></a></p></td>
 <td><p>Estimators, test statistics and simulated null laws behind the diagnostics.</p></td>
@@ -1977,13 +2039,13 @@ in <code class="docutils literal notranslate"><span class="pre">_internals</span
 <td><p>Optional imports: reaching pandas and polars only when a conversion asks for them.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._mappings.html#module-cultivars_engine._core._mappings" title="cultivars_engine._core._mappings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_mappings</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Lookup tables: published critical values, response surfaces and code maps.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._matrices.html#module-cultivars_engine._core._matrices" title="cultivars_engine._core._matrices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_matrices</span></code></a></p></td>
 <td><p>Matrix primitives: lag designs, companion forms, factors, rotations and solvers.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._notes.html#module-cultivars_engine._core._notes" title="cultivars_engine._core._notes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_notes</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Shared wording of summary notes and refusals.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._polynomials.html#module-cultivars_engine._core._polynomials" title="cultivars_engine._core._polynomials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_polynomials</span></code></a></p></td>
 <td><p>Weighting kernels: seasonal lag polynomials, aggregation and MIDAS weights, curve loadings.</p></td>
@@ -2016,7 +2078,7 @@ in <code class="docutils literal notranslate"><span class="pre">_internals</span
 <td><p>Data transforms: differencing, detrending, standardizing and rank-normalizing.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._types.html#module-cultivars_engine._core._types" title="cultivars_engine._core._types"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_types</span></code></a></p></td>
-<td><p>Public type aliases for categorical specification arguments.</p></td>
+<td><p>Type aliases for the options a specification takes in words.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._validators.html#module-cultivars_engine._core._validators" title="cultivars_engine._core._validators"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_validators</span></code></a></p></td>
 <td><p>Input validation primitives: one place where arguments are checked and coerced.</p></td>
@@ -2257,7 +2319,7 @@ in <code class="docutils literal notranslate"><span class="pre">_internals</span
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

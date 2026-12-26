@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>_KASS_RAFTERY_SCALE &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._mappings._KASS_RAFTERY_SCALE.ee9a1b18-0c0a-4c0b-bb32-b332ff94d525.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._mappings._KASS_RAFTERY_SCALE.76491281-7b08-4a2f-b710-8841e0004382.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._mappings._KASS_RAFTERY_SCALE';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,7 +1961,22 @@
 <dl class="py data">
 <dt class="sig sig-object py" id="cultivars_engine._core._mappings._KASS_RAFTERY_SCALE">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._mappings.</span></span><span class="sig-name descname"><span class="pre">_KASS_RAFTERY_SCALE</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">((2.0,</span> <span class="pre">'not</span> <span class="pre">worth</span> <span class="pre">more</span> <span class="pre">than</span> <span class="pre">a</span> <span class="pre">bare</span> <span class="pre">mention'),</span> <span class="pre">(6.0,</span> <span class="pre">'positive'),</span> <span class="pre">(10.0,</span> <span class="pre">'strong'),</span> <span class="pre">(inf,</span> <span class="pre">'very</span> <span class="pre">strong'))</span></span><a class="headerlink" href="#cultivars_engine._core._mappings._KASS_RAFTERY_SCALE" title="Link to this definition">#</a></dt>
-<dd><p>Kass and Raftery’s (1995) verbal scale, keyed by the upper bound on <code class="docutils literal notranslate"><span class="pre">|2</span> <span class="pre">log</span> <span class="pre">BF|</span></code>.</p>
+<dd><p>Kass and Raftery’s (1995) verbal scale for a Bayes factor.</p>
+<p>Pairs of an upper bound on <span class="math notranslate nohighlight">\(\lvert 2 \log B \rvert\)</span> and the
+words for evidence up to it: up to 2 “not worth more than a bare
+mention”, up to 6 “positive”, up to 10 “strong”, beyond that “very
+strong”. The scale is on twice the log Bayes factor so that it reads
+like a likelihood-ratio statistic.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._converters._evidence_label.html#cultivars_engine._core._converters._evidence_label" title="cultivars_engine._core._converters._evidence_label"><code class="xref py py-func docutils literal notranslate"><span class="pre">_evidence_label()</span></code></a> –
+which reads the scale.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Kass, R. E., &amp; Raftery, A. E. (1995). Bayes factors. <em>Journal of
+the American Statistical Association</em>, 90(430), 773-795.</p>
 </dd></dl>
 
 </section>
@@ -2192,7 +2208,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

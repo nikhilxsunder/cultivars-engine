@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._notes.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Type aliases and constants:" />
+<meta property="og:description" content="Shared wording of summary notes and refusals. The sentences that more than one result prints under its summary table, and the messages with which a model declines an operation it cannot define. They are kept as constants so that the caveat a reader meets is the same sentence wherever it applies. ..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Type aliases and constants:" />
+<meta name="description" content="Shared wording of summary notes and refusals. The sentences that more than one result prints under its summary table, and the messages with which a model declines an operation it cannot define. They are kept as constants so that the caveat a reader meets is the same sentence wherever it applies. ..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>cultivars_engine._core._notes &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._notes.efe266ef-fc71-40cb-9307-30841e35b416.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._notes.9f7790a3-9336-41d8-a2cb-f430e1d0536c.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._notes';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,57 +1956,107 @@
                   
   <section id="module-cultivars_engine._core._notes">
 <span id="cultivars-engine-core-notes"></span><h1>cultivars_engine._core._notes<a class="headerlink" href="#module-cultivars_engine._core._notes" title="Link to this heading">#</a></h1>
+<p>Shared wording of summary notes and refusals.</p>
+<p>The sentences that more than one result prints under its summary
+table, and the messages with which a model declines an operation it
+cannot define. They are kept as constants so that the caveat a reader
+meets is the same sentence wherever it applies.</p>
+<p>Two commitments shape the module. First, a note states what was
+assumed or left out, in the terms of the method: that a Cholesky
+factor imposes an ordering, that standard errors condition on a first
+stage, that a band over accepted rotations is not the response of any
+one model. A summary that prints an estimate prints its conditions
+with it. Second, the texts are output. A change of wording changes
+what users read and what <code class="docutils literal notranslate"><span class="pre">tests/_core/test_notes.py</span></code> checks, so a
+note is edited as deliberately as a number in
+<a class="reference internal" href="cultivars_engine._core._defaults.html#module-cultivars_engine._core._defaults" title="cultivars_engine._core._defaults"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._core._defaults</span></code></a>.</p>
+<p>Layout. Reduced forms: <a class="reference internal" href="cultivars_engine._core._notes._CHOLESKY_NOTE.html#cultivars_engine._core._notes._CHOLESKY_NOTE" title="cultivars_engine._core._notes._CHOLESKY_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_CHOLESKY_NOTE</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._notes._UNSTABLE_NOTE.html#cultivars_engine._core._notes._UNSTABLE_NOTE" title="cultivars_engine._core._notes._UNSTABLE_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_UNSTABLE_NOTE</span></code></a>, with the two refusals of an open system,
+<a class="reference internal" href="cultivars_engine._core._notes._CONDITIONAL_REFUSAL.html#cultivars_engine._core._notes._CONDITIONAL_REFUSAL" title="cultivars_engine._core._notes._CONDITIONAL_REFUSAL"><code class="xref py py-data docutils literal notranslate"><span class="pre">_CONDITIONAL_REFUSAL</span></code></a> and <a class="reference internal" href="cultivars_engine._core._notes._NO_CLOSED_SYSTEM.html#cultivars_engine._core._notes._NO_CLOSED_SYSTEM" title="cultivars_engine._core._notes._NO_CLOSED_SYSTEM"><code class="xref py py-data docutils literal notranslate"><span class="pre">_NO_CLOSED_SYSTEM</span></code></a>. Estimator
+conditioning: <a class="reference internal" href="cultivars_engine._core._notes._AGGREGATION_NOTE.html#cultivars_engine._core._notes._AGGREGATION_NOTE" title="cultivars_engine._core._notes._AGGREGATION_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_AGGREGATION_NOTE</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._notes._MIDAS_CONDITIONAL_NOTE.html#cultivars_engine._core._notes._MIDAS_CONDITIONAL_NOTE" title="cultivars_engine._core._notes._MIDAS_CONDITIONAL_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_MIDAS_CONDITIONAL_NOTE</span></code></a>, <a class="reference internal" href="cultivars_engine._core._notes._HR_CONDITIONAL_NOTE.html#cultivars_engine._core._notes._HR_CONDITIONAL_NOTE" title="cultivars_engine._core._notes._HR_CONDITIONAL_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_HR_CONDITIONAL_NOTE</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._notes._VARMA_IDENTIFICATION_NOTE.html#cultivars_engine._core._notes._VARMA_IDENTIFICATION_NOTE" title="cultivars_engine._core._notes._VARMA_IDENTIFICATION_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_VARMA_IDENTIFICATION_NOTE</span></code></a>. Structural identification:
+<a class="reference internal" href="cultivars_engine._core._notes._PARTIAL_IDENTIFICATION_NOTE.html#cultivars_engine._core._notes._PARTIAL_IDENTIFICATION_NOTE" title="cultivars_engine._core._notes._PARTIAL_IDENTIFICATION_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_PARTIAL_IDENTIFICATION_NOTE</span></code></a>, <a class="reference internal" href="cultivars_engine._core._notes._SIGN_QUANTILE_NOTE.html#cultivars_engine._core._notes._SIGN_QUANTILE_NOTE" title="cultivars_engine._core._notes._SIGN_QUANTILE_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_SIGN_QUANTILE_NOTE</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._notes._UNIT_SHOCK_NOTE.html#cultivars_engine._core._notes._UNIT_SHOCK_NOTE" title="cultivars_engine._core._notes._UNIT_SHOCK_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_UNIT_SHOCK_NOTE</span></code></a>, <a class="reference internal" href="cultivars_engine._core._notes._NARRATIVE_NOTE.html#cultivars_engine._core._notes._NARRATIVE_NOTE" title="cultivars_engine._core._notes._NARRATIVE_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_NARRATIVE_NOTE</span></code></a>,
+<a class="reference internal" href="cultivars_engine._core._notes._SET_BOUNDS_NOTE.html#cultivars_engine._core._notes._SET_BOUNDS_NOTE" title="cultivars_engine._core._notes._SET_BOUNDS_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_SET_BOUNDS_NOTE</span></code></a>, <a class="reference internal" href="cultivars_engine._core._notes._SCALE_NOTE.html#cultivars_engine._core._notes._SCALE_NOTE" title="cultivars_engine._core._notes._SCALE_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_SCALE_NOTE</span></code></a> and <a class="reference internal" href="cultivars_engine._core._notes._LABEL_NOTE.html#cultivars_engine._core._notes._LABEL_NOTE" title="cultivars_engine._core._notes._LABEL_NOTE"><code class="xref py py-data docutils literal notranslate"><span class="pre">_LABEL_NOTE</span></code></a>.
+Tests: <a class="reference internal" href="cultivars_engine._core._notes._NULL.html#cultivars_engine._core._notes._NULL" title="cultivars_engine._core._notes._NULL"><code class="xref py py-data docutils literal notranslate"><span class="pre">_NULL</span></code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Three texts are templates and are completed with <code class="docutils literal notranslate"><span class="pre">str.format</span></code>:
+<a class="reference internal" href="cultivars_engine._core._notes._CONDITIONAL_REFUSAL.html#cultivars_engine._core._notes._CONDITIONAL_REFUSAL" title="cultivars_engine._core._notes._CONDITIONAL_REFUSAL"><code class="xref py py-data docutils literal notranslate"><span class="pre">_CONDITIONAL_REFUSAL</span></code></a> takes <code class="docutils literal notranslate"><span class="pre">what</span></code> and <code class="docutils literal notranslate"><span class="pre">names</span></code>,
+<a class="reference internal" href="cultivars_engine._core._notes._NO_CLOSED_SYSTEM.html#cultivars_engine._core._notes._NO_CLOSED_SYSTEM" title="cultivars_engine._core._notes._NO_CLOSED_SYSTEM"><code class="xref py py-data docutils literal notranslate"><span class="pre">_NO_CLOSED_SYSTEM</span></code></a> takes <code class="docutils literal notranslate"><span class="pre">model</span></code> and <code class="docutils literal notranslate"><span class="pre">what</span></code>, and
+<a class="reference internal" href="cultivars_engine._core._notes._NULL.html#cultivars_engine._core._notes._NULL" title="cultivars_engine._core._notes._NULL"><code class="xref py py-data docutils literal notranslate"><span class="pre">_NULL</span></code></a> takes <code class="docutils literal notranslate"><span class="pre">order</span></code>. The rest are printed as they are.
+Every text is read in <code class="docutils literal notranslate"><span class="pre">cultivars</span></code>, where the summaries are
+assembled, except <a class="reference internal" href="cultivars_engine._core._notes._NO_CLOSED_SYSTEM.html#cultivars_engine._core._notes._NO_CLOSED_SYSTEM" title="cultivars_engine._core._notes._NO_CLOSED_SYSTEM"><code class="xref py py-data docutils literal notranslate"><span class="pre">_NO_CLOSED_SYSTEM</span></code></a>, which the engine’s
+own mixin raises.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A template is completed where it is used:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core.html#module-cultivars_engine._core"><span class="nn">cultivars_engine._core</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._notes.html#module-cultivars_engine._core._notes" title="cultivars_engine._core._notes"><span class="n">_notes</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#str.format" title="str.format"><span class="n">_notes</span><span class="o">.</span><span class="n">_NULL</span><span class="o">.</span><span class="n">format</span></a><span class="p">(</span><span class="n">order</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="go">'linear AR(2) is correctly specified'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">message</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#str.format" title="str.format"><span class="n">_notes</span><span class="o">.</span><span class="n">_NO_CLOSED_SYSTEM</span><span class="o">.</span><span class="n">format</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">model</span><span class="o">=</span><span class="s2">"VARXResult"</span><span class="p">,</span> <span class="n">what</span><span class="o">=</span><span class="s2">"an impulse response"</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">message</span><span class="p">[:</span><span class="mi">54</span><span class="p">]</span>
+<span class="go">'VARXResult is a conditional model: an impulse response'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_notes</span><span class="o">.</span><span class="n">__all__</span> <span class="k">if</span> <span class="s2">"{"</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#getattr"><span class="nb">getattr</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._notes.html#module-cultivars_engine._core._notes" title="cultivars_engine._core._notes"><span class="n">_notes</span></a><span class="p">,</span> <span class="n">name</span><span class="p">)]</span>
+<span class="go">['_CONDITIONAL_REFUSAL', '_NO_CLOSED_SYSTEM', '_NULL']</span>
+</pre></div>
+</div>
+</div>
 <section id="type-aliases-and-constants">
 <h2>Type aliases and constants<a class="headerlink" href="#type-aliases-and-constants" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._notes._AGGREGATION_NOTE.html#cultivars_engine._core._notes._AGGREGATION_NOTE" title="cultivars_engine._core._notes._AGGREGATION_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_AGGREGATION_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note that a mixed-frequency model takes its parameters as given.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._notes._CHOLESKY_NOTE.html#cultivars_engine._core._notes._CHOLESKY_NOTE" title="cultivars_engine._core._notes._CHOLESKY_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_CHOLESKY_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note that orthogonalized responses rest on the ordering of the variables.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._notes._CONDITIONAL_REFUSAL.html#cultivars_engine._core._notes._CONDITIONAL_REFUSAL" title="cultivars_engine._core._notes._CONDITIONAL_REFUSAL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_CONDITIONAL_REFUSAL</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Message of a conditional error-correction model that is asked for propagation.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._notes._HR_CONDITIONAL_NOTE.html#cultivars_engine._core._notes._HR_CONDITIONAL_NOTE" title="cultivars_engine._core._notes._HR_CONDITIONAL_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_HR_CONDITIONAL_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note that Hannan-Rissanen standard errors treat innovations as observed.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._notes._LABEL_NOTE.html#cultivars_engine._core._notes._LABEL_NOTE" title="cultivars_engine._core._notes._LABEL_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_LABEL_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note that shock labels are a convention and not an identification.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._notes._MIDAS_CONDITIONAL_NOTE.html#cultivars_engine._core._notes._MIDAS_CONDITIONAL_NOTE" title="cultivars_engine._core._notes._MIDAS_CONDITIONAL_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_MIDAS_CONDITIONAL_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note that MIDAS standard errors condition on the lag polynomial.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._notes._NARRATIVE_NOTE.html#cultivars_engine._core._notes._NARRATIVE_NOTE" title="cultivars_engine._core._notes._NARRATIVE_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_NARRATIVE_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note on what a narrative restriction was checked against.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._notes._NO_CLOSED_SYSTEM.html#cultivars_engine._core._notes._NO_CLOSED_SYSTEM" title="cultivars_engine._core._notes._NO_CLOSED_SYSTEM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_NO_CLOSED_SYSTEM</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Message of a conditional model that is asked for propagation.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._notes._NULL.html#cultivars_engine._core._notes._NULL" title="cultivars_engine._core._notes._NULL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_NULL</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Null hypothesis of the nonlinearity tests, with the order to fill in.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._notes._PARTIAL_IDENTIFICATION_NOTE.html#cultivars_engine._core._notes._PARTIAL_IDENTIFICATION_NOTE" title="cultivars_engine._core._notes._PARTIAL_IDENTIFICATION_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_PARTIAL_IDENTIFICATION_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note that only some structural shocks are identified.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._notes._SCALE_NOTE.html#cultivars_engine._core._notes._SCALE_NOTE" title="cultivars_engine._core._notes._SCALE_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_SCALE_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note on the scale of shocks identified through stochastic volatility.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._notes._SET_BOUNDS_NOTE.html#cultivars_engine._core._notes._SET_BOUNDS_NOTE" title="cultivars_engine._core._notes._SET_BOUNDS_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_SET_BOUNDS_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note on how to read the bounds of an identified set.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._notes._SIGN_QUANTILE_NOTE.html#cultivars_engine._core._notes._SIGN_QUANTILE_NOTE" title="cultivars_engine._core._notes._SIGN_QUANTILE_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_SIGN_QUANTILE_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note that bands over accepted rotations are pointwise quantiles.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._notes._UNIT_SHOCK_NOTE.html#cultivars_engine._core._notes._UNIT_SHOCK_NOTE" title="cultivars_engine._core._notes._UNIT_SHOCK_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_UNIT_SHOCK_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note that structural shocks are normalized to unit variance.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._notes._UNSTABLE_NOTE.html#cultivars_engine._core._notes._UNSTABLE_NOTE" title="cultivars_engine._core._notes._UNSTABLE_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_UNSTABLE_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Warning placed first in the notes of a system that is not stable.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._notes._VARMA_IDENTIFICATION_NOTE.html#cultivars_engine._core._notes._VARMA_IDENTIFICATION_NOTE" title="cultivars_engine._core._notes._VARMA_IDENTIFICATION_NOTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_VARMA_IDENTIFICATION_NOTE</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Note that the coefficients of an unrestricted VARMA are not identified.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2241,7 +2291,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

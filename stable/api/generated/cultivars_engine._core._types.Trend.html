@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>Trend &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.Trend.68033b22-fa95-4a00-91f9-76df27b8373d.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.Trend.b3262fd3-d0a8-4523-ae58-c0d9b19d8928.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._types.Trend';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1961,20 @@
 <dt class="sig sig-object py" id="cultivars_engine._core._types.Trend">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._types.</span></span><span class="sig-name descname"><span class="pre">Trend</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Trend</span></span><a class="headerlink" href="#cultivars_engine._core._types.Trend" title="Link to this definition">#</a></dt>
 <dd><p>Alias of <code class="docutils literal notranslate"><span class="pre">Literal['n',</span> <span class="pre">'c',</span> <span class="pre">'ct']</span></code>.</p>
-<p>Deterministic terms: none, constant, or constant plus linear trend.</p>
+<p>Deterministic terms of a regression, as <code class="docutils literal notranslate"><span class="pre">&quot;n&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;c&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;ct&quot;</span></code>.</p>
+<p>None, a constant, or a constant and a linear trend. The same three
+codes are used wherever a deterministic block is built, so a unit-root
+test, an autoregression and the levels form of an error-correction
+model mean the same thing by them.</p>
+<dl class="simple">
+<dt>See Also:</dt><dd><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._matrices._deterministic_columns.html#cultivars_engine._core._matrices._deterministic_columns" title="cultivars_engine._core._matrices._deterministic_columns"><code class="xref py py-func docutils literal notranslate"><span class="pre">_deterministic_columns()</span></code></a>
+– the columns each code produces.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._TREND_WIDTH.html#cultivars_engine._core._defaults._TREND_WIDTH" title="cultivars_engine._core._defaults._TREND_WIDTH"><code class="xref py py-data docutils literal notranslate"><span class="pre">_TREND_WIDTH</span></code></a> – how
+many there are.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -2193,7 +2206,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

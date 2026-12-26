@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>_ZIVOT_ANDREWS_CRITICAL &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._mappings._ZIVOT_ANDREWS_CRITICAL.27b7a7b4-8cc7-4fb5-9727-010c1217c9b5.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._mappings._ZIVOT_ANDREWS_CRITICAL.81d871e9-0294-499a-8c71-0312b48a56d7.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._mappings._ZIVOT_ANDREWS_CRITICAL';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,9 +1960,23 @@
 <dl class="py data">
 <dt class="sig sig-object py" id="cultivars_engine._core._mappings._ZIVOT_ANDREWS_CRITICAL">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._mappings.</span></span><span class="sig-name descname"><span class="pre">_ZIVOT_ANDREWS_CRITICAL</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Final" title="(in Python v3.15)"><span class="pre">Final</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'c':</span> <span class="pre">(-5.34,</span> <span class="pre">-4.8,</span> <span class="pre">-4.58),</span> <span class="pre">'ct':</span> <span class="pre">(-5.57,</span> <span class="pre">-5.08,</span> <span class="pre">-4.82),</span> <span class="pre">'t':</span> <span class="pre">(-4.93,</span> <span class="pre">-4.42,</span> <span class="pre">-4.11)}</span></span><a class="headerlink" href="#cultivars_engine._core._mappings._ZIVOT_ANDREWS_CRITICAL" title="Link to this definition">#</a></dt>
-<dd><p>Zivot and Andrews (1992) 1%, 5%, 10% critical values by break model.</p>
-<p><code class="docutils literal notranslate"><span class="pre">&quot;c&quot;</span></code> breaks the intercept (their model A), <code class="docutils literal notranslate"><span class="pre">&quot;t&quot;</span></code> the trend slope
-(model B), <code class="docutils literal notranslate"><span class="pre">&quot;ct&quot;</span></code> both (model C).</p>
+<dd><p>Critical values of the Zivot-Andrews statistic, by break model.</p>
+<p>From Zivot and Andrews (1992), at 1%, 5% and 10%. <code class="docutils literal notranslate"><span class="pre">&quot;c&quot;</span></code> breaks the
+intercept (their model A), <code class="docutils literal notranslate"><span class="pre">&quot;t&quot;</span></code> the trend slope (model B) and
+<code class="docutils literal notranslate"><span class="pre">&quot;ct&quot;</span></code> both (model C). They are asymptotic values for a break date
+chosen to minimize the statistic, which is why they lie well below
+the Dickey-Fuller ones.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._zivot_andrews.html#cultivars_engine._core._estimators._zivot_andrews" title="cultivars_engine._core._estimators._zivot_andrews"><code class="xref py py-func docutils literal notranslate"><span class="pre">_zivot_andrews()</span></code></a> –
+the statistic.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Zivot, E., &amp; Andrews, D. W. K. (1992). Further evidence on the
+great crash, the oil-price shock, and the unit-root hypothesis.
+<em>Journal of Business &amp; Economic Statistics</em>, 10(3), 251-270.</p>
 </dd></dl>
 
 </section>
@@ -2194,7 +2208,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

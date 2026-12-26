@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T08:43:28+00:00" />
     <title>Vol &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.Vol.a61ccfa9-129b-4002-9a3e-a1e5ad2f3d91.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._types.Vol.ea9438e7-db52-4d5f-abe7-24c74216cbce.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._types.Vol';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +99,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,10 +1962,21 @@
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._types.</span></span><span class="sig-name descname"><span class="pre">Vol</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Vol</span></span><a class="headerlink" href="#cultivars_engine._core._types.Vol" title="Link to this definition">#</a></dt>
 <dd><p>Alias of <code class="docutils literal notranslate"><span class="pre">Literal['GARCH',</span> <span class="pre">'GJR',</span> <span class="pre">'EGARCH']</span></code>.</p>
 <p>Finite-order conditional-variance family.</p>
-<p>The fractionally integrated family is deliberately absent: its order is fixed
-at <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">d,</span> <span class="pre">1)</span></code> and it takes a truncation lag instead of <code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">o</span></code>, <code class="docutils literal notranslate"><span class="pre">q</span></code>,
-so it is a different specification surface rather than another value of this
-option.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;GARCH&quot;</span></code> is the symmetric recursion, <code class="docutils literal notranslate"><span class="pre">&quot;GJR&quot;</span></code> adds a term for
+negative shocks, and <code class="docutils literal notranslate"><span class="pre">&quot;EGARCH&quot;</span></code> models the log variance. The
+fractionally integrated family is deliberately absent: its order is
+fixed at <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">d,</span> <span class="pre">1)</span></code> and it takes a truncation lag instead of
+<code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">o</span></code>, <code class="docutils literal notranslate"><span class="pre">q</span></code>, so it is a different specification surface
+rather than another value of this option.</p>
+<dl class="simple">
+<dt>See Also:</dt><dd><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._recursions._linear_variance_recursion.html#cultivars_engine._core._recursions._linear_variance_recursion" title="cultivars_engine._core._recursions._linear_variance_recursion"><code class="xref py py-func docutils literal notranslate"><span class="pre">_linear_variance_recursion()</span></code></a>
+and
+<a class="reference internal" href="cultivars_engine._core._recursions._log_variance_recursion.html#cultivars_engine._core._recursions._log_variance_recursion" title="cultivars_engine._core._recursions._log_variance_recursion"><code class="xref py py-func docutils literal notranslate"><span class="pre">_log_variance_recursion()</span></code></a>
+– the recursions behind the three.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -2197,7 +2208,7 @@ option.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

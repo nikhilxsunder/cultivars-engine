@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.Penalty.d6213821-f6bb-4930-860a-da915c0f1e15.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.Penalty.cc033035-a551-4735-87c0-e31b9f1efb4d.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine.typing.Penalty';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -1958,7 +1958,12 @@
 <dt class="sig sig-object py" id="cultivars_engine.typing.Penalty">
 <span class="sig-prename descclassname"><span class="pre">cultivars_engine.typing.</span></span><span class="sig-name descname"><span class="pre">Penalty</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">Penalty</span></span><a class="headerlink" href="#cultivars_engine.typing.Penalty" title="Link to this definition">#</a></dt>
 <dd><p>Alias of <code class="docutils literal notranslate"><span class="pre">Literal['lasso',</span> <span class="pre">'adaptive',</span> <span class="pre">'scad',</span> <span class="pre">'mcp',</span> <span class="pre">'group']</span></code>.</p>
-<p>Sparse-VAR penalty families: elementwise, reweighted, nonconvex, and lag-group.</p>
+<p>Penalty family of a sparse vector autoregression.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;lasso&quot;</span></code> penalizes each coefficient by its absolute value;
+<code class="docutils literal notranslate"><span class="pre">&quot;adaptive&quot;</span></code> reweights that penalty by a pilot estimate;
+<code class="docutils literal notranslate"><span class="pre">&quot;scad&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;mcp&quot;</span></code> are the nonconvex penalties that stop
+shrinking large coefficients; <code class="docutils literal notranslate"><span class="pre">&quot;group&quot;</span></code> penalizes all coefficients
+of a lag together, so a lag enters or leaves as a block.</p>
 </dd></dl>
 
 </section>
