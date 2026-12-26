@@ -19,20 +19,56 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""Simulators: sample paths generated from stated parameters.
+r"""Simulators: sample paths generated from stated parameters.
 
-Each function produces data from one model family, given its parameters
-and either a random generator or an array of shocks drawn by the caller:
-perturbation solutions through the pruned system, vector autoregressions,
-the log-AR(1) stochastic-volatility model, ARMA processes and their
-integration, the conditional-variance families, and Markov-switching and
-two-regime autoregressions. They back the ``simulate`` methods of the
-result records, the prior and posterior replication checks, and the
-impulse responses of the perturbation models.
+Each function produces data from one model family, given its
+parameters and either a random generator or an array of shocks drawn
+by the caller: perturbation solutions through the pruned system,
+vector autoregressions, the log-AR(1) stochastic-volatility model,
+ARMA processes and their integration, the conditional-variance
+families, and Markov-switching and two-regime autoregressions. They
+back the ``simulate`` methods of the result records, the prior and
+posterior replication checks, and the impulse responses of the
+perturbation models.
 
-The functions take parameters, not result objects. The same routine
-therefore serves a fitted model, a draw from a prior, and a test fixture,
-and nothing here depends on how the parameters were obtained.
+Two commitments shape the module. First, the functions take
+parameters, not result objects. The same routine therefore serves a
+fitted model, a draw from a prior, and a test fixture, and nothing
+here depends on how the parameters were obtained. Second, the
+randomness is the caller's: a function either receives the generator
+or receives the shocks already drawn, and none creates a generator
+of its own, so a path is reproduced by reproducing the generator's
+state.
+
+Layout. Deterministic passes through given shocks:
+:func:`_simulate_pruned`, :func:`_impulse_responses`,
+:func:`_simulate_vector_autoregression` and :func:`_integrate`.
+Paths drawn from a generator: :func:`_simulate_perturbation`,
+:func:`_simulate_stochastic_volatility`, :func:`_simulate_arma`,
+:func:`_simulate_conditional_variance`,
+:func:`_simulate_markov_switching` and :func:`_simulate_two_regime`.
+The recursions over time are Python loops.
+
+Note:
+    The parameters are checked only where a function says so. A
+    count that is not usable is refused; a variance that is negative
+    or a coefficient array of the wrong length generally is not, and
+    gives ``nan`` or a raw NumPy exception.
+
+Example:
+    The same generator state gives the same path, and the sample
+    variance of a long AR(1) path is near
+    :math:`\sigma^2 / (1 - \phi^2)`:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._simulators import _simulate_arma
+    >>> settings = dict(ar=np.array([0.5]), ma=np.zeros(0), sigma=1.0, burn=100)
+    >>> first = _simulate_arma(20000, rng=np.random.default_rng(0), **settings)
+    >>> again = _simulate_arma(20000, rng=np.random.default_rng(0), **settings)
+    >>> bool(np.array_equal(first, again))
+    True
+    >>> bool(abs(first.var() - 1.0 / 0.75) < 0.1)
+    True
 """
 
 from __future__ import annotations
@@ -69,7 +105,28 @@ def _simulate_pruned(
     initial_first: npt.NDArray[np.float64] | None = None,
     initial_second: npt.NDArray[np.float64] | None = None,
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    """Deterministic pass of the pruned system through a shock sequence.
+    r"""Deterministic pass of the pruned system through a shock sequence.
+
+    With :math:`x^f_t` the first-order and :math:`x^s_t` the second-order
+    part of the state deviation, one period is
+
+    .. math::
+
+       x^f_t = h_x x^f_{t-1} + \eta\, \varepsilon_t, \qquad
+       x^s_t = h_x x^s_{t-1}
+       + \tfrac{1}{2} h_{xx} (x^f_{t-1} \otimes x^f_{t-1})
+       + \tfrac{1}{2} h_{\sigma\sigma},
+
+    .. math::
+
+       y_t = g_x (x^f_t + x^s_t)
+       + \tfrac{1}{2} g_{xx} (x^f_t \otimes x^f_t)
+       + \tfrac{1}{2} g_{\sigma\sigma} .
+
+    The quadratic terms are fed by the first-order state alone, which is
+    what pruning means and what keeps the path from exploding. At first
+    order the second-order blocks are zero and this is the linear
+    recursion.
 
     Args:
         solution: The perturbation solution.
@@ -80,6 +137,36 @@ def _simulate_pruned(
     Returns:
         ``(states, controls)`` as ``(T, n_x)`` and ``(T, n_y)`` *levels*
         (steady state added back), dated after each period's shock.
+
+    Note:
+        Nothing is validated: the shapes of ``shocks`` and of the two initial
+        states are taken on trust.
+
+    See Also:
+        * :func:`~cultivars_engine._internals._simulators._simulate_perturbation`
+          -- draws the shocks and adds the measurement.
+        * :func:`~cultivars_engine._internals._simulators._impulse_responses` --
+          differences two of these passes.
+        * :func:`~cultivars_engine._internals._emitters._pruned_state_space` --
+          the same law as a state space.
+        * :class:`~cultivars_engine._internals._solutions._PerturbationSolution`
+          -- the coefficients read.
+
+    Example:
+        A first-order solution with one state: a unit shock decays at
+        ``h_x`` and the control follows through ``g_x``, both reported
+        around their steady states.
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._solutions import _PerturbationSolution
+        >>> solution = _PerturbationSolution(
+        ...     h_x=np.array([[0.5]]), g_x=np.array([[2.0]]), eta=np.array([[1.0]]),
+        ...     h_xx=np.zeros((1, 1)), g_xx=np.zeros((1, 1)), h_ss=np.zeros(1),
+        ...     g_ss=np.zeros(1), x_ss=np.array([3.0]), y_ss=np.ones(1), order=1,
+        ... )
+        >>> states, controls = _simulate_pruned(solution, np.array([[1.0], [0.0], [0.0]]))
+        >>> states.ravel().tolist(), controls.ravel().tolist()
+        ([4.0, 3.5, 3.25], [3.0, 2.0, 1.5])
     """
     n_x = solution.n_states
     horizon = shocks.shape[0]
@@ -133,7 +220,20 @@ def _simulate_perturbation(
         An ``(n, p)`` array.
 
     Raises:
-        SpecificationError: If the counts are not usable.
+        SpecificationError: If ``n < 1`` or ``burn < 0``.
+
+    Note:
+        ``design``, ``intercept`` and ``obs_cov`` are not checked against the
+        solution; a design of the wrong width raises a raw ``ValueError`` from
+        the matrix product.
+
+    See Also:
+        * :func:`~cultivars_engine._internals._simulators._simulate_pruned` --
+          the pass through the shocks.
+        * :func:`~cultivars_engine._core._matrices._psd_sqrt` -- the square root
+          of ``obs_cov``.
+        * :meth:`._PerturbationModelSpecification.observation` -- where the
+          three measurement blocks come from.
 
     Example:
         >>> import numpy as np
@@ -163,7 +263,7 @@ def _simulate_perturbation(
 def _impulse_responses(
     solution: _PerturbationSolution, *, horizon: int, size: float
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    """Responses of states and controls to each shock, ``(n_eps, horizon, n)``.
+    r"""Responses of states and controls to each shock, ``(n_eps, horizon, n)``.
 
     At first order these are the usual linear responses. At second order
     the response depends on where the economy starts, and the convention
@@ -184,6 +284,52 @@ def _impulse_responses(
     Returns:
         The state responses, ``(n_eps, horizon, n_x)``, and the control
         responses, ``(n_eps, horizon, n_y)``, one leading entry per shock.
+
+    See Also:
+        * :func:`~cultivars_engine._internals._simulators._simulate_pruned` --
+          the pass each response is a difference of.
+        * :class:`~cultivars.multivariate.structural.perturbation.PerturbationDSGE`
+          -- the public model that reports these.
+
+    References:
+        Andreasen, M. M., Fernandez-Villaverde, J., & Rubio-Ramirez, J. F.
+        (2018). The pruned state-space system for non-linear DSGE models:
+        Theory and empirical applications. *Review of Economic Studies*,
+        85(1), 1-49.
+
+    Example:
+        At first order the state response to an impulse of size two is
+        :math:`h_x^j \eta` times two, and the control response is ``g_x``
+        times it:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._solutions import _PerturbationSolution
+        >>> blocks = dict(
+        ...     h_x=np.array([[0.5]]), g_x=np.array([[2.0]]), eta=np.array([[1.0]]),
+        ...     x_ss=np.array([3.0]), y_ss=np.ones(1),
+        ... )
+        >>> zero = dict(
+        ...     h_xx=np.zeros((1, 1)), g_xx=np.zeros((1, 1)), h_ss=np.zeros(1), g_ss=np.zeros(1)
+        ... )
+        >>> linear = _PerturbationSolution(order=1, **blocks, **zero)
+        >>> states, controls = _impulse_responses(linear, horizon=4, size=2.0)
+        >>> states.shape, states.ravel().tolist(), controls.ravel().tolist()
+        ((1, 4, 1), [2.0, 1.0, 0.5, 0.25], [4.0, 2.0, 1.0, 0.5])
+
+        At second order a positive and a negative impulse of the same size
+        do not mirror each other:
+
+        >>> curved = dict(
+        ...     h_xx=np.array([[0.4]]),
+        ...     g_xx=np.array([[0.6]]),
+        ...     h_ss=np.array([0.2]),
+        ...     g_ss=np.array([0.1]),
+        ... )
+        >>> quadratic = _PerturbationSolution(order=2, **blocks, **curved)
+        >>> up, _ = _impulse_responses(quadratic, horizon=3, size=1.0)
+        >>> down, _ = _impulse_responses(quadratic, horizon=3, size=-1.0)
+        >>> up.ravel().round(4).tolist(), down.ravel().round(4).tolist()
+        ([1.0, 0.7, 0.4], [-1.0, -0.3, -0.1])
     """
     n_x, n_y, n_eps = solution.n_states, solution.n_controls, solution.n_shocks
     settle = 500
@@ -217,12 +363,19 @@ def _simulate_vector_autoregression(
     presample: npt.NDArray[np.float64],
     start: int,
 ) -> npt.NDArray[np.float64]:
-    """Deterministic pass of a VAR through an innovation sequence.
+    r"""Deterministic pass of a VAR through an innovation sequence.
 
     The recursion behind every replication and predictive path in the
     Bayesian VAR family: one ``(w, k)`` coefficient matrix in the design's
     column order -- deterministic block first, then the lag blocks -- a
     presample to start from, and the innovations already drawn.
+
+    .. math::
+
+       y_t = B_d^\top d_t + \sum_{\ell=1}^{p} A_\ell\, y_{t-\ell} + u_t ,
+
+    where :math:`B_d` is the deterministic block of ``beta`` and
+    :math:`A_\ell^\top` is its ``k`` rows for lag :math:`\ell`.
 
     Args:
         beta: ``(w, k)`` coefficients, ``w = n_det + k * order``.
@@ -241,8 +394,36 @@ def _simulate_vector_autoregression(
 
     Raises:
         DimensionError: If the coefficient width does not match the
-            deterministic block and the lag blocks.
+            deterministic block and the lag blocks, or the presample does
+            not have ``order`` rows.
         SpecificationError: If the trend is unknown.
+
+    See Also:
+        * :func:`~cultivars_engine._core._matrices._deterministic_columns` --
+          the deterministic block and the meaning of ``start``.
+        * :class:`~cultivars_engine._internals._moments._VectorMoments` -- whose
+          ``coef`` has the layout of ``beta``.
+
+    Example:
+        A bivariate VAR(1) with a constant, run without noise from a
+        presample of ones, is the recursion written out:
+
+        >>> import numpy as np
+        >>> beta = np.array([[1.0, 2.0], [0.5, 0.0], [0.1, 0.3]])
+        >>> path = _simulate_vector_autoregression(
+        ...     beta, np.zeros((3, 2)), order=1, trend="c", presample=np.ones((1, 2)), start=2
+        ... )
+        >>> lag, value, expected = beta[1:].T, np.ones(2), []
+        >>> for _ in range(3):
+        ...     value = beta[0] + lag @ value
+        ...     expected.append(value)
+        >>> bool(np.allclose(path, expected)), path[0].tolist()
+        (True, [1.6, 2.3])
+        >>> _simulate_vector_autoregression(  # doctest: +ELLIPSIS
+        ...     beta, np.zeros((3, 2)), order=1, trend="x", presample=np.ones((1, 2)), start=2
+        ... )
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: trend must be 'n', 'c', or 'ct'; ...
     """
     n, k = noise.shape
     if trend not in ("n", "c", "ct"):
@@ -281,13 +462,20 @@ def _simulate_stochastic_volatility(
     nu: float | None = None,
     rho: float = 0.0,
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    r"""One path of the log-AR(1) stochastic-volatility model from its stationary start.
+    r"""One path of the log-AR(1) stochastic-volatility model.
 
     :math:`h_1` is drawn from the stationary distribution of the log variance,
-    then :math:`h_{t+1} = \mu + \phi (h_t - \mu) + \sigma \eta_t` and ``y_t = mean +
-    exp(h_t / 2) eps_t``. Heavy tails make :math:`\varepsilon_t` Student-t with ``nu``
-    degrees of freedom (unscaled, as the model states it); leverage
-    correlates :math:`\varepsilon_t` with the innovation that moves :math:`h_{t+1}`.
+    then
+
+    .. math::
+
+       h_{t+1} = \mu + \phi (h_t - \mu) + \sigma \eta_t, \qquad
+       y_t = c + \exp(h_t / 2)\, \varepsilon_t ,
+
+    with :math:`c` the argument ``mean``. Heavy tails make
+    :math:`\varepsilon_t` Student-t with ``nu`` degrees of freedom
+    (unscaled, as the model states it); leverage correlates
+    :math:`\varepsilon_t` with the innovation that moves :math:`h_{t+1}`.
 
     Args:
         n: Observations to simulate.
@@ -304,8 +492,39 @@ def _simulate_stochastic_volatility(
         ``(y, h)``, each ``(n,)``.
 
     Raises:
-        SpecificationError: If the parameters leave the stationary region
-            or combine heavy tails with leverage.
+        SpecificationError: If ``phi`` is not inside ``(-1, 1)``, ``sigma2``
+            is not positive, ``nu`` is not positive, ``rho`` is not inside
+            ``(-1, 1)``, or heavy tails and leverage are both asked for.
+
+    Note:
+        ``n`` is not validated: ``n = 0`` raises a raw ``IndexError``. Under
+        heavy tails the variance of :math:`\varepsilon_t` is
+        :math:`\nu / (\nu - 2)`, not one.
+
+    See Also:
+        * :func:`~cultivars_engine._internals._emitters._volatility_state_space`
+          -- the same model as a state space.
+        * :class:`~cultivars_engine._internals._parameters._StochasticVolatilityParameters`
+          -- the record the arguments are read from.
+
+    Example:
+        The log variance has its stationary mean and variance, and under
+        leverage the return shock and the next variance shock have the
+        stated correlation:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> settings = dict(mu=-1.0, phi=0.9, sigma2=0.04, mean=0.0, rng=rng)
+        >>> y, h = _simulate_stochastic_volatility(100000, rho=-0.7, **settings)
+        >>> bool(abs(h.mean() + 1.0) < 0.05), bool(abs(h.var() - 0.04 / 0.19) < 0.02)
+        (True, True)
+        >>> shock = y / np.exp(0.5 * h)
+        >>> step = (h[1:] + 1.0 - 0.9 * (h[:-1] + 1.0)) / 0.2
+        >>> bool(abs(np.corrcoef(shock[:-1], step)[0, 1] + 0.7) < 0.02)
+        True
+        >>> _simulate_stochastic_volatility(10, nu=5.0, rho=0.3, **settings)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: heavy tails and leverage are not ...
     """
     if not -1.0 < phi < 1.0 or sigma2 <= 0.0:
         raise SpecificationError(
@@ -367,11 +586,32 @@ def _simulate_arma(
     Returns:
         The ``(n,)`` path.
 
+    Raises:
+        SpecificationError: If ``n < 1`` or ``burn < 0``.
+
+    Note:
+        ``sigma`` is not checked for sign, and an ``intercept`` of another
+        length raises a raw ``ValueError``. Without ``burn`` the path starts
+        from zero and is not a draw from the stationary law.
+
+    See Also:
+        * :func:`~cultivars_engine._internals._simulators._integrate` -- turns a
+          simulated differenced path into levels.
+        * :func:`~cultivars_engine._internals._simulators._simulate_conditional_variance`
+          -- the same mean with a time-varying variance.
+
     Example:
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> y = _simulate_arma(500, ar=np.array([0.9]), ma=np.zeros(0), sigma=1.0, rng=rng, burn=99)
         >>> bool(abs(np.corrcoef(y[1:], y[:-1])[0, 1] - 0.9) < 0.05)
         True
+
+        With no innovation variance the path is the intercept path:
+
+        >>> quiet = dict(ar=np.zeros(0), ma=np.zeros(0), sigma=0.0, rng=rng)
+        >>> _simulate_arma(4, intercept=np.arange(4.0), **quiet).tolist()
+        [0.0, 1.0, 2.0, 3.0]
     """
     n = _validate_order(n, "n", minimum=1)
     burn = _validate_order(burn, "burn", minimum=0)
@@ -395,10 +635,13 @@ def _simulate_arma(
 def _integrate(
     w: npt.NDArray[np.float64], d: int, capital_d: int, s: int
 ) -> npt.NDArray[np.float64]:
-    """Undo ``combined_difference`` from zero initial levels.
+    """Undo regular and seasonal differencing from zero initial levels.
 
     Seasonal integration is undone first, then the non-seasonal, so the
     order matches the differencing that produced ``w``.
+
+    The inverse of :math:`(1 - L)^d (1 - L^s)^D` applied to a series whose
+    values before the sample are zero.
 
     Args:
         w: The differenced series.
@@ -410,9 +653,28 @@ def _integrate(
         The integrated series, the same length as ``w``, with every
         pre-sample level taken as zero.
 
+    Note:
+        Nothing is validated; ``s`` is read only when ``capital_d > 0``.
+
+    See Also:
+        * :func:`~cultivars_engine._internals._simulators._simulate_arma` --
+          produces the differenced path.
+        * :func:`~cultivars_engine._core._transforms._combined_difference` --
+          the differencing this undoes.
+
     Example:
+        >>> import numpy as np
         >>> _integrate(np.array([1.0, 1.0, 1.0]), 1, 0, 1)
         array([1., 2., 3.])
+
+        Differencing the result, with zeros before the sample, returns the
+        input:
+
+        >>> w = np.arange(8.0)
+        >>> levels = _integrate(w, 1, 1, 4)
+        >>> seasonal = levels - np.concatenate([np.zeros(4), levels[:-4]])
+        >>> bool(np.allclose(np.diff(seasonal, prepend=0.0), w))
+        True
     """
     y = np.asarray(w, dtype=np.float64)
     for _ in range(capital_d):
@@ -449,6 +711,25 @@ def _simulate_conditional_variance(
     :math:`\exp\bigl( \omega / (1 - \textstyle\sum_j \beta_j) \bigr)` for
     EGARCH.
 
+    With :math:`\varepsilon_t = \sigma_t z_t` and :math:`z_t` standard
+    normal, the linear families and EGARCH are
+
+    .. math::
+
+       \sigma_t^2 = \omega + \sum_i \alpha_i\, \varepsilon_{t-i}^2
+       + \sum_k \gamma_k\, \varepsilon_{t-k}^2\,
+       \mathbf{1}[\varepsilon_{t-k} < 0]
+       + \sum_j \beta_j\, \sigma_{t-j}^2 ,
+
+    .. math::
+
+       \log \sigma_t^2 = \omega
+       + \sum_i \alpha_i \bigl( \lvert z_{t-i} \rvert - \sqrt{2 / \pi} \bigr)
+       + \sum_k \gamma_k\, z_{t-k} + \sum_j \beta_j \log \sigma_{t-j}^2 ,
+
+    and the mean is :math:`y_t = c + \sum_i \phi_i y_{t-i} + \varepsilon_t
+    + \sum_j \theta_j \varepsilon_{t-j}`, started from zeros.
+
     Args:
         n: Observations kept.
         vol: ``"GARCH"``, ``"GJR"`` or ``"EGARCH"``.
@@ -466,8 +747,42 @@ def _simulate_conditional_variance(
         ``(y, sigma2)``, each ``(n,)``.
 
     Raises:
-        SpecificationError: If the family is unknown or the counts are
-            not usable.
+        SpecificationError: If the family is unknown, ``n < 1`` or
+            ``burn < 0``.
+
+    Note:
+        The parameters are not checked for admissibility. A persistence of
+        one or more starts the recursion at ``omega``; a negative ``omega``
+        gives a negative variance and ``nan`` from its square root.
+
+    See Also:
+        * :func:`~cultivars_engine._core._recursions._linear_variance_recursion`
+          -- the estimator's recursion for the linear families.
+        * :func:`~cultivars_engine._internals._simulators._simulate_arma` -- the
+          mean with a constant variance.
+        * :class:`~cultivars.univariate.conditional_variance.ARMAGARCH` -- the
+          public model whose results simulate through this.
+
+    Example:
+        A GARCH(1, 1) path has the unconditional variance
+        :math:`\omega / (1 - \alpha - \beta)` and the stated mean:
+
+        >>> import numpy as np
+        >>> y, sigma2 = _simulate_conditional_variance(
+        ...     100000,
+        ...     vol="GARCH",
+        ...     omega=0.1,
+        ...     alpha=np.array([0.1]),
+        ...     gamma=np.zeros(0),
+        ...     beta=np.array([0.8]),
+        ...     const=0.2,
+        ...     ar=np.zeros(0),
+        ...     ma=np.zeros(0),
+        ...     rng=np.random.default_rng(0),
+        ...     burn=500,
+        ... )
+        >>> bool(abs(sigma2.mean() - 1.0) < 0.05), bool(abs(y.mean() - 0.2) < 0.02)
+        (True, True)
     """
     if vol not in ("GARCH", "GJR", "EGARCH"):
         raise SpecificationError(f"vol must be 'GARCH', 'GJR', or 'EGARCH'; got {vol!r}.")
@@ -528,10 +843,16 @@ def _simulate_markov_switching(
     rng: np.random.Generator,
     burn: int = 0,
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.int64]]:
-    """One path of a Markov-switching autoregression and the regimes that generated it.
+    r"""One path of a Markov-switching autoregression, with its regimes.
 
     The regime chain starts from its ergodic distribution and the series
     from zeros; ``burn`` periods are discarded.
+
+    .. math::
+
+       y_t = c_{S_t} + \sum_{i=1}^{p} \phi_{i, S_t}\, y_{t-i}
+       + \sigma_{S_t}\, \varepsilon_t, \qquad
+       \Pr(S_t = j \mid S_{t-1} = i) = P_{ij} .
 
     Args:
         n: Observations kept.
@@ -546,7 +867,25 @@ def _simulate_markov_switching(
     Returns:
         ``(y, regimes)`` of shapes ``(n,)`` and ``(n,)``.
 
+    Raises:
+        DimensionError: If ``transition`` is not ``(K, K)`` for the ``K`` of
+            ``ar_params``.
+        SpecificationError: If ``n < 1`` or ``burn < 0``.
+
+    Note:
+        The rows of ``transition`` are not checked to sum to one (NumPy
+        raises a raw ``ValueError`` when such a row is drawn from), and a
+        negative variance gives ``nan``.
+
+    See Also:
+        * :func:`~cultivars_engine._internals._filters._hamilton_filter` --
+          recovers the regime probabilities from a path.
+        * :func:`~cultivars_engine._core._estimators._ergodic_distribution` --
+          the distribution the chain starts from, computed here by an
+          eigenvector.
+
     Example:
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> y, s = _simulate_markov_switching(
         ...     200,
@@ -558,6 +897,19 @@ def _simulate_markov_switching(
         ...     burn=50,
         ... )
         >>> bool(y[s == 1].mean() > y[s == 0].mean())
+        True
+
+        The share of periods spent in a regime is its ergodic probability:
+
+        >>> y, s = _simulate_markov_switching(
+        ...     50000,
+        ...     transition=np.array([[0.9, 0.1], [0.2, 0.8]]),
+        ...     intercepts=np.array([-1.0, 1.0]),
+        ...     ar_params=np.zeros((2, 0)),
+        ...     variances=np.ones(2),
+        ...     rng=rng,
+        ... )
+        >>> bool(abs((s == 1).mean() - 1.0 / 3.0) < 0.02)
         True
     """
     n = _validate_order(n, "n", minimum=1)
@@ -600,7 +952,12 @@ def _simulate_two_regime(
 ) -> npt.NDArray[np.float64]:
     r"""One path of a self-exciting two-regime autoregression, hard or smooth.
 
-    :math:`y_t = (1 - w_t)(c_L + \phi_L y) + w_t (c_U + \phi_U y) + \sigma e_t`
+    .. math::
+
+       y_t = (1 - w_t) \Bigl( c_L + \sum_i \phi_{L,i}\, y_{t-i} \Bigr)
+       + w_t \Bigl( c_U + \sum_i \phi_{U,i}\, y_{t-i} \Bigr)
+       + \sigma e_t ,
+
     with :math:`w_t = \operatorname{weight}(y_{t-d})`: the indicator
     :math:`y_{t-d} > \mathrm{threshold}` for a threshold model, a logistic or
     exponential function of it for a smooth-transition one.
@@ -619,7 +976,21 @@ def _simulate_two_regime(
     Returns:
         The ``(n,)`` path.
 
+    Raises:
+        SpecificationError: If ``delay < 1``, ``n < 1`` or ``burn < 0``.
+
+    Note:
+        Before ``delay`` observations exist the weight is ``0.5``. The
+        coefficient arrays are not checked against ``order``.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._models._ThresholdModel` -- and
+          the smooth-transition model, whose results simulate through this.
+        * :func:`~cultivars_engine._internals._simulators._simulate_markov_switching`
+          -- regimes driven by a hidden chain instead.
+
     Example:
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> y = _simulate_two_regime(
         ...     300, lower=np.array([0.5, 0.3]), upper=np.array([-0.5, 0.3]), order=1, delay=1,
@@ -627,6 +998,16 @@ def _simulate_two_regime(
         ... )
         >>> y.shape
         (300,)
+
+        With a weight that is always zero the path is the lower regime's
+        autoregression, whose mean is :math:`c_L / (1 - \phi_L)`:
+
+        >>> y = _simulate_two_regime(
+        ...     50000, lower=np.array([1.0, 0.5]), upper=np.array([-9.0, 0.0]), order=1, delay=1,
+        ...     sigma=1.0, weight=lambda z: 0.0, rng=rng, burn=100
+        ... )
+        >>> bool(abs(y.mean() - 2.0) < 0.05)
+        True
     """
     n = _validate_order(n, "n", minimum=1)
     burn = _validate_order(burn, "burn", minimum=0)

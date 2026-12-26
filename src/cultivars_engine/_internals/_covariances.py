@@ -19,47 +19,90 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-r"""Coefficient covariances: the uncertainty behind a coefficient matrix, two ways.
+r"""Coefficient covariances: the uncertainty behind a coefficient matrix.
 
-Two records answer the same questions about a ``(width, k)`` coefficient
-matrix from different theories. :class:`_CoefficientCovariance` is the
-sampling covariance of unrestricted least squares, held as its two
-Kronecker factors. :class:`_PosteriorCovariance` is the posterior covariance
-of an equation-by-equation fit under a prior, held as one block per
-equation. Both satisfy the protocol in
-:mod:`~cultivars_engine._internals._inferences`, which is all a result ever
-sees: standard errors, ratios, tail areas, intervals, and Wald tests come out
-of either the same way.
+Two records answer the same questions about a ``(width, k)``
+coefficient matrix from different theories.
+:class:`_CoefficientCovariance` is the sampling covariance of
+unrestricted least squares, held as its two Kronecker factors.
+:class:`_PosteriorCovariance` is the posterior covariance of an
+equation-by-equation fit under a prior, held as one block per
+equation.
 
-The conventions they share: ``coefficients`` is indexed design column by
-equation; a Wald cell is an ``(equation, regressor)`` pair; and ``vec(B)``
-is equation-major, so equation :math:`i` occupies positions ``i * width``
-through ``(i + 1) * width - 1``. All tail areas are normal or chi-squared,
-never :math:`t` or :math:`F`.
-
-In symbols, for the multivariate regression :math:`Y = Z B + U` whose rows
-have covariance :math:`\Sigma_u`, the sampling record holds the two factors of
+In symbols, for the multivariate regression :math:`Y = Z B + U` whose
+rows have covariance :math:`\Sigma_u`, the sampling record holds the
+two factors of
 
 .. math::
 
    \operatorname{Var}\bigl[ \operatorname{vec}(\hat{B}) \bigr]
    = \Sigma_u \otimes (Z^\top Z)^{-1},
 
-kept separate rather than multiplied out: a standard error needs one diagonal
-entry of each factor, and a joint test needs only the block its restriction
-touches.
-A Wald test of :math:`q` linear restrictions
-:math:`R \operatorname{vec}(B) = r` is
+and the posterior record holds the :math:`k` diagonal blocks of a
+covariance that no longer factors. A Wald test of :math:`q` linear
+restrictions :math:`R \operatorname{vec}(B) = 0` is
 
 .. math::
 
-   W = (R \hat{b} - r)^\top
+   W = (R \hat{b})^\top
    \bigl[ R\, \widehat{\operatorname{Var}}(\hat{b})\, R^\top \bigr]^{-1}
-   (R \hat{b} - r) \;\overset{a}{\sim}\; \chi^2_q,
+   (R \hat{b}) \;\overset{a}{\sim}\; \chi^2_q,
    \qquad \hat{b} = \operatorname{vec}(\hat{B}),
 
 which is the quadratic form both records evaluate, each with its own
 covariance.
+
+Two commitments shape the module. First, neither record multiplies
+its covariance out unless asked: a standard error needs one diagonal
+entry of each factor, and a joint test needs only the block its
+restriction touches, while the full matrix is ``k * width`` square.
+Second, the two records share every convention, so a result can hold
+either: ``coefficients`` is indexed design column by equation; a Wald
+cell is an ``(equation, regressor)`` pair; ``vec(B)`` is
+equation-major, so equation :math:`i` occupies positions
+``i * width`` through ``(i + 1) * width - 1``; and all tail areas
+are normal or chi-squared, never :math:`t` or :math:`F`.
+
+Layout. Both records satisfy the protocol in
+:mod:`~cultivars_engine._internals._inferences`, which is all a
+result ever sees. The sampling record is built by
+:attr:`._VectorInferenceMixin.coefficient_covariance` from a result's
+own residual covariance and design; the posterior record is built by
+:func:`~cultivars_engine._internals._solvers._posterior_coefficients`
+at estimation and carried on the fit.
+
+Example:
+    When each posterior block is the least-squares one, the two
+    records agree on everything inside an equation, and differ on a
+    test that spans two equations, where the posterior record sees
+    no covariance:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._covariances import (
+    ...     _CoefficientCovariance,
+    ...     _PosteriorCovariance,
+    ... )
+    >>> coefficients = np.array([[1.0, 2.0], [0.5, -0.5]])
+    >>> sigma_u = np.array([[1.0, 0.6], [0.6, 2.0]])
+    >>> xtx_inv = np.array([[0.2, 0.05], [0.05, 0.1]])
+    >>> sampling = _CoefficientCovariance(
+    ...     coefficients=coefficients, sigma_u=sigma_u, xtx_inv=xtx_inv
+    ... )
+    >>> shrunk = _PosteriorCovariance(
+    ...     coefficients=coefficients,
+    ...     blocks=np.stack([sigma_u[i, i] * xtx_inv for i in range(2)]),
+    ...     effective_parameters=4.0,
+    ... )
+    >>> bool(np.allclose(sampling.stderr, shrunk.stderr))
+    True
+    >>> within = [(0, 0), (0, 1)]
+    >>> a, b = (m.wald(within, null="equation 0 is empty") for m in (sampling, shrunk))
+    >>> bool(np.isclose(a.statistic, b.statistic))
+    True
+    >>> across = [(0, 0), (1, 0)]
+    >>> a, b = (m.wald(across, null="no intercepts") for m in (sampling, shrunk))
+    >>> bool(np.isclose(a.statistic, b.statistic))
+    False
 """
 
 from __future__ import annotations
@@ -85,20 +128,37 @@ __all__ = [
 class _CoefficientCovariance:
     r"""Asymptotic covariance of a multivariate least-squares coefficient matrix.
 
-    For :math:`Y = Z B + U` with :math:`B` of shape ``(width, k)``, the estimator's
-    asymptotic covariance is :math:`\Sigma_u \otimes (Z^\top Z)^{-1}` over ``vec(B)`` stacked
-    equation by equation. This holds the two Kronecker factors rather than their
-    product. The product is ``(k * width)`` square, which for a fixed-effects
-    panel with two hundred units is a third of a million floats to answer a
-    question about four slopes, and every quantity anyone actually asks for --
-    a standard error, a Wald block over one equation's lags -- reads a handful
-    of entries that both factors already carry.
+    For :math:`Y = Z B + U` with :math:`B` of shape ``(width, k)``, the
+    estimator's asymptotic covariance is
+    :math:`\Sigma_u \otimes (Z^\top Z)^{-1}` over ``vec(B)`` stacked
+    equation by equation. This holds the two Kronecker factors rather
+    than their product. The product is ``(k * width)`` square, which for
+    a fixed-effects panel with two hundred units is a third of a million
+    floats to answer a question about four slopes, and every quantity
+    anyone actually asks for -- a standard error, a Wald block over one
+    equation's lags -- reads a handful of entries that both factors
+    already carry.
 
     Attributes:
         coefficients: The ``(width, k)`` estimate, in design-column order.
         sigma_u: The ``(k, k)`` residual covariance, degrees-of-freedom
             corrected.
-        xtx_inv: The ``(width, width)`` inverse cross-product of the design.
+        xtx_inv: The ``(width, width)`` inverse cross-product of the
+            design.
+
+    Note:
+        The record is frozen and keyword-only and validates nothing: the
+        three arrays are not checked against one another, and a zero
+        standard error gives an infinite ratio and a p-value of zero.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._inferences._CoefficientInference`
+          -- the protocol this satisfies.
+        * :class:`_PosteriorCovariance` -- the counterpart under a prior.
+        * :attr:`._VectorInferenceMixin.coefficient_covariance` -- builds
+          one for a result that was not shrunk.
+        * :class:`~cultivars_engine._internals._moments._VectorMoments` --
+          whose ``sigma_u`` is the first factor.
 
     Example:
         >>> import numpy as np
@@ -112,16 +172,37 @@ class _CoefficientCovariance:
         >>> test = cov.wald([(0, 1)], null="first equation, second regressor is zero")
         >>> round(test.statistic, 3), test.df
         (2.5, 1)
+
+        The standard errors are the square roots of the diagonal of the
+        full matrix, and a test of one coefficient is its squared ratio:
+
+        >>> diagonal = np.sqrt(np.diag(cov.to_matrix()))
+        >>> bool(np.allclose(cov.stderr.flatten(order="F"), diagonal))
+        True
+        >>> bool(np.isclose(test.statistic, cov.tstat[1, 0] ** 2))
+        True
     """
 
     coefficients: npt.NDArray[np.float64]
-    """The estimate, ``(width, k)``: design columns by equations."""
+    """The estimate, ``(width, k)``.
+
+    Design columns down the rows, equations across the columns.
+    """
     sigma_u: npt.NDArray[np.float64]
-    """Residual covariance, ``(k, k)``, degrees-of-freedom corrected."""
+    """Residual covariance, ``(k, k)``, degrees-of-freedom corrected.
+
+    The first Kronecker factor.
+    """
     xtx_inv: npt.NDArray[np.float64]
-    """Inverse cross-product of the design, ``(width, width)``, shared by every equation."""
+    """Inverse cross-product of the design, ``(width, width)``.
+
+    The second Kronecker factor, shared by every equation.
+    """
     _IS_POSTERIOR: ClassVar[bool] = False
-    """``False``: these are sampling moments, and summaries head the columns accordingly."""
+    """``False``, since these are sampling moments.
+
+    Summaries head the columns accordingly.
+    """
 
     @property
     def k_endog(self) -> int:
@@ -143,7 +224,7 @@ class _CoefficientCovariance:
 
     @property
     def stderr(self) -> npt.NDArray[np.float64]:
-        """Standard errors, shaped and ordered like :attr:`coefficients`.
+        """Standard errors, shaped and ordered like the coefficients.
 
         The diagonal of the Kronecker product factorizes, so this is an outer
         product of two diagonals rather than a square root of a large matrix.
@@ -204,6 +285,10 @@ class _CoefficientCovariance:
     def wald(self, cells: Sequence[tuple[int, int]], *, null: str) -> _WaldTest:
         """Test that a set of coefficients is jointly zero.
 
+        The covariance of the named coefficients is assembled entry by
+        entry from the two factors, ``sigma_u[i, j] * xtx_inv[r, s]`` for
+        cells ``(i, r)`` and ``(j, s)``, so the full matrix is never formed.
+
         Args:
             cells: ``(equation, regressor)`` index pairs naming the restricted
                 coefficients. Both indices address :attr:`coefficients`, so a
@@ -219,9 +304,30 @@ class _CoefficientCovariance:
         Raises:
             SpecificationError: If no cells are given.
             DimensionError: If any index is out of range.
-            numpy.linalg.LinAlgError: If the restricted covariance is
-                singular, for instance when a cell is repeated. Unlike
-                :meth:`wald_restriction`, this method does not convert it.
+
+        Note:
+            A singular restricted covariance, for instance when a cell is
+            repeated, escapes as a raw ``numpy.linalg.LinAlgError``. Unlike
+            :meth:`wald_restriction`, this method does not convert it.
+
+        Example:
+            The test agrees with the general form on the same restriction:
+
+            >>> import numpy as np
+            >>> cov = _CoefficientCovariance(
+            ...     coefficients=np.array([[1.0, 2.0], [0.5, -0.5]]),
+            ...     sigma_u=np.array([[1.0, 0.6], [0.6, 2.0]]),
+            ...     xtx_inv=np.array([[0.2, 0.05], [0.05, 0.1]]),
+            ... )
+            >>> cells = cov.wald([(1, 0), (1, 1)], null="equation 1 is empty")
+            >>> restriction = np.zeros((2, 4))
+            >>> restriction[0, 2] = restriction[1, 3] = 1.0
+            >>> general = cov.wald_restriction(restriction, null="equation 1 is empty")
+            >>> bool(np.isclose(cells.statistic, general.statistic)), cells.df
+            (True, 2)
+            >>> cov.wald([], null="nothing")  # doctest: +ELLIPSIS
+            Traceback (most recent call last):
+            cultivars_engine.exceptions.SpecificationError: a Wald test needs at least one ...
         """
         if not cells:
             raise SpecificationError("a Wald test needs at least one restriction.")
@@ -242,29 +348,65 @@ class _CoefficientCovariance:
         )
 
     def wald_restriction(self, restriction: npt.NDArray[np.float64], *, null: str) -> _WaldTest:
-        """Test a general set of linear restrictions on ``vec(B)``.
+        r"""Test a general set of linear restrictions on ``vec(B)``.
 
-        The companion to :meth:`wald`, which handles the common case where each
-        restriction sets one coefficient to zero. This one takes an arbitrary
-        matrix, which is what a restriction spanning several coefficients needs
-        -- a long-run non-causality condition that weights the adjustment
-        loadings by a cointegrating vector, an identifying restriction on a
-        cointegrating space, a linear combination anyone wants a p-value for.
+        The companion to :meth:`wald`, which handles the common case where
+        each restriction sets one coefficient to zero. This one takes an
+        arbitrary matrix, which is what a restriction spanning several
+        coefficients needs -- a long-run non-causality condition that
+        weights the adjustment loadings by a cointegrating vector, an
+        identifying restriction on a cointegrating space, a linear
+        combination anyone wants a p-value for.
+
+        .. math::
+
+           W = (R \hat b)^\top \bigl[ R\, (\Sigma_u \otimes (Z^\top Z)^{-1})\,
+           R^\top \bigr]^{-1} (R \hat b) .
 
         Args:
             restriction: A ``(q, k * width)`` matrix over ``vec(B)`` in
                 equation-major order, so equation :math:`i` occupies columns
-                ``i * width`` through ``(i + 1) * width - 1``.
+                ``i * width`` through ``(i + 1) * width - 1``. It must be an
+                array; a nested list is not coerced.
             null: Plain-language statement of the hypothesis.
 
         Returns:
-            A :class:`~cultivars_engine._internals._tests._WaldTest` with ``q`` degrees of freedom.
+            A :class:`~cultivars_engine._internals._tests._WaldTest` with
+            ``q`` degrees of freedom.
 
         Raises:
             DimensionError: If the matrix has the wrong width or no rows.
-            NumericalError: If the restricted covariance is singular, which
-                means the rows are linearly dependent and the restriction
-                counts something twice.
+            NumericalError: If the restricted covariance is exactly singular,
+                which means the rows are linearly dependent and the
+                restriction counts something twice.
+
+        Warning:
+            Linear dependence is detected only when the linear solve meets
+            an exactly zero pivot. Rows that are dependent in exact
+            arithmetic can pass after rounding, and the test is then
+            returned with a degree of freedom for each row. Whether a given
+            matrix passes depends on the rounding, so no example pins it.
+
+        Example:
+            One restriction on the second coefficient of the second
+            equation is the squared ratio of that coefficient:
+
+            >>> import numpy as np
+            >>> rng = np.random.default_rng(0)
+            >>> design = np.column_stack([np.ones(120), rng.standard_normal((120, 2))])
+            >>> target = rng.standard_normal((120, 2))
+            >>> estimate = np.linalg.lstsq(design, target, rcond=None)[0]
+            >>> resid = target - design @ estimate
+            >>> cov = _CoefficientCovariance(
+            ...     coefficients=estimate,
+            ...     sigma_u=resid.T @ resid / 117,
+            ...     xtx_inv=np.linalg.inv(design.T @ design),
+            ... )
+            >>> row = np.zeros((1, 6))
+            >>> row[0, 4] = 1.0
+            >>> once = cov.wald_restriction(row, null="one slope is zero")
+            >>> bool(np.isclose(once.statistic, cov.tstat[1, 1] ** 2)), once.df
+            (True, 1)
         """
         size = self.k_endog * self.width
         if restriction.ndim != 2 or restriction.shape[1] != size:
@@ -305,37 +447,87 @@ class _CoefficientCovariance:
 class _PosteriorCovariance:
     r"""Per-equation posterior covariance of a coefficient matrix under a prior.
 
-    The shrunk counterpart of :class:`_CoefficientCovariance`, and it holds a
-    stack of blocks rather than two Kronecker factors because under a prior
-    there are no such factors. Litterman's cross-equation weight makes the
-    prior variance differ from equation to equation, so ``X'X`` enters each
-    equation with a different penalty and the joint covariance stops being
-    :math:`\Sigma_u \otimes (X^\top X)^{-1}`.
+    The shrunk counterpart of :class:`_CoefficientCovariance`, and it
+    holds a stack of blocks rather than two Kronecker factors because
+    under a prior there are no such factors. Litterman's cross-equation
+    weight makes the prior variance differ from equation to equation, so
+    ``X'X`` enters each equation with a different penalty and the joint
+    covariance stops being :math:`\Sigma_u \otimes (X^\top X)^{-1}`.
+    With :math:`V_i` the block of equation :math:`i`, the covariance
+    over ``vec(B)`` is
 
-    A consequence worth stating rather than discovering: with the innovation
-    covariance treated as fixed and diagonal -- which is what running equation
-    by equation assumes -- the equations are *a posteriori independent*, so the
-    joint covariance is block diagonal and a Wald test spanning two equations
-    sees no covariance between them. That is an approximation, it is
-    Litterman's, and it is the price of keeping the cross-equation
-    hyperparameter. A test confined to one equation is unaffected.
+    .. math::
+
+       \operatorname{Var}\bigl[ \operatorname{vec}(B) \mid Y \bigr]
+       = \operatorname{diag}(V_1, \ldots, V_k) .
+
+    A consequence worth stating rather than discovering: with the
+    innovation covariance treated as fixed and diagonal -- which is what
+    running equation by equation assumes -- the equations are *a
+    posteriori independent*, so the joint covariance is block diagonal
+    and a Wald test spanning two equations sees no covariance between
+    them. That is an approximation, it is Litterman's, and it is the
+    price of keeping the cross-equation hyperparameter. A test confined
+    to one equation is unaffected.
 
     Attributes:
-        coefficients: The ``(width, k)`` posterior mean, in design-column order.
-        blocks: ``(k, width, width)`` posterior covariance, one per equation.
+        coefficients: The ``(width, k)`` posterior mean, in design-column
+            order.
+        blocks: ``(k, width, width)`` posterior covariance, one per
+            equation.
         effective_parameters: Trace of the smoother matrix summed over
-            equations -- the parameter count shrinkage actually spends, which
-            is what an information criterion has to charge for rather than the
-            nominal width.
+            equations -- the parameter count shrinkage actually spends,
+            which is what an information criterion has to charge for
+            rather than the nominal width.
+
+    Note:
+        The record validates nothing. A negative diagonal entry of a
+        block, which rounding can produce, is clipped to zero before the
+        square root, so the standard deviation reads as zero.
 
     See Also:
-        * :func:`._posterior_coefficients` -- returns an instance.
+        * :func:`~cultivars_engine._internals._solvers._posterior_coefficients`
+          -- returns an instance.
+        * :class:`_CoefficientCovariance` -- the sampling counterpart.
+        * :class:`~cultivars_engine._internals._inferences._CoefficientInference`
+          -- the protocol this satisfies.
+        * :meth:`._VectorAutoRegressionModel._shrunk_moments` -- which
+          charges ``effective_parameters`` in the residual covariance.
+
+    Example:
+        Two equations with two regressors each. A test across the
+        equations is the sum of the two squared ratios, because the
+        blocks are independent:
+
+        >>> import numpy as np
+        >>> shrunk = _PosteriorCovariance(
+        ...     coefficients=np.array([[1.0, 2.0], [0.5, -0.5]]),
+        ...     blocks=np.stack([0.25 * np.eye(2), 0.16 * np.eye(2)]),
+        ...     effective_parameters=3.2,
+        ... )
+        >>> shrunk.stderr.tolist()
+        [[0.5, 0.4], [0.5, 0.4]]
+        >>> shrunk._IS_POSTERIOR, shrunk.effective_parameters
+        (True, 3.2)
+        >>> test = shrunk.wald([(0, 0), (1, 0)], null="no intercepts")
+        >>> expected = shrunk.tstat[0, 0] ** 2 + shrunk.tstat[0, 1] ** 2
+        >>> bool(np.isclose(test.statistic, expected)), test.df
+        (True, 2)
+        >>> matrix = shrunk.to_matrix()
+        >>> matrix.shape, bool(np.all(matrix[:2, 2:] == 0.0))
+        ((4, 4), True)
     """
 
     coefficients: npt.NDArray[np.float64]
-    """The posterior mean, ``(width, k)``: design columns by equations."""
+    """The posterior mean, ``(width, k)``.
+
+    Design columns down the rows, equations across the columns.
+    """
     blocks: npt.NDArray[np.float64]
-    """Posterior covariance of each equation's coefficients, ``(k, width, width)``."""
+    """Posterior covariance of each equation, ``(k, width, width)``.
+
+    Block ``i`` is the covariance of the coefficients of equation ``i``.
+    """
     effective_parameters: float
     """Trace of the smoother matrix summed over equations.
 
@@ -344,7 +536,10 @@ class _PosteriorCovariance:
     """
     #: These are posterior moments, not sampling moments.
     _IS_POSTERIOR: ClassVar[bool] = True
-    """``True``: these are posterior moments, and summaries head the columns accordingly."""
+    """``True``, since these are posterior moments.
+
+    Summaries head the columns accordingly.
+    """
 
     @property
     def k_endog(self) -> int:
@@ -366,7 +561,7 @@ class _PosteriorCovariance:
 
     @property
     def stderr(self) -> npt.NDArray[np.float64]:
-        """Posterior standard deviations, shaped like :attr:`coefficients`.
+        """Posterior standard deviations, shaped like the coefficients.
 
         Returns:
             Square roots of the block diagonals, with a negative diagonal
@@ -388,7 +583,7 @@ class _PosteriorCovariance:
 
     @property
     def pvalue(self) -> npt.NDArray[np.float64]:
-        """Two-sided normal tail area for :attr:`tstat`.
+        """Two-sided normal tail area of the ratio.
 
         Returns:
             An array shaped like :attr:`coefficients`. It inherits the

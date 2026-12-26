@@ -19,27 +19,53 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""Selection records: the verdicts that choose among models, with their evidence.
+r"""Selection records: the verdicts that choose among models, with evidence.
 
-Four records, each the outcome of asking which of several candidates the
-data prefer and each carrying the evidence along with the answer:
+Four records, each the outcome of asking which of several candidates
+the data prefer and each carrying the evidence along with the
+answer:
 
 * :class:`_LagOrderSelection`: information-criterion curves over lag
   orders, all scored on one common sample.
 * :class:`_MarginalLikelihoodSelection`: one model's log marginal
-  likelihood with how it was computed, comparable against others as Bayes
-  factors and posterior model probabilities.
+  likelihood with how it was computed, comparable against others as
+  Bayes factors and posterior model probabilities.
 * :class:`_ModelCombinationSelection`: weights over models, from
-  marginal likelihoods or from held-out predictive scores, and the mixture
-  predictive those weights imply.
-* :class:`_ModelConfidenceSetSelection`: the set of forecasters that a
-  sequence of equal-accuracy tests could not eliminate.
+  marginal likelihoods or from held-out predictive scores, and the
+  mixture predictive those weights imply.
+* :class:`_ModelConfidenceSetSelection`: the set of forecasters that
+  a sequence of equal-accuracy tests could not eliminate.
 
-None of them estimates anything. The procedures that fill them are on the
-model and result classes and in :mod:`cultivars.forecast` and
-:mod:`cultivars.bayes`; these records hold the numbers, render them, and
-answer questions about them. They are re-exported under public names
-without the leading underscore, which is the name each ``__repr__`` prints.
+The Bayesian comparison rests on one identity. With log marginal
+likelihoods :math:`\log m_j(y)` and prior model probabilities
+:math:`\pi_j`,
+
+.. math::
+
+   \log B_{jk} = \log m_j(y) - \log m_k(y), \qquad
+   \Pr(M_j \mid y) = \frac{\pi_j\, m_j(y)}{\sum_k \pi_k\, m_k(y)} ,
+
+and a combination that uses those probabilities as weights is
+Bayesian model averaging.
+
+Two commitments shape the module. First, none of the records
+estimates anything. The procedures that fill them are on the model
+and result classes and in :mod:`cultivars.forecast` and
+:mod:`cultivars.bayes`; these records hold the numbers, render them,
+and answer questions about them. Second, a verdict is never stored
+without what it was computed from: the criterion curves beside the
+chosen orders, the Monte Carlo error beside the marginal likelihood,
+the scores beside the weights, the p-values and the elimination
+order beside the set.
+
+Layout. The four records in the order above, each frozen and
+keyword-only. They are re-exported by ``cultivars`` under public
+names without the leading underscore.
+
+Note:
+    Three of the four ``__repr__`` methods print the public name.
+    ``_MarginalLikelihoodSelection`` prints ``MarginalLikelihood``,
+    which is not the name it is exported under.
 
 References:
     Hansen, P. R., Lunde, A., & Nason, J. M. (2011). The model confidence
@@ -47,6 +73,27 @@ References:
 
     Kass, R. E., & Raftery, A. E. (1995). Bayes factors. *Journal of the
     American Statistical Association*, 90(430), 773-795.
+
+Example:
+    Two marginal likelihoods compared. The posterior probability of
+    the better model under equal prior odds is the logistic function
+    of the log Bayes factor:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._selections import _MarginalLikelihoodSelection
+    >>> settings = dict(method="chib", n_draws=2000, nobs=118)
+    >>> first = _MarginalLikelihoodSelection(
+    ...     log_value=-210.4, mcse=0.05, source="VAR(1)", **settings
+    ... )
+    >>> second = _MarginalLikelihoodSelection(
+    ...     log_value=-214.9, mcse=0.08, source="VAR(2)", **settings
+    ... )
+    >>> log_factor = first.log_bayes_factor(second)
+    >>> round(log_factor, 6), first.bayes_factor_strength(second)
+    (4.5, 'strong')
+    >>> table = first.compare(second)
+    >>> table.rows[0][0], table.rows[0][5], round(float(1.0 / (1.0 + np.exp(-log_factor))), 3)
+    ('VAR(1)', '0.989', 0.989)
 """
 
 from __future__ import annotations
@@ -108,14 +155,46 @@ class _LagOrderSelection:
         do not reconcile them.
 
     See Also:
-        * :meth:`.BVAR.lag_order_selection` -- returns an instance.
-        * :meth:`.GibbsBVAR.lag_order_selection` -- returns an instance.
-        * :meth:`.GraphicalVAR.lag_order_selection` -- returns an instance.
-        * :meth:`.HierarchicalBVAR.lag_order_selection` -- returns an instance.
+        * :class:`~cultivars.diagnostics.stability.LagOrderSelection` -- the
+          public name of this class.
+        * :meth:`._VectorAutoRegressionModel.lag_order_selection` -- returns an
+          instance, for every model of the vector family.
+        * :meth:`~cultivars.multivariate.reduced_form.vector_autoregression.VAR.lag_order_selection`
+          -- the same method on the public model.
+
+    Example:
+        Four curves over orders zero to three, all with their minimum at
+        one:
+
+        >>> import numpy as np
+        >>> selection = _LagOrderSelection(
+        ...     max_lags=3,
+        ...     nobs=120,
+        ...     aic=np.array([2.1, 1.4, 1.5, 1.6]),
+        ...     bic=np.array([2.2, 1.5, 1.7, 1.9]),
+        ...     hqic=np.array([2.15, 1.45, 1.6, 1.7]),
+        ...     fpe=np.array([8.2, 4.1, 4.3, 4.9]),
+        ... )
+
+        >>> selection
+        LagOrderSelection(max_lags=3, nobs=120, AIC=1, BIC=1, HQIC=1, FPE=1)
+        >>> selection.orders, selection.best("bic"), selection.consensus
+        ((0, 1, 2, 3), 1, 1)
+        >>> selection.to_table().rows[1]
+        ('1', '1.4000*', '1.5000*', '1.4500*', '4.1000*')
+
+        A name that is not one of the four criteria is refused:
+
+        >>> selection.curve("llf")  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: criterion must be one of ...
     """
 
     max_lags: int
-    """Longest order scored; every curve has ``max_lags + 1`` entries, indexed by order."""
+    """Longest order scored.
+
+    Every curve has ``max_lags + 1`` entries, indexed by order.
+    """
     nobs: int
     """The common effective sample every order was scored on."""
     aic: npt.NDArray[np.float64]
@@ -123,7 +202,10 @@ class _LagOrderSelection:
     bic: npt.NDArray[np.float64]
     r"""Schwarz criterion by order, :math:`\log \det \Sigma + m \log(T) / T`."""
     hqic: npt.NDArray[np.float64]
-    r"""Hannan-Quinn criterion by order, :math:`\log \det \Sigma + 2 m \log \log(T) / T`."""
+    r"""Hannan-Quinn criterion by order.
+
+    :math:`\log \det \Sigma + 2 m \log \log(T) / T`.
+    """
     fpe: npt.NDArray[np.float64]
     """Final prediction error by order.
 
@@ -200,6 +282,22 @@ class _LagOrderSelection:
         Returns:
             The common order, or ``None`` when the four picks are not all
             equal.
+
+        Example:
+            When the criteria differ there is no consensus:
+
+            >>> import numpy as np
+            >>> selection = _LagOrderSelection(
+            ...     max_lags=3,
+            ...     nobs=120,
+            ...     aic=np.array([2.1, 1.4, 1.5, 1.6]),
+            ...     bic=np.array([1.2, 1.5, 1.7, 1.9]),
+            ...     hqic=np.array([2.15, 1.45, 1.6, 1.7]),
+            ...     fpe=np.array([8.2, 4.1, 4.3, 4.9]),
+            ... )
+
+            >>> selection.selected["aic"], selection.selected["bic"], selection.consensus
+            (1, 0, None)
         """
         picks = set(self.selected.values())
         return picks.pop() if len(picks) == 1 else None
@@ -208,7 +306,9 @@ class _LagOrderSelection:
         """The criterion curves as one table, minima marked.
 
         Returns:
-            A :class:`_SummaryTable` with one row per order and one column per
+            A
+            :class:`~cultivars_engine._core._containers._SummaryTable`
+            with one row per order and one column per
             criterion; each column's minimum carries a trailing asterisk.
         """
         chosen = self.selected
@@ -274,11 +374,26 @@ class _MarginalLikelihoodSelection:
           the public name of this class.
         * :class:`~cultivars.bayes.evidence.MarginalLikelihoodSelection` -- the
           public name of this class.
-        * :func:`.bridge_sampling` -- returns an instance.
+        * :func:`~cultivars.bayes.evidence.bridge_sampling` -- returns an
+          instance.
         * :func:`~cultivars.bayes.evidence.marginal_likelihood` -- returns an
           instance.
-        * :func:`.modified_harmonic_mean` -- returns an instance.
-        * :meth:`.BVARResult.marginal_likelihood` -- returns an instance.
+        * :func:`~cultivars.bayes.evidence.modified_harmonic_mean` -- returns
+          an instance.
+        * :meth:`~cultivars.multivariate.large_dim.bayesian.BVARResult.marginal_likelihood`
+          -- returns an instance.
+
+    Example:
+        >>> record = _MarginalLikelihoodSelection(
+        ...     log_value=-210.4, mcse=0.05, method="chib", n_draws=2000, source="VAR(1)", nobs=118
+        ... )
+        >>> record
+        MarginalLikelihood(VAR(1): log ML=-210.400 (mcse 0.050), chib)
+        >>> rival = _MarginalLikelihoodSelection(
+        ...     log_value=-214.9, mcse=0.08, method="chib", n_draws=2000, source="VAR(2)", nobs=118
+        ... )
+        >>> round(record.log_bayes_factor(rival), 6), record.bayes_factor_strength(rival)
+        (4.5, 'strong')
     """
 
     log_value: float
@@ -301,10 +416,13 @@ class _MarginalLikelihoodSelection:
     Two records are comparable only when this agrees.
     """
     notes: tuple[str, ...] = ()
-    """Caveats that qualify the number; :meth:`compare` carries them into its table."""
+    """Caveats that qualify the number; ``compare`` carries them into its table."""
 
     def log_bayes_factor(self, other: _MarginalLikelihoodSelection) -> float:
-        r""":math:`\log m_{\text{self}}(y) - \log m_{\text{other}}(y)`: positive favours ``self``.
+        r"""Log Bayes factor of this record against another.
+
+        :math:`\log m_{\text{self}}(y) - \log m_{\text{other}}(y)`, positive
+        when the evidence favours ``self``.
 
         Meaningful only when both were computed on the same sample; the
         record cannot check that, and the caller must.
@@ -353,6 +471,23 @@ class _MarginalLikelihoodSelection:
                 match the number of records.
             SpecificationError: If a prior probability is negative or all
                 are zero.
+
+        Example:
+            Models are ranked by evidence, and a prior that favours the weaker
+            model moves its posterior probability:
+
+            >>> settings = dict(mcse=0.05, method="chib", n_draws=2000, nobs=118)
+            >>> first = _MarginalLikelihoodSelection(log_value=-210.4, source="VAR(1)", **settings)
+            >>> second = _MarginalLikelihoodSelection(log_value=-214.9, source="VAR(2)", **settings)
+            >>> table = second.compare(first)
+            >>> [(row[0], row[4], row[5]) for row in table.rows]
+            [('VAR(1)', 'best', '0.989'), ('VAR(2)', 'strong', '0.011')]
+            >>> tilted = second.compare(first, prior_probabilities=[0.99, 0.01])
+            >>> [(row[0], row[5]) for row in tilted.rows]
+            [('VAR(1)', '0.476'), ('VAR(2)', '0.524')]
+            >>> second.compare(first, names=["only one"])
+            Traceback (most recent call last):
+            cultivars_engine.exceptions.DimensionError: Got 1 names for 2 records.
         """
         records = (self, *others)
         labels = tuple(r.source for r in records) if names is None else tuple(names)
@@ -480,8 +615,38 @@ class _ModelCombinationSelection:
     See Also:
         * :class:`~cultivars.bayes.combination.ModelCombinationSelection` --
           the public name of this class.
-        * :func:`.bayesian_model_average` -- returns an instance.
-        * :func:`.stacking` -- returns an instance.
+        * :func:`~cultivars.bayes.combination.bayesian_model_average` --
+          returns an instance.
+        * :func:`~cultivars.bayes.combination.stacking` -- returns an instance.
+
+    Example:
+        Two models whose predictives are centered at zero and at four, with
+        weights of a quarter and three quarters. The mixture predictive is
+        centered at three:
+
+        >>> import numpy as np
+        >>> class Paths:
+        ...     def __init__(self, location):
+        ...         self.location = location
+        ...
+        ...     def forecast_paths(self, steps, *, seed=None):
+        ...         rng = np.random.default_rng(seed)
+        ...         return self.location + rng.standard_normal((500, steps, 1))
+        >>> combination = _ModelCombinationSelection(
+        ...     names=("low", "high"),
+        ...     weights=np.array([0.25, 0.75]),
+        ...     method="bayesian model average",
+        ...     scores=np.array([-214.9, -213.8]),
+        ...     results=(Paths(0.0), Paths(4.0)),
+        ... )
+
+        >>> combination
+        ModelCombinationSelection(2 models, bayesian model average, heaviest 'high' at 0.750)
+        >>> paths = combination.forecast_paths(2, seed=0)
+        >>> paths.shape, bool(abs(paths.mean() - 3.0) < 0.2)
+        ((500, 2, 1), True)
+        >>> combination.summary().rows
+        (('high', '0.750', '-213.800'), ('low', '0.250', '-214.900'))
     """
 
     names: tuple[str, ...]
@@ -575,6 +740,32 @@ class _ModelCombinationSelection:
             DimensionError: If the models' predictive paths disagree in
                 horizon or dimension.
             SpecificationError: If ``steps`` or ``n_draws`` is not positive.
+
+        Example:
+            The last axis holds the lower band, the mean and the upper band:
+
+            >>> import numpy as np
+            >>> class Paths:
+            ...     def __init__(self, location):
+            ...         self.location = location
+            ...
+            ...     def forecast_paths(self, steps, *, seed=None):
+            ...         rng = np.random.default_rng(seed)
+            ...         return self.location + rng.standard_normal((500, steps, 1))
+            >>> combination = _ModelCombinationSelection(
+            ...     names=("low", "high"),
+            ...     weights=np.array([0.25, 0.75]),
+            ...     method="bayesian model average",
+            ...     scores=np.array([-214.9, -213.8]),
+            ...     results=(Paths(0.0), Paths(4.0)),
+            ... )
+
+            >>> bands = combination.forecast(2, seed=0)
+            >>> bands.shape, bool(bands[0, 0, 0] < bands[0, 0, 1] < bands[0, 0, 2])
+            ((2, 1, 3), True)
+            >>> combination.forecast(0)
+            Traceback (most recent call last):
+            cultivars_engine.exceptions.SpecificationError: steps must be positive; got 0.
         """
         paths = self.forecast_paths(steps, n_draws=n_draws, seed=seed)
         return np.stack(
@@ -590,7 +781,9 @@ class _ModelCombinationSelection:
         """Weights and the number each came from, heaviest first.
 
         Returns:
-            A :class:`_SummaryTable` with one row per model: its weight and
+            A
+            :class:`~cultivars_engine._core._containers._SummaryTable`
+            with one row per model: its weight and
             its log marginal likelihood or mean log score.
         """
         order = np.argsort(self.weights)[::-1]
@@ -649,20 +842,50 @@ class _ModelConfidenceSetSelection:
     See Also:
         * :class:`~cultivars.forecast.confidence_set.ModelConfidenceSetSelection`
           -- the public name of this class.
-        * :func:`.model_confidence_set` -- returns an instance.
+        * :func:`~cultivars.forecast.confidence_set.model_confidence_set` --
+          returns an instance.
+
+    Example:
+        Three forecasters, of which the random walk is eliminated at the
+        ten percent level:
+
+        >>> import numpy as np
+        >>> result = _ModelConfidenceSetSelection(
+        ...     names=("ar", "var", "rw"),
+        ...     pvalues=np.array([1.0, 0.42, 0.03]),
+        ...     mean_losses=np.array([1.10, 1.18, 1.65]),
+        ...     elimination_order=(2, 1, 0),
+        ...     alpha=0.10,
+        ...     statistic="range",
+        ...     n_bootstrap=1000,
+        ...     block_length=4.0,
+        ...     nobs=80,
+        ... )
+        >>> result
+        ModelConfidenceSetSelection(2 of 3 models at 90%, best='ar')
+        >>> result.included, result.excluded, result.pvalue("var")
+        (('ar', 'var'), ('rw',), 0.42)
+        >>> result.pvalue("arma")  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: unknown model 'arma'; expected one of ...
     """
 
     names: tuple[str, ...]
     """Model labels, in the order the losses were given."""
     pvalues: npt.NDArray[np.float64] = field(repr=False)
-    """MCS p-values, ``(M,)``; a model is in the set when its p-value is at least ``alpha``."""
+    """MCS p-values, ``(M,)``.
+
+    A model is in the set when its p-value is at least ``alpha``.
+    """
     mean_losses: npt.NDArray[np.float64] = field(repr=False)
     """Mean loss of each model over the evaluation origins, ``(M,)``."""
     elimination_order: tuple[int, ...]
     """Model indices from the first eliminated to the survivor."""
     alpha: float
-    r"""Level of the set; it contains the best model with probability at least
-    :math:`1 - \alpha`."""
+    r"""Level of the set.
+
+    The set contains the best model with probability at least :math:`1 - \alpha`.
+    """
     statistic: str
     """Equivalence statistic used, ``"range"`` or ``"max"``."""
     n_bootstrap: int
@@ -721,7 +944,9 @@ class _ModelConfidenceSetSelection:
         """Render as a table in elimination order, survivor last.
 
         Returns:
-            A :class:`_SummaryTable` with one row per model: its mean loss,
+            A
+            :class:`~cultivars_engine._core._containers._SummaryTable`
+            with one row per model: its mean loss,
             its p-value, and whether it is in the set.
         """
         rows = tuple(
@@ -757,7 +982,11 @@ class _ModelConfidenceSetSelection:
         )
 
     def __repr__(self) -> str:
-        """One-line summary: how many models are in the set, and at what level."""
+        """One-line summary.
+
+        Returns:
+            How many models are in the set, at what level, and the survivor.
+        """
         return (
             f"ModelConfidenceSetSelection({len(self.included)} of {len(self.names)} models at "
             f"{1 - self.alpha:.0%}, best={self.best!r})"

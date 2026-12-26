@@ -39,9 +39,13 @@ with a Gaussian random walk whose covariance adapts during burn-in
 toward a target acceptance rate. Adaptation stops at the end of burn-in,
 so the kept draws come from a fixed-kernel chain.
 
-Admissibility is enforced by rejection rather than by exception. A proposal
-whose prior is not finite, whose system cannot be built, or whose particle
-cloud degenerates is given a log likelihood of ``-inf`` and rejected, so a
+Two commitments shape the module. First, the likelihood estimate at the
+current point is carried from the iteration that accepted it and is never
+refreshed, which is the bookkeeping that keeps the chain exact for any
+number of particles. Second, admissibility is enforced by rejection rather
+than by exception. A proposal whose prior is not finite, whose system
+cannot be built, or whose particle cloud degenerates is given a log
+likelihood of ``-inf`` and rejected, so a
 long run is not lost to one bad draw and the chain never leaves the region
 where the model is defined. The cost is that a misconfigured filter is
 indistinguishable from an inadmissible point: it fails at the starting
@@ -111,6 +115,46 @@ References:
     Sherlock, C., Thiery, A. H., Roberts, G. O., & Rosenthal, J. S. (2015).
     On the efficiency of pseudo-marginal random walk Metropolis
     algorithms. *The Annals of Statistics*, 43(1), 238-275.
+
+Example:
+    A short run on a signal observed in noise keeps
+    ``ceil((n_draws - n_burn) / thin)`` draws, and a start outside the
+    support of the prior is refused:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._chains import _ParticleMarginalChain
+    >>> from cultivars_engine._internals._substrates import _NonlinearStateSpace
+    >>> rng = np.random.default_rng(0)
+    >>> signal = np.zeros(40)
+    >>> for t in range(1, 40):
+    ...     signal[t] = 0.8 * signal[t - 1] + 0.5 * rng.standard_normal()
+    >>> def build(theta):
+    ...     phi = float(np.tanh(theta[0]))
+    ...     return _NonlinearStateSpace(
+    ...         lambda a: phi * a,
+    ...         lambda a: a,
+    ...         state_cov=[[0.25]],
+    ...         obs_cov=[[0.25]],
+    ...         initial_state=[0.0],
+    ...         initial_state_cov=[[1.0]],
+    ...     )
+    >>> def log_prior(theta):
+    ...     return float(-0.5 * theta @ theta) if theta[0] > 0.0 else -np.inf
+    >>> chain = _ParticleMarginalChain(
+    ...     data=signal + 0.5 * rng.standard_normal(40),
+    ...     build=build,
+    ...     log_prior=log_prior,
+    ...     n_particles=50,
+    ... )
+    >>> settings = dict(n_draws=30, n_burn=10, thin=3, proposal_scale=None, adapt=True)
+    >>> fit = chain.run(np.array([0.5]), seed=0, **settings)
+    >>> fit.theta_draws.shape
+    (7, 1)
+    >>> bool(np.all(fit.theta_draws > 0.0))
+    True
+    >>> chain.run(np.array([-0.5]), seed=0, **settings)  # doctest: +ELLIPSIS
+    Traceback (most recent call last):
+    cultivars_engine.exceptions.SpecificationError: the chain cannot start from a point ...
 """
 
 from __future__ import annotations
@@ -265,10 +309,11 @@ class _ParticleMarginalChain:
     fail, and :meth:`run` then refuses to start.
     """
     ess_threshold: float = 0.5
-    """Resample when the effective sample size falls below this fraction of the cloud.
+    """Resampling threshold, as a fraction of the particle cloud.
 
-    Must lie in ``(0, 1]``. Read by the bootstrap filter only; the auxiliary
-    filter resamples every period by construction.
+    The bootstrap filter resamples when the effective sample size falls
+    below this fraction. Must lie in ``(0, 1]``. The auxiliary filter does
+    not read it: it resamples every period by construction.
     """
 
     def _estimate(self, theta: npt.NDArray[np.float64], rng: np.random.Generator) -> float:

@@ -19,35 +19,58 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""Test records: hypothesis-test verdicts and the convergence report.
+r"""Test records: hypothesis-test verdicts and the convergence report.
 
-Every test in the package returns a frozen record from this module and not
-a bare statistic. A record carries the statistic, what it was referred to,
-the p-value where one exists, and enough of its construction to render
-itself as a table and to say what was tested.
+Every test in the package returns a frozen record from this module
+and not a bare statistic. A record carries the statistic, what it
+was referred to, the p-value where one exists, and enough of its
+construction to render itself as a table and to say what was tested.
+The decision every record with a p-value makes is the same one,
 
-The records and how they relate:
+.. math::
 
-* :class:`_HypothesisTest` is the base: a scalar statistic, an optional
-  p-value, ``reject(alpha)``, and the renderers. A study that collects
-  verdicts handles this one type.
+   \text{reject } H_0 \text{ at level } \alpha
+   \iff p < \alpha ,
+
+and a record without a p-value compares its statistic with the
+tabulated critical value of that level.
+
+Two commitments shape the module. First, a verdict travels with its
+evidence: no test returns a boolean, and the level is an argument of
+``reject`` and not a property of the record, so one record answers
+at any level. Second, the hierarchy follows how a statistic is read
+and not which model produced it, so a study that collects verdicts
+handles one base type.
+
+Layout. The records and how they relate:
+
+* :class:`_HypothesisTest` is the base: a scalar statistic, an
+  optional p-value, ``reject(alpha)``, and the renderers.
 * :class:`_ChiSquaredTest` is a test referred to a chi-squared law.
-  :class:`_LikelihoodRatioTest` and :class:`_WaldTest` are siblings under
-  it: the first is named by its construction, the second by the null it
-  was aimed at.
-* :class:`_ForecastComparisonTest` is a test on aligned forecast errors
-  from a rolling evaluation, with the header those tests share.
-* :class:`_TabulatedTest` is a test with a non-standard limit law, read
-  against tabulated critical values, with or without a p-value.
+  :class:`_LikelihoodRatioTest` and :class:`_WaldTest` are siblings
+  under it: the first is named by its construction, the second by the
+  null it was aimed at.
+* :class:`_ForecastComparisonTest` is a test on aligned forecast
+  errors from a rolling evaluation, with the header those tests
+  share.
+* :class:`_TabulatedTest` is a test with a non-standard limit law,
+  read against tabulated critical values, with or without a p-value.
 * :class:`_JohansenRankTest` stands apart. It holds two sequences of
   statistics over candidate ranks, not one scalar, so it is not a
   :class:`_HypothesisTest`.
-* :class:`_ConvergenceTest` is not a hypothesis test at all: it is the
-  per-quantity convergence report of a Markov chain Monte Carlo run, with
-  a verdict against the thresholds it carries.
+* :class:`_ConvergenceTest` is not a hypothesis test at all: it is
+  the per-quantity convergence report of a Markov chain Monte Carlo
+  run, with a verdict against the thresholds it carries.
 
-The records are re-exported by the public modules under names without the
-leading underscore, and each ``__repr__`` prints a public name.
+The records are re-exported by the public modules under names
+without the leading underscore.
+
+Note:
+    Each ``__repr__`` prints the public name, with one exception:
+    ``_ConvergenceTest`` prints ``ConvergenceReport``. The two bases
+    that are not meant to be shown alone, ``_HypothesisTest`` and
+    ``_ForecastComparisonTest``, have no table and raise
+    ``NotImplementedError`` from ``summary``.
 
 References:
     Johansen, S. (1991). Estimation and hypothesis testing of cointegration
@@ -58,6 +81,17 @@ References:
     (2021). Rank-normalization, folding, and localization: An improved
     R-hat for assessing convergence of MCMC. *Bayesian Analysis*,
     16(2), 667-718.
+
+Example:
+    One record answers at any level, and a subclass is handled as
+    the base:
+
+    >>> from cultivars_engine._internals._tests import _HypothesisTest, _WaldTest
+    >>> test = _WaldTest(statistic=9.21, pvalue=0.01, df=2, null="x does not cause y")
+    >>> isinstance(test, _HypothesisTest), test.reject(), test.reject(alpha=0.005)
+    (True, True, False)
+    >>> test
+    WaldTest(statistic=9.2100, df=2, pvalue=0.01, reject at 5%: 'x does not cause y')
 """
 
 from __future__ import annotations
@@ -116,17 +150,18 @@ class _JohansenRankTest:
 
     .. math::
 
-       \lambda_{\mathrm{trace}}(r) = -T^{\ast} \sum_{i=r+1}^{k} \log(1 - \hat\lambda_i),
+       \lambda_{\mathrm{trace}}(r)
+       = -T^{\ast} \sum_{i=r+1}^{k} \log(1 - \hat\lambda_i),
        \qquad
        \lambda_{\max}(r) = -T^{\ast} \log(1 - \hat\lambda_{r+1}),
        \qquad r = 0, \ldots, k - 1.
 
     Under the small-sample correction of Reinsel and Ahn (1992),
     :math:`T^{\ast} = T - (k_y + k_x)\, p` with :math:`p` the lag order;
-    otherwise it is :math:`T`. Neither statistic has a standard limit law: the reference
-    distribution depends on the deterministic case and on the number of weakly
-    exogenous regressors, which is why the record carries simulated p-values
-    together with the settings they were simulated under.
+    otherwise it is :math:`T`. Neither statistic has a standard limit law:
+    the reference distribution depends on the deterministic case and on the
+    number of weakly exogenous regressors, which is why the record carries
+    simulated p-values together with the settings they were simulated under.
 
     Attributes:
         eigenvalues: The squared canonical correlations, descending. One per
@@ -148,12 +183,35 @@ class _JohansenRankTest:
     See Also:
         * :class:`~cultivars.diagnostics.cointegration.JohansenRankTest` -- the
           public name of this class.
-        * :meth:`.VECM.rank_test` -- returns an instance.
-        * :meth:`.VECMX.rank_test` -- returns an instance.
-        * :meth:`._ExogenousVectorErrorCorrectionModel.rank_test` -- returns an
-          instance.
+        * :meth:`~cultivars.multivariate.reduced_form.error_correction.VECM.rank_test`
+          -- returns an instance, on the public model.
         * :meth:`._VectorErrorCorrectionModel.rank_test` -- returns an
           instance.
+
+    Example:
+        Three variables, where both sequences reject rank zero and keep
+        rank at most one:
+
+        >>> import numpy as np
+        >>> test = _JohansenRankTest(
+        ...     eigenvalues=np.array([0.30, 0.05, 0.01]),
+        ...     trace_statistic=np.array([42.1, 6.4, 1.0]),
+        ...     max_eigenvalue_statistic=np.array([35.7, 5.4, 1.0]),
+        ...     trace_pvalue=np.array([0.001, 0.62, 0.31]),
+        ...     max_eigenvalue_pvalue=np.array([0.0005, 0.66, 0.31]),
+        ...     nobs=100,
+        ...     deterministic="none",
+        ...     k_exog=0,
+        ...     simulations=25000,
+        ...     small_sample=False,
+        ... )
+
+        >>> test
+        JohansenRankTest(k=3, nobs=100, deterministic='none', trace_rank=1, max_eigenvalue_rank=1)
+        >>> test.k_endog, test.ranks, test.selected_rank()
+        (3, (0, 1, 2), 1)
+        >>> test.to_table().rows[0]
+        ('r <= 0', '0.3000', '42.100', '0.0010', '35.700', '0.0005')
     """
 
     eigenvalues: npt.NDArray[np.float64]
@@ -163,7 +221,11 @@ class _JohansenRankTest:
     cointegrating relations than it has equations.
     """
     trace_statistic: npt.NDArray[np.float64]
-    r"""One entry per null :math:`\operatorname{rank} \le r`, for :math:`r = 0, \ldots, k - 1`."""
+    r"""Trace statistics, one entry per null rank.
+
+    Entry :math:`r` tests :math:`\operatorname{rank} \le r`, for
+    :math:`r = 0, \ldots, k - 1`.
+    """
     max_eigenvalue_statistic: npt.NDArray[np.float64]
     r"""One entry per null :math:`\operatorname{rank} = r`."""
     trace_pvalue: npt.NDArray[np.float64]
@@ -177,9 +239,15 @@ class _JohansenRankTest:
     k_exog: int
     """Weakly exogenous integrated regressors the null accounted for."""
     simulations: int
-    """Replications behind each p-value, so its resolution is visible rather than implied."""
+    """Replications behind each p-value.
+
+    Stored so its resolution is visible rather than implied.
+    """
     small_sample: bool
-    """Whether the Reinsel-Ahn degrees-of-freedom scaling was applied to the statistics."""
+    """Whether the Reinsel-Ahn scaling was applied to the statistics.
+
+    A degrees-of-freedom correction for short samples.
+    """
 
     @property
     def k_endog(self) -> int:
@@ -205,6 +273,30 @@ class _JohansenRankTest:
 
         Raises:
             SpecificationError: If the level or the statistic is unrecognized.
+
+        Example:
+            The rank is read down the sequence, so a stricter level can only
+            lower it:
+
+            >>> import numpy as np
+            >>> test = _JohansenRankTest(
+            ...     eigenvalues=np.array([0.30, 0.05, 0.01]),
+            ...     trace_statistic=np.array([42.1, 6.4, 1.0]),
+            ...     max_eigenvalue_statistic=np.array([35.7, 5.4, 1.0]),
+            ...     trace_pvalue=np.array([0.001, 0.62, 0.31]),
+            ...     max_eigenvalue_pvalue=np.array([0.0005, 0.66, 0.31]),
+            ...     nobs=100,
+            ...     deterministic="none",
+            ...     k_exog=0,
+            ...     simulations=25000,
+            ...     small_sample=False,
+            ... )
+
+            >>> test.selected_rank(alpha=0.05), test.selected_rank(alpha=0.0001)
+            (1, 0)
+            >>> test.selected_rank(statistic="eigen")  # doctest: +ELLIPSIS
+            Traceback (most recent call last):
+            cultivars_engine.exceptions.SpecificationError: statistic must be 'trace' or ...
         """
         if not 0.0 < alpha < 1.0:
             raise SpecificationError(f"alpha must lie strictly in (0, 1); got {alpha}.")
@@ -228,7 +320,9 @@ class _JohansenRankTest:
             alpha: Level at which both sequences are read to select a rank.
 
         Returns:
-            A :class:`_SummaryTable` with one row per null rank: the eigenvalue,
+            A
+            :class:`~cultivars_engine._core._containers._SummaryTable`
+            with one row per null rank: the eigenvalue,
             both statistics, and both p-values, with notes on the sequential
             reading and on how the p-values were simulated.
 
@@ -313,12 +407,28 @@ class _HypothesisTest:
     See Also:
         * :class:`~cultivars.diagnostics.hypothesis.HypothesisTest` -- the
           public name of this class.
+
+    Example:
+        >>> test = _HypothesisTest(statistic=2.31, pvalue=0.021)
+        >>> test
+        HypothesisTest(statistic=2.3100, pvalue=0.021)
+        >>> test.reject(), test.reject(alpha=0.01)
+        (True, False)
+
+        Without a p-value there is nothing to compare a level with:
+
+        >>> _HypothesisTest(statistic=2.31, pvalue=None).reject()  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: _HypothesisTest carries no p-value; ...
     """
 
     statistic: float
     """The test statistic."""
     pvalue: float | None
-    """Its p-value, or ``None`` for a test known only through tabulated critical values."""
+    """Its p-value, or ``None``.
+
+    ``None`` for a test known only through tabulated critical values.
+    """
 
     def reject(self, *, alpha: float = _DEFAULT_ALPHA) -> bool:
         """Whether the null is rejected at level ``alpha``.
@@ -326,6 +436,18 @@ class _HypothesisTest:
         Raises:
             SpecificationError: If the level is not inside ``(0, 1)`` or
                 the test carries no p-value.
+
+        Note:
+            The comparison is strict, ``pvalue < alpha``. A p-value of ``nan``
+            therefore never rejects, at any level, and is not reported.
+
+        Example:
+            >>> test = _HypothesisTest(statistic=2.31, pvalue=0.05)
+            >>> test.reject(alpha=0.05), test.reject(alpha=0.051)
+            (False, True)
+            >>> test.reject(alpha=1.0)  # doctest: +ELLIPSIS
+            Traceback (most recent call last):
+            cultivars_engine.exceptions.SpecificationError: alpha must lie strictly inside ...
         """
         if not 0.0 < alpha < 1.0:
             raise SpecificationError(f"alpha must lie strictly inside (0, 1); got {alpha}.")
@@ -385,6 +507,13 @@ class _ChiSquaredTest(_HypothesisTest):
     See Also:
         * :class:`~cultivars.diagnostics.hypothesis.ChiSquaredTest` -- the
           public name of this class.
+
+    Example:
+        >>> test = _ChiSquaredTest(statistic=7.8, pvalue=0.0203, df=2)
+        >>> test.reject(), test.df
+        (True, 2)
+        >>> test.summary().rows
+        (('restriction', '7.8000', '2', '0.0203'),)
     """
 
     df: int
@@ -424,6 +553,19 @@ class _ForecastComparisonTest(_HypothesisTest):
         pvalue: Its p-value.
         horizon: Forecast horizon behind the series.
         nobs: Evaluation origins.
+
+    See Also:
+        * :mod:`cultivars.forecast.comparison` -- whose tests return
+          subclasses of this record.
+        * :class:`~cultivars_engine._internals._tests._HypothesisTest` -- the
+          base, whose ``reject`` it inherits.
+
+    Example:
+        >>> test = _ForecastComparisonTest(statistic=-2.1, pvalue=0.036, horizon=4, nobs=80)
+        >>> test
+        ForecastComparisonTest(statistic=-2.1000, pvalue=0.036)
+        >>> test.reject(), test.horizon, test.nobs
+        (True, 4, 80)
     """
 
     pvalue: float
@@ -496,6 +638,27 @@ class _TabulatedTest(_HypothesisTest):
     See Also:
         * :class:`~cultivars.diagnostics.hypothesis.TabulatedTest` -- the
           public name of this class.
+
+    Example:
+        A lower-tail test that carries critical values and no p-value. It
+        answers at the tabulated levels and at no other:
+
+        >>> test = _TabulatedTest(
+        ...     statistic=-3.6,
+        ...     pvalue=None,
+        ...     name="DF-GLS",
+        ...     critical_values={"1%": -3.48, "5%": -2.89, "10%": -2.57},
+        ...     null="unit root",
+        ...     nobs=200,
+        ...     lower_tail=True,
+        ... )
+        >>> test
+        TabulatedTest(name='DF-GLS', statistic=-3.6000, pvalue=None, nobs=200)
+        >>> test.reject(), test.reject(alpha=0.01)
+        (True, True)
+        >>> test.reject(alpha=0.02)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: DF-GLS carries no p-value; alpha must be ...
     """
 
     name: str
@@ -601,10 +764,17 @@ class _LikelihoodRatioTest(_ChiSquaredTest):
     See Also:
         * :class:`~cultivars.diagnostics.hypothesis.LikelihoodRatioTest` -- the
           public name of this class.
-        * :meth:`.CalibrationResult.berkowitz` -- returns an instance.
-        * :meth:`.STVARResult.likelihood_ratio_test` -- returns an instance.
-        * :meth:`.TVARResult.likelihood_ratio_test` -- returns an instance.
-        * :meth:`.VECMResult.likelihood_ratio_test` -- returns an instance.
+        * :meth:`~cultivars.forecast.calibration.CalibrationResult.berkowitz`
+          -- returns an instance.
+        * :meth:`._ComparisonMixin.likelihood_ratio_test` -- returns an
+          instance, for every result that can be compared with a nested one.
+
+    Example:
+        >>> test = _LikelihoodRatioTest(statistic=7.8, pvalue=0.0203, df=2)
+        >>> test
+        LikelihoodRatioTest(statistic=7.8000, df=2, pvalue=0.0203)
+        >>> test.summary().rows
+        (('nested restriction', '7.8000', '2', '0.0203'),)
     """
 
     def _label(self) -> str:
@@ -654,17 +824,31 @@ class _WaldTest(_ChiSquaredTest):
     See Also:
         * :class:`~cultivars.diagnostics.hypothesis.WaldTest` -- the public
           name of this class.
-        * :meth:`.VECMResult.arch_test` -- returns an instance.
-        * :meth:`.VECMResult.granger_causality` -- returns an instance.
-        * :meth:`.VECMResult.normality_test` -- returns an instance.
-        * :meth:`.VECMResult.portmanteau_test` -- returns an instance.
+        * :meth:`._VectorInferenceMixin.granger_causality` -- returns an
+          instance.
+        * :meth:`._VectorInferenceMixin.arch_test`,
+          :meth:`._VectorInferenceMixin.normality_test` and
+          :meth:`._VectorInferenceMixin.portmanteau_test` -- return instances.
+        * :meth:`~cultivars_engine._internals._covariances._CoefficientCovariance.wald`
+          -- the quadratic form behind them.
+
+    Example:
+        The null travels with the statistic, into the repr and the table:
+
+        >>> test = _WaldTest(statistic=9.21, pvalue=0.01, df=2, null="x does not cause y")
+        >>> test
+        WaldTest(statistic=9.2100, df=2, pvalue=0.01, reject at 5%: 'x does not cause y')
+        >>> test.summary().rows
+        (('x does not cause y', '9.2100', '2', '0.0100'),)
     """
 
     statistic: float
     """The chi-squared statistic."""
     null: str
-    """The hypothesis being tested, phrased so it reads as a sentence in a diagnostics
-    table -- ``"gdp does not Granger-cause infl"``, not ``"granger"``.
+    """The hypothesis being tested, phrased as a sentence.
+
+    It is read in a diagnostics table, so ``"gdp does not Granger-cause
+    infl"`` and not ``"granger"``.
     """
 
     def _label(self) -> str:
@@ -731,9 +915,32 @@ class _ConvergenceTest:
         * :class:`~cultivars.bayes.chains.ConvergenceTest` -- the public name
           of this class.
         * :func:`~cultivars.bayes.chains.convergence` -- returns an instance.
-        * :meth:`.BVARResult.convergence` -- returns an instance.
-        * :meth:`.FactorSVResult.convergence` -- returns an instance.
-        * :meth:`.GibbsBVARResult.convergence` -- returns an instance.
+        * :meth:`._ConvergenceMixin.convergence` -- returns an instance, for
+          every sampled result.
+        * :meth:`~cultivars.multivariate.large_dim.bayesian.BVARResult.convergence`
+          -- the same method on a public result.
+
+    Example:
+        Four chains of two quantities. The first mixes; the second sits at a
+        different level in each chain, and is flagged:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> draws = rng.standard_normal((4, 500, 2))
+        >>> draws[:, :, 1] += 2.0 * np.arange(4)[:, None]
+        >>> report = _ConvergenceTest._assess(draws, names=("good", "stuck"))
+        >>> report.converged, report.flagged, report.worst(1)
+        (False, ('stuck',), ('stuck',))
+        >>> bool(report.rhat[0] < 1.01 < report.rhat[1]), report.ess_floor
+        (True, 400.0)
+
+        A quantity whose chains never move has no R-hat. It is listed as
+        degenerate and left out of the verdict, so a report can read as
+        converged with nothing assessed:
+
+        >>> fixed = _ConvergenceTest._assess(np.zeros((2, 200, 1)), names=("fixed",))
+        >>> fixed.converged, fixed.degenerate
+        (True, ('fixed',))
     """
 
     names: tuple[str, ...]
@@ -751,8 +958,10 @@ class _ConvergenceTest:
     rhat: npt.NDArray[np.float64] = field(repr=False)
     """``(d,)`` split-R-hat statistics."""
     geweke: npt.NDArray[np.float64] = field(repr=False)
-    """``(d,)`` signed Geweke scores, the one of largest magnitude across chains;
-    ``nan`` when the chains are too short for the default segments.
+    """Signed Geweke scores, ``(d,)``.
+
+    The one of largest magnitude across chains; ``nan`` when the chains are
+    too short for the default segments.
     """
     n_chains: int
     """Independent chains the diagnostics pooled."""
@@ -761,8 +970,9 @@ class _ConvergenceTest:
     rhat_tol: float
     """R-hat above which a parameter is flagged."""
     min_ess: float
-    """Effective draws per chain below which a parameter is flagged, so the floor
-    applied is ``min_ess * n_chains``.
+    """Effective draws per chain below which a parameter is flagged.
+
+    The floor applied is ``min_ess * n_chains``.
     """
     source: str
     """What was assessed, for the summary title."""
@@ -791,6 +1001,16 @@ class _ConvergenceTest:
                 does not match its last axis.
             SpecificationError: If the thresholds are not positive or a chain
                 is shorter than the minimum.
+
+        Example:
+            >>> import numpy as np
+            >>> draws = np.random.default_rng(0).standard_normal((2, 100, 3))
+            >>> report = _ConvergenceTest._assess(draws, names=("a", "b", "c"), source="test run")
+            >>> report.n_chains, report.n_draws, report.rhat.shape
+            (2, 100, (3,))
+            >>> _ConvergenceTest._assess(draws[:, :3], names=("a", "b", "c"))  # doctest: +ELLIPSIS
+            Traceback (most recent call last):
+            cultivars_engine.exceptions.SpecificationError: Each chain needs at least 8 kept ...
         """
         if draws.ndim != 3:
             raise DimensionError(f"draws must be (chains, draws, d); got shape {draws.shape}.")

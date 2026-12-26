@@ -19,17 +19,19 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-r"""Assessment records: the companion-eigenvalue verdict on stability and invertibility.
+r"""Assessment records: the companion-eigenvalue verdict on stability.
 
-A linear recursion :math:`y_t = A_1 y_{t-1} + \cdots + A_p y_{t-p} + u_t` is stable
-exactly when every eigenvalue of its companion matrix lies strictly inside
-the unit circle, which is the same statement as
-:math:`\det(I - A_1 z - \cdots - A_p z^p)` having no root with :math:`|z| \le 1`. This
-module holds the one record that carries that reading,
-:class:`_StabilityAssessment`, together with the class methods that produce
-it. Every stationarity, invertibility, and transition-stability check in the
-package routes through here, so the classification rule and the tolerance
-that decides it are defined once rather than per model family.
+A linear recursion
+:math:`y_t = A_1 y_{t-1} + \cdots + A_p y_{t-p} + u_t` is stable exactly
+when every eigenvalue of its companion matrix lies strictly inside the
+unit circle, which is the same statement as
+:math:`\det(I - A_1 z - \cdots - A_p z^p)` having no root with
+:math:`|z| \le 1`. This module holds the one record that carries that
+reading, :class:`_StabilityAssessment`, together with the class methods
+that produce it. Every stationarity, invertibility, and
+transition-stability check in the package routes through here, so the
+classification rule and the tolerance that decides it are defined once
+rather than per model family.
 
 The rule is a three-way partition of the eigenvalue moduli by a band of
 half-width ``tol`` around the circle:
@@ -46,23 +48,26 @@ root and fails. The permissive verdict is the one a VECM asks for, since it
 carries ``k - r`` unit roots by construction, and the one a state-space
 transition with random-walk states asks for.
 
-Two conventions are fixed here and assumed by every caller.
+Two commitments shape the module, both conventions that are fixed here
+and assumed by every caller.
 
 Sign. All four entry points read their argument in the autoregressive
-convention, testing :math:`1 - c_1 z - \cdots - c_q z^q`. A moving-average
-polynomial stored as :math:`\theta(L) = 1 + \theta_1 L + \cdots + \theta_q L^q` must be
+convention, testing :math:`1 - c_1 z - \cdots - c_q z^q`. A
+moving-average polynomial stored as
+:math:`\theta(L) = 1 + \theta_1 L + \cdots + \theta_q L^q` must be
 negated before it is passed, :meth:`_StabilityAssessment.is_invertible`
 included. The fitted results do this in
-:class:`~cultivars_engine._internals._mixins._InvertibilityMixin`; a direct
-caller has to do it by hand.
+:class:`~cultivars_engine._internals._mixins._InvertibilityMixin`; a
+direct caller has to do it by hand.
 
 Accuracy. The eigenvalues are those of a general real matrix
-(``numpy.linalg.eigvals``), and a defective eigenvalue of multiplicity :math:`m`
-is recovered only to about ``eps ** (1 / m)``. Simple and double unit roots
-land inside the default band of ``1e-8``. A triple unit root does not: the
-companion of :math:`(1 - L)^3` returns moduli about ``7e-6`` from one, so at the
-default tolerance two of its three roots are classified as explosive. Models
-that carry higher-order integration by design should pass a wider ``tol``.
+(``numpy.linalg.eigvals``), and a defective eigenvalue of multiplicity
+:math:`m` is recovered only to about ``eps ** (1 / m)``. Simple and
+double unit roots land inside the default band of ``1e-8``. A triple
+unit root does not: the companion of :math:`(1 - L)^3` returns moduli
+about ``7e-6`` from one, so at the default tolerance two of its three
+roots are classified as explosive. Models that carry higher-order
+integration by design should pass a wider ``tol``.
 
 In companion form the recursion is first order in the stacked vector,
 
@@ -89,11 +94,12 @@ their moduli against the tolerance: a root counts as stable when
 the same way through its own companion matrix, which is why invertibility
 needs no second implementation.
 
-Layout. The record is a frozen dataclass and is re-exported under its public
-name as ``cultivars.diagnostics.stability.StabilityAssessment``. The
-companion is built by :func:`~cultivars_engine._core._matrices._companion_matrix`;
-``_assess`` is the single classification kernel, and ``_trivial`` is the
-record of a recursion with no lags.
+Layout. The record is a frozen dataclass and is re-exported under its
+public name as ``cultivars.diagnostics.stability.StabilityAssessment``.
+The companion is built by
+:func:`~cultivars_engine._core._matrices._companion_matrix`; ``_assess``
+is the single classification kernel, and ``_trivial`` is the record of a
+recursion with no lags.
 
 References:
     Lütkepohl, H. (2005). *New Introduction to Multiple Time Series
@@ -104,6 +110,24 @@ References:
 
     Golub, G. H., & Van Loan, C. F. (2013). *Matrix Computations* (4th
     ed.). Johns Hopkins University Press. Section 7.2.
+
+Example:
+    A random walk fails the strict verdict and passes the permissive
+    one, and the moduli are the reciprocals of the roots of the lag
+    polynomial:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._assessments import _StabilityAssessment
+    >>> strict = _StabilityAssessment.assess_stability(np.array([1.0]))
+    >>> strict.is_stable, strict.n_unit_roots, strict.n_explosive
+    (False, 1, 0)
+    >>> _StabilityAssessment.assess_stability(np.array([1.0]), allow_unit_roots=True).is_stable
+    True
+    >>> ar = np.array([0.5, 0.3])
+    >>> moduli = np.abs(_StabilityAssessment.assess_stability(ar).eigenvalues)
+    >>> roots = np.roots([-0.3, -0.5, 1.0])
+    >>> bool(np.allclose(np.sort(moduli), np.sort(1.0 / np.abs(roots))))
+    True
 """
 
 from __future__ import annotations
@@ -162,10 +186,17 @@ class _StabilityAssessment:
             returns for empty coefficients, whatever tolerance was passed.
 
     See Also:
-        * :meth:`.GVARResult.stability_check` -- returns an instance.
-        * :meth:`.VECMResult.stability_check` -- returns an instance.
-        * :meth:`.VECMXResult.stability_check` -- returns an instance.
-        * :meth:`.MFVARResult.stability_check` -- returns an instance.
+        * :class:`~cultivars.diagnostics.stability.StabilityAssessment` -- the
+          public name of this class.
+        * :meth:`~cultivars_engine._internals._mixins._VectorPropagationMixin.stability_check`
+          -- the strict verdict every closed vector result inherits.
+        * :meth:`~cultivars_engine._internals._results._RegimeSystemResult.stability_check`
+          -- the verdict for the lag stack of one regime.
+        * :meth:`~cultivars.multivariate.reduced_form.error_correction.VECMResult.stability_check`
+          -- the permissive verdict, which allows the unit roots a VECM has
+          by construction.
+        * :func:`~cultivars_engine._core._matrices._companion_matrix` -- the
+          matrix whose eigenvalues are read.
 
     Example:
         >>> res = _StabilityAssessment.assess_stability([0.5, -0.3])
@@ -186,7 +217,7 @@ class _StabilityAssessment:
     copied on access, so the frozen dataclass does not protect its contents.
     """
     max_modulus: float
-    """Spectral radius of the companion: the largest eigenvalue modulus.
+    """Spectral radius of the companion, the largest eigenvalue modulus.
 
     ``0.0`` by convention when there are no eigenvalues. This is the number
     the strict criterion compares with ``1 - tol``, and for a stable model
@@ -201,8 +232,9 @@ class _StabilityAssessment:
     fields.
     """
     n_unit_roots: int
-    r"""Number of eigenvalues with :math:`\bigl|\, |\lambda| - 1 \,\bigr| \le \mathrm{tol}`.
+    r"""Number of eigenvalues within ``tol`` of the unit circle.
 
+    Those with :math:`\bigl|\, |\lambda| - 1 \,\bigr| \le \mathrm{tol}`.
     Counts eigenvalues on the unit circle wherever they sit on it, so
     seasonal roots and complex pairs are included and each member of a pair
     counts once: :math:`1 - L^4` reports four. A stable root within ``tol`` of
@@ -255,14 +287,14 @@ class _StabilityAssessment:
     ) -> Self:
         r"""Classify the eigenvalues of a square matrix against the unit circle.
 
-        The single kernel behind every public entry point. It takes the
-        matrix as given, computes its eigenvalues, and partitions their
-        moduli by the band of half-width ``tol`` around one: ``n_unit_roots``
-        counts :math:`\bigl|\, |\lambda| - 1 \,\bigr| \le \mathrm{tol}` and ``n_explosive`` counts
-        :math:`|\lambda| > 1 + \mathrm{tol}`. The verdict is ``n_explosive == 0`` when unit
-        roots are allowed and ``max_modulus < 1 - tol`` otherwise, so under
-        the strict criterion a root inside the circle but within ``tol`` of
-        it fails.
+        The single kernel behind every public entry point. It takes the matrix
+        as given, computes its eigenvalues, and partitions their moduli by the
+        band of half-width ``tol`` around one: ``n_unit_roots`` counts
+        :math:`\bigl|\, |\lambda| - 1 \,\bigr| \le \mathrm{tol}` and
+        ``n_explosive`` counts :math:`|\lambda| > 1 + \mathrm{tol}`. The verdict
+        is ``n_explosive == 0`` when unit roots are allowed and ``max_modulus <
+        1 - tol`` otherwise, so under the strict criterion a root inside the
+        circle but within ``tol`` of it fails.
 
         The caller is responsible for the shape: ``companion`` is assumed to
         be a square 2-D float array and is not checked here. An empty matrix
@@ -449,7 +481,7 @@ class _StabilityAssessment:
 
     @classmethod
     def is_stationary(cls, ar_coeffs: npt.ArrayLike, *, tol: float = 1e-8) -> bool:
-        """Convenience predicate: is the AR/VAR strictly stationary?
+        """Whether an AR or VAR is strictly stationary.
 
         The strict verdict of :meth:`assess_stability` without the record:
         ``True`` only when every companion eigenvalue has modulus below
@@ -485,7 +517,7 @@ class _StabilityAssessment:
 
     @classmethod
     def is_invertible(cls, ma_coeffs: npt.ArrayLike, *, tol: float = 1e-8) -> bool:
-        r"""Is an MA/ARMA invertible? (companion of the MA polynomial, roots inside).
+        r"""Whether an MA or ARMA is invertible, by the companion of its polynomial.
 
         The same strict companion test as :meth:`is_stationary`, applied to
         moving-average coefficients. It therefore reads its argument in the

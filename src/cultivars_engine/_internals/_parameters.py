@@ -20,22 +20,58 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-"""Parameter records: a flat optimizer vector, named and on its natural scale.
+r"""Parameter records: a flat optimizer vector, named and on its natural scale.
 
-An optimizer or a sampler moves in a flat vector of unconstrained
-coordinates. A parameter record is what that vector means: the same numbers
-split into named blocks and mapped back to the scale the model is written
-in, variances exponentiated, persistences squeezed into their admissible
-interval, autoregressive blocks unpacked from partial autocorrelations.
-Each objective builds its record from a draw, and every consumer downstream
-of the objective (the system builders, the emitters, the simulators, the
-fit and result records) reads the record and never the vector. That is
-what keeps a transform from being applied twice or not at all.
+An optimizer or a sampler moves in a flat vector :math:`\psi` of
+unconstrained coordinates. A parameter record is what that vector
+means,
 
-The records are frozen, keyword-only dataclasses, one per model family.
-They carry values only: no data, no orders, no validation. A record built
-by hand with an inadmissible value is accepted here and fails wherever it
-is first used.
+.. math::
+
+   \theta = T(\psi) ,
+
+the same numbers split into named blocks and mapped back to the scale
+the model is written in: variances exponentiated, persistences
+squeezed into their admissible interval, autoregressive blocks
+unpacked from partial autocorrelations.
+
+Two commitments shape the module. First, every consumer downstream
+of an objective reads the record and never the vector. Each
+objective builds its record from a draw, and the system builders,
+the emitters, the simulators and the fit and result records take it
+from there. That is what keeps a transform from being applied twice
+or not at all. Second, the records carry values only: no data, no
+orders, no validation. They are frozen, keyword-only dataclasses,
+and a record built by hand with an inadmissible value is accepted
+here and fails wherever it is first used.
+
+Layout. One record per model family. Mean models:
+:class:`_AutoRegressionParameters`, :class:`_BoxJenkinsParameters`,
+:class:`_FractionalIntegrationParameters` and
+:class:`_SmoothTransitionParameters`. Conditional variance:
+:class:`_VarianceParameters` and its two subclasses,
+:class:`_ConditionalVarianceParameters` and
+:class:`_FractionalVarianceParameters`. State-space models:
+:class:`_StructuralParameters`, :class:`_NelsonSiegelParameters` and
+:class:`_DecayNelsonSiegelParameters`. Stochastic volatility:
+:class:`_StochasticVolatilityParameters`,
+:class:`_TrendVolatilityParameters` and
+:class:`_LongMemoryVolatilityParameters`. The maps :math:`T` live
+with the objectives in :mod:`~cultivars_engine._internals._objectives`.
+
+Example:
+    A record is read by name and cannot be changed, and nothing
+    stops an inadmissible value at construction:
+
+    >>> from cultivars_engine._internals._parameters import _StochasticVolatilityParameters
+    >>> params = _StochasticVolatilityParameters(mu=-1.0, phi=0.9, sigma2=0.04, mean=0.0)
+    >>> params.phi, params.heavy_tailed, round(params.stationary_variance, 4)
+    (0.9, False, 0.2105)
+    >>> params.phi = 0.5
+    Traceback (most recent call last):
+    dataclasses.FrozenInstanceError: cannot assign to field 'phi'
+    >>> _StochasticVolatilityParameters(mu=-1.0, phi=1.5, sigma2=-1.0, mean=0.0).phi
+    1.5
 """
 
 from __future__ import annotations
@@ -89,6 +125,17 @@ class _AutoRegressionParameters:
 
     See Also:
         * :meth:`._AutoRegressionObjective.unpack` -- returns an instance.
+
+    Example:
+        The constant is an intercept, so the unconditional mean is it over
+        one less the sum of the coefficients:
+
+        >>> import numpy as np
+        >>> params = _AutoRegressionParameters(
+        ...     const=0.3, ar_params=np.array([0.5, 0.1]), sigma2=1.0
+        ... )
+        >>> round(float(params.const / (1.0 - params.ar_params.sum())), 4)
+        0.75
     """
 
     const: float
@@ -138,6 +185,21 @@ class _BoxJenkinsParameters:
 
     See Also:
         * :meth:`._BoxJenkinsObjective.unpack` -- returns an instance.
+
+    Example:
+        A block the specification lacks is present and empty:
+
+        >>> import numpy as np
+        >>> params = _BoxJenkinsParameters(
+        ...     beta=np.array([0.2]),
+        ...     ar_params=np.array([0.6]),
+        ...     seasonal_ar_params=np.zeros(0),
+        ...     ma_params=np.array([0.3]),
+        ...     seasonal_ma_params=np.array([-0.4]),
+        ...     sigma2=1.5,
+        ... )
+        >>> params.seasonal_ar_params.size, params.seasonal_ma_params.size, params.sigma2
+        (0, 1, 1.5)
     """
 
     beta: npt.NDArray[np.float64]
@@ -189,6 +251,14 @@ class _FractionalIntegrationParameters:
     See Also:
         * :meth:`._FractionalIntegrationObjective.unpack` -- returns an
           instance.
+
+    Example:
+        >>> import numpy as np
+        >>> params = _FractionalIntegrationParameters(
+        ...     mean=0.0, d=0.3, ar_params=np.array([0.5]), ma_params=np.zeros(0), sigma2=1.0
+        ... )
+        >>> params.d, params.ar_params.size, params.ma_params.size
+        (0.3, 1, 0)
     """
 
     mean: float
@@ -228,6 +298,26 @@ class _VarianceParameters:
     Attributes:
         mean: Conditional-mean coefficients, intercept first when present.
         omega: Variance intercept, in levels or in logs depending on the family.
+
+    See Also:
+        * :class:`_ConditionalVarianceParameters` -- the finite-order families.
+        * :class:`_FractionalVarianceParameters` -- the long-memory family.
+        * :class:`~cultivars_engine._internals._means._MeanLayer` -- which
+          interprets the ``mean`` block.
+
+    Example:
+        Both families carry the two fields and are instances of the base:
+
+        >>> import numpy as np
+        >>> finite = _ConditionalVarianceParameters(
+        ...     mean=np.array([0.1]),
+        ...     omega=0.05,
+        ...     alpha=np.array([0.1]),
+        ...     gamma=np.zeros(0),
+        ...     beta=np.array([0.85]),
+        ... )
+        >>> isinstance(finite, _VarianceParameters), finite.omega, finite.mean.tolist()
+        (True, 0.05, [0.1])
     """
 
     mean: npt.NDArray[np.float64]
@@ -249,7 +339,8 @@ class _ConditionalVarianceParameters(_VarianceParameters):
     .. math::
 
        \sigma_t^2 = \omega + \sum_{i=1}^{p} \alpha_i \varepsilon_{t-i}^2
-       + \sum_{k=1}^{o} \gamma_k \varepsilon_{t-k}^2\, \mathbf{1}[\varepsilon_{t-k} < 0]
+       + \sum_{k=1}^{o} \gamma_k \varepsilon_{t-k}^2\,
+       \mathbf{1}[\varepsilon_{t-k} < 0]
        + \sum_{j=1}^{q} \beta_j \sigma_{t-j}^2,
 
     which is the symmetric model when :attr:`gamma` is empty and the
@@ -278,6 +369,22 @@ class _ConditionalVarianceParameters(_VarianceParameters):
 
     See Also:
         * :meth:`._ConditionalVarianceObjective.unpack` -- returns an instance.
+
+    Example:
+        A GARCH(1, 1) draw, its persistence and the unconditional variance
+        it implies:
+
+        >>> import numpy as np
+        >>> params = _ConditionalVarianceParameters(
+        ...     mean=np.array([0.1]),
+        ...     omega=0.05,
+        ...     alpha=np.array([0.1]),
+        ...     gamma=np.zeros(0),
+        ...     beta=np.array([0.85]),
+        ... )
+        >>> persistence = float(params.alpha.sum() + params.beta.sum())
+        >>> round(persistence, 2), round(params.omega / (1.0 - persistence), 4)
+        (0.95, 1.0)
     """
 
     alpha: npt.NDArray[np.float64]
@@ -317,6 +424,14 @@ class _FractionalVarianceParameters(_VarianceParameters):
 
     See Also:
         * :meth:`._FractionalVarianceObjective.unpack` -- returns an instance.
+
+    Example:
+        >>> import numpy as np
+        >>> params = _FractionalVarianceParameters(
+        ...     mean=np.zeros(0), omega=0.05, phi=0.2, d=0.4, beta=0.5
+        ... )
+        >>> isinstance(params, _VarianceParameters), params.d
+        (True, 0.4)
     """
 
     phi: float
@@ -360,6 +475,15 @@ class _SmoothTransitionParameters:
         * :meth:`._SmoothTransitionObjective.unpack` -- returns an instance.
         * :meth:`._VectorSmoothTransitionObjective.unpack` -- returns an
           instance.
+
+    Example:
+        At the threshold the logistic weight is one half, whatever the
+        slope:
+
+        >>> import numpy as np
+        >>> params = _SmoothTransitionParameters(gamma=4.0, threshold=1.5)
+        >>> float(1.0 / (1.0 + np.exp(-params.gamma * (1.5 - params.threshold))))
+        0.5
     """
 
     gamma: float
@@ -391,6 +515,24 @@ class _StructuralParameters:
     See Also:
         * :meth:`._StructuralObjective.unpack` -- returns an instance.
         * :attr:`._StructuralFit.params` -- holds an instance.
+
+    Example:
+        A local level with a quarterly seasonal: the slope and the cycle
+        fields are ``None``, and the builder reads the rest.
+
+        >>> from cultivars_engine._internals._systems import _structural_matrices
+        >>> params = _StructuralParameters(
+        ...     sigma2_irregular=1.0,
+        ...     sigma2_level=0.1,
+        ...     sigma2_slope=None,
+        ...     cycle_rho=None,
+        ...     cycle_freq=None,
+        ...     sigma2_cycle=None,
+        ...     sigma2_seasonal=0.05,
+        ... )
+        >>> slices = _structural_matrices(params, trend="level", cycle=False, seasonal=4)[-1]
+        >>> slices
+        {'level': slice(0, 1, None), 'seasonal': slice(1, 4, None)}
     """
 
     sigma2_irregular: float
@@ -404,9 +546,15 @@ class _StructuralParameters:
     cycle_freq: float | None
     """Cycle frequency in radians, in ``(0, pi)``; ``None`` without a cycle."""
     sigma2_cycle: float | None
-    """Cycle innovation variance, shared by both cycle states; ``None`` without a cycle."""
+    """Cycle innovation variance; ``None`` without a cycle.
+
+    Shared by both cycle states.
+    """
     sigma2_seasonal: float | None
-    """Seasonal innovation variance, shared by every harmonic; ``None`` without a seasonal."""
+    """Seasonal innovation variance; ``None`` without a seasonal.
+
+    Shared by every harmonic.
+    """
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -419,7 +567,8 @@ class _NelsonSiegelParameters:
     .. math::
 
        y_t(\tau) = L_t + S_t\, \frac{1 - e^{-\lambda \tau}}{\lambda \tau}
-       + C_t \left( \frac{1 - e^{-\lambda \tau}}{\lambda \tau} - e^{-\lambda \tau} \right)
+       + C_t \left( \frac{1 - e^{-\lambda \tau}}{\lambda \tau}
+       - e^{-\lambda \tau} \right)
        + e_t(\tau),
 
     and the factor vector :math:`f_t = (L_t, S_t, C_t)^\top` follows a first-order
@@ -452,6 +601,21 @@ class _NelsonSiegelParameters:
         * :meth:`._NelsonSiegelObjective.unpack` -- returns an instance.
         * :attr:`._NelsonSiegelFit.params` -- holds an instance.
         * :attr:`._DecayNelsonSiegelObjective.warm` -- holds an instance.
+
+    Example:
+        The innovation covariance of the factors is the product of the
+        stored factor with its transpose:
+
+        >>> import numpy as np
+        >>> params = _NelsonSiegelParameters(
+        ...     decay=0.06,
+        ...     mu=np.array([5.0, -1.0, 0.5]),
+        ...     ar=np.array([0.95, 0.9, 0.8]),
+        ...     state_chol=np.array([[0.2, 0.0, 0.0], [0.1, 0.3, 0.0], [0.0, 0.0, 0.4]]),
+        ...     obs_var=0.01 * np.ones(4),
+        ... )
+        >>> (params.state_chol @ params.state_chol.T).round(2)[1].tolist()
+        [0.02, 0.1, 0.0]
     """
 
     decay: float
@@ -470,8 +634,9 @@ class _NelsonSiegelParameters:
 class _StochasticVolatilityParameters:
     r"""The parameter record of the log-AR(1) stochastic-volatility model.
 
-    The log variance follows :math:`h_{t+1} = \mu + \phi (h_t - \mu) + \sigma \eta_t`
-    and the observation is :math:`y_t = c + \exp(h_t / 2)\, \varepsilon_t`.
+    The log variance follows
+    :math:`h_{t+1} = \mu + \phi (h_t - \mu) + \sigma \eta_t` and the
+    observation is :math:`y_t = c + \exp(h_t / 2)\, \varepsilon_t`.
 
     Attributes:
         mu: Unconditional mean of the log variance.
@@ -488,6 +653,15 @@ class _StochasticVolatilityParameters:
         * :meth:`._StochasticVolatilityModel._unpack` -- returns an instance.
         * :meth:`._QuasiVolatilityObjective.unpack` -- returns an instance.
         * :attr:`._StochasticVolatilityFit.params` -- holds an instance.
+
+    Example:
+        >>> params = _StochasticVolatilityParameters(
+        ...     mu=-1.0, phi=0.9, sigma2=0.04, mean=0.0, rho=-0.5
+        ... )
+        >>> params.heavy_tailed, params.leveraged
+        (False, True)
+        >>> round(params.stationary_variance, 4), round(0.04 / (1.0 - 0.81), 4)
+        (0.2105, 0.2105)
     """
 
     mu: float
@@ -501,7 +675,11 @@ class _StochasticVolatilityParameters:
     nu: float | None = None
     """Degrees of freedom of Student-t observation noise; ``None`` for Gaussian noise."""
     rho: float = 0.0
-    """Correlation between the observation and log-variance innovations; ``0.0`` for none."""
+    """Correlation between the two innovations; ``0.0`` for none.
+
+    Between the observation shock and the shock that moves the next log
+    variance.
+    """
 
     @property
     def stationary_variance(self) -> float:
@@ -536,8 +714,8 @@ class _StochasticVolatilityParameters:
 class _TrendVolatilityParameters:
     r"""The parameter record of the unobserved-components stochastic-volatility model.
 
-    Stock and Watson's (2007) trend-inflation model: ``y_t = tau_t +
-    exp(h_t / 2) eps_t``, :math:`\tau_{t+1} = \tau_t + \exp(q_t / 2)\, \eta_t`, with
+    Stock and Watson's (2007) trend-inflation model: ``y_t = tau_t + exp(h_t
+    / 2) eps_t``, :math:`\tau_{t+1} = \tau_t + \exp(q_t / 2)\, \eta_t`, with
     the two log variances random walks.
 
     Attributes:
@@ -548,6 +726,23 @@ class _TrendVolatilityParameters:
         h0: Initial log variance of the irregular.
         q0: Initial log variance of the trend innovation.
         tau0: Initial trend level.
+
+    See Also:
+        * :func:`~cultivars_engine._internals._emitters._trend_volatility_state_space`
+          -- builds the state space from the record.
+        * :class:`~cultivars_engine._internals._priors._RandomWalkVolatilityPrior`
+          -- the prior on the two variances.
+
+    Example:
+        The record feeds the emitter, whose state is the trend and the two
+        log variances:
+
+        >>> from cultivars_engine._internals._emitters import _trend_volatility_state_space
+        >>> params = _TrendVolatilityParameters(
+        ...     gamma2_irregular=0.04, gamma2_trend=0.04, h0=0.0, q0=-2.0, tau0=1.0
+        ... )
+        >>> _trend_volatility_state_space(params).k_states
+        3
     """
 
     gamma2_irregular: float
@@ -586,6 +781,22 @@ class _DecayNelsonSiegelParameters:
     See Also:
         * :meth:`._DecayNelsonSiegelObjective.unpack` -- returns an instance.
         * :attr:`._DecayNelsonSiegelFit.params` -- holds an instance.
+
+    Example:
+        The decay is stored in logs and read back through the property:
+
+        >>> import numpy as np
+        >>> params = _DecayNelsonSiegelParameters(
+        ...     mu=np.array([5.0, -1.0, 0.5]),
+        ...     ar=np.array([0.95, 0.9, 0.8]),
+        ...     state_chol=0.1 * np.eye(3),
+        ...     obs_var=0.01 * np.ones(4),
+        ...     log_decay_mean=float(np.log(0.06)),
+        ...     decay_ar=0.9,
+        ...     decay_sd=0.05,
+        ... )
+        >>> round(params.decay, 6)
+        0.06
     """
 
     mu: npt.NDArray[np.float64]
@@ -617,10 +828,11 @@ class _DecayNelsonSiegelParameters:
 class _LongMemoryVolatilityParameters:
     r"""The parameter record of the long-memory stochastic-volatility model.
 
-    The log variance is :math:`h_t = \mu + v_t` with ``(1 - phi L)(1 - L)**d v_t =
-    eta_t``, an ARFIMA(1, d, 0) whose fractional order ``d`` in ``(0, 0.5)``
-    is what makes volatility shocks decay hyperbolically rather than
-    geometrically; the observation is :math:`y_t = c + \exp(h_t / 2)\, \varepsilon_t`.
+    The log variance is :math:`h_t = \mu + v_t` with ``(1 - phi L)(1 - L)**d
+    v_t = eta_t``, an ARFIMA(1, d, 0) whose fractional order ``d`` in ``(0,
+    0.5)`` is what makes volatility shocks decay hyperbolically rather than
+    geometrically; the observation is
+    :math:`y_t = c + \exp(h_t / 2)\, \varepsilon_t`.
 
     Attributes:
         mu: Level of the log variance.
@@ -633,6 +845,13 @@ class _LongMemoryVolatilityParameters:
     See Also:
         * :meth:`._WhittleVolatilityObjective.unpack` -- returns an instance.
         * :attr:`._LongMemoryVolatilityFit.params` -- holds an instance.
+
+    Example:
+        >>> params = _LongMemoryVolatilityParameters(
+        ...     mu=-1.0, d=0.3, sigma2=0.04, phi=0.5, mean=0.0
+        ... )
+        >>> params.d, params.phi
+        (0.3, 0.5)
     """
 
     mu: float
@@ -642,6 +861,9 @@ class _LongMemoryVolatilityParameters:
     sigma2: float
     """Innovation variance of the fractional noise, strictly positive."""
     phi: float
-    """Short-memory AR(1) coefficient of the log variance; ``0.0`` for pure fractional noise."""
+    """Short-memory AR(1) coefficient of the log variance.
+
+    ``0.0`` for pure fractional noise.
+    """
     mean: float
     """The observation mean ``c``; ``0.0`` when fixed at zero."""
