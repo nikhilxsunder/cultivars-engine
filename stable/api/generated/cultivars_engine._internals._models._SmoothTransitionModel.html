@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:38:28+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>_SmoothTransitionModel &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._SmoothTransitionModel.daa37157-99fd-4945-9401-8445cfa6fed0.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._SmoothTransitionModel.0caf88bd-41c0-416e-a224-74bd204da6fb.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._models._SmoothTransitionModel';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,21 +1962,84 @@
 <h1>_SmoothTransitionModel<a class="headerlink" href="#smoothtransitionmodel" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SmoothTransitionModel">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_SmoothTransitionModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1964-L2090"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_SmoothTransitionModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L2633-L2819"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._models._UnivariateModel.html#cultivars_engine._internals._models._UnivariateModel" title="cultivars_engine._internals._models._UnivariateModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_UnivariateModel</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>]</p>
 <p>Shared specification surface for LSTAR/ESTAR smooth-transition models.</p>
+<p>The model replaces the indicator of the threshold autoregression by a
+weight <span class="math notranslate nohighlight">\(G_t \in [0, 1]\)</span> of the delayed series,</p>
+<div class="math notranslate nohighlight">
+\[y_t = (1 - G_t)\, x_t^\top \beta_L + G_t\, x_t^\top \beta_U
++ \varepsilon_t,
+\qquad x_t = (1, y_{t-1}, \ldots, y_{t-p})^\top,\]</div>
+<p>with <span class="math notranslate nohighlight">\(G_t\)</span> logistic or exponential in <span class="math notranslate nohighlight">\((y_{t-d} - c) / s\)</span>
+and <span class="math notranslate nohighlight">\(s\)</span> the standard deviation of the transition variable. The
+speed and the location are searched and the coefficients concentrated
+out by least squares.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>endog</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The series.</p></li>
 <li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – AR order per regime.</p></li>
-<li><p><strong>transition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;logistic&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;exponential&quot;</span></code>.</p></li>
+<li><p><strong>transition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"logistic"</span></code> or <code class="docutils literal notranslate"><span class="pre">"exponential"</span></code>.</p></li>
 <li><p><strong>delay</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Transition-variable delay.</p></li>
 </ul>
 </dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If an order is invalid, <code class="docutils literal notranslate"><span class="pre">transition</span></code> is not a
+    recognized choice, or the series is constant.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the series is too short for the specification.</p></li>
+</ul>
+</dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The search starts from eight points: four speeds at the best abrupt
+split of a 50-point grid and at the median. On data with no second
+regime the speed typically runs to a very large value, which is an
+abrupt split and not evidence of one.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.smooth_transition.LSTAR.html#cultivars.univariate.smooth_transition.LSTAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">LSTAR</span></code></a> – the logistic
+public model.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.smooth_transition.ESTAR.html#cultivars.univariate.smooth_transition.ESTAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ESTAR</span></code></a> – the
+exponential one.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._fits._SmoothTransitionFit.html#cultivars_engine._internals._fits._SmoothTransitionFit" title="cultivars_engine._internals._fits._SmoothTransitionFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmoothTransitionFit</span></code></a> –
+what <code class="docutils literal notranslate"><span class="pre">_fit_family</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._SmoothTransitionObjective.html#cultivars_engine._internals._objectives._SmoothTransitionObjective" title="cultivars_engine._internals._objectives._SmoothTransitionObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmoothTransitionObjective</span></code></a>
+– the surface and its two refusals.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The engine model is abstract in its public <code class="docutils literal notranslate"><span class="pre">fit</span></code>, so a subclass that
+returns the raw record stands in for the public model. On data with an
+abrupt split the location is recovered and the speed is large:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models.html#module-cultivars_engine._internals._models"><span class="nn">cultivars_engine._internals._models</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._SmoothTransitionModel.html#cultivars_engine._internals._models._SmoothTransitionModel" title="cultivars_engine._internals._models._SmoothTransitionModel"><span class="n">_SmoothTransitionModel</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._SmoothTransitionModel.html#cultivars_engine._internals._models._SmoothTransitionModel" title="cultivars_engine._internals._models._SmoothTransitionModel"><span class="n">_SmoothTransitionModel</span></a><span class="p">[</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#object"><span class="nb">object</span></a><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_family</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">400</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">400</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">low</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mf">0.3</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">+</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">low</span> <span class="k">else</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">+</span> <span class="mf">0.2</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">+=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">transition</span><span class="o">=</span><span class="s2">"logistic"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#len"><span class="nb">len</span></a><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">_build_objective</span><span class="p">()</span><span class="o">.</span><span class="n">seeds</span><span class="p">),</span> <span class="n">model</span><span class="o">.</span><span class="n">transition</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">delay</span>
+<span class="go">(8, 'logistic', 1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">threshold</span> <span class="o">-</span> <span class="mf">0.3</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.2</span><span class="p">),</span> <span class="n">fit</span><span class="o">.</span><span class="n">n_params</span>
+<span class="go">(True, 7)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">sigma2</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">resid</span> <span class="o">@</span> <span class="n">fit</span><span class="o">.</span><span class="n">resid</span> <span class="o">/</span> <span class="n">fit</span><span class="o">.</span><span class="n">nobs</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2022,38 +2086,32 @@
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SmoothTransitionModel._delay">
 <span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">_delay</span></span><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel._delay" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SmoothTransitionModel._order">
 <span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">_order</span></span><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel._order" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SmoothTransitionModel._transition">
 <span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">_transition</span></span><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel._transition" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SmoothTransitionModel.delay">
-<span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">delay</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1996-L1999"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel.delay" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">delay</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L2725-L2728"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel.delay" title="Link to this definition">#</a></dt>
 <dd><p>The transition-variable delay.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SmoothTransitionModel.order">
-<span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">order</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1991-L1994"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel.order" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">order</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L2720-L2723"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel.order" title="Link to this definition">#</a></dt>
 <dd><p>AR order per regime.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SmoothTransitionModel.transition">
-<span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">transition</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L2001-L2004"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel.transition" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">transition</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L2730-L2733"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel.transition" title="Link to this definition">#</a></dt>
 <dd><p>The transition function family.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SmoothTransitionModel._build_objective">
-<span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">_build_objective</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L2006-L2058"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel._build_objective" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">_build_objective</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L2735-L2787"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel._build_objective" title="Link to this definition">#</a></dt>
 <dd><p>Assemble the concentrated least-squares surface.</p>
 <p>The threshold seed comes from the best hard split over a grid of
 interior quantiles, which is a cheap approximation to the smooth
@@ -2070,10 +2128,9 @@ problem and lands the multi-start near the right basin.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SmoothTransitionModel._fit_family">
-<span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">_fit_family</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L2060-L2090"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel._fit_family" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_SmoothTransitionModel.</span></span><span class="sig-name descname"><span class="pre">_fit_family</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L2789-L2819"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SmoothTransitionModel._fit_family" title="Link to this definition">#</a></dt>
 <dd><p>Fit a smooth-transition autoregression by concentrated least squares.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2087,7 +2144,6 @@ problem and lands the multi-start near the right basin.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2331,7 +2387,7 @@ problem and lands the multi-start near the right basin.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

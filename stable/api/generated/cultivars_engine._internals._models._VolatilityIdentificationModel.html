@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:38:28+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>_VolatilityIdentificationModel &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._VolatilityIdentificationModel.ab466360-6645-472d-9bbe-14b053725509.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._VolatilityIdentificationModel.401c0b01-b1af-492a-87e2-0c0d8d81f732.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._models._VolatilityIdentificationModel';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,24 +1962,25 @@
 <h1>_VolatilityIdentificationModel<a class="headerlink" href="#volatilityidentificationmodel" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._VolatilityIdentificationModel">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_VolatilityIdentificationModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L7902-L8086"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._VolatilityIdentificationModel" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_VolatilityIdentificationModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L10198-L10439"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._VolatilityIdentificationModel" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._models._IdentificationModel.html#cultivars_engine._internals._models._IdentificationModel" title="cultivars_engine._internals._models._IdentificationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_IdentificationModel</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>]</p>
 <p>Engine of identification through stochastic volatility.</p>
-<p>The reduced-form innovations are <span class="math notranslate nohighlight">\(u_t = B \varepsilon_t\)</span> with each structural
-shock carrying its own log-AR(1) variance <span class="math notranslate nohighlight">\(h_{it}\)</span>; if those variance
-paths are not proportional the impact matrix is identified up to
-column order and sign from the second moments alone (Lewis 2021;
-Bertsche and Braun 2022). The sampler alternates three exact blocks:
-the rows of <span class="math notranslate nohighlight">\(A = B^{-1}\)</span> by Waggoner-Zha given the paths; each path
-by the Kim-Shephard-Chib mixture step given <span class="math notranslate nohighlight">\(A\)</span>; and each path’s
-persistence and innovation variance from their conditionals. The
-log-variance means are pinned at zero in the transition, since <span class="math notranslate nohighlight">\(B\)</span>
-carries the scale; because a persistent path’s sample mean can sit far
-from that zero and the likelihood cannot tell level from scale, every
-kept draw is re-expressed with zero <em>sample</em> mean per path and the
-level folded into the matching column of <span class="math notranslate nohighlight">\(B\)</span>. The impact matrix is
-therefore the response to a shock at its in-sample average variance,
-which is the finite-sample statement the data can actually support.</p>
+<p>The reduced-form innovations are <span class="math notranslate nohighlight">\(u_t = B \varepsilon_t\)</span> with each
+structural shock carrying its own log-AR(1) variance <span class="math notranslate nohighlight">\(h_{it}\)</span>; if
+those variance paths are not proportional the impact matrix is
+identified up to column order and sign from the second moments alone
+(Lewis 2021; Bertsche and Braun 2022). The sampler alternates three
+exact blocks: the rows of <span class="math notranslate nohighlight">\(A = B^{-1}\)</span> by Waggoner-Zha given the
+paths; each path by the Kim-Shephard-Chib mixture step given <span class="math notranslate nohighlight">\(A\)</span>;
+and each path’s persistence and innovation variance from their
+conditionals. The log-variance means are pinned at zero in the
+transition, since <span class="math notranslate nohighlight">\(B\)</span> carries the scale; because a persistent
+path’s sample mean can sit far from that zero and the likelihood cannot
+tell level from scale, every kept draw is re-expressed with zero
+<em>sample</em> mean per path and the level folded into the matching column of
+<span class="math notranslate nohighlight">\(B\)</span>. The impact matrix is therefore the response to a shock at its
+in-sample average variance, which is the finite-sample statement the
+data can actually support.</p>
 <p>Order and sign are conventions imposed after the fact: every kept draw
 is matched to a reference impact matrix by assignment on column
 similarity, and the reference itself is ordered so that shock <span class="math notranslate nohighlight">\(j\)</span>
@@ -1995,10 +1996,68 @@ preference is worth tens of log points, chain after chain. The honest
 check is a test of the identifying condition on the data – whether
 the shocks’ variance <em>ratios</em> move over time – which the public
 result carries and its summary reports.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.stochastic_volatility.StochasticVolatilitySVAR.html#cultivars.multivariate.structural.stochastic_volatility.StochasticVolatilitySVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">StochasticVolatilitySVAR</span></code></a>
+– the public model.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._fits._VolatilityStructuralFit.html#cultivars_engine._internals._fits._VolatilityStructuralFit" title="cultivars_engine._internals._fits._VolatilityStructuralFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VolatilityStructuralFit</span></code></a>
+– what <code class="docutils literal notranslate"><span class="pre">_sample</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._priors._VolatilityPrior.html#cultivars_engine._internals._priors._VolatilityPrior" title="cultivars_engine._internals._priors._VolatilityPrior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VolatilityPrior</span></code></a> – the
+prior on each path’s persistence and variance.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Lewis, D. J. (2021). Identifying shocks via time-varying volatility.
+<em>The Review of Economic Studies</em>, 88(6), 3086-3124.</p>
+<p>Bertsche, D. and Braun, R. (2022). Identification of structural vector
+autoregressions by stochastic volatility. <em>Journal of Business &amp;
+Economic Statistics</em>, 40(1), 328-341.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Two shocks whose variances move differently, mixed by a known matrix.
+The posterior median of the impact matrix has the pattern of the
+mixing matrix, each column scaled to its shock’s average variance:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/types.html#module-types"><span class="nn">types</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/types.html#types.SimpleNamespace" title="types.SimpleNamespace"><span class="n">SimpleNamespace</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models.html#module-cultivars_engine._internals._models"><span class="nn">cultivars_engine._internals._models</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._VolatilityIdentificationModel.html#cultivars_engine._internals._models._VolatilityIdentificationModel" title="cultivars_engine._internals._models._VolatilityIdentificationModel"><span class="n">_VolatilityIdentificationModel</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors.html#module-cultivars_engine._internals._priors"><span class="nn">cultivars_engine._internals._priors</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._VolatilityPrior.html#cultivars_engine._internals._priors._VolatilityPrior" title="cultivars_engine._internals._priors._VolatilityPrior"><span class="n">_VolatilityPrior</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._VolatilityIdentificationModel.html#cultivars_engine._internals._models._VolatilityIdentificationModel" title="cultivars_engine._internals._models._VolatilityIdentificationModel"><span class="n">_VolatilityIdentificationModel</span></a><span class="p">[</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#object"><span class="nb">object</span></a><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">identify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">controls</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="p">(</span><span class="o">**</span><span class="n">controls</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">400</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">h</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.95</span> <span class="o">*</span> <span class="n">h</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">]</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shocks</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.exp.html#numpy.exp" title="numpy.exp"><span class="n">np</span><span class="o">.</span><span class="n">exp</span></a><span class="p">(</span><span class="n">h</span> <span class="o">/</span> <span class="mf">2.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mixing</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resid</span> <span class="o">=</span> <span class="n">shocks</span> <span class="o">@</span> <span class="n">mixing</span><span class="o">.</span><span class="n">T</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/types.html#types.SimpleNamespace" title="types.SimpleNamespace"><span class="n">source</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/types.html#types.SimpleNamespace" title="types.SimpleNamespace"><span class="n">SimpleNamespace</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">names</span><span class="o">=</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">nobs</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma_u</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.cov.html#numpy.cov" title="numpy.cov"><span class="n">np</span><span class="o">.</span><span class="n">cov</span></a><span class="p">(</span><span class="n">resid</span><span class="o">.</span><span class="n">T</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">resid</span><span class="o">=</span><span class="n">resid</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">coefficients</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">ma_representation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/types.html#types.SimpleNamespace" title="types.SimpleNamespace"><span class="n">source</span></a><span class="p">)</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">n_draws</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">n_burn</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">thin</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._VolatilityPrior.html#cultivars_engine._internals._priors._VolatilityPrior" title="cultivars_engine._internals._priors._VolatilityPrior"><span class="n">_VolatilityPrior</span></a><span class="p">(),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">impact_draws</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">h_draws</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">((200, 2, 2), (200, 400, 2))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">impact</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.median.html#numpy.median" title="numpy.median"><span class="n">np</span><span class="o">.</span><span class="n">median</span></a><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">impact_draws</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sign.html#numpy.sign" title="numpy.sign"><span class="n">np</span><span class="o">.</span><span class="n">sign</span></a><span class="p">(</span><span class="n">impact</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">impact</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">&gt;</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">impact</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span>
+<span class="go">([[1.0, 1.0], [-1.0, 1.0]], True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">swapped</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.1</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">order</span><span class="p">,</span> <span class="n">signs</span> <span class="o">=</span> <span class="n">Model</span><span class="o">.</span><span class="n">_match_columns</span><span class="p">(</span><span class="n">swapped</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.diag.html#numpy.diag" title="numpy.diag"><span class="n">np</span><span class="o">.</span><span class="n">diag</span></a><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">order</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">signs</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">([1, 0], [-1.0, 1.0])</span>
+</pre></div>
+</div>
+</div>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
-
 <section id="methods">
 <h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2017,7 +2076,7 @@ result carries and its summary reports.</p>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._VolatilityIdentificationModel._match_columns">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_VolatilityIdentificationModel.</span></span><span class="sig-name descname"><span class="pre">_match_columns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">impact</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L8063-L8086"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._VolatilityIdentificationModel._match_columns" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_VolatilityIdentificationModel.</span></span><span class="sig-name descname"><span class="pre">_match_columns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">impact</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L10416-L10439"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._VolatilityIdentificationModel._match_columns" title="Link to this definition">#</a></dt>
 <dd><p>The column permutation and signs that align <code class="docutils literal notranslate"><span class="pre">impact</span></code> with <code class="docutils literal notranslate"><span class="pre">reference</span></code>.</p>
 <p>Columns are matched by assignment on absolute cosine similarity and
 signed so that each matched pair has positive inner product. Returns
@@ -2035,10 +2094,9 @@ relabelled matrix; <code class="docutils literal notranslate"><span class="pre">
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._VolatilityIdentificationModel._sample">
-<span class="sig-prename descclassname"><span class="pre">_VolatilityIdentificationModel.</span></span><span class="sig-name descname"><span class="pre">_sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_burn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L7941-L8061"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._VolatilityIdentificationModel._sample" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VolatilityIdentificationModel.</span></span><span class="sig-name descname"><span class="pre">_sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_draws</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_burn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L10294-L10414"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._VolatilityIdentificationModel._sample" title="Link to this definition">#</a></dt>
 <dd><p>Run the Gibbs sampler on the source residuals.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2064,7 +2122,6 @@ relabelled matrix; <code class="docutils literal notranslate"><span class="pre">
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2301,7 +2358,7 @@ relabelled matrix; <code class="docutils literal notranslate"><span class="pre">
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

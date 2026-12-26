@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:38:28+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>_ShortMemoryVarianceModel &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._ShortMemoryVarianceModel.6f50120f-f7da-454a-ad16-88f38fa22484.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._ShortMemoryVarianceModel.da04a165-d6f7-47aa-aa0c-d319d4018c87.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._models._ShortMemoryVarianceModel';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,22 +1962,33 @@
 <h1>_ShortMemoryVarianceModel<a class="headerlink" href="#shortmemoryvariancemodel" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ShortMemoryVarianceModel">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_ShortMemoryVarianceModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">vol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'constant'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L878-L1028"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_ShortMemoryVarianceModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">vol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'constant'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1197-L1401"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._models._ConditionalVarianceModel.html#cultivars_engine._internals._models._ConditionalVarianceModel" title="cultivars_engine._internals._models._ConditionalVarianceModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceModel</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>]</p>
 <p>Specification surface for the finite-order variance families.</p>
+<p>The three variance recursions, with <span class="math notranslate nohighlight">\(I_t = 1\)</span> when
+<span class="math notranslate nohighlight">\(\varepsilon_t &lt; 0\)</span>, are</p>
+<div class="math notranslate nohighlight">
+\[ \begin{align}\begin{aligned}\text{GARCH:} \quad h_t &amp;= \omega + \sum_{i=1}^{p} \alpha_i
+\varepsilon_{t-i}^2 + \sum_{j=1}^{q} \beta_j h_{t-j},\\\text{GJR:} \quad h_t &amp;= \omega + \sum_{i=1}^{p} \alpha_i
+\varepsilon_{t-i}^2 + \sum_{k=1}^{o} \gamma_k I_{t-k}
+\varepsilon_{t-k}^2 + \sum_{j=1}^{q} \beta_j h_{t-j},\\\text{EGARCH:} \quad \log h_t &amp;= \omega + \sum_{i=1}^{p} \alpha_i
+\bigl( |z_{t-i}| - \sqrt{2 / \pi} \bigr) + \sum_{k=1}^{o} \gamma_k
+z_{t-k} + \sum_{j=1}^{q} \beta_j \log h_{t-j},\end{aligned}\end{align} \]</div>
+<p>estimated jointly with the mean by Gaussian maximum likelihood. The
+recursion is started from an exponentially weighted mean of the
+squared residuals at the starting mean.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>endog</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The series, typically returns or residuals.</p></li>
-<li><p><strong>vol</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Volatility family: <code class="docutils literal notranslate"><span class="pre">&quot;GARCH&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;GJR&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;EGARCH&quot;</span></code>.</p></li>
+<li><p><strong>vol</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Volatility family: <code class="docutils literal notranslate"><span class="pre">"GARCH"</span></code>, <code class="docutils literal notranslate"><span class="pre">"GJR"</span></code>, or <code class="docutils literal notranslate"><span class="pre">"EGARCH"</span></code>.</p></li>
 <li><p><strong>p</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Order of the shock-magnitude block.</p></li>
 <li><p><strong>o</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Order of the asymmetry block.</p></li>
 <li><p><strong>q</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Order of the persistence block.</p></li>
 <li><p><strong>ar_lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Conditional-mean autoregressive order.</p></li>
 <li><p><strong>ma_lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Conditional-mean moving-average order. A non-zero value routes
-the mean through the ARMA recursion rather than the lag regression;
-see <a class="reference internal" href="cultivars_engine._internals._models._ConditionalVarianceModel.html#cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer" title="cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_ConditionalVarianceModel._mean_layer()</span></code></a>.</p></li>
-<li><p><strong>mean</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;constant&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;zero&quot;</span></code>.</p></li>
+the mean through the ARMA recursion rather than the lag regression.</p></li>
+<li><p><strong>mean</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"constant"</span></code> or <code class="docutils literal notranslate"><span class="pre">"zero"</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
@@ -1991,8 +2003,47 @@ see <a class="reference internal" href="cultivars_engine._internals._models._Con
 </ul>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.conditional_variance.GARCH.html#cultivars.univariate.conditional_variance.GARCH" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GARCH</span></code></a> – one of
+the public models; the others differ in <code class="docutils literal notranslate"><span class="pre">vol</span></code> and the mean.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._fits._ShortMemoryVarianceFit.html#cultivars_engine._internals._fits._ShortMemoryVarianceFit" title="cultivars_engine._internals._fits._ShortMemoryVarianceFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ShortMemoryVarianceFit</span></code></a> –
+what <code class="docutils literal notranslate"><span class="pre">_fit_family</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._ConditionalVarianceObjective.html#cultivars_engine._internals._objectives._ConditionalVarianceObjective" title="cultivars_engine._internals._objectives._ConditionalVarianceObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceObjective</span></code></a>
+– the surface and its admissible region.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The engine model is abstract in its public <code class="docutils literal notranslate"><span class="pre">fit</span></code>, so a subclass that
+returns the raw record stands in for the public model. A GARCH(1, 1) is
+recovered from data it generated:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cultivars_engine._internals._models</span><span class="w"> </span><span class="kn">import</span> <span class="n">_ShortMemoryVarianceModel</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><span class="n">_ShortMemoryVarianceModel</span><span class="p">[</span><span class="nb">object</span><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_family</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">2000</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2000</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2000</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">h</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.1</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">r</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="mf">0.8</span> <span class="o">*</span> <span class="n">h</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+<span class="gp">... </span>    <span class="n">r</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">h</span><span class="p">[</span><span class="n">t</span><span class="p">])</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">vol</span><span class="o">=</span><span class="s2">"GARCH"</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">o</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">mean</span><span class="o">=</span><span class="s2">"zero"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="o">.</span><span class="n">vol</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">order</span>
+<span class="go">('GARCH', (1, 0, 1))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">const</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">n_params</span>
+<span class="go">(True, 3)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">alpha</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.1</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">beta</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.8</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Model</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">vol</span><span class="o">=</span><span class="s2">"GJR"</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">o</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">GJR requires an asymmetry order o &gt;= 1.</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2039,37 +2090,31 @@ see <a class="reference internal" href="cultivars_engine._internals._models._Con
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ShortMemoryVarianceModel._o">
 <span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_o</span></span><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel._o" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ShortMemoryVarianceModel._p">
 <span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_p</span></span><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel._p" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ShortMemoryVarianceModel._q">
 <span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_q</span></span><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel._q" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ShortMemoryVarianceModel._vol">
 <span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_vol</span></span><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel._vol" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ShortMemoryVarianceModel.order">
-<span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">order</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L937-L940"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel.order" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">order</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1310-L1313"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel.order" title="Link to this definition">#</a></dt>
 <dd><p>The variance order <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">o,</span> <span class="pre">q)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ShortMemoryVarianceModel.vol">
-<span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">vol</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L932-L935"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel.vol" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">vol</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1305-L1308"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel.vol" title="Link to this definition">#</a></dt>
 <dd><p>The volatility family.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ShortMemoryVarianceModel._build_objective">
-<span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_build_objective</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L942-L995"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel._build_objective" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_build_objective</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1315-L1368"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel._build_objective" title="Link to this definition">#</a></dt>
 <dd><p>Assemble the joint mean-and-variance surface.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2080,10 +2125,9 @@ see <a class="reference internal" href="cultivars_engine._internals._models._Con
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ShortMemoryVarianceModel._fit_family">
-<span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_fit_family</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L997-L1028"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel._fit_family" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ShortMemoryVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_fit_family</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1370-L1401"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ShortMemoryVarianceModel._fit_family" title="Link to this definition">#</a></dt>
 <dd><p>Fit a GARCH, GJR, or EGARCH model by Gaussian maximum likelihood.</p>
 <p>Mean and variance parameters are estimated jointly rather than in two
 steps, so the reported likelihood is the true joint one.</p>
@@ -2096,7 +2140,6 @@ steps, so the reported likelihood is the true joint one.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2340,7 +2383,7 @@ steps, so the reported likelihood is the true joint one.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

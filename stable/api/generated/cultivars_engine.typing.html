@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>cultivars_engine.typing &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.a2dd5e2f-4205-46b3-a6a2-3c9d4976c700.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.typing.aafcadb2-5a62-4c86-ab56-cc2ece8fbbb7.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine.typing';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1958,17 +1958,21 @@
 handful of words: an order, a penalty weight, and then <code class="docutils literal notranslate"><span class="pre">trend="ct"</span></code>,
 <code class="docutils literal notranslate"><span class="pre">vol="GJR"</span></code>, <code class="docutils literal notranslate"><span class="pre">frequency="flow"</span></code>. The numbers are validated by
 shape; the words are validated against a closed list, and this package
-is where those lists live as types. Each name is a PEP 695 <code class="docutils literal notranslate"><span class="pre">type</span></code>
-alias over a <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>, so a static checker rejects a
-misspelled option at the call site of any parameter annotated with it,
-and the alias is also what the package’s own runtime check reads:
-<code class="docutils literal notranslate"><span class="pre">validate_choice(value,</span> <span class="pre">Trend,</span> <span class="pre">"trend")</span></code> unwraps the alias to its
-permitted values and raises <a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpecificationError</span></code></a>
-on anything else, so the type and the check cannot drift apart. The
-one exception is <a class="reference internal" href="cultivars_engine.typing.OptimizerOptions.html#cultivars_engine.typing.OptimizerOptions" title="cultivars_engine.typing.OptimizerOptions"><code class="xref py py-data docutils literal notranslate"><span class="pre">OptimizerOptions</span></code></a>, an alias of the
-<code class="docutils literal notranslate"><span class="pre">scipy-stubs</span></code> <code class="docutils literal notranslate"><span class="pre">TypedDict</span></code> for <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html#scipy.optimize.minimize" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.minimize()</span></code></a>’s
-options, present so that a mistyped optimizer key is a type error and
-not a silently ignored dictionary entry; at runtime it is <code class="docutils literal notranslate"><span class="pre">dict</span></code>.</p>
+is where those lists live as types. Fifteen of the nineteen names
+are PEP 695 <code class="docutils literal notranslate"><span class="pre">type</span></code> aliases over a <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>, so a
+static checker rejects a misspelled option at the call site of any
+parameter annotated with one, and the alias is also what the package’s
+own runtime check reads: <code class="docutils literal notranslate"><span class="pre">_validate_choice(value,</span> <span class="pre">Trend,</span> <span class="pre">"trend")</span></code>
+unwraps the alias to its permitted values and raises
+<a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpecificationError</span></code></a> on anything
+else, so the type and the check cannot drift apart.</p>
+<p>The other four are not closed lists. <a class="reference internal" href="cultivars_engine.typing.OptimizerOptions.html#cultivars_engine.typing.OptimizerOptions" title="cultivars_engine.typing.OptimizerOptions"><code class="xref py py-data docutils literal notranslate"><span class="pre">OptimizerOptions</span></code></a> is an
+alias of the <code class="docutils literal notranslate"><span class="pre">scipy-stubs</span></code> <code class="docutils literal notranslate"><span class="pre">TypedDict</span></code> for
+<a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html#scipy.optimize.minimize" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.minimize()</span></code></a>’s options, present so that a mistyped
+optimizer key is a type error and not a silently ignored dictionary
+entry; at runtime it is <code class="docutils literal notranslate"><span class="pre">dict</span></code>. <a class="reference internal" href="cultivars_engine.typing.FTest.html#cultivars_engine.typing.FTest" title="cultivars_engine.typing.FTest"><code class="xref py py-data docutils literal notranslate"><span class="pre">FTest</span></code></a> and <a class="reference internal" href="cultivars_engine.typing.Residuals.html#cultivars_engine.typing.Residuals" title="cultivars_engine.typing.Residuals"><code class="xref py py-data docutils literal notranslate"><span class="pre">Residuals</span></code></a>
+are structural aliases, a four-entry tuple and a callable signature.
+<a class="reference internal" href="cultivars_engine.typing.Identification.html#cultivars_engine.typing.Identification" title="cultivars_engine.typing.Identification"><code class="xref py py-class docutils literal notranslate"><span class="pre">Identification</span></code></a> is a protocol, the one class here.</p>
 <p>The package has one rule that every alias keeps: a name here is a
 specification choice with statistical content, never a display option.
 <a class="reference internal" href="cultivars_engine.typing.CointegrationTrend.html#cultivars_engine.typing.CointegrationTrend" title="cultivars_engine.typing.CointegrationTrend"><code class="xref py py-data docutils literal notranslate"><span class="pre">CointegrationTrend</span></code></a> selects one of Johansen’s five deterministic
@@ -1984,9 +1988,10 @@ alias’s docstring says so.</p>
 <span class="pre">Trend</span></code>, or from <code class="docutils literal notranslate"><span class="pre">cultivars.typing</span></code>, which re-exports this module.
 Nothing here is a class to instantiate or a function to call; the
 aliases are annotations and validator arguments, and their docstrings
-are the reference for what each option means. They are
-re-exported from <code class="docutils literal notranslate"><span class="pre">_core._types</span></code>, where the private aliases the
-internals use beside them also live.</p>
+are the reference for what each option means. The aliases are
+re-exported from <a class="reference internal" href="cultivars_engine._core._types.html#module-cultivars_engine._core._types" title="cultivars_engine._core._types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_types</span></code></a>, where the
+private aliases the internals use beside them also live, and the
+protocol from <a class="reference internal" href="cultivars_engine._core._protocols.html#module-cultivars_engine._core._protocols" title="cultivars_engine._core._protocols"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_protocols</span></code></a>.</p>
 <p>Layout, by the surface each alias governs. Univariate conditional mean:
 <a class="reference internal" href="cultivars_engine.typing.Trend.html#cultivars_engine.typing.Trend" title="cultivars_engine.typing.Trend"><code class="xref py py-data docutils literal notranslate"><span class="pre">Trend</span></code></a> (<code class="docutils literal notranslate"><span class="pre">"n"</span></code>, <code class="docutils literal notranslate"><span class="pre">"c"</span></code>, <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>), <a class="reference internal" href="cultivars_engine.typing.Method.html#cultivars_engine.typing.Method" title="cultivars_engine.typing.Method"><code class="xref py py-data docutils literal notranslate"><span class="pre">Method</span></code></a> (<code class="docutils literal notranslate"><span class="pre">"css"</span></code>,
 <code class="docutils literal notranslate"><span class="pre">"exact"</span></code>), <a class="reference internal" href="cultivars_engine.typing.Transition.html#cultivars_engine.typing.Transition" title="cultivars_engine.typing.Transition"><code class="xref py py-data docutils literal notranslate"><span class="pre">Transition</span></code></a> (LSTAR or ESTAR), <a class="reference internal" href="cultivars_engine.typing.Activation.html#cultivars_engine.typing.Activation" title="cultivars_engine.typing.Activation"><code class="xref py py-data docutils literal notranslate"><span class="pre">Activation</span></code></a>
@@ -1998,7 +2003,20 @@ cases), <a class="reference internal" href="cultivars_engine.typing.PanelEffects
 <a class="reference internal" href="cultivars_engine.typing.FunctionalBasis.html#cultivars_engine.typing.FunctionalBasis" title="cultivars_engine.typing.FunctionalBasis"><code class="xref py py-data docutils literal notranslate"><span class="pre">FunctionalBasis</span></code></a> (curve bases). Switching and observed-regime
 models: <a class="reference internal" href="cultivars_engine.typing.ProbabilityType.html#cultivars_engine.typing.ProbabilityType" title="cultivars_engine.typing.ProbabilityType"><code class="xref py py-data docutils literal notranslate"><span class="pre">ProbabilityType</span></code></a> (<code class="docutils literal notranslate"><span class="pre">"smoothed"</span></code>, <code class="docutils literal notranslate"><span class="pre">"filtered"</span></code>,
 <code class="docutils literal notranslate"><span class="pre">"predicted"</span></code>) and <a class="reference internal" href="cultivars_engine.typing.Regime.html#cultivars_engine.typing.Regime" title="cultivars_engine.typing.Regime"><code class="xref py py-data docutils literal notranslate"><span class="pre">Regime</span></code></a> (<code class="docutils literal notranslate"><span class="pre">"lower"</span></code>, <code class="docutils literal notranslate"><span class="pre">"upper"</span></code>).
-Optimization: <a class="reference internal" href="cultivars_engine.typing.OptimizerMethod.html#cultivars_engine.typing.OptimizerMethod" title="cultivars_engine.typing.OptimizerMethod"><code class="xref py py-data docutils literal notranslate"><span class="pre">OptimizerMethod</span></code></a> and <a class="reference internal" href="cultivars_engine.typing.OptimizerOptions.html#cultivars_engine.typing.OptimizerOptions" title="cultivars_engine.typing.OptimizerOptions"><code class="xref py py-data docutils literal notranslate"><span class="pre">OptimizerOptions</span></code></a>.</p>
+Optimization: <a class="reference internal" href="cultivars_engine.typing.OptimizerMethod.html#cultivars_engine.typing.OptimizerMethod" title="cultivars_engine.typing.OptimizerMethod"><code class="xref py py-data docutils literal notranslate"><span class="pre">OptimizerMethod</span></code></a> and <a class="reference internal" href="cultivars_engine.typing.OptimizerOptions.html#cultivars_engine.typing.OptimizerOptions" title="cultivars_engine.typing.OptimizerOptions"><code class="xref py py-data docutils literal notranslate"><span class="pre">OptimizerOptions</span></code></a>.
+Structural: <a class="reference internal" href="cultivars_engine.typing.FTest.html#cultivars_engine.typing.FTest" title="cultivars_engine.typing.FTest"><code class="xref py py-data docutils literal notranslate"><span class="pre">FTest</span></code></a> (a statistic, its p-value and two degrees of
+freedom), <a class="reference internal" href="cultivars_engine.typing.Residuals.html#cultivars_engine.typing.Residuals" title="cultivars_engine.typing.Residuals"><code class="xref py py-data docutils literal notranslate"><span class="pre">Residuals</span></code></a> (the equilibrium conditions a perturbation
+model supplies) and <a class="reference internal" href="cultivars_engine.typing.Identification.html#cultivars_engine.typing.Identification" title="cultivars_engine.typing.Identification"><code class="xref py py-class docutils literal notranslate"><span class="pre">Identification</span></code></a> (what an identification
+scheme must offer).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The docstring of each alias is written under its definition in
+<a class="reference internal" href="cultivars_engine._core._types.html#module-cultivars_engine._core._types" title="cultivars_engine._core._types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_types</span></code></a>. A <code class="docutils literal notranslate"><span class="pre">type</span></code> alias cannot
+carry a docstring of its own, so <code class="docutils literal notranslate"><span class="pre">help(Trend)</span></code> shows the generic
+text of every alias and the reference is the place to read it.</p>
+<p><a class="reference internal" href="cultivars_engine.typing.Identification.html#cultivars_engine.typing.Identification" title="cultivars_engine.typing.Identification"><code class="xref py py-class docutils literal notranslate"><span class="pre">Identification</span></code></a> is not runtime-checkable, so it cannot be
+used with <code class="docutils literal notranslate"><span class="pre">isinstance</span></code>.</p>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <p>An alias annotates a variable, enumerates its own values, and
@@ -2016,6 +2034,19 @@ validates at runtime through the same object:</p>
 <span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">trend must be one of ('n', 'c', 'ct'); ...</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">get_args</span><span class="p">(</span><span class="n">CointegrationTrend</span><span class="o">.</span><span class="n">__value__</span><span class="p">)</span>
 <span class="go">('none', 'restricted_constant', 'constant', 'restricted_trend', 'trend')</span>
+</pre></div>
+</div>
+<p>Fifteen names are closed lists, and the other four are the ones
+named above:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/typing.html#module-typing"><span class="nn">typing</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="typing.Literal"><span class="n">Literal</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/typing.html#typing.get_origin" title="typing.get_origin"><span class="n">get_origin</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.typing.html#module-cultivars_engine.typing"><span class="nn">cultivars_engine.typing</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">options</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">is_closed_list</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">value</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#getattr"><span class="nb">getattr</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#getattr"><span class="nb">getattr</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.typing.html#module-cultivars_engine.typing" title="cultivars_engine.typing"><span class="n">options</span></a><span class="p">,</span> <span class="n">name</span><span class="p">),</span> <span class="s2">"__value__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/typing.html#typing.get_origin" title="typing.get_origin"><span class="n">get_origin</span></a><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">is</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="typing.Literal"><span class="n">Literal</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#len"><span class="nb">len</span></a><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">__all__</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#sum"><span class="nb">sum</span></a><span class="p">(</span><span class="n">is_closed_list</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">options</span><span class="o">.</span><span class="n">__all__</span><span class="p">)</span>
+<span class="go">(19, 15)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">options</span><span class="o">.</span><span class="n">__all__</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">is_closed_list</span><span class="p">(</span><span class="n">name</span><span class="p">)]</span>
+<span class="go">['FTest', 'Identification', 'OptimizerOptions', 'Residuals']</span>
 </pre></div>
 </div>
 </div>
@@ -2322,7 +2353,7 @@ validates at runtime through the same object:</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

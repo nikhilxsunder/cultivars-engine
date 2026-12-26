@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>_SmootherResult &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._SmootherResult.b717d5d6-e778-472e-9f2a-47bbeca23f71.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._SmootherResult.1e65a46c-b236-473d-a55e-0196fa05637d.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._results._SmootherResult';</script>
     <script>
@@ -1960,7 +1960,7 @@
 <h1>_SmootherResult<a class="headerlink" href="#smootherresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._SmootherResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_SmootherResult</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L289-L308"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._SmootherResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_SmootherResult</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L311-L344"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._SmootherResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Common ancestor of every backward-smoothing output.</p>
 <p>Deliberately empty of fields: smoothed states and smoothed regime
@@ -1981,10 +1981,25 @@ smoothed moments of a nonlinear model.</p></li>
 – smoothed cloud moments.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The base has no fields; it marks what a smoother returned, and a
+smoother’s output is not a filter’s:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results.html#module-cultivars_engine._internals._results"><span class="nn">cultivars_engine._internals._results</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._FilterResult.html#cultivars_engine._internals._results._FilterResult" title="cultivars_engine._internals._results._FilterResult"><span class="n">_FilterResult</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._SmootherResult.html#cultivars_engine._internals._results._SmootherResult" title="cultivars_engine._internals._results._SmootherResult"><span class="n">_SmootherResult</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates"><span class="nn">cultivars_engine._internals._substrates</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">_LinearGaussianStateSpace</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">model</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">_LinearGaussianStateSpace</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">0.5</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">0.8</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">0.36</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._DurbinKoopmanSmootherResult.html#cultivars_engine._internals._results._DurbinKoopmanSmootherResult" title="cultivars_engine._internals._results._DurbinKoopmanSmootherResult"><span class="n">smoothed</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace.smooth" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace.smooth"><span class="n">model</span><span class="o">.</span><span class="n">smooth</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.4</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.nan" title="numpy.nan"><span class="n">np</span><span class="o">.</span><span class="n">nan</span></a><span class="p">,</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">]))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#type"><span class="nb">type</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._DurbinKoopmanSmootherResult.html#cultivars_engine._internals._results._DurbinKoopmanSmootherResult" title="cultivars_engine._internals._results._DurbinKoopmanSmootherResult"><span class="n">smoothed</span></a><span class="p">)</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/reference/datamodel.html#type.__name__" title="type.__name__"><span class="vm">__name__</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._DurbinKoopmanSmootherResult.html#cultivars_engine._internals._results._DurbinKoopmanSmootherResult" title="cultivars_engine._internals._results._DurbinKoopmanSmootherResult"><span class="n">smoothed</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._SmootherResult.html#cultivars_engine._internals._results._SmootherResult" title="cultivars_engine._internals._results._SmootherResult"><span class="n">_SmootherResult</span></a><span class="p">)</span>
+<span class="go">('_DurbinKoopmanSmootherResult', True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._DurbinKoopmanSmootherResult.html#cultivars_engine._internals._results._DurbinKoopmanSmootherResult" title="cultivars_engine._internals._results._DurbinKoopmanSmootherResult"><span class="n">smoothed</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._FilterResult.html#cultivars_engine._internals._results._FilterResult" title="cultivars_engine._internals._results._FilterResult"><span class="n">_FilterResult</span></a><span class="p">)</span>
+<span class="go">False</span>
+</pre></div>
+</div>
+</div>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
-
 </section>
 
 

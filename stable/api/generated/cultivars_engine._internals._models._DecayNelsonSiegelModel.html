@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:38:28+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>_DecayNelsonSiegelModel &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._DecayNelsonSiegelModel.fab2af34-a285-4844-b1b1-a690dfacf57c.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._DecayNelsonSiegelModel.63f35473-fca6-4101-a8a2-465e27378e34.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._models._DecayNelsonSiegelModel';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_DecayNelsonSiegelModel<a class="headerlink" href="#decaynelsonsiegelmodel" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._DecayNelsonSiegelModel">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_DecayNelsonSiegelModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maturities</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L7320-L7442"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_DecayNelsonSiegelModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maturities</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L9466-L9643"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/abc.html#abc.ABC" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>]</p>
 <p>Estimation engine of the Nelson-Siegel model with a time-varying decay.</p>
 <p>The loading decay <span class="math notranslate nohighlight">\(\lambda_t\)</span> becomes a fourth latent factor with
@@ -1972,6 +1972,13 @@ likelihood is the extended or unscented filter’s Gaussian
 approximation, maximized from the constant-decay exact-likelihood
 fit; the public result labels it as an approximation and never as
 the exact likelihood.</p>
+<p>The measurement is</p>
+<div class="math notranslate nohighlight">
+\[y_t(\tau) = L_t + S_t\, \frac{1 - e^{-\lambda_t \tau}}{\lambda_t
+\tau} + C_t \Bigl( \frac{1 - e^{-\lambda_t \tau}}{\lambda_t \tau}
+- e^{-\lambda_t \tau} \Bigr) + \varepsilon_t(\tau),\]</div>
+<p>with the level, slope and curvature factors a first-order vector
+autoregression and <span class="math notranslate nohighlight">\(\log \lambda_t\)</span> a first-order autoregression.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1991,8 +1998,56 @@ partially observed row.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The fit is two maximizations, the constant-decay model and then this
+one from its optimum, and the second filters a nonlinear system at
+every evaluation: 120 dates of eight maturities took about fifteen
+seconds with the extended filter.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.term_structure.TimeVaryingNelsonSiegel.html#cultivars.multivariate.reduced_form.term_structure.TimeVaryingNelsonSiegel" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimeVaryingNelsonSiegel</span></code></a>
+– the public model.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._fits._DecayNelsonSiegelFit.html#cultivars_engine._internals._fits._DecayNelsonSiegelFit" title="cultivars_engine._internals._fits._DecayNelsonSiegelFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_DecayNelsonSiegelFit</span></code></a> –
+what <code class="docutils literal notranslate"><span class="pre">_fit_decay</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._DecayNelsonSiegelObjective.html#cultivars_engine._internals._objectives._DecayNelsonSiegelObjective" title="cultivars_engine._internals._objectives._DecayNelsonSiegelObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_DecayNelsonSiegelObjective</span></code></a>
+– the approximate likelihood surface.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective" title="cultivars_engine._internals._objectives._NelsonSiegelObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NelsonSiegelObjective</span></code></a>
+– the constant-decay surface the search starts from.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Koopman, S. J., Mallee, M. I. P. and Van der Wel, M. (2010). Analyzing
+the term structure of interest rates using the dynamic Nelson-Siegel
+model with time-varying parameters. <em>Journal of Business &amp; Economic
+Statistics</em>, 28(3), 329-343.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The panel is checked against the maturity grid at construction, and a
+date that observes part of the curve is refused:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cultivars_engine._internals._models</span><span class="w"> </span><span class="kn">import</span> <span class="n">_DecayNelsonSiegelModel</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><span class="n">_DecayNelsonSiegelModel</span><span class="p">[</span><span class="nb">object</span><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">maturities</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">,</span> <span class="mf">36.0</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mf">120.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <span class="mf">5.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">40</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="n">maturities</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="o">.</span><span class="n">panel</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">maturities</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">((40, 5), [3.0, 12.0, 36.0, 60.0, 120.0])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gappy</span> <span class="o">=</span> <span class="n">panel</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gappy</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Model</span><span class="p">(</span><span class="n">gappy</span><span class="p">,</span> <span class="n">maturities</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">1 rows are partially observed; ...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="o">.</span><span class="n">_fit_decay</span><span class="p">(</span><span class="n">filter_name</span><span class="o">=</span><span class="s2">"kalman"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">filter must be 'extended' or ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2033,31 +2088,27 @@ partially observed row.</p></li>
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._DecayNelsonSiegelModel._maturities">
 <span class="sig-prename descclassname"><span class="pre">_DecayNelsonSiegelModel.</span></span><span class="sig-name descname"><span class="pre">_maturities</span></span><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel._maturities" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._DecayNelsonSiegelModel._panel">
 <span class="sig-prename descclassname"><span class="pre">_DecayNelsonSiegelModel.</span></span><span class="sig-name descname"><span class="pre">_panel</span></span><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel._panel" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._DecayNelsonSiegelModel.maturities">
-<span class="sig-prename descclassname"><span class="pre">_DecayNelsonSiegelModel.</span></span><span class="sig-name descname"><span class="pre">maturities</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L7390-L7393"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel.maturities" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_DecayNelsonSiegelModel.</span></span><span class="sig-name descname"><span class="pre">maturities</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L9591-L9594"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel.maturities" title="Link to this definition">#</a></dt>
 <dd><p>The maturity grid.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._DecayNelsonSiegelModel.panel">
-<span class="sig-prename descclassname"><span class="pre">_DecayNelsonSiegelModel.</span></span><span class="sig-name descname"><span class="pre">panel</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L7385-L7388"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel.panel" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_DecayNelsonSiegelModel.</span></span><span class="sig-name descname"><span class="pre">panel</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L9586-L9589"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel.panel" title="Link to this definition">#</a></dt>
 <dd><p>The yield panel.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._DecayNelsonSiegelModel._fit_decay">
-<span class="sig-prename descclassname"><span class="pre">_DecayNelsonSiegelModel.</span></span><span class="sig-name descname"><span class="pre">_fit_decay</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_name</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L7399-L7442"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel._fit_decay" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_DecayNelsonSiegelModel.</span></span><span class="sig-name descname"><span class="pre">_fit_decay</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_name</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L9600-L9643"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel._fit_decay" title="Link to this definition">#</a></dt>
 <dd><p>Maximize the approximate likelihood from the constant-decay fit.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>filter_name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;extended&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;unscented&quot;</span></code>.</p>
+<dd class="field-odd"><p><strong>filter_name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"extended"</span></code> or <code class="docutils literal notranslate"><span class="pre">"unscented"</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._fits._DecayNelsonSiegelFit.html#cultivars_engine._internals._fits._DecayNelsonSiegelFit" title="cultivars_engine._internals._fits._DecayNelsonSiegelFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_DecayNelsonSiegelFit</span></code></a></span></p>
@@ -2070,10 +2121,9 @@ partially observed row.</p></li>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._DecayNelsonSiegelModel.fit">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_DecayNelsonSiegelModel.</span></span><span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L7395-L7397"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel.fit" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_DecayNelsonSiegelModel.</span></span><span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L9596-L9598"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._DecayNelsonSiegelModel.fit" title="Link to this definition">#</a></dt>
 <dd><p>Estimate the specification and return the public result.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2081,7 +2131,6 @@ partially observed row.</p></li>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2323,7 +2372,7 @@ partially observed row.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

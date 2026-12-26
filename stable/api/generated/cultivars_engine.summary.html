@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>cultivars_engine.summary &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.summary.2940b72e-ba81-4830-a69d-3c3677e6cd90.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.summary.25bd13d4-d700-4b13-b42d-45d2da969403.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine.summary';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1978,23 +1978,60 @@ stable API, and the engine pages document the same objects only as
 internals. Second, nothing here is specific to a model family; a record
 that needs more structure than a title, metadata, one table and notes
 belongs beside the result that needs it.</p>
-<p>Layout. <a class="reference internal" href="cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable" title="cultivars_engine.summary.SummaryTable"><code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryTable</span></code></a> with its <code class="docutils literal notranslate"><span class="pre">to_text</span></code>, <code class="docutils literal notranslate"><span class="pre">to_html</span></code>,
-<code class="docutils literal notranslate"><span class="pre">to_pandas</span></code> and <code class="docutils literal notranslate"><span class="pre">to_polars</span></code> renderers, and <a class="reference internal" href="cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><code class="xref py py-class docutils literal notranslate"><span class="pre">InformationCriteria</span></code></a>
-with <code class="docutils literal notranslate"><span class="pre">from_likelihood</span></code>. Both live in <code class="docutils literal notranslate"><span class="pre">_core._containers</span></code> and are bound
-to this module so that annotations, pickles and the API reference all
-name them here.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable" title="cultivars_engine.summary.SummaryTable"><code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryTable</span></code></a> with its <code class="docutils literal notranslate"><span class="pre">to_text</span></code>, <code class="docutils literal notranslate"><span class="pre">to_pandas</span></code> and
+<code class="docutils literal notranslate"><span class="pre">to_polars</span></code> renderers and the <code class="docutils literal notranslate"><span class="pre">_repr_html_</span></code> a notebook calls, and
+<a class="reference internal" href="cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><code class="xref py py-class docutils literal notranslate"><span class="pre">InformationCriteria</span></code></a> with <code class="docutils literal notranslate"><span class="pre">from_likelihood</span></code>. Both are defined
+in <a class="reference internal" href="cultivars_engine._core._containers.html#module-cultivars_engine._core._containers" title="cultivars_engine._core._containers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_containers</span></code></a> and are bound to this
+module so that annotations, pickles and the API reference all name
+them here.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The binding rewrites <code class="docutils literal notranslate"><span class="pre">__module__</span></code>, <code class="docutils literal notranslate"><span class="pre">__name__</span></code> and
+<code class="docutils literal notranslate"><span class="pre">__qualname__</span></code> of the two classes, and three things follow from
+it. The classes are one object under three paths, here, in
+<code class="docutils literal notranslate"><span class="pre">_core._containers</span></code> and in <code class="docutils literal notranslate"><span class="pre">cultivars.summary</span></code>.
+<a class="reference external" href="https://docs.python.org/3/library/inspect.html#inspect.getsource" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">inspect.getsource()</span></code></a> cannot find their source, because it
+looks in this file. And a doctest run of either module does not
+collect the examples in their methods.</p>
+<p>The frame renderers import <code class="docutils literal notranslate"><span class="pre">pandas</span></code> or <code class="docutils literal notranslate"><span class="pre">polars</span></code> when called and
+not before; both are optional extras of the engine.</p>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<p>Both records are built by hand here; a fitted result builds them
+the same way. The criteria are the three formulas above:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/math.html#module-math"><span class="nn">math</span></a>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.html#module-cultivars_engine.summary"><span class="nn">cultivars_engine.summary</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><span class="n">InformationCriteria</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable" title="cultivars_engine.summary.SummaryTable"><span class="n">SummaryTable</span></a>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.box_jenkins.html#module-cultivars.univariate.box_jenkins"><span class="nn">cultivars.univariate.box_jenkins</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.box_jenkins.ARIMA.html#cultivars.univariate.box_jenkins.ARIMA" title="cultivars.univariate.box_jenkins.ARIMA"><span class="n">ARIMA</span></a>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.box_jenkins.ARIMA.html#cultivars.univariate.box_jenkins.ARIMA" title="cultivars.univariate.box_jenkins.ARIMA"><span class="n">ARIMA</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">120</span><span class="p">),</span> <span class="n">order</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">(),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable" title="cultivars_engine.summary.SummaryTable"><span class="n">SummaryTable</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><span class="n">ic</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.from_likelihood" title="cultivars_engine.summary.InformationCriteria.from_likelihood"><span class="n">InformationCriteria</span><span class="o">.</span><span class="n">from_likelihood</span></a><span class="p">(</span><span class="n">llf</span><span class="o">=-</span><span class="mf">120.5</span><span class="p">,</span> <span class="n">nobs</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">n_params</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/math.html#math.isclose"><span class="n">math</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.aic" title="cultivars_engine.summary.InformationCriteria.aic"><span class="n">ic</span><span class="o">.</span><span class="n">aic</span></a><span class="p">,</span> <span class="mf">241.0</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="mi">4</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/math.html#math.isclose"><span class="n">math</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.bic" title="cultivars_engine.summary.InformationCriteria.bic"><span class="n">ic</span><span class="o">.</span><span class="n">bic</span></a><span class="p">,</span> <span class="mf">241.0</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/math.html#math.log"><span class="n">math</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="mi">200</span><span class="p">))</span>
+<span class="go">(True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/math.html#math.isclose"><span class="n">math</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.hqic" title="cultivars_engine.summary.InformationCriteria.hqic"><span class="n">ic</span><span class="o">.</span><span class="n">hqic</span></a><span class="p">,</span> <span class="mf">241.0</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/math.html#math.log"><span class="n">math</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/math.html#math.log"><span class="n">math</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="mi">200</span><span class="p">)))</span>
 <span class="go">True</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">information_criteria</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><span class="n">InformationCriteria</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.aic" title="cultivars_engine.summary.InformationCriteria.aic"><span class="n">ic</span><span class="o">.</span><span class="n">aic</span></a> <span class="o">&lt;</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.hqic" title="cultivars_engine.summary.InformationCriteria.hqic"><span class="n">ic</span><span class="o">.</span><span class="n">hqic</span></a> <span class="o">&lt;</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.bic" title="cultivars_engine.summary.InformationCriteria.bic"><span class="n">ic</span><span class="o">.</span><span class="n">bic</span></a>
 <span class="go">True</span>
+</pre></div>
+</div>
+<p>A table holds strings and formats nothing until it is rendered:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">table</span> <span class="o">=</span> <span class="n">SummaryTable</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">title</span><span class="o">=</span><span class="s2">"AR(1)"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">metadata</span><span class="o">=</span><span class="p">((</span><span class="s2">"No. observations"</span><span class="p">,</span> <span class="s2">"120"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Method"</span><span class="p">,</span> <span class="s2">"css"</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">columns</span><span class="o">=</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"coef"</span><span class="p">,</span> <span class="s2">"std err"</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">rows</span><span class="o">=</span><span class="p">((</span><span class="s2">"const"</span><span class="p">,</span> <span class="s2">"0.012"</span><span class="p">,</span> <span class="s2">"0.091"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"ar.L1"</span><span class="p">,</span> <span class="s2">"0.503"</span><span class="p">,</span> <span class="s2">"0.080"</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">notes</span><span class="o">=</span><span class="p">(</span><span class="s2">"Standard errors are conditional on the first observation."</span><span class="p">,),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lines</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">to_text</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <span class="n">lines</span><span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="n">lines</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">table</span><span class="o">.</span><span class="n">notes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">('AR(1)', 'ar.L1     0.503     0.080', True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#str"><span class="nb">str</span></a><span class="p">(</span><span class="n">table</span><span class="p">)</span> <span class="o">==</span> <span class="n">table</span><span class="o">.</span><span class="n">to_text</span><span class="p">(),</span> <span class="n">table</span><span class="o">.</span><span class="n">_repr_html_</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"&lt;div"</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+</pre></div>
+</div>
+<p>The classes carry this module’s name, and a pickle goes through it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/pickle.html#module-pickle"><span class="nn">pickle</span></a>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">SummaryTable</span><span class="o">.</span><span class="vm">__module__</span><span class="p">,</span> <span class="n">SummaryTable</span><span class="o">.</span><span class="vm">__qualname__</span>
 <span class="go">('cultivars_engine.summary', 'SummaryTable')</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/pickle.html#pickle.loads"><span class="n">pickle</span><span class="o">.</span><span class="n">loads</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/pickle.html#pickle.dumps"><span class="n">pickle</span><span class="o">.</span><span class="n">dumps</span></a><span class="p">(</span><span class="n">table</span><span class="p">))</span> <span class="o">==</span> <span class="n">table</span>
+<span class="go">True</span>
 </pre></div>
 </div>
 </div>
@@ -2241,7 +2278,7 @@ name them here.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

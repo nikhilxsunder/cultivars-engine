@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:38:28+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>_QuantileVectorAutoRegressionModel &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._QuantileVectorAutoRegressionModel.dee8f235-5564-4151-8704-d014d0670ab1.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._QuantileVectorAutoRegressionModel.bd5bd0e2-0964-4a89-bace-eed55268563a.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._models._QuantileVectorAutoRegressionModel';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,17 +1962,22 @@
 <h1>_QuantileVectorAutoRegressionModel<a class="headerlink" href="#quantilevectorautoregressionmodel" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._QuantileVectorAutoRegressionModel">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_QuantileVectorAutoRegressionModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'c'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L4129-L4280"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._QuantileVectorAutoRegressionModel" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_QuantileVectorAutoRegressionModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'c'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L5452-L5654"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._QuantileVectorAutoRegressionModel" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._models._VectorAutoRegressionModel.html#cultivars_engine._internals._models._VectorAutoRegressionModel" title="cultivars_engine._internals._models._VectorAutoRegressionModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorAutoRegressionModel</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>]</p>
 <p>Specification and estimation engine of a quantile VAR.</p>
 <p>Each equation’s coefficient vector minimizes the check loss at each
 requested quantile level – an exact linear program (Koenker &amp; Bassett
 1978), solved by HiGHS in its standard primal form: split the residual
 into its positive and negative parts, price them at <span class="math notranslate nohighlight">\(\tau\)</span> and
-<span class="math notranslate nohighlight">\(1 - \tau\)</span>, and constrain <span class="math notranslate nohighlight">\(X \beta + u - v = y\)</span>. Equations share one
-design and separate at estimation because the check loss is additive
-across them; quantile levels separate for the same reason, so the fit is
-<code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">*</span> <span class="pre">Q</span></code> independent programs over one design.</p>
+<span class="math notranslate nohighlight">\(1 - \tau\)</span>, and constrain <span class="math notranslate nohighlight">\(X \beta + u - v = y\)</span>. Equations
+share one design and separate at estimation because the check loss is
+additive across them; quantile levels separate for the same reason, so
+the fit is <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">*</span> <span class="pre">Q</span></code> independent programs over one design.</p>
+<p>For equation <span class="math notranslate nohighlight">\(i\)</span> and level <span class="math notranslate nohighlight">\(\tau\)</span> the estimate is</p>
+<div class="math notranslate nohighlight">
+\[\hat\beta_i(\tau) = \arg\min_{\beta} \sum_t \rho_\tau
+\bigl( y_{i,t} - x_t^\top \beta \bigr),
+\qquad \rho_\tau(u) = u\, \bigl( \tau - \mathbf{1}\{u &lt; 0\} \bigr).\]</div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1989,8 +1994,56 @@ across them; quantile levels separate for the same reason, so the fit is
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The levels are estimated independently, so nothing stops two fitted
+quantiles of one equation from crossing. The record’s
+<code class="docutils literal notranslate"><span class="pre">loss_location</span></code> is the check loss of the unconditional sample
+quantile, the benchmark a pseudo-<span class="math notranslate nohighlight">\(R^1\)</span> is taken against.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.nonlinear.quantile.QVAR.html#cultivars.multivariate.nonlinear.quantile.QVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">QVAR</span></code></a> – the public
+model.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._fits._VectorQuantileFit.html#cultivars_engine._internals._fits._VectorQuantileFit" title="cultivars_engine._internals._fits._VectorQuantileFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorQuantileFit</span></code></a> – what
+<code class="docutils literal notranslate"><span class="pre">_fit_quantile</span></code> returns.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Koenker, R. and Bassett, G. (1978). Regression quantiles.
+<em>Econometrica</em>, 46(1), 33-50.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The engine model is abstract in its public <code class="docutils literal notranslate"><span class="pre">fit</span></code>, so a subclass that
+returns the raw record stands in for the public model. The levels are
+sorted, about a tenth of the residuals fall below the first, and the
+regression beats the unconditional quantile:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lag</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">300</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">300</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">lag</span> <span class="o">@</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models.html#module-cultivars_engine._internals._models"><span class="nn">cultivars_engine._internals._models</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._QuantileVectorAutoRegressionModel.html#cultivars_engine._internals._models._QuantileVectorAutoRegressionModel" title="cultivars_engine._internals._models._QuantileVectorAutoRegressionModel"><span class="n">_QuantileVectorAutoRegressionModel</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._QuantileVectorAutoRegressionModel.html#cultivars_engine._internals._models._QuantileVectorAutoRegressionModel" title="cultivars_engine._internals._models._QuantileVectorAutoRegressionModel"><span class="n">_QuantileVectorAutoRegressionModel</span></a><span class="p">[</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#object"><span class="nb">object</span></a><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">quantiles</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_quantile</span><span class="p">(</span><span class="n">quantiles</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">((</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">quantiles</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">coefficient_stacks</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">((0.1, 0.5, 0.9), (3, 1, 2, 2))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">below</span> <span class="o">=</span> <span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">resid</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">below</span> <span class="o">-</span> <span class="mf">0.1</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.02</span><span class="p">)),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">loss</span> <span class="o">&lt;</span> <span class="n">fit</span><span class="o">.</span><span class="n">loss_location</span><span class="p">))</span>
+<span class="go">(True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Model</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">((</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">quantiles must be distinct; got (0.5, 0.5).</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="methods">
 <h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2012,7 +2065,7 @@ across them; quantile levels separate for the same reason, so the fit is
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._QuantileVectorAutoRegressionModel._check_loss">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_QuantileVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_check_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantile</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L4171-L4182"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._QuantileVectorAutoRegressionModel._check_loss" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_QuantileVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_check_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantile</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L5545-L5556"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._QuantileVectorAutoRegressionModel._check_loss" title="Link to this definition">#</a></dt>
 <dd><p>Total check loss per column of a residual block.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2029,10 +2082,9 @@ across them; quantile levels separate for the same reason, so the fit is
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._QuantileVectorAutoRegressionModel._fit_quantile">
-<span class="sig-prename descclassname"><span class="pre">_QuantileVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_fit_quantile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quantiles</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L4228-L4280"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._QuantileVectorAutoRegressionModel._fit_quantile" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_QuantileVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_fit_quantile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quantiles</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L5602-L5654"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._QuantileVectorAutoRegressionModel._fit_quantile" title="Link to this definition">#</a></dt>
 <dd><p>Estimate every equation at every requested quantile level.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2056,10 +2108,9 @@ quantiles ascending.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._QuantileVectorAutoRegressionModel._quantile_regression">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_QuantileVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_quantile_regression</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">design</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantile</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L4184-L4226"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._QuantileVectorAutoRegressionModel._quantile_regression" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_QuantileVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_quantile_regression</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">design</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantile</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L5558-L5600"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._QuantileVectorAutoRegressionModel._quantile_regression" title="Link to this definition">#</a></dt>
 <dd><p>One equation’s exact quantile regression, as a linear program.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2080,7 +2131,6 @@ quantiles ascending.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2318,7 +2368,7 @@ quantiles ascending.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

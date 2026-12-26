@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:38:28+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>_FractionalVarianceModel &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._FractionalVarianceModel.bc9f8280-8106-4d4a-8993-b09b09f40532.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._FractionalVarianceModel.d36303e1-3d9b-4035-9d89-838e79b49497.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._models._FractionalVarianceModel';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,20 +1962,25 @@
 <h1>_FractionalVarianceModel<a class="headerlink" href="#fractionalvariancemodel" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._FractionalVarianceModel">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_FractionalVarianceModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'constant'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">_DEFAULT_TRUNCATION</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1031-L1117"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._FractionalVarianceModel" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_FractionalVarianceModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'constant'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">_DEFAULT_TRUNCATION</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1404-L1532"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._FractionalVarianceModel" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._models._ConditionalVarianceModel.html#cultivars_engine._internals._models._ConditionalVarianceModel" title="cultivars_engine._internals._models._ConditionalVarianceModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceModel</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>]</p>
 <p>Specification surface for the fractionally integrated variance family.</p>
 <p>The variance order is fixed at <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">d,</span> <span class="pre">1)</span></code>, so the only structural choice
 beyond the mean is how far the infinite-order representation is truncated.</p>
+<p>The variance is</p>
+<div class="math notranslate nohighlight">
+\[h_t = \omega + \Bigl[ 1 - \beta L - (1 - \phi L)(1 - L)^d \Bigr]
+\varepsilon_t^2 + \beta h_{t-1},\]</div>
+<p>evaluated in its ARCH(<span class="math notranslate nohighlight">\(\infty\)</span>) form with the weights cut at
+<code class="docutils literal notranslate"><span class="pre">truncation</span></code> lags.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>endog</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The series, typically returns or residuals.</p></li>
-<li><p><strong>mean</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;constant&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;zero&quot;</span></code>.</p></li>
+<li><p><strong>mean</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"constant"</span></code> or <code class="docutils literal notranslate"><span class="pre">"zero"</span></code>.</p></li>
 <li><p><strong>ar_lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Conditional-mean autoregressive order.</p></li>
 <li><p><strong>ma_lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Conditional-mean moving-average order. A non-zero value routes
-the mean through the ARMA recursion rather than the lag regression;
-see <a class="reference internal" href="cultivars_engine._internals._models._ConditionalVarianceModel.html#cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer" title="cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_ConditionalVarianceModel._mean_layer()</span></code></a>.</p></li>
+the mean through the ARMA recursion rather than the lag regression.</p></li>
 <li><p><strong>truncation</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Infinite-order truncation lag.</p></li>
 </ul>
 </dd>
@@ -1985,8 +1991,46 @@ see <a class="reference internal" href="cultivars_engine._internals._models._Con
 </ul>
 </dd>
 </dl>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The record’s <code class="docutils literal notranslate"><span class="pre">n_params</span></code> is the width of the mean block plus three,
+and the variance block has four parameters (<span class="math notranslate nohighlight">\(\omega\)</span>,
+<span class="math notranslate nohighlight">\(\phi\)</span>, <span class="math notranslate nohighlight">\(d\)</span>, <span class="math notranslate nohighlight">\(\beta\)</span>). Every information criterion
+of a FIGARCH fit is therefore that of a model with one parameter
+fewer.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.conditional_variance.FIGARCH.html#cultivars.univariate.conditional_variance.FIGARCH" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FIGARCH</span></code></a> – the
+public model.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._fits._FractionalVarianceFit.html#cultivars_engine._internals._fits._FractionalVarianceFit" title="cultivars_engine._internals._fits._FractionalVarianceFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalVarianceFit</span></code></a> –
+what <code class="docutils literal notranslate"><span class="pre">_fit_family</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._FractionalVarianceObjective.html#cultivars_engine._internals._objectives._FractionalVarianceObjective" title="cultivars_engine._internals._objectives._FractionalVarianceObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalVarianceObjective</span></code></a>
+– the surface.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The engine model is abstract in its public <code class="docutils literal notranslate"><span class="pre">fit</span></code>, so a subclass that
+returns the raw record stands in for the public model. The surface has
+five coordinates under a constant mean, and the record counts four:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models.html#module-cultivars_engine._internals._models"><span class="nn">cultivars_engine._internals._models</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._FractionalVarianceModel.html#cultivars_engine._internals._models._FractionalVarianceModel" title="cultivars_engine._internals._models._FractionalVarianceModel"><span class="n">_FractionalVarianceModel</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._FractionalVarianceModel.html#cultivars_engine._internals._models._FractionalVarianceModel" title="cultivars_engine._internals._models._FractionalVarianceModel"><span class="n">_FractionalVarianceModel</span></a><span class="p">[</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#object"><span class="nb">object</span></a><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_family</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">returns</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">truncation</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="o">.</span><span class="n">_build_objective</span><span class="p">()</span><span class="o">.</span><span class="n">theta0</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(5,)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">n_params</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="mf">0.0</span> <span class="o">&lt;</span> <span class="n">fit</span><span class="o">.</span><span class="n">d</span> <span class="o">&lt;</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="go">(4, True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2021,16 +2065,14 @@ see <a class="reference internal" href="cultivars_engine._internals._models._Con
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._FractionalVarianceModel._truncation">
 <span class="sig-prename descclassname"><span class="pre">_FractionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_truncation</span></span><a class="headerlink" href="#cultivars_engine._internals._models._FractionalVarianceModel._truncation" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._FractionalVarianceModel.truncation">
-<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">truncation</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1069-L1072"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._FractionalVarianceModel.truncation" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">truncation</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1484-L1487"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._FractionalVarianceModel.truncation" title="Link to this definition">#</a></dt>
 <dd><p>The infinite-order truncation lag.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._FractionalVarianceModel._build_objective">
-<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_build_objective</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1074-L1090"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._FractionalVarianceModel._build_objective" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_build_objective</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1489-L1505"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._FractionalVarianceModel._build_objective" title="Link to this definition">#</a></dt>
 <dd><p>Assemble the surface for a fractionally integrated variance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2041,10 +2083,9 @@ see <a class="reference internal" href="cultivars_engine._internals._models._Con
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._FractionalVarianceModel._fit_family">
-<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_fit_family</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1092-L1117"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._FractionalVarianceModel._fit_family" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_fit_family</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1507-L1532"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._FractionalVarianceModel._fit_family" title="Link to this definition">#</a></dt>
 <dd><p>Fit a FIGARCH(1, d, 1) model by Gaussian maximum likelihood.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2055,7 +2096,6 @@ see <a class="reference internal" href="cultivars_engine._internals._models._Con
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2295,7 +2335,7 @@ see <a class="reference internal" href="cultivars_engine._internals._models._Con
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:38:28+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>_IdentificationModel &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._IdentificationModel.f2b6a6ce-e924-4335-bc38-364e7f23ebc1.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._IdentificationModel.0423a5bd-7551-4c6b-b411-abd572fdfdc1.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._models._IdentificationModel';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1961,7 @@
 <h1>_IdentificationModel<a class="headerlink" href="#identificationmodel" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._IdentificationModel">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_IdentificationModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L4981-L5046"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_IdentificationModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L6509-L6621"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/abc.html#abc.ABC" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>]</p>
 <p>Base for identification models over a fitted closed reduced-form system.</p>
 <p>The structural counterpart of <a class="reference internal" href="cultivars_engine._internals._models._BaseModel.html#cultivars_engine._internals._models._BaseModel" title="cultivars_engine._internals._models._BaseModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_BaseModel</span></code></a>: where an estimation
@@ -1972,9 +1972,60 @@ is a closed system, exposing the propagation surface an identification
 reads – so a conditional family fails here with an explanation rather
 than deep inside a scheme with an attribute error.</p>
 <dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>result</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._core._protocols.ClosedSystemResult.html#cultivars_engine._core._protocols.ClosedSystemResult" title="cultivars_engine._core._protocols.ClosedSystemResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClosedSystemResult</span></code></a></span>) – The fitted reduced-form result to identify.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the result lacks an attribute a closed system
+    exposes.</p>
+</dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The check is by attribute name. <code class="docutils literal notranslate"><span class="pre">k_endog</span></code> is read by the property of
+that name and is not among the names checked, so a result without it
+passes construction and fails at the property.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.external_instruments.ProxySVAR.html#cultivars.multivariate.structural.external_instruments.ProxySVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProxySVAR</span></code></a>
+– one of the public models built on it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._VolatilityIdentificationModel.html#cultivars_engine._internals._models._VolatilityIdentificationModel" title="cultivars_engine._internals._models._VolatilityIdentificationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VolatilityIdentificationModel</span></code></a>
+– the one scheme with an engine of its own here.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._protocols.ClosedSystemResult.html#cultivars_engine._core._protocols.ClosedSystemResult" title="cultivars_engine._core._protocols.ClosedSystemResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClosedSystemResult</span></code></a> – the
+contract of the source.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A scheme subclasses the base and reads the source. Any object with the
+required attributes is a source; one without them is refused with the
+list of what is missing:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleNamespace</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cultivars_engine._internals._models</span><span class="w"> </span><span class="kn">import</span> <span class="n">_IdentificationModel</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Recursive</span><span class="p">(</span><span class="n">_IdentificationModel</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">identify</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cholesky</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">sigma_u</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">source</span> <span class="o">=</span> <span class="n">SimpleNamespace</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">names</span><span class="o">=</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">nobs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma_u</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">resid</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">coefficients</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">ma_representation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">scheme</span> <span class="o">=</span> <span class="n">Recursive</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">scheme</span><span class="o">.</span><span class="n">names</span><span class="p">,</span> <span class="n">scheme</span><span class="o">.</span><span class="n">identify</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">(('a', 'b'), [[1.0, 0.0], [0.5, 1.323]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Recursive</span><span class="p">(</span><span class="n">SimpleNamespace</span><span class="p">(</span><span class="n">names</span><span class="o">=</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,)))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">identification needs a closed ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1983,7 +2034,7 @@ than deep inside a scheme with an attribute error.</p>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._models._IdentificationModel._REQUIRED" title="cultivars_engine._internals._models._IdentificationModel._REQUIRED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_REQUIRED</span></code></a></p></td>
-<td><p>Attributes a reduced-form result must expose to be identified; a result lacking any is refused.</p></td>
+<td><p>Attributes a reduced-form result must expose to be identified.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._models._IdentificationModel.k_endog" title="cultivars_engine._internals._models._IdentificationModel.k_endog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">k_endog</span></code></a></p></td>
 <td><p>Number of variables in the source system.</p></td>
@@ -2015,35 +2066,30 @@ than deep inside a scheme with an attribute error.</p>
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._IdentificationModel._source">
 <span class="sig-prename descclassname"><span class="pre">_IdentificationModel.</span></span><span class="sig-name descname"><span class="pre">_source</span></span><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel._source" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._IdentificationModel._REQUIRED">
 <span class="sig-prename descclassname"><span class="pre">_IdentificationModel.</span></span><span class="sig-name descname"><span class="pre">_REQUIRED</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('names',</span> <span class="pre">'nobs',</span> <span class="pre">'sigma_u',</span> <span class="pre">'resid',</span> <span class="pre">'coefficients',</span> <span class="pre">'ma_representation')</span></span><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel._REQUIRED" title="Link to this definition">#</a></dt>
-<dd><p>Attributes a reduced-form result must expose to be identified; a result lacking
-any is refused.</p>
+<dd><p>Attributes a reduced-form result must expose to be identified.</p>
+<p>A result lacking any of them is refused.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._IdentificationModel.k_endog">
-<span class="sig-prename descclassname"><span class="pre">_IdentificationModel.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L5039-L5042"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel.k_endog" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_IdentificationModel.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L6614-L6617"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel.k_endog" title="Link to this definition">#</a></dt>
 <dd><p>Number of variables in the source system.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._IdentificationModel.names">
-<span class="sig-prename descclassname"><span class="pre">_IdentificationModel.</span></span><span class="sig-name descname"><span class="pre">names</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L5034-L5037"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel.names" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_IdentificationModel.</span></span><span class="sig-name descname"><span class="pre">names</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L6609-L6612"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel.names" title="Link to this definition">#</a></dt>
 <dd><p>Variable labels of the source system.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._IdentificationModel.source">
-<span class="sig-prename descclassname"><span class="pre">_IdentificationModel.</span></span><span class="sig-name descname"><span class="pre">source</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L5029-L5032"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel.source" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_IdentificationModel.</span></span><span class="sig-name descname"><span class="pre">source</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L6604-L6607"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel.source" title="Link to this definition">#</a></dt>
 <dd><p>The fitted reduced-form result being identified.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._IdentificationModel.identify">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_IdentificationModel.</span></span><span class="sig-name descname"><span class="pre">identify</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L5044-L5046"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel.identify" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_IdentificationModel.</span></span><span class="sig-name descname"><span class="pre">identify</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L6619-L6621"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._IdentificationModel.identify" title="Link to this definition">#</a></dt>
 <dd><p>Apply the scheme and return the structural view.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2051,7 +2097,6 @@ any is refused.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2293,7 +2338,7 @@ any is refused.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

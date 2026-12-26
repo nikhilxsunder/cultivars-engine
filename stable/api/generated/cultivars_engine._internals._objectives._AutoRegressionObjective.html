@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>_AutoRegressionObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._AutoRegressionObjective.9be1cb61-8fa5-4466-8517-fb216172aab6.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._AutoRegressionObjective.30e85b18-c41d-4db6-8e6f-b3f6cf401840.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._AutoRegressionObjective';</script>
     <script>
@@ -1962,7 +1962,7 @@
 <h1>_AutoRegressionObjective<a class="headerlink" href="#autoregressionobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_AutoRegressionObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_const</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state_unit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">identity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L326-L461"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_AutoRegressionObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_const</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state_unit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">identity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L326-L484"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._Objective.html#cultivars_engine._internals._objectives._Objective" title="cultivars_engine._internals._objectives._Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Objective</span></code></a>[<a class="reference internal" href="cultivars_engine._internals._parameters._AutoRegressionParameters.html#cultivars_engine._internals._parameters._AutoRegressionParameters" title="cultivars_engine._internals._parameters._AutoRegressionParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_AutoRegressionParameters</span></code></a>]</p>
 <p>Exact Kalman likelihood of an AR(p) in companion state-space form.</p>
 <p>The observation vector, selection vector, and observation covariance are
@@ -1996,8 +1996,32 @@ intercept implies.</p>
 <li><p><a class="reference internal" href="cultivars_engine._internals._models._AutoRegressionModel.html#cultivars_engine._internals._models._AutoRegressionModel._build_objective" title="cultivars_engine._internals._models._AutoRegressionModel._build_objective"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_AutoRegressionModel._build_objective()</span></code></a> – returns an instance.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The engine model is abstract in its public <code class="docutils literal notranslate"><span class="pre">fit</span></code>, so a subclass
+that supplies one stands in for the public model. The surface is the
+negative log-likelihood of the state space its parameters describe:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models.html#module-cultivars_engine._internals._models"><span class="nn">cultivars_engine._internals._models</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._AutoRegressionModel.html#cultivars_engine._internals._models._AutoRegressionModel" title="cultivars_engine._internals._models._AutoRegressionModel"><span class="n">_AutoRegressionModel</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._AutoRegressionModel.html#cultivars_engine._internals._models._AutoRegressionModel" title="cultivars_engine._internals._models._AutoRegressionModel"><span class="n">_AutoRegressionModel</span></a><span class="p">[</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#object"><span class="nb">object</span></a><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">120</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">120</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.3</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.2</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">surface</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"exact"</span><span class="p">)</span><span class="o">.</span><span class="n">_build_objective</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">surface</span><span class="o">.</span><span class="n">order</span><span class="p">,</span> <span class="n">surface</span><span class="o">.</span><span class="n">has_const</span><span class="p">,</span> <span class="n">surface</span><span class="o">.</span><span class="n">theta0</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(2, True, (4,))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">params</span> <span class="o">=</span> <span class="n">surface</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="n">surface</span><span class="o">.</span><span class="n">theta0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">params</span><span class="o">.</span><span class="n">ar_params</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">params</span><span class="o">.</span><span class="n">sigma2</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="go">((2,), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">surface</span><span class="o">.</span><span class="n">state_space</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="o">.</span><span class="n">k_states</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">surface</span><span class="p">(</span><span class="n">surface</span><span class="o">.</span><span class="n">theta0</span><span class="p">),</span> <span class="o">-</span><span class="n">model</span><span class="o">.</span><span class="n">loglikelihood</span><span class="p">(</span><span class="n">y</span><span class="p">)))</span>
+<span class="go">(2, True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2057,25 +2081,21 @@ intercept implies.</p>
 <span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">y</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.y" title="Link to this definition">#</a></dt>
 <dd><p>The endogenous series, used at full length.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective.order">
 <span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">order</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.order" title="Link to this definition">#</a></dt>
 <dd><p>Autoregressive order <code class="docutils literal notranslate"><span class="pre">p</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective.has_const">
 <span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">has_const</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.has_const" title="Link to this definition">#</a></dt>
 <dd><p>Whether a mean intercept is estimated.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective.state_unit">
 <span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">state_unit</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.state_unit" title="Link to this definition">#</a></dt>
 <dd><p>The first unit vector <span class="math notranslate nohighlight">\(e_1\)</span> of length <code class="docutils literal notranslate"><span class="pre">p</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective.identity">
 <span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">identity</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.identity" title="Link to this definition">#</a></dt>
@@ -2083,37 +2103,32 @@ intercept implies.</p>
 <p>Used to solve for the stationary mean of the state when a constant is
 present.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective.theta0">
 <span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">theta0</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.theta0" title="Link to this definition">#</a></dt>
 <dd><p>The warm start, from the CSS fit.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective.design">
-<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">design</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L372-L378"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.design" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">design</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L395-L401"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.design" title="Link to this definition">#</a></dt>
 <dd><p>The observation matrix <span class="math notranslate nohighlight">\(Z\)</span>, which selects the first state.</p>
 <p>Shape <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">p)</span></code>, a view of <code class="docutils literal notranslate"><span class="pre">state_unit</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective.obs_cov">
-<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">obs_cov</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L388-L394"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.obs_cov" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">obs_cov</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L411-L417"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.obs_cov" title="Link to this definition">#</a></dt>
 <dd><p>The observation covariance <span class="math notranslate nohighlight">\(H\)</span>, identically zero for an AR.</p>
 <p>Shape <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">1)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective.selection">
-<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">selection</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L380-L386"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.selection" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">selection</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L403-L409"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.selection" title="Link to this definition">#</a></dt>
 <dd><p>The selection matrix <span class="math notranslate nohighlight">\(R\)</span>, which loads the shock on the first state.</p>
 <p>Shape <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">1)</span></code>, a view of <code class="docutils literal notranslate"><span class="pre">state_unit</span></code>.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective.starts">
-<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L396-L398"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.starts" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L419-L421"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.starts" title="Link to this definition">#</a></dt>
 <dd><p>Return the single CSS warm start.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2121,10 +2136,9 @@ present.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective.state_space">
-<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">state_space</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L418-L445"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.state_space" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">state_space</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L441-L468"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.state_space" title="Link to this definition">#</a></dt>
 <dd><p>Build the companion state-space form at the given parameters.</p>
 <p>The initial state is the stationary mean implied by the intercept, so
 the likelihood is exact rather than conditional on a diffuse start.</p>
@@ -2140,10 +2154,9 @@ the likelihood is exact rather than conditional on a diffuse start.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._AutoRegressionObjective.unpack">
-<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L400-L416"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_AutoRegressionObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L423-L439"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._AutoRegressionObjective.unpack" title="Link to this definition">#</a></dt>
 <dd><p>Split the vector into intercept, AR block, and log variance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2158,7 +2171,6 @@ partial-autocorrelation transform so the AR block is stationary.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 

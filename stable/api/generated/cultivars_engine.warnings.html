@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>cultivars_engine.warnings &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.warnings.fe3cd7c0-0ef0-489b-b8c8-05be2379c4b5.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.warnings.73cf638c-bc28-45b1-93a1-0b033544a5b0.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine.warnings';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1998,6 +1998,19 @@ validation, before any computation, so that it arrives even if the call
 later fails. <a class="reference internal" href="cultivars_engine.warnings.ExperimentalWarning.html#cultivars_engine.warnings.ExperimentalWarning" title="cultivars_engine.warnings.ExperimentalWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExperimentalWarning</span></code></a> is emitted on import.
 <a class="reference internal" href="cultivars_engine.warnings.StabilityWarning.html#cultivars_engine.warnings.StabilityWarning" title="cultivars_engine.warnings.StabilityWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">StabilityWarning</span></code></a> describes an outcome and belongs after the fit
 that produced it.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The module is not imported by <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cultivars_engine</span></code> and is
+not re-exported by cultivars; import it by name, as
+<code class="docutils literal notranslate"><span class="pre">cultivars.experimental</span></code> does.</p>
+<p>The layout describes where each category belongs, and only one of
+them has an emitter at present. No site in the engine emits a
+warning. In cultivars, <a class="reference internal" href="cultivars_engine.warnings.ExperimentalWarning.html#cultivars_engine.warnings.ExperimentalWarning" title="cultivars_engine.warnings.ExperimentalWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExperimentalWarning</span></code></a> is emitted when
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.experimental.html#module-cultivars.experimental" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.experimental</span></code></a> is imported, and the one-particle
+case that motivates <a class="reference internal" href="cultivars_engine.warnings.DegenerateCaseWarning.html#cultivars_engine.warnings.DegenerateCaseWarning" title="cultivars_engine.warnings.DegenerateCaseWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">DegenerateCaseWarning</span></code></a> is reported by
+<code class="docutils literal notranslate"><span class="pre">PerturbationDSGE</span></code> as a plain <code class="docutils literal notranslate"><span class="pre">UserWarning</span></code>, which a filter on
+<a class="reference internal" href="cultivars_engine.warnings.CultivarsWarning.html#cultivars_engine.warnings.CultivarsWarning" title="cultivars_engine.warnings.CultivarsWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">CultivarsWarning</span></code></a> does not reach.</p>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <p>One filter on the base class covers every category and leaves other
@@ -2275,7 +2288,7 @@ the base class catches it:</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

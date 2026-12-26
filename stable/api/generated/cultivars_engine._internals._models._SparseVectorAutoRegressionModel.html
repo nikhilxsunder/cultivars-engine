@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:38:28+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>_SparseVectorAutoRegressionModel &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._SparseVectorAutoRegressionModel.3f293c47-5e11-4e96-a8d6-bfff105e223c.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._SparseVectorAutoRegressionModel.011a8d2a-69d8-443b-a17b-bce68b68d5ad.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._models._SparseVectorAutoRegressionModel';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_SparseVectorAutoRegressionModel<a class="headerlink" href="#sparsevectorautoregressionmodel" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SparseVectorAutoRegressionModel">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_SparseVectorAutoRegressionModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'c'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L4616-L4978"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_SparseVectorAutoRegressionModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'c'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L6070-L6506"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._models._VectorAutoRegressionModel.html#cultivars_engine._internals._models._VectorAutoRegressionModel" title="cultivars_engine._internals._models._VectorAutoRegressionModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorAutoRegressionModel</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>]</p>
 <p>Estimation engine of the penalized (sparse) VAR family.</p>
 <p>One solver serves five penalties. The lasso and the lag-group penalty
@@ -1979,10 +1979,83 @@ the same thing in every equation.</p>
 forecast cross-validation with refitting at every origin (the
 Nicholson-Matteson-Bien scheme): genuine out-of-sample errors, warm
 starts along the path keeping the cost civil.</p>
+<p>On the standardized design and targets the estimate solves</p>
+<div class="math notranslate nohighlight">
+\[\min_{B}\; \frac{1}{2T} \lVert Y - X B \rVert_F^2
++ \lambda \sum_{j,i} w_{ji}\, \lvert B_{ji} \rvert ,\]</div>
+<p>with the weights <span class="math notranslate nohighlight">\(w_{ji}\)</span> zero on the deterministic rows, one
+for the lasso, the inverse of a ridge pilot for the adaptive lasso and
+the derivative of the penalty at the current solution for SCAD and
+MCP. The lag-group penalty replaces the absolute values by the
+Frobenius norm of each lag matrix.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>SCAD and MCP take two reweighting steps from the lasso solution, with
+shape constants 3.7 and 3. The graphical fit symmetrizes the nodewise
+precision by averaging it with its transpose, which does not guarantee
+a positive definite matrix.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.large_dim.sparse.SparseVAR.html#cultivars.multivariate.large_dim.sparse.SparseVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SparseVAR</span></code></a> – the
+public model.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.large_dim.graphical.GraphicalVAR.html#cultivars.multivariate.large_dim.graphical.GraphicalVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GraphicalVAR</span></code></a> –
+the public model with a sparse residual precision.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._fits._VectorSparseFit.html#cultivars_engine._internals._fits._VectorSparseFit" title="cultivars_engine._internals._fits._VectorSparseFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorSparseFit</span></code></a> – what
+<code class="docutils literal notranslate"><span class="pre">_fit_sparse</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._fits._VectorGraphicalFit.html#cultivars_engine._internals._fits._VectorGraphicalFit" title="cultivars_engine._internals._fits._VectorGraphicalFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorGraphicalFit</span></code></a> –
+what <code class="docutils literal notranslate"><span class="pre">_fit_graphical</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._solvers._fista_penalized.html#cultivars_engine._internals._solvers._fista_penalized" title="cultivars_engine._internals._solvers._fista_penalized"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fista_penalized()</span></code></a> – the
+solver.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Zou, H. and Li, R. (2008). One-step sparse estimates in nonconcave
+penalized likelihood models. <em>The Annals of Statistics</em>, 36(4),
+1509-1533.</p>
+<p>Nicholson, W. B., Matteson, D. S. and Bien, J. (2017). VARX-L:
+Structured regularization for large vector autoregressions with
+exogenous variables. <em>International Journal of Forecasting</em>, 33(3),
+627-651.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The engine model is abstract in its public <code class="docutils literal notranslate"><span class="pre">fit</span></code>, so a subclass that
+returns the raw record stands in for the public model. Three of thirty-
+six lag coefficients are non-zero. At a stated level the lasso keeps
+exactly those; the level its cross-validation selects is smaller and
+keeps more:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models.html#module-cultivars_engine._internals._models"><span class="nn">cultivars_engine._internals._models</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._SparseVectorAutoRegressionModel.html#cultivars_engine._internals._models._SparseVectorAutoRegressionModel" title="cultivars_engine._internals._models._SparseVectorAutoRegressionModel"><span class="n">_SparseVectorAutoRegressionModel</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._SparseVectorAutoRegressionModel.html#cultivars_engine._internals._models._SparseVectorAutoRegressionModel" title="cultivars_engine._internals._models._SparseVectorAutoRegressionModel"><span class="n">_SparseVectorAutoRegressionModel</span></a><span class="p">[</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#object"><span class="nb">object</span></a><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">penalty</span><span class="o">=</span><span class="s2">"lasso"</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_sparse</span><span class="p">(</span>
+<span class="gp">... </span>            <span class="n">penalty</span><span class="o">=</span><span class="n">penalty</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="n">lam</span><span class="p">,</span> <span class="n">n_lambdas</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">lambda_min_ratio</span><span class="o">=</span><span class="mf">0.01</span>
+<span class="gp">... </span>        <span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lag</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lag</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">lag</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">lag</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">300</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">300</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">lag</span> <span class="o">@</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stated</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">lam</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.argwhere.html#numpy.argwhere" title="numpy.argwhere"><span class="n">np</span><span class="o">.</span><span class="n">argwhere</span></a><span class="p">(</span><span class="n">stated</span><span class="o">.</span><span class="n">coefficient_stack</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="mf">0.0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">stated</span><span class="o">.</span><span class="n">lambda_path</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">([[0, 0], [1, 0], [2, 2]], (0,))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">selected</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">selected</span><span class="o">.</span><span class="n">lambda_path</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">selected</span><span class="o">.</span><span class="n">lam</span> <span class="o">&lt;</span> <span class="mf">0.2</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">selected</span><span class="o">.</span><span class="n">n_nonzero</span> <span class="o">&gt;</span> <span class="mi">3</span><span class="p">)</span>
+<span class="go">((20,), True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">graph</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">_fit_graphical</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">lam</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_lambdas</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">lambda_min_ratio</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">n_folds</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">graph</span><span class="o">.</span><span class="n">precision</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">precision</span><span class="p">,</span> <span class="n">graph</span><span class="o">.</span><span class="n">precision</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>
+<span class="go">((6, 6), True)</span>
+</pre></div>
+</div>
+</div>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
-
 <section id="methods">
 <h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2010,7 +2083,7 @@ starts along the path keeping the cost civil.</p>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SparseVectorAutoRegressionModel._fit_graphical">
-<span class="sig-prename descclassname"><span class="pre">_SparseVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_fit_graphical</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_lambdas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambda_min_ratio</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_folds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L4871-L4978"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel._fit_graphical" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_SparseVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_fit_graphical</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_lambdas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambda_min_ratio</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_folds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L6399-L6506"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel._fit_graphical" title="Link to this definition">#</a></dt>
 <dd><p>Sparse dynamics, then a sparse residual precision by nodewise lasso.</p>
 <p>Stage one is the lasso VAR of <a class="reference internal" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel._fit_sparse" title="cultivars_engine._internals._models._SparseVectorAutoRegressionModel._fit_sparse"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_fit_sparse()</span></code></a>; stage two runs
 Meinshausen-Buhlmann nodewise regressions on its residuals – each
@@ -2040,10 +2113,9 @@ and is symmetrized by averaging.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SparseVectorAutoRegressionModel._fit_sparse">
-<span class="sig-prename descclassname"><span class="pre">_SparseVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_fit_sparse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">penalty</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_lambdas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambda_min_ratio</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L4749-L4869"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel._fit_sparse" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_SparseVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_fit_sparse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">penalty</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_lambdas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambda_min_ratio</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L6277-L6397"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel._fit_sparse" title="Link to this definition">#</a></dt>
 <dd><p>Estimate the penalized system, selecting the level if unstated.</p>
 <p>The residual covariance is divided by the effective sample less the
 coefficients spent per equation – the deterministic terms plus the
@@ -2079,10 +2151,9 @@ that zeroes everything.</p></li>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SparseVectorAutoRegressionModel._lag_groups">
-<span class="sig-prename descclassname"><span class="pre">_SparseVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_lag_groups</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L4661-L4667"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel._lag_groups" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_SparseVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_lag_groups</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L6189-L6195"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel._lag_groups" title="Link to this definition">#</a></dt>
 <dd><p>Row blocks of the lag-group penalty: one block per lag matrix.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2090,10 +2161,9 @@ that zeroes everything.</p></li>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SparseVectorAutoRegressionModel._nonconvex_weights">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_SparseVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_nonconvex_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">penalty</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L4669-L4703"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel._nonconvex_weights" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_SparseVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_nonconvex_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">penalty</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L6197-L6231"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel._nonconvex_weights" title="Link to this definition">#</a></dt>
 <dd><p>Local-linear-approximation weights at the current solution.</p>
 <p>The derivative of the SCAD (<span class="math notranslate nohighlight">\(a = 3.7\)</span>) or MCP (<span class="math notranslate nohighlight">\(\gamma = 3\)</span>)
 penalty at each coefficient’s magnitude, scaled to the unit-weight
@@ -2103,7 +2173,7 @@ convention of the solver, and masked so free rows stay free.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>beta</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The current coefficient matrix.</p></li>
 <li><p><strong>lam</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Penalty level.</p></li>
-<li><p><strong>penalty</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;scad&quot;</span></code> or the minimax concave penalty.</p></li>
+<li><p><strong>penalty</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"scad"</span></code> or the minimax concave penalty.</p></li>
 <li><p><strong>mask</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Ones on penalized coefficients and zeros on free ones.</p></li>
 </ul>
 </dd>
@@ -2116,10 +2186,9 @@ like <code class="docutils literal notranslate"><span class="pre">beta</span></c
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._SparseVectorAutoRegressionModel._solve_penalized">
-<span class="sig-prename descclassname"><span class="pre">_SparseVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_solve_penalized</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gram</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">moment</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">penalty</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">groups</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L4705-L4747"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel._solve_penalized" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_SparseVectorAutoRegressionModel.</span></span><span class="sig-name descname"><span class="pre">_solve_penalized</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gram</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">moment</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">penalty</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">groups</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L6233-L6275"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._SparseVectorAutoRegressionModel._solve_penalized" title="Link to this definition">#</a></dt>
 <dd><p>One penalized solve at one penalty level, penalty family dispatched.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2141,7 +2210,6 @@ like <code class="docutils literal notranslate"><span class="pre">beta</span></c
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2381,7 +2449,7 @@ like <code class="docutils literal notranslate"><span class="pre">beta</span></c
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

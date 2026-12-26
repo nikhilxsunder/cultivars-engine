@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:38:28+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>_ConditionalVarianceModel &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._ConditionalVarianceModel.beddd628-d291-45ef-8484-97b57985ded8.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._models._ConditionalVarianceModel.81bde089-5985-4c84-83a4-baf41d055696.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._models._ConditionalVarianceModel';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,18 +1962,27 @@
 <h1>_ConditionalVarianceModel<a class="headerlink" href="#conditionalvariancemodel" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ConditionalVarianceModel">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_ConditionalVarianceModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'constant'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L782-L875"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._models.</span></span><span class="sig-name descname"><span class="pre">_ConditionalVarianceModel</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'constant'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1064-L1194"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._models._UnivariateModel.html#cultivars_engine._internals._models._UnivariateModel" title="cultivars_engine._internals._models._UnivariateModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_UnivariateModel</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>]</p>
 <p>Specification surface shared by the conditional-variance group.</p>
 <p>Abstract in intent: it owns only the conditional-mean specification, which
 is the one choice every family in the group makes the same way. Variance
 orders, the family key, and the truncation lag belong to the subclasses
 that actually honour them.</p>
+<p>The mean every family shares is</p>
+<div class="math notranslate nohighlight">
+\[y_t = c + \sum_{i=1}^{p} \phi_i y_{t-i} + \sum_{j=1}^{q} \theta_j
+\varepsilon_{t-j} + \varepsilon_t,
+\qquad \varepsilon_t = \sqrt{h_t}\, z_t,\]</div>
+<p>with the variance <span class="math notranslate nohighlight">\(h_t\)</span> left to the subclass. Without a
+moving-average part the mean is a regression on lags and its residuals
+are linear in the coefficients; with one, the residuals come from a
+recursion.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>endog</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The series, typically returns or residuals.</p></li>
-<li><p><strong>mean</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;constant&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;zero&quot;</span></code>.</p></li>
+<li><p><strong>mean</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"constant"</span></code> or <code class="docutils literal notranslate"><span class="pre">"zero"</span></code>.</p></li>
 <li><p><strong>ar_lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Conditional-mean autoregressive order.</p></li>
 <li><p><strong>ma_lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Conditional-mean moving-average order.</p></li>
 </ul>
@@ -1982,8 +1992,36 @@ that actually honour them.</p>
     is negative.</p>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._ShortMemoryVarianceModel.html#cultivars_engine._internals._models._ShortMemoryVarianceModel" title="cultivars_engine._internals._models._ShortMemoryVarianceModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ShortMemoryVarianceModel</span></code></a>
+– GARCH, GJR and EGARCH.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._FractionalVarianceModel.html#cultivars_engine._internals._models._FractionalVarianceModel" title="cultivars_engine._internals._models._FractionalVarianceModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalVarianceModel</span></code></a>
+– FIGARCH.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._means._LinearMean.html#cultivars_engine._internals._means._LinearMean" title="cultivars_engine._internals._means._LinearMean"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearMean</span></code></a> – the layer
+without a moving-average part.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._means._ARMAMean.html#cultivars_engine._internals._means._ARMAMean" title="cultivars_engine._internals._means._ARMAMean"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ARMAMean</span></code></a> – the layer
+with one.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The moving-average order decides which layer computes the residuals:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models.html#module-cultivars_engine._internals._models"><span class="nn">cultivars_engine._internals._models</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._ConditionalVarianceModel.html#cultivars_engine._internals._models._ConditionalVarianceModel" title="cultivars_engine._internals._models._ConditionalVarianceModel"><span class="n">_ConditionalVarianceModel</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._ConditionalVarianceModel.html#cultivars_engine._internals._models._ConditionalVarianceModel" title="cultivars_engine._internals._models._ConditionalVarianceModel"><span class="n">_ConditionalVarianceModel</span></a><span class="p">[</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#object"><span class="nb">object</span></a><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#type"><span class="nb">type</span></a><span class="p">(</span><span class="n">Model</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">ar_lags</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">_mean_layer</span><span class="p">())</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/reference/datamodel.html#type.__name__" title="type.__name__"><span class="vm">__name__</span></a>
+<span class="go">'_LinearMean'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">ar_lags</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ma_lags</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#type"><span class="nb">type</span></a><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">_mean_layer</span><span class="p">())</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/reference/datamodel.html#type.__name__" title="type.__name__"><span class="vm">__name__</span></a><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">mean_order</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">has_constant_mean</span>
+<span class="go">('_ARMAMean', (1, 1), True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2030,44 +2068,37 @@ that actually honour them.</p>
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ConditionalVarianceModel._ar_lags">
 <span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_ar_lags</span></span><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel._ar_lags" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ConditionalVarianceModel._const">
 <span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_const</span></span><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel._const" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ConditionalVarianceModel._ma_lags">
 <span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_ma_lags</span></span><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel._ma_lags" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ConditionalVarianceModel.ar_lags">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">ar_lags</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L822-L825"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel.ar_lags" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">ar_lags</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1141-L1144"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel.ar_lags" title="Link to this definition">#</a></dt>
 <dd><p>The conditional-mean autoregressive order.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ConditionalVarianceModel.has_constant_mean">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">has_constant_mean</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L817-L820"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel.has_constant_mean" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">has_constant_mean</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1136-L1139"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel.has_constant_mean" title="Link to this definition">#</a></dt>
 <dd><p>Whether a mean intercept is estimated.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ConditionalVarianceModel.ma_lags">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">ma_lags</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L827-L830"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel.ma_lags" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">ma_lags</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1146-L1149"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel.ma_lags" title="Link to this definition">#</a></dt>
 <dd><p>The conditional-mean moving-average order.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ConditionalVarianceModel.mean_order">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">mean_order</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L832-L835"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel.mean_order" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">mean_order</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1151-L1154"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel.mean_order" title="Link to this definition">#</a></dt>
 <dd><p>The conditional-mean order <code class="docutils literal notranslate"><span class="pre">(ar_lags,</span> <span class="pre">ma_lags)</span></code>.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_mean_layer</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L837-L875"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceModel.</span></span><span class="sig-name descname"><span class="pre">_mean_layer</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_models.py#L1156-L1194"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer" title="Link to this definition">#</a></dt>
 <dd><p>Build the layer that turns a mean draw into residuals.</p>
 <p>A pure autoregressive mean stays on the regression layer rather than
 being routed through the ARMA recursion with a zero moving-average
@@ -2094,7 +2125,6 @@ restates it.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2338,7 +2368,7 @@ restates it.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

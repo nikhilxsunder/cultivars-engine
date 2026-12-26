@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="The model layer of the engine: records, substrates, objectives, and estimation bases. engine._core holds the numerical primitives, which know nothing about any model. This package holds everything that does: the state-space substrates the models are written on, the objectives their optimizers min..." />
+<meta property="og:description" content="Model layer: records, substrates, objectives and estimation bases. cultivars_engine._core holds the numerical primitives, which know nothing about any model. This subpackage holds everything that does: the state-space substrates the models are written on, the surfaces their optimizers search, the..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="The model layer of the engine: records, substrates, objectives, and estimation bases. engine._core holds the numerical primitives, which know nothing about any model. This package holds everything that does: the state-space substrates the models are written on, the objectives their optimizers min..." />
+<meta name="description" content="Model layer: records, substrates, objectives and estimation bases. cultivars_engine._core holds the numerical primitives, which know nothing about any model. This subpackage holds everything that does: the state-space substrates the models are written on, the surfaces their optimizers search, the..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T18:17:47+00:00" />
     <title>cultivars_engine._internals &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals.c2d3ea2e-46fb-4b8e-a3dc-8e883d815ab7.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals.0b8cc194-1ee4-4041-8de9-8f5a8992d4f8.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1953,74 +1953,102 @@
                   
   <section id="module-cultivars_engine._internals">
 <span id="cultivars-engine-internals"></span><h1>cultivars_engine._internals<a class="headerlink" href="#module-cultivars_engine._internals" title="Link to this heading">#</a></h1>
-<p>The model layer of the engine: records, substrates, objectives, and estimation bases.</p>
-<p><code class="docutils literal notranslate"><span class="pre">engine._core</span></code> holds the numerical primitives, which know nothing about
-any model. This package holds everything that does: the state-space
-substrates the models are written on, the objectives their optimizers
-minimize, the samplers, the estimation base classes the public fronts
-subclass, and the records that carry results between those layers. Nothing
-here is public by name. The public packages subclass or re-export what
-they need under public names.</p>
-<p>The modules, by role.</p>
-<p>Records, frozen dataclasses that carry state between layers:</p>
+<p>Model layer: records, substrates, objectives and estimation bases.</p>
+<p><a class="reference internal" href="cultivars_engine._core.html#module-cultivars_engine._core" title="cultivars_engine._core"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._core</span></code></a> holds the numerical primitives, which
+know nothing about any model. This subpackage holds everything that
+does: the state-space substrates the models are written on, the
+surfaces their optimizers search, the samplers, the estimation bases
+the public models subclass and the records that carry results between
+those pieces.</p>
+<p>Two commitments shape the layer. First, the dependency runs one way.
+Every module here may import from <a class="reference internal" href="cultivars_engine._core.html#module-cultivars_engine._core" title="cultivars_engine._core"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._core</span></code></a> and
+none is imported by it, so the primitives can be read and tested
+without a model in sight. Second, nothing here is public by name. The
+public classes in <code class="docutils literal notranslate"><span class="pre">cultivars</span></code> subclass or re-export what they need
+under their own names; the three names without a leading underscore
+are the ones outside code implements or passes in.</p>
+<p>Layout. The modules, by role:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine._internals._parameters.html#module-cultivars_engine._internals._parameters" title="cultivars_engine._internals._parameters"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_parameters</span></code></a>: parameter records, the meeting point of a flat
-optimization vector and a model.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._fits.html#module-cultivars_engine._internals._fits" title="cultivars_engine._internals._fits"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_fits</span></code></a>: raw output of estimators and samplers.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._results.html#module-cultivars_engine._internals._results" title="cultivars_engine._internals._results"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_results</span></code></a>: filter and smoother output, and
-the shared result bases.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._posteriors.html#module-cultivars_engine._internals._posteriors" title="cultivars_engine._internals._posteriors"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_posteriors</span></code></a>: packed sampler output with
-its derived quantities.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._moments.html#module-cultivars_engine._internals._moments" title="cultivars_engine._internals._moments"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_moments</span></code></a>,
+<li><p>Records that carry state between pieces:
+<a class="reference internal" href="cultivars_engine._internals._parameters.html#module-cultivars_engine._internals._parameters" title="cultivars_engine._internals._parameters"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_parameters</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._fits.html#module-cultivars_engine._internals._fits" title="cultivars_engine._internals._fits"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_fits</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._results.html#module-cultivars_engine._internals._results" title="cultivars_engine._internals._results"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_results</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._posteriors.html#module-cultivars_engine._internals._posteriors" title="cultivars_engine._internals._posteriors"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_posteriors</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._moments.html#module-cultivars_engine._internals._moments" title="cultivars_engine._internals._moments"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_moments</span></code></a>,
 <a class="reference internal" href="cultivars_engine._internals._coefficients.html#module-cultivars_engine._internals._coefficients" title="cultivars_engine._internals._coefficients"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_coefficients</span></code></a>,
 <a class="reference internal" href="cultivars_engine._internals._levels.html#module-cultivars_engine._internals._levels" title="cultivars_engine._internals._levels"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_levels</span></code></a>,
 <a class="reference internal" href="cultivars_engine._internals._layouts.html#module-cultivars_engine._internals._layouts" title="cultivars_engine._internals._layouts"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_layouts</span></code></a>,
-<a class="reference internal" href="cultivars_engine._internals._states.html#module-cultivars_engine._internals._states" title="cultivars_engine._internals._states"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_states</span></code></a>,
-<a class="reference internal" href="cultivars_engine._internals._solutions.html#module-cultivars_engine._internals._solutions" title="cultivars_engine._internals._solutions"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_solutions</span></code></a>: smaller intermediate records.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._assessments.html#module-cultivars_engine._internals._assessments" title="cultivars_engine._internals._assessments"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_assessments</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._states.html#module-cultivars_engine._internals._states" title="cultivars_engine._internals._states"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_states</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._solutions.html#module-cultivars_engine._internals._solutions" title="cultivars_engine._internals._solutions"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_solutions</span></code></a>.</p></li>
+<li><p>Verdicts and uncertainty:
+<a class="reference internal" href="cultivars_engine._internals._assessments.html#module-cultivars_engine._internals._assessments" title="cultivars_engine._internals._assessments"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_assessments</span></code></a>,
 <a class="reference internal" href="cultivars_engine._internals._selections.html#module-cultivars_engine._internals._selections" title="cultivars_engine._internals._selections"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_selections</span></code></a>,
-<a class="reference internal" href="cultivars_engine._internals._tests.html#module-cultivars_engine._internals._tests" title="cultivars_engine._internals._tests"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_tests</span></code></a>: verdicts (stability, lag order
-and model weights, hypothesis and convergence tests).</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._covariances.html#module-cultivars_engine._internals._covariances" title="cultivars_engine._internals._covariances"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_covariances</span></code></a>: coefficient uncertainty,
-sampling or posterior, behind the
+<a class="reference internal" href="cultivars_engine._internals._tests.html#module-cultivars_engine._internals._tests" title="cultivars_engine._internals._tests"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_tests</span></code></a>, and
+<a class="reference internal" href="cultivars_engine._internals._covariances.html#module-cultivars_engine._internals._covariances" title="cultivars_engine._internals._covariances"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_covariances</span></code></a> behind the
 <a class="reference internal" href="cultivars_engine._internals._inferences.html#module-cultivars_engine._internals._inferences" title="cultivars_engine._internals._inferences"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_inferences</span></code></a> protocol.</p></li>
+<li><p>Interfaces outside code implements:
+<a class="reference internal" href="cultivars_engine._internals._priors.html#module-cultivars_engine._internals._priors" title="cultivars_engine._internals._priors"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_priors</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._predictors.html#module-cultivars_engine._internals._predictors" title="cultivars_engine._internals._predictors"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_predictors</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._engines.html#module-cultivars_engine._internals._engines" title="cultivars_engine._internals._engines"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_engines</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._specifications.html#module-cultivars_engine._internals._specifications" title="cultivars_engine._internals._specifications"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_specifications</span></code></a>.</p></li>
+<li><p>Machinery: <a class="reference internal" href="cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates" title="cultivars_engine._internals._substrates"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_substrates</span></code></a> with
+<a class="reference internal" href="cultivars_engine._internals._filters.html#module-cultivars_engine._internals._filters" title="cultivars_engine._internals._filters"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_filters</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._smoothers.html#module-cultivars_engine._internals._smoothers" title="cultivars_engine._internals._smoothers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_smoothers</span></code></a>;
+<a class="reference internal" href="cultivars_engine._internals._systems.html#module-cultivars_engine._internals._systems" title="cultivars_engine._internals._systems"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_systems</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._emitters.html#module-cultivars_engine._internals._emitters" title="cultivars_engine._internals._emitters"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_emitters</span></code></a>;
+<a class="reference internal" href="cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives" title="cultivars_engine._internals._objectives"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_objectives</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._means.html#module-cultivars_engine._internals._means" title="cultivars_engine._internals._means"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_means</span></code></a>;
+<a class="reference internal" href="cultivars_engine._internals._solvers.html#module-cultivars_engine._internals._solvers" title="cultivars_engine._internals._solvers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_solvers</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._simulators.html#module-cultivars_engine._internals._simulators" title="cultivars_engine._internals._simulators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_simulators</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._chains.html#module-cultivars_engine._internals._chains" title="cultivars_engine._internals._chains"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_chains</span></code></a>.</p></li>
+<li><p>Bases: <a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_models</span></code></a>, the estimation engines
+of the public models, and <a class="reference internal" href="cultivars_engine._internals._mixins.html#module-cultivars_engine._internals._mixins" title="cultivars_engine._internals._mixins"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_mixins</span></code></a>, the
+behavior their results share.</p></li>
 </ul>
-<p>Interfaces that outside code implements:</p>
-<ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine._internals._priors.html#module-cultivars_engine._internals._priors" title="cultivars_engine._internals._priors"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_priors</span></code></a>: the coefficient-prior interface and the volatility
-hyperpriors.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._predictors.html#module-cultivars_engine._internals._predictors" title="cultivars_engine._internals._predictors"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_predictors</span></code></a> and
-<a class="reference internal" href="cultivars_engine._internals._engines.html#module-cultivars_engine._internals._engines" title="cultivars_engine._internals._engines"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_engines</span></code></a>: the fitted mean map and the
-training backend of the neural mean-function models.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._specifications.html#module-cultivars_engine._internals._specifications" title="cultivars_engine._internals._specifications"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_specifications</span></code></a>: what a perturbation model must supply.</p></li>
-</ul>
-<p>Machinery:</p>
-<ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates" title="cultivars_engine._internals._substrates"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_substrates</span></code></a>: the state-space models with
-their filters and smoothers.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._filters.html#module-cultivars_engine._internals._filters" title="cultivars_engine._internals._filters"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_filters</span></code></a> and
-<a class="reference internal" href="cultivars_engine._internals._smoothers.html#module-cultivars_engine._internals._smoothers" title="cultivars_engine._internals._smoothers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_smoothers</span></code></a>: the Hamilton filter and the
-Kim smoother for a discrete regime chain.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._systems.html#module-cultivars_engine._internals._systems" title="cultivars_engine._internals._systems"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_systems</span></code></a> and
-<a class="reference internal" href="cultivars_engine._internals._emitters.html#module-cultivars_engine._internals._emitters" title="cultivars_engine._internals._emitters"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_emitters</span></code></a>: parameter records turned into
-state-space systems.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives" title="cultivars_engine._internals._objectives"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_objectives</span></code></a> and
-<a class="reference internal" href="cultivars_engine._internals._means.html#module-cultivars_engine._internals._means" title="cultivars_engine._internals._means"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_means</span></code></a>: the functions the optimizers
-minimize and the conditional-mean layers they share.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._solvers.html#module-cultivars_engine._internals._solvers" title="cultivars_engine._internals._solvers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_solvers</span></code></a>: optimizers, posterior updates,
-and the perturbation solver.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._simulators.html#module-cultivars_engine._internals._simulators" title="cultivars_engine._internals._simulators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_simulators</span></code></a>: data generation from fitted or stated parameters.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._chains.html#module-cultivars_engine._internals._chains" title="cultivars_engine._internals._chains"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_chains</span></code></a>: particle marginal Metropolis-Hastings.</p></li>
-</ul>
-<p>Bases:</p>
-<ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_models</span></code></a>: the estimation engines the
-public model classes subclass.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._mixins.html#module-cultivars_engine._internals._mixins" title="cultivars_engine._internals._mixins"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_mixins</span></code></a>: behavior shared by result records (summaries, series,
-comparison, inference, convergence, replication).</p></li>
-</ul>
-<p>Every submodule is imported here so that the package is fully loaded on
-first import and the import order is fixed in one place.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Every submodule is imported here, so the package is fully loaded on
+first import and the import order is fixed in one place. The
+modules are not layered among themselves beyond what their roles
+imply: thirteen of them import no sibling, and
+<a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_models</span></code></a> imports twenty-three.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The layer has thirty-one modules, three names without a leading
+underscore, and thirteen modules that import no sibling:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/ast.html#module-ast"><span class="nn">ast</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/pathlib.html#module-pathlib"><span class="nn">pathlib</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals.html#module-cultivars_engine._internals"><span class="nn">cultivars_engine._internals</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">internals</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#len"><span class="nb">len</span></a><span class="p">(</span><span class="n">internals</span><span class="o">.</span><span class="n">__all__</span><span class="p">),</span> <span class="n">internals</span><span class="o">.</span><span class="n">__all__</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">internals</span><span class="o">.</span><span class="n">__all__</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="go">(31, '_assessments', '_tests')</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/pathlib.html#pathlib.PurePath.parent" title="pathlib.PurePath.parent"><span class="n">root</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path"><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span></a><span class="p">(</span><span class="n">internals</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/pathlib.html#pathlib.PurePath.parent" title="pathlib.PurePath.parent"><span class="n">parent</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trees</span> <span class="o">=</span> <span class="p">{</span>
+<span class="gp">... </span>    <span class="n">path</span><span class="o">.</span><span class="n">stem</span><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/ast.html#ast.parse"><span class="n">ast</span><span class="o">.</span><span class="n">parse</span></a><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#sorted"><span class="nb">sorted</span></a><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"_*.py"</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">stem</span> <span class="o">!=</span> <span class="s2">"__init__"</span>
+<span class="gp">... </span><span class="p">}</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#sorted"><span class="nb">sorted</span></a><span class="p">(</span><span class="n">trees</span><span class="p">)</span> <span class="o">==</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#sorted"><span class="nb">sorted</span></a><span class="p">(</span><span class="n">internals</span><span class="o">.</span><span class="n">__all__</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">kinds</span> <span class="o">=</span> <span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/ast.html#ast.ClassDef"><span class="n">ast</span><span class="o">.</span><span class="n">ClassDef</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/ast.html#ast.FunctionDef"><span class="n">ast</span><span class="o">.</span><span class="n">FunctionDef</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#sorted"><span class="nb">sorted</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">node</span><span class="o">.</span><span class="n">name</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="n">trees</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">tree</span><span class="o">.</span><span class="n">body</span>
+<span class="gp">... </span>    <span class="k">if</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">kinds</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">node</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="go">['MeanFunctionEngine', 'MeanPredictor', 'NumpyMLPEngine']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">siblings</span><span class="p">(</span><span class="n">tree</span><span class="p">):</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="set"><span class="n">found</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#set"><span class="nb">set</span></a><span class="p">()</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/ast.html#ast.walk"><span class="n">ast</span><span class="o">.</span><span class="n">walk</span></a><span class="p">(</span><span class="n">tree</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">if</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">node</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/ast.html#ast.ImportFrom"><span class="n">ast</span><span class="o">.</span><span class="n">ImportFrom</span></a><span class="p">)</span> <span class="ow">and</span> <span class="n">node</span><span class="o">.</span><span class="n">level</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+<span class="gp">... </span>            <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#set.add" title="set.add"><span class="n">found</span><span class="o">.</span><span class="n">add</span></a><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">module</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="set"><span class="n">found</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#sum"><span class="nb">sum</span></a><span class="p">(</span><span class="ow">not</span> <span class="n">siblings</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span> <span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="n">trees</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#len"><span class="nb">len</span></a><span class="p">(</span><span class="n">siblings</span><span class="p">(</span><span class="n">trees</span><span class="p">[</span><span class="s2">"_models"</span><span class="p">]))</span>
+<span class="go">(13, 23)</span>
+</pre></div>
+</div>
+</div>
 <section id="modules">
 <h2>Modules<a class="headerlink" href="#modules" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2065,7 +2093,7 @@ first import and the import order is fixed in one place.</p>
 <td><p>Behavior mixins: optional capabilities a public result opts into.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_models</span></code></a></p></td>
-<td><p>Protected base classes for model specifications and fitted results.</p></td>
+<td><p>Model specifications: validated declarations that own their estimation.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._internals._moments.html#module-cultivars_engine._internals._moments" title="cultivars_engine._internals._moments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_moments</span></code></a></p></td>
 <td><p>What a multivariate regression yields before a family names it.</p></td>
@@ -2351,7 +2379,7 @@ first import and the import order is fixed in one place.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
