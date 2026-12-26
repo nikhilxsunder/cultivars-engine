@@ -19,6 +19,105 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
+r"""Estimators, test statistics and simulated null laws behind the diagnostics.
+
+The numerical layer under the public tests and estimators of
+``cultivars``: each function takes arrays that have already been
+validated and returns numbers, arrays or tuples of them. A test is
+split into its statistic and its reference law, and where the law is
+not standard it is drawn here,
+
+.. math::
+
+   \hat p = \frac{1}{R} \sum_{r=1}^{R} 1\{\xi_r^{*} \ge \xi\},
+
+with :math:`\xi` the statistic and :math:`\xi_r^{*}` draws of the
+limit functional or of the statistic itself on data generated under
+the null.
+
+Two commitments shape the module. First, nothing here holds a result
+or knows about a public class: the functions return plain tuples, and
+the records, tables and wording live with the public callers and in
+:mod:`cultivars_engine._internals`. Arguments are checked only where
+the numerics need it; the checks on user input are those of
+:mod:`cultivars_engine._core._validators`, run by the caller first,
+and each docstring says in a ``Note`` what is left unchecked. Second,
+a null law that depends on the specification is simulated at that
+specification and not interpolated from a table: the cointegration
+rank functionals, the break-test functionals, the seasonal unit-root
+statistics at the sample size in hand, the CUSUM-of-squares path and
+Hansen's threshold statistic. Tables are used where a response
+surface or a short table is the published reference, for the
+Dickey-Fuller and KPSS laws, and they are held in
+:mod:`cultivars_engine._core._mappings`.
+
+Layout. The functions are grouped by the public module they serve, in
+this order. Regression and likelihood kernels: :func:`_ols`,
+:func:`_concentrated_gaussian`, :func:`_gaussian_negloglik`,
+:func:`_periodogram`, :func:`_local_whittle_d`,
+:func:`_ewma_mean_square`, :func:`_ergodic_distribution`,
+:func:`_minnesota_scales`, :func:`_cumulant_slices`,
+:func:`_principal_components` and :func:`_variance_ratio_test`, with
+the cointegration null of :func:`_null_functional` and
+:func:`_simulate_cointegration_null`. Marginal likelihoods and chain
+diagnostics: :func:`_gaussian_envelope`,
+:func:`_modified_harmonic_mean`, :func:`_bridge_sampling`,
+:func:`_chib_independent_normal_wishart`, the convergence measures
+from :func:`_autocovariance` to :func:`_log_mean_mcse`,
+:func:`_stacking_weights`, and the posterior predictive checks of
+:func:`_discrepancy_statistics` and :func:`_predictive_pvalues`, whose
+statistics are registered in :data:`_DISCREPANCIES`. Forecast
+evaluation: :func:`_berkowitz_likelihood_ratio`,
+:func:`_bartlett_long_run_variance`, :func:`_clark_west`,
+:func:`_stationary_bootstrap_indices`, :func:`_model_confidence_set`,
+:func:`_mincer_zarnowitz`, :func:`_forecast_encompassing` and
+:func:`_giacomini_white`. Unit roots: the bandwidth rules and
+:func:`_long_run_variance`, the Dickey-Fuller regression with its lag
+selection and MacKinnon's surfaces, :func:`_kpss_statistic`,
+:func:`_phillips_perron`, :func:`_ng_perron_statistics` and
+:func:`_zivot_andrews`. Structural breaks: :func:`_segment_ssr`,
+:func:`_bai_perron_partition`, :func:`_bridge_functionals`,
+:func:`_simulated_critical_values`, :func:`_recursive_residuals` and
+:func:`_cusum_squares_quantiles`. Nonlinearity:
+:func:`_nested_f_test`, :func:`_autoregressive_design`,
+:func:`_terasvirta_lm`, :func:`_tsay_arranged`, :func:`_reset_test`,
+:func:`_bds` and :func:`_hansen_threshold`. Long memory: :func:`_gph`
+and :func:`_exact_local_whittle`. Seasonal unit roots: the HEGY
+functions from :func:`_hegy_regressors` to :func:`_hegy_null_draws`,
+then :func:`_von_mises_draws` and :func:`_canova_hansen`. Trend and
+cycle: :func:`_hamilton_regression`, :func:`_beveridge_nelson` and the
+turning-point rules :func:`_candidate_turns`, :func:`_alternate_turns`
+and :func:`_enforce_durations`. The module imports from its siblings
+in ``_core`` and from :mod:`cultivars_engine.exceptions` only.
+
+References:
+    Hamilton, J. D. (1994). *Time Series Analysis*. Princeton
+    University Press.
+
+    Hayashi, F. (2000). *Econometrics*. Princeton University Press.
+
+Example:
+    A statistic and its two kinds of reference law: a Dickey-Fuller
+    statistic read against MacKinnon's surface, and a break-test
+    supremum read against simulated draws.
+
+    >>> import numpy as np
+    >>> from cultivars_engine._core._estimators import (
+    ...     _bridge_functionals,
+    ...     _dickey_fuller_regression,
+    ...     _mackinnon_pvalue,
+    ...     _simulated_critical_values,
+    ... )
+    >>> rng = np.random.default_rng(0)
+    >>> noise = rng.standard_normal(300)
+    >>> tau = _dickey_fuller_regression(noise, 0, "c")[0]
+    >>> bool(_mackinnon_pvalue(tau, "c") < 0.01)
+    True
+    >>> sup, _, _ = _bridge_functionals(1, 0.15, n_draws=500, grid=200, rng=rng)
+    >>> pvalue, critical = _simulated_critical_values(sup, 30.0)
+    >>> pvalue, list(critical)
+    (0.0, ['1%', '5%', '10%'])
+"""
 
 from __future__ import annotations
 
@@ -3544,17 +3643,91 @@ def _giacomini_white(
 
 
 def _newey_west_bandwidth(nobs: int) -> int:
-    """Newey and West's (1994) rule-of-thumb Bartlett bandwidth ``floor(4 (T/100)^(2/9))``.
+    r"""Newey and West's (1994) rule-of-thumb Bartlett truncation lag.
+
+    .. math::
+
+       \ell = \bigl\lfloor 4\, (T / 100)^{2/9} \bigr\rfloor .
+
+    The rate :math:`T^{2/9}` is slower than the :math:`T^{1/3}` that
+    minimizes the mean squared error of a Bartlett estimate, and the rule
+    looks at nothing but the sample size. It is the default of every
+    Bartlett long-run variance in the module because it is reproducible
+    and is what other software reports.
+
+    Args:
+        nobs: Sample size :math:`T`.
+
+    Returns:
+        The truncation lag: the highest autocovariance that receives a
+        positive weight.
+
+    Note:
+        The argument is not validated. Zero gives zero and a negative
+        count raises a raw ``TypeError`` from the fractional power.
+
+    See Also:
+        * :func:`_long_run_variance` -- which uses the rule when no
+          bandwidth is given.
+        * :func:`_andrews_bandwidth` -- the data-driven alternative.
+        * :func:`~cultivars.diagnostics.unit_roots.kpss`,
+          :func:`~cultivars.diagnostics.unit_roots.phillips_perron` and
+          :func:`~cultivars.diagnostics.seasonality.canova_hansen` -- which
+          report it as the lag count.
+
+    References:
+        Newey, W. K., & West, K. D. (1994). Automatic lag selection in
+        covariance matrix estimation. *Review of Economic Studies*, 61(4),
+        631-653.
 
     Example:
+        The lag grows slowly: ten times the sample adds two lags.
+
         >>> _newey_west_bandwidth(100), _newey_west_bandwidth(1000)
         (4, 6)
+        >>> _newey_west_bandwidth(24)
+        2
     """
     return int(np.floor(4.0 * (nobs / 100.0) ** (2.0 / 9.0)))
 
 
 def _schwert_max_lags(nobs: int) -> int:
-    """Schwert's (1989) ceiling on the Dickey-Fuller augmentation, ``floor(12 (T/100)^(1/4))``.
+    r"""Schwert's (1989) ceiling on the Dickey-Fuller augmentation.
+
+    .. math::
+
+       k_{\max} = \bigl\lfloor 12\, (T / 100)^{1/4} \bigr\rfloor .
+
+    The largest augmentation a lag search starts from. It grows with the
+    sample so that the autoregressive approximation to a moving-average
+    error improves, and slowly enough that the regression keeps its
+    degrees of freedom.
+
+    Args:
+        nobs: Sample size :math:`T`.
+
+    Returns:
+        The ceiling :math:`k_{\max}`.
+
+    Note:
+        The argument is not validated; see :func:`_newey_west_bandwidth`
+        for what a non-positive count does. In a short sample the ceiling
+        can exceed what the regression supports: at :math:`T = 20` it is
+        eight, and a search with a constant then fails in
+        :func:`_dickey_fuller_design` with a message that names seven
+        lags, not the ceiling.
+
+    See Also:
+        * :func:`_resolve_dickey_fuller_lags` -- which applies it when no
+          ceiling is given.
+        * :func:`~cultivars.diagnostics.unit_roots.zivot_andrews` and
+          :func:`~cultivars.diagnostics.seasonality.hegy` -- which apply
+          it themselves.
+
+    References:
+        Schwert, G. W. (1989). Tests for unit roots: A Monte Carlo
+        investigation. *Journal of Business & Economic Statistics*, 7(2),
+        147-159.
 
     Example:
         >>> _schwert_max_lags(100), _schwert_max_lags(400)
@@ -3564,19 +3737,71 @@ def _schwert_max_lags(nobs: int) -> int:
 
 
 def _andrews_bandwidth(x: npt.NDArray[np.float64], kernel: str) -> float:
-    """Andrews' (1991) automatic bandwidth from an AR(1) plug-in.
+    r"""Andrews' (1991) automatic bandwidth from an AR(1) plug-in.
+
+    With :math:`\hat\rho` the first-order autoregressive coefficient of
+    the series, fitted without an intercept,
+
+    .. math::
+
+       S_T^{\mathrm{B}} = 1.1447\, \bigl(\alpha(1)\, T\bigr)^{1/3},
+       \qquad
+       \alpha(1) = \frac{4 \hat\rho^2}{(1 - \hat\rho)^2 (1 + \hat\rho)^2},
+
+    for the Bartlett kernel and
+
+    .. math::
+
+       S_T^{\mathrm{QS}} = 1.3221\, \bigl(\alpha(2)\, T\bigr)^{1/5},
+       \qquad
+       \alpha(2) = \frac{4 \hat\rho^2}{(1 - \hat\rho)^4},
+
+    for the quadratic spectral kernel. These are the bandwidths that
+    minimize the asymptotic mean squared error of the long-run variance
+    estimate when the series is an AR(1), with the unknown coefficient
+    replaced by its estimate.
 
     Args:
         x: ``(T,)`` series, already demeaned.
-        kernel: ``"bartlett"`` or ``"quadratic-spectral"``.
+        kernel: ``"bartlett"`` for the first formula; any other value
+            takes the second.
 
     Returns:
-        The bandwidth ``S_T``; a Bartlett kernel truncates at ``floor(S_T)``.
+        The bandwidth :math:`S_T`, a real number. It is zero for a series
+        with no first-order autocorrelation.
+
+    Note:
+        :math:`\hat\rho` is clipped to :math:`[-0.97, 0.97]`, so the
+        bandwidth is finite for a near-unit-root series and no longer
+        informative there. The kernel name is not validated: only
+        ``"bartlett"`` is compared, and :func:`_long_run_variance`, the
+        one caller, asks for the quadratic spectral bandwidth alone, so
+        the Bartlett formula is not used anywhere in either distribution.
+        A series of zeros returns zero.
+
+    See Also:
+        * :func:`_long_run_variance` -- which calls it for the quadratic
+          spectral kernel.
+        * :func:`_newey_west_bandwidth` -- the rule used for the Bartlett
+          kernel.
+
+    References:
+        Andrews, D. W. K. (1991). Heteroskedasticity and autocorrelation
+        consistent covariance matrix estimation. *Econometrica*, 59(3),
+        817-858.
 
     Example:
-        >>> x = np.array([1.0, -1.0, 1.0, -1.0, 1.0, -1.0])
-        >>> _andrews_bandwidth(x, "bartlett") > 0
+        A geometric series has :math:`\hat\rho = 1/2` exactly, hence
+        :math:`\alpha(2) = 16`; a series with no autocorrelation needs no
+        lags:
+
+        >>> import numpy as np
+        >>> x = 0.5 ** np.arange(10.0)
+        >>> s = _andrews_bandwidth(x, "quadratic-spectral")
+        >>> bool(np.isclose(s, 1.3221 * (16.0 * 10) ** 0.2))
         True
+        >>> _andrews_bandwidth(np.array([1.0, 0.0, -1.0, 0.0, 1.0]), "bartlett")
+        0.0
     """
     nobs = x.shape[0]
     denominator = float(x[:-1] @ x[:-1])
@@ -3592,28 +3817,100 @@ def _andrews_bandwidth(x: npt.NDArray[np.float64], kernel: str) -> float:
 def _long_run_variance(
     x: npt.NDArray[np.float64], *, kernel: str = "bartlett", bandwidth: float | None = None
 ) -> float:
-    """Kernel estimate of the long-run variance ``sum_j gamma_j`` of a demeaned series.
+    r"""Kernel estimate of the long-run variance of a demeaned series.
+
+    .. math::
+
+       \hat\lambda^2 = \hat\gamma_0 + 2 \sum_{j \ge 1} w_j\, \hat\gamma_j,
+       \qquad
+       \hat\gamma_j = \frac{1}{T} \sum_{t=j+1}^{T} x_t x_{t-j},
+
+    which estimates :math:`\sum_{j=-\infty}^{\infty} \gamma_j`, that is
+    :math:`2\pi` times the spectral density at frequency zero. The weights
+    are
+
+    .. math::
+
+       w_j = 1 - \frac{j}{\ell + 1}, \quad j \le \lfloor \ell \rfloor
+       \qquad \text{(Bartlett)},
+
+    .. math::
+
+       w_j = \frac{3}{z_j^2}
+       \Bigl(\frac{\sin z_j}{z_j} - \cos z_j\Bigr),
+       \quad z_j = \frac{6 \pi j}{5 S}
+       \qquad \text{(quadratic spectral)},
+
+    with :math:`\ell` or :math:`S` the bandwidth. The Bartlett kernel is
+    Newey and West's estimator; the quadratic spectral kernel uses every
+    lag, with weights that die out, and has the smaller asymptotic mean
+    squared error.
 
     Args:
         x: ``(T,)`` series with its mean already removed.
-        kernel: ``"bartlett"`` (Newey-West) or ``"quadratic-spectral"``
-            (Andrews).
-        bandwidth: Kernel bandwidth. ``None`` selects Newey and West's
-            (1994) rule for the Bartlett kernel and Andrews' (1991) AR(1)
-            plug-in for the quadratic spectral.
+        kernel: ``"bartlett"`` or ``"quadratic-spectral"``.
+        bandwidth: Kernel bandwidth. ``None`` selects
+            :func:`_newey_west_bandwidth` for the Bartlett kernel and
+            :func:`_andrews_bandwidth` for the quadratic spectral.
 
     Returns:
-        The long-run variance, floored at a tiny positive number.
+        The long-run variance, floored at ``1e-300``.
 
     Raises:
         SpecificationError: If the kernel is unknown or the bandwidth is
             negative.
 
+    Note:
+        The series is taken as demeaned and is not centered here; a mean
+        left in it enters every autocovariance and inflates the result. A
+        bandwidth of zero returns the variance :math:`\hat\gamma_0` under
+        either kernel. A fractional Bartlett bandwidth is used as given in
+        the weights and truncated in the lag count. The quadratic spectral
+        sum stops at lag :math:`20 S`, where the weights are below
+        :math:`10^{-3}` in absolute value. The floor means a constant
+        series returns ``1e-300`` and not zero, so a ratio built on it is
+        finite and meaningless. A ``nan`` bandwidth raises a raw
+        ``ValueError`` under the Bartlett kernel and an empty series a
+        ``ZeroDivisionError``.
+
+        In a persistent series both defaults understate: for an AR(1)
+        with coefficient one half, whose long-run variance is four times
+        the innovation variance, 20,000 observations gave 3.36 with the
+        Bartlett default and 3.59 with the quadratic spectral one.
+
+    See Also:
+        * :func:`_kpss_statistic` and :func:`_phillips_perron` -- which
+          scale by it.
+        * :func:`_bartlett_long_run_variance` -- the horizon-tied variant
+          of the forecast tests.
+        * :func:`~cultivars.diagnostics.unit_roots.long_run_variance` --
+          the public function, which demeans first.
+
+    References:
+        Newey, W. K., & West, K. D. (1987). A simple, positive
+        semi-definite, heteroskedasticity and autocorrelation consistent
+        covariance matrix. *Econometrica*, 55(3), 703-708.
+
+        Andrews, D. W. K. (1991). Heteroskedasticity and autocorrelation
+        consistent covariance matrix estimation. *Econometrica*, 59(3),
+        817-858.
+
     Example:
+        White noise has a long-run variance equal to its variance. An
+        alternating series has autocovariances of alternating sign, which
+        the taper turns into a value below the variance:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> e = rng.standard_normal(4000)
         >>> bool(abs(_long_run_variance(e - e.mean()) - 1.0) < 0.15)
         True
+        >>> x = np.array([1.0, -1.0, 1.0, -1.0])
+        >>> _long_run_variance(x, bandwidth=0), _long_run_variance(x, bandwidth=1)
+        (1.0, 0.25)
+        >>> _long_run_variance(x, kernel="parzen")  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: kernel must be 'bartlett' or ...
     """
     if kernel not in ("bartlett", "quadratic-spectral"):
         raise SpecificationError(
@@ -3651,24 +3948,64 @@ def _long_run_variance(
 def _dickey_fuller_design(
     y: npt.NDArray[np.float64], lags: int, trend: str, *, drop: int = 0
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    """Target and design of the augmented Dickey-Fuller regression.
+    r"""Target and design of the augmented Dickey-Fuller regression.
 
-    ``dy_t = d_t' gamma + rho y_{t-1} + sum_{j<=lags} b_j dy_{t-j} + e_t``,
-    with the level lag in column ``0`` after the deterministic block.
+    .. math::
+
+       \Delta y_t = d_t^\top \gamma + \rho\, y_{t-1}
+       + \sum_{j=1}^{k} b_j\, \Delta y_{t-j} + e_t ,
+
+    with :math:`d_t` empty, a constant, or a constant and a linear trend.
+    The columns of the design are the deterministic terms, then the
+    lagged level, then the :math:`k` lagged differences in order of lag.
+    The time index of the trend counts from the start of the series, so
+    the first usable row carries :math:`t = \max(k, \text{drop}) + 2`.
 
     Args:
         y: ``(T,)`` series.
-        lags: Augmentation lags.
+        lags: Augmentation lags :math:`k`.
         trend: ``"n"``, ``"c"`` or ``"ct"``.
-        drop: Extra leading observations to discard, so that fits with
-            different ``lags`` share a common effective sample.
+        drop: Leading differences to discard when that exceeds ``lags``,
+            so that fits with different ``lags`` share one sample.
 
     Returns:
-        ``(target, design)`` with the level lag as the first column after
-        the deterministic terms.
+        ``(target, design)``: the differences
+        :math:`\Delta y_t`, of length :math:`T - 1 - \max(k, \text{drop})`,
+        and the matching design with the lagged level in column ``0``,
+        ``1`` or ``2`` for the three trends.
 
     Raises:
-        SpecificationError: If the sample is too short.
+        SpecificationError: If fewer than three degrees of freedom would
+            remain, or the trend code is unknown.
+
+    Note:
+        The error message for a short sample names ``lags`` even when it
+        is ``drop`` that exhausts the sample. A negative ``lags`` is not
+        refused and builds the regression without augmentation.
+
+    See Also:
+        * :func:`_dickey_fuller_regression` -- which fits it.
+        * :func:`_select_dickey_fuller_lags` -- which uses ``drop`` to
+          compare lag lengths on one sample.
+        * :func:`~cultivars_engine._core._matrices._deterministic_columns`
+          -- the deterministic block.
+
+    Example:
+        Nine observations leave seven rows at one lag; the first column
+        is the lagged level and the second the lagged difference:
+
+        >>> import numpy as np
+        >>> y = np.array([1.0, 2.0, 4.0, 7.0, 11.0, 16.0, 22.0, 29.0, 37.0])
+        >>> target, design = _dickey_fuller_design(y, 1, "n")
+        >>> target
+        array([2., 3., 4., 5., 6., 7., 8.])
+        >>> design[:3]
+        array([[2., 1.],
+               [4., 2.],
+               [7., 3.]])
+        >>> _dickey_fuller_design(y[:6], 1, "c")  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: the sample of 6 observations is too ...
     """
     dy = np.diff(y)
     start = max(lags, drop)
@@ -3688,15 +4025,80 @@ def _dickey_fuller_design(
 def _dickey_fuller_regression(
     y: npt.NDArray[np.float64], lags: int, trend: str, *, drop: int = 0
 ) -> tuple[float, float, npt.NDArray[np.float64], npt.NDArray[np.float64], int]:
-    """Fit the ADF regression and return the ``tau`` statistic on the level lag.
+    r"""Fit the Dickey-Fuller regression and return the statistic on the level.
+
+    .. math::
+
+       \tau = \frac{\hat\rho}{\operatorname{se}(\hat\rho)},
+       \qquad
+       \operatorname{se}(\hat\rho)^2 = \hat\sigma^2
+       \bigl[(X^\top X)^{-1}\bigr]_{\rho\rho},
+       \qquad
+       \hat\sigma^2 = \frac{\hat e^\top \hat e}{n - K},
+
+    from the regression of :func:`_dickey_fuller_design`, with :math:`n`
+    rows and :math:`K` columns. Under a unit root :math:`\rho = 0` and
+    :math:`\tau` has the Dickey-Fuller law of the trend specification,
+    not a Student-t law, which is why its p-value comes from
+    :func:`_mackinnon_pvalue`.
+
+    Args:
+        y: ``(T,)`` series.
+        lags: Augmentation lags.
+        trend: ``"n"``, ``"c"`` or ``"ct"``.
+        drop: Leading differences to discard; see
+            :func:`_dickey_fuller_design`.
 
     Returns:
-        ``(tau, rho, coefficients, residuals, n_eff)`` where ``rho`` is the
-        coefficient on ``y_{t-1}`` and ``coefficients`` the full vector.
+        ``(tau, rho, coefficients, residuals, n_eff)``: the statistic, the
+        coefficient on :math:`y_{t-1}`, the full coefficient vector in the
+        column order of the design, the residuals, and the number of rows.
 
     Raises:
         SpecificationError: If the sample is too short.
-        NumericalError: If the design is singular.
+        NumericalError: If the design is rank deficient, as for a constant
+            series or an exact linear trend.
+
+    Note:
+        Rejection lies in the lower tail. The augmentation is the
+        caller's; too few lags leave autocorrelation that distorts the
+        size, too many cost power.
+
+    See Also:
+        * :func:`_resolve_dickey_fuller_lags` -- which chooses ``lags``.
+        * :func:`_mackinnon_pvalue` and :func:`_mackinnon_critical_values`
+          -- the reference law.
+        * :func:`_phillips_perron` -- the same regression without
+          augmentation, corrected nonparametrically.
+        * :func:`~cultivars.diagnostics.unit_roots.adf` and
+          :func:`~cultivars.diagnostics.unit_roots.dfgls` -- the public
+          tests.
+
+    References:
+        Dickey, D. A., & Fuller, W. A. (1979). Distribution of the
+        estimators for autoregressive time series with a unit root.
+        *Journal of the American Statistical Association*, 74(366),
+        427-431.
+
+        Said, S. E., & Dickey, D. A. (1984). Testing for unit roots in
+        autoregressive-moving average models of unknown order.
+        *Biometrika*, 71(3), 599-607.
+
+    Example:
+        A random walk is not rejected at the 5% point of :math:`-2.86`;
+        white noise is, by a wide margin:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> e = rng.standard_normal(400)
+        >>> tau, rho, coef, resid, n_eff = _dickey_fuller_regression(np.cumsum(e), 0, "c")
+        >>> bool(tau > -2.86), coef.shape, n_eff
+        (True, (2,), 399)
+        >>> bool(_dickey_fuller_regression(e, 0, "c")[0] < -10.0)
+        True
+        >>> _dickey_fuller_regression(np.ones(50), 0, "c")
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: the Dickey-Fuller design is singular.
     """
     target, design = _dickey_fuller_design(y, lags, trend, drop=drop)
     n_eff, k = design.shape
@@ -3717,21 +4119,103 @@ def _dickey_fuller_regression(
 def _select_dickey_fuller_lags(
     y: npt.NDArray[np.float64], max_lags: int, trend: str, method: str
 ) -> int:
-    """Choose the ADF augmentation on a common sample.
+    r"""Choose the Dickey-Fuller augmentation on a common sample.
+
+    Every candidate :math:`k = 0, \dots, k_{\max}` is fitted on the rows
+    that :math:`k_{\max}` leaves, so the criteria compare like with like.
+    With :math:`\hat\sigma_k^2` the residual variance on :math:`n` rows
+    and :math:`K` regressors,
+
+    .. math::
+
+       \mathrm{AIC}(k) = \log \hat\sigma_k^2 + \frac{2K}{n}, \qquad
+       \mathrm{BIC}(k) = \log \hat\sigma_k^2 + \frac{K \log n}{n},
+
+    .. math::
+
+       \mathrm{MAIC}(k) = \log \hat\sigma_k^2
+       + \frac{2\,(\tau_k + k)}{n},
+       \qquad
+       \tau_k = \frac{\hat\rho_k^2 \sum_t y_{t-1}^2}{\hat\sigma_k^2} .
+
+    The modified criterion of Ng and Perron adds :math:`\tau_k`, which is
+    large when the estimated root is far from one, and so guards against
+    the short lags that the standard criteria pick when the errors have a
+    negative moving-average root. ``"t-stat"`` is the general-to-specific
+    rule: start at :math:`k_{\max}` and drop the last lag until its
+    t-ratio exceeds 1.6449 in absolute value, the two-sided 10% point.
 
     Args:
         y: ``(T,)`` series.
-        max_lags: Largest augmentation considered.
-        trend: Deterministic specification.
-        method: ``"aic"``, ``"bic"`` (Gaussian criteria on the common
-            sample), ``"t-stat"`` (Ng-Perron 1995 general-to-specific at
-            the 10% level), or ``"maic"`` (Ng-Perron 2001 modified AIC).
+        max_lags: Largest augmentation considered, :math:`k_{\max}`.
+        trend: ``"n"``, ``"c"`` or ``"ct"``.
+        method: ``"aic"``, ``"bic"``, ``"t-stat"`` or ``"maic"``.
 
     Returns:
         The chosen number of lags.
 
     Raises:
-        SpecificationError: If the method is unknown.
+        SpecificationError: If the method is unknown, or the sample is
+            too short for some candidate.
+
+    Warning:
+        Under ``"maic"`` the choice depends on the level of the series.
+        :math:`\tau_k` is built from the raw lagged level, and Ng and
+        Perron define it on the detrended series. With a deterministic
+        term in the regression, adding a constant to ``y`` leaves every
+        :math:`\hat\rho_k` and :math:`\hat\sigma_k^2` unchanged and
+        multiplies :math:`\sum_t y_{t-1}^2`, so the penalty swamps the fit
+        and the lag is picked by the smallest
+        :math:`\hat\rho_k^2 / \hat\sigma_k^2` alone. On random walks of
+        200 observations with a ceiling of twelve, adding 100 changed the
+        choice in 137 samples of 200. The public DF-GLS and Ng-Perron
+        tests use this method by default and call it on the raw series
+        with its deterministic term. With ``trend="n"`` and a series the
+        caller has detrended, the criterion is the published one.
+
+    Note:
+        In the information criteria the residual variance divides by
+        :math:`n`; in the t-ratio it divides by :math:`n - K`. The
+        t-ratio is compared with a normal point whatever the sample size.
+        Ties keep the shorter lag.
+
+    See Also:
+        * :func:`_resolve_dickey_fuller_lags` -- the caller that supplies
+          the ceiling.
+        * :func:`_zivot_andrews` -- which selects once with ``"t-stat"``.
+        * :func:`_select_hegy_lags` -- the seasonal counterpart.
+
+    References:
+        Ng, S., & Perron, P. (1995). Unit root tests in ARMA models with
+        data-dependent methods for the selection of the truncation lag.
+        *Journal of the American Statistical Association*, 90(429),
+        268-281.
+
+        Ng, S., & Perron, P. (2001). Lag length selection and the
+        construction of unit root tests with good size and power.
+        *Econometrica*, 69(6), 1519-1554.
+
+    Example:
+        The difference of this series is an AR(2), which the Schwarz
+        criterion finds. The modified criterion gives a different answer
+        for the same series moved up by 1,000:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> e = rng.standard_normal(600)
+        >>> dy = np.zeros(600)
+        >>> for t in range(2, 600):
+        ...     dy[t] = 0.3 * dy[t - 1] + 0.4 * dy[t - 2] + e[t]
+        >>> y = np.cumsum(dy)
+        >>> _select_dickey_fuller_lags(y, 8, "c", "bic")
+        2
+        >>> a = _select_dickey_fuller_lags(y, 8, "c", "maic")
+        >>> b = _select_dickey_fuller_lags(y + 1000.0, 8, "c", "maic")
+        >>> a == b
+        False
+        >>> _select_dickey_fuller_lags(y, 8, "c", "hq")  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: method must be 'aic', 'bic', 't-stat' ...
     """
     if method not in ("aic", "bic", "t-stat", "maic"):
         raise SpecificationError(
@@ -3779,6 +4263,10 @@ def _resolve_dickey_fuller_lags(
 ) -> tuple[int, str]:
     """The Dickey-Fuller augmentation to use, and a label saying how it was chosen.
 
+    A fixed count is passed through. Otherwise the ceiling is the one
+    given or :func:`_schwert_max_lags`, and
+    :func:`_select_dickey_fuller_lags` searches below it.
+
     Args:
         y: ``(T,)`` series the selection runs on.
         lags: A fixed augmentation, or ``None`` to select.
@@ -3788,16 +4276,35 @@ def _resolve_dickey_fuller_lags(
         method: Selection rule, as :func:`_select_dickey_fuller_lags`.
 
     Returns:
-        ``(lags, label)`` with the label ``"fixed"`` or ``"<method> (max
-        <ceiling>)"``.
+        ``(lags, label)``, the label ``"fixed"`` or
+        ``"<method> (max <ceiling>)"``.
 
     Raises:
-        SpecificationError: If a count is negative or the method unknown.
+        SpecificationError: If a count is negative, or, under selection,
+            the method is unknown or the sample too short.
+
+    Note:
+        With a fixed count neither ``method`` nor ``max_lags`` is looked
+        at, so a misspelled method passes. A fractional count is truncated
+        toward zero without complaint.
+
+    See Also:
+        * :func:`~cultivars.diagnostics.unit_roots.adf`,
+          :func:`~cultivars.diagnostics.unit_roots.dfgls` and
+          :func:`~cultivars.diagnostics.unit_roots.ng_perron` -- which
+          report the label as the test's method.
 
     Example:
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
-        >>> _resolve_dickey_fuller_lags(rng.standard_normal(200), 3, None, "c", "aic")
+        >>> y = np.cumsum(rng.standard_normal(200))
+        >>> _resolve_dickey_fuller_lags(y, 3, None, "c", "aic")
         (3, 'fixed')
+        >>> _resolve_dickey_fuller_lags(y, None, None, "c", "bic")
+        (0, 'bic (max 14)')
+        >>> _resolve_dickey_fuller_lags(y, -1, None, "c", "aic")
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: lags must be non-negative; got -1.
     """
     if lags is not None:
         if lags < 0:
@@ -3810,11 +4317,57 @@ def _resolve_dickey_fuller_lags(
 
 
 def _mackinnon_pvalue(tau: float, trend: str) -> float:
-    """MacKinnon's (1994) response-surface p-value of a Dickey-Fuller ``tau`` statistic.
+    r"""MacKinnon's (1994) response-surface p-value of a Dickey-Fuller statistic.
+
+    .. math::
+
+       p(\tau) = \Phi\Bigl(\sum_{i} c_i\, \tau^i\Bigr),
+
+    a polynomial in the statistic passed through the standard normal
+    distribution function. Two polynomials are fitted to the simulated
+    asymptotic law of each trend specification: a quadratic for the lower
+    tail, where the test rejects, and a cubic for the rest. The switch
+    point and the coefficients are in
+    :data:`~cultivars_engine._core._mappings._MACKINNON_TAU_STAR`,
+    :data:`~cultivars_engine._core._mappings._MACKINNON_TAU_SMALL` and
+    :data:`~cultivars_engine._core._mappings._MACKINNON_TAU_LARGE`.
+
+    Args:
+        tau: The statistic.
+        trend: ``"n"``, ``"c"`` or ``"ct"``.
+
+    Returns:
+        The lower-tail probability, ``0.0`` below the fitted range and
+        ``1.0`` above it.
+
+    Note:
+        The p-value is asymptotic: it takes no sample size, while
+        :func:`_mackinnon_critical_values` does, so in a short sample the
+        two can disagree at the margin. The two polynomials do not meet
+        exactly at the switch point; the jump is 0.004 at most, at a
+        p-value far from any rejection region. An unknown trend raises a
+        raw ``KeyError`` and a ``nan`` statistic returns ``nan``.
+
+    See Also:
+        * :func:`_dickey_fuller_regression` and :func:`_phillips_perron`
+          -- the statistics it is applied to.
+        * :func:`~cultivars.diagnostics.unit_roots.adf` and
+          :func:`~cultivars.diagnostics.unit_roots.phillips_perron` -- the
+          public tests that report it.
+
+    References:
+        MacKinnon, J. G. (1994). Approximate asymptotic distribution
+        functions for unit-root and cointegration tests. *Journal of
+        Business & Economic Statistics*, 12(2), 167-176.
 
     Example:
-        >>> round(_mackinnon_pvalue(-2.86, "c"), 2)
-        0.05
+        The asymptotic 5% points of the three specifications:
+
+        >>> [round(_mackinnon_pvalue(tau, trend), 3)
+        ...  for tau, trend in ((-1.941, "n"), (-2.8615, "c"), (-3.4105, "ct"))]
+        [0.05, 0.05, 0.05]
+        >>> _mackinnon_pvalue(-25.0, "c"), _mackinnon_pvalue(5.0, "c")
+        (0.0, 1.0)
     """
     if tau < _MACKINNON_TAU_MIN[trend]:
         return 0.0
@@ -3830,12 +4383,49 @@ def _mackinnon_pvalue(tau: float, trend: str) -> float:
 
 
 def _mackinnon_critical_values(trend: str, nobs: int) -> dict[str, float]:
-    """MacKinnon's (2010) finite-sample critical values of the Dickey-Fuller ``tau`` law.
+    r"""MacKinnon's (2010) finite-sample critical values of the Dickey-Fuller law.
+
+    .. math::
+
+       c_\alpha(T) = \beta_\infty + \frac{\beta_1}{T}
+       + \frac{\beta_2}{T^2} + \frac{\beta_3}{T^3},
+
+    a response surface in the sample size for each of the 1%, 5% and 10%
+    levels, with coefficients from
+    :data:`~cultivars_engine._core._mappings._MACKINNON_CRITICAL_2010`.
+    The leading term is the asymptotic critical value.
+
+    Args:
+        trend: ``"n"``, ``"c"`` or ``"ct"``.
+        nobs: Sample size :math:`T` of the regression.
+
+    Returns:
+        The critical values keyed ``"1%"``, ``"5%"`` and ``"10%"``; the
+        test rejects below them.
+
+    Note:
+        The surfaces are for the regression without augmentation; with
+        lags they are an approximation. An unknown trend raises a raw
+        ``KeyError`` and a sample size of zero a ``ZeroDivisionError``.
+
+    See Also:
+        * :func:`_mackinnon_pvalue` -- the asymptotic p-value.
+        * :data:`~cultivars_engine._core._defaults._CRITICAL_LEVELS` --
+          the keys.
+
+    References:
+        MacKinnon, J. G. (2010). Critical values for cointegration tests.
+        Queen's Economics Department Working Paper No. 1227.
 
     Example:
+        The 5% value moves toward its limit of :math:`-2.8615` as the
+        sample grows:
+
         >>> cv = _mackinnon_critical_values("c", 100)
-        >>> round(cv["5%"], 2)
-        -2.89
+        >>> list(cv), round(cv["5%"], 3)
+        (['1%', '5%', '10%'], -2.891)
+        >>> round(_mackinnon_critical_values("c", 10**6)["5%"], 4)
+        -2.8615
     """
     out: dict[str, float] = {}
     for label, (b0, b1, b2, b3) in zip(
@@ -3848,13 +4438,67 @@ def _mackinnon_critical_values(trend: str, nobs: int) -> dict[str, float]:
 def _kpss_statistic(
     y: npt.NDArray[np.float64], trend: str, *, kernel: str, bandwidth: float | None
 ) -> tuple[float, float]:
-    """Kwiatkowski-Phillips-Schmidt-Shin LM statistic and the long-run variance behind it.
+    r"""Kwiatkowski-Phillips-Schmidt-Shin statistic and its long-run variance.
+
+    .. math::
+
+       \hat\eta = \frac{1}{T^2\, \hat\lambda^2} \sum_{t=1}^{T} S_t^2,
+       \qquad
+       S_t = \sum_{i=1}^{t} \hat e_i ,
+
+    with :math:`\hat e` the residuals of the series on a constant
+    (``"c"``) or a constant and trend (``"ct"``) and
+    :math:`\hat\lambda^2` their long-run variance. The null is
+    stationarity around the deterministic term: the partial sums of
+    stationary residuals stay bounded in probability after scaling, those
+    of an integrated series do not, and the test rejects for large values.
+
+    Args:
+        y: ``(T,)`` series.
+        trend: ``"c"`` or ``"ct"``.
+        kernel: Kernel of the long-run variance, as
+            :func:`_long_run_variance`.
+        bandwidth: Its bandwidth, or ``None`` for the kernel's default.
+
+    Returns:
+        ``(statistic, long_run_variance)``.
+
+    Raises:
+        SpecificationError: If the trend, the kernel or the bandwidth is
+            refused downstream.
+
+    Note:
+        The size depends on the bandwidth: a short one over-rejects for a
+        persistent stationary series, a long one loses power. ``"n"`` is
+        accepted and leaves the mean in the residuals, which the
+        statistic then reads as nonstationarity; the public test offers
+        only the two specifications with a table. A constant series
+        returns a statistic of zero over the floored variance.
+
+    See Also:
+        * :func:`_kpss_pvalue` -- the table lookup.
+        * :func:`_von_mises_draws` -- the limit law under ``"c"``.
+        * :func:`~cultivars.diagnostics.unit_roots.kpss` -- the public
+          test.
+
+    References:
+        Kwiatkowski, D., Phillips, P. C. B., Schmidt, P., & Shin, Y.
+        (1992). Testing the null hypothesis of stationarity against the
+        alternative of a unit root. *Journal of Econometrics*, 54(1-3),
+        159-178.
 
     Example:
+        White noise stays below the 5% point of 0.463 and a random walk
+        built from it does not:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> e = rng.standard_normal(500)
-        >>> stat, _ = _kpss_statistic(e, "c", kernel="bartlett", bandwidth=None)
-        >>> bool(stat < 0.463)
+        >>> stat, lrv = _kpss_statistic(e, "c", kernel="bartlett", bandwidth=None)
+        >>> bool(stat < 0.463), bool(abs(lrv - 1.0) < 0.3)
+        (True, True)
+        >>> walk = np.cumsum(e)
+        >>> bool(_kpss_statistic(walk, "c", kernel="bartlett", bandwidth=None)[0] > 0.739)
         True
     """
     nobs = y.shape[0]
@@ -3867,11 +4511,35 @@ def _kpss_statistic(
 
 
 def _kpss_pvalue(statistic: float, trend: str) -> float:
-    """Interpolated p-value from the KPSS table, clipped to ``[0.01, 0.10]`` at the ends.
+    """P-value of a KPSS statistic by interpolation in the published table.
+
+    The table of
+    :data:`~cultivars_engine._core._mappings._KPSS_CRITICAL` has four
+    points, at 10%, 5%, 2.5% and 1%. Between them the p-value is linear
+    in the statistic; outside them it is the nearest tabulated level.
+
+    Args:
+        statistic: The statistic.
+        trend: ``"c"`` or ``"ct"``.
+
+    Returns:
+        A p-value in :math:`[0.01, 0.10]`.
+
+    Note:
+        The ends are bounds, not values: ``0.10`` means "at least 10%"
+        and ``0.01`` "at most 1%". Any other trend raises a raw
+        ``KeyError`` and a ``nan`` statistic returns ``nan``.
+
+    See Also:
+        * :func:`_kpss_statistic` -- the statistic.
+        * :func:`~cultivars.diagnostics.unit_roots.kpss` -- the public
+          test.
 
     Example:
-        >>> round(_kpss_pvalue(0.463, "c"), 2)
-        0.05
+        >>> round(_kpss_pvalue(0.463, "c"), 2), round(_kpss_pvalue(0.146, "ct"), 2)
+        (0.05, 0.05)
+        >>> _kpss_pvalue(0.01, "c"), _kpss_pvalue(5.0, "c")
+        (0.1, 0.01)
     """
     table = _KPSS_CRITICAL[trend]
     levels = np.array([p for p, _ in table])
@@ -3886,16 +4554,71 @@ def _kpss_pvalue(statistic: float, trend: str) -> float:
 def _phillips_perron(
     y: npt.NDArray[np.float64], trend: str, *, kernel: str, bandwidth: float | None
 ) -> tuple[float, float, int]:
-    """Phillips-Perron ``Z_t`` from the un-augmented Dickey-Fuller regression.
+    r"""Phillips and Perron's (1988) statistic from the plain Dickey-Fuller regression.
+
+    .. math::
+
+       Z_t = \sqrt{\frac{\hat\gamma_0}{\hat\lambda^2}}\; \tau
+       - \frac{\hat\lambda^2 - \hat\gamma_0}{2\, \hat\lambda}\,
+       \frac{n \operatorname{se}(\hat\rho)}{s},
+
+    with :math:`\tau` and :math:`\operatorname{se}(\hat\rho)` from the
+    regression with no lagged differences, :math:`s^2` its residual
+    variance with the degrees-of-freedom divisor,
+    :math:`\hat\gamma_0` the residual variance with divisor :math:`n`,
+    and :math:`\hat\lambda^2` the long-run variance of the residuals.
+    The correction removes the effect of serial correlation on the law of
+    :math:`\tau` without modelling it, so :math:`Z_t` has the same
+    Dickey-Fuller law as an augmented statistic. With serially
+    uncorrelated errors :math:`\hat\lambda^2 \approx \hat\gamma_0` and
+    :math:`Z_t \approx \tau`.
+
+    Args:
+        y: ``(T,)`` series.
+        trend: ``"n"``, ``"c"`` or ``"ct"``.
+        kernel: Kernel of the long-run variance, as
+            :func:`_long_run_variance`.
+        bandwidth: Its bandwidth, or ``None`` for the kernel's default.
 
     Returns:
         ``(Z_t, long_run_variance, n_eff)``.
 
+    Raises:
+        SpecificationError: If the sample is too short or an argument is
+            refused downstream.
+        NumericalError: If the regression is rank deficient.
+
+    Note:
+        The test is known to over-reject badly when the errors have a
+        negative moving-average component; the Ng-Perron statistics were
+        built for that case. The regression is fitted and its design
+        built twice.
+
+    See Also:
+        * :func:`_dickey_fuller_regression` -- the regression.
+        * :func:`_long_run_variance` -- the correction's input.
+        * :func:`_ng_perron_statistics` -- the modified statistics.
+        * :func:`~cultivars.diagnostics.unit_roots.phillips_perron` -- the
+          public test.
+
+    References:
+        Phillips, P. C. B., & Perron, P. (1988). Testing for a unit root
+        in time series regression. *Biometrika*, 75(2), 335-346.
+
     Example:
+        A random walk is not rejected, and a bandwidth of zero, which
+        makes the two variances equal, returns the Dickey-Fuller
+        statistic:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> walk = np.cumsum(rng.standard_normal(400))
-        >>> z, _, _ = _phillips_perron(walk, "c", kernel="bartlett", bandwidth=None)
-        >>> bool(z > -2.86)
+        >>> z, lrv, n_eff = _phillips_perron(walk, "c", kernel="bartlett", bandwidth=None)
+        >>> bool(z > -2.86), n_eff
+        (True, 399)
+        >>> z0, _, _ = _phillips_perron(walk, "c", kernel="bartlett", bandwidth=0)
+        >>> tau = _dickey_fuller_regression(walk, 0, "c")[0]
+        >>> bool(np.isclose(z0, tau))
         True
     """
     tau, _, _, resid, n_eff = _dickey_fuller_regression(y, 0, trend)
@@ -3914,13 +4637,94 @@ def _phillips_perron(
 def _ng_perron_statistics(
     detrended: npt.NDArray[np.float64], lags: int, trend: str
 ) -> dict[str, float]:
-    """Ng and Perron's (2001) ``M`` statistics on a GLS-detrended series.
+    r"""Ng and Perron's (2001) four statistics on a GLS-detrended series.
 
-    ``s_AR^2`` is the autoregressive spectral density at frequency zero
-    from the Dickey-Fuller regression with ``lags`` augmentation terms.
+    With :math:`\tilde y` the detrended series of length :math:`T`,
+    :math:`\kappa = T^{-2} \sum_{t} \tilde y_{t-1}^2` and :math:`s^2_{AR}`
+    the autoregressive estimate of the long-run variance,
+
+    .. math::
+
+       MZ_\alpha = \frac{T^{-1} \tilde y_T^2 - s^2_{AR}}{2 \kappa},
+       \qquad
+       MSB = \sqrt{\kappa / s^2_{AR}},
+       \qquad
+       MZ_t = MZ_\alpha \cdot MSB,
+
+    .. math::
+
+       MP_T = \frac{\bar c^2 \kappa - \bar c\, T^{-1} \tilde y_T^2}
+       {s^2_{AR}} \quad (\text{constant}),
+       \qquad
+       MP_T = \frac{\bar c^2 \kappa + (1 - \bar c)\, T^{-1} \tilde y_T^2}
+       {s^2_{AR}} \quad (\text{trend}),
+
+    where
+
+    .. math::
+
+       s^2_{AR} = \frac{\hat\sigma_k^2}{\bigl(1 - \sum_j \hat b_j\bigr)^2}
+
+    comes from the Dickey-Fuller regression of :math:`\tilde y` with
+    :math:`k` lags and no deterministic term, and :math:`\bar c` is the
+    local-to-unity constant of
+    :data:`~cultivars_engine._core._mappings._GLS_DETREND_C`. The
+    statistics are the Phillips-Perron ones modified so that their size
+    holds up under a negative moving-average error.
+
+    Args:
+        detrended: ``(T,)`` GLS-detrended series.
+        lags: Augmentation lags :math:`k` behind :math:`s^2_{AR}`.
+        trend: ``"c"`` or ``"ct"``, the specification that was removed.
 
     Returns:
-        ``{"MZa", "MZt", "MSB", "MPT"}``.
+        The statistics keyed ``"MZa"``, ``"MZt"``, ``"MSB"`` and
+        ``"MPT"``. The first two reject for large negative values, the
+        last two for small positive ones.
+
+    Raises:
+        SpecificationError: If the sample is too short for the lags.
+
+    Note:
+        The detrending is the caller's: nothing here checks that the
+        series was detrended, or with which constant. Any other trend
+        raises a raw ``KeyError``. Lag coefficients that sum to one
+        divide by zero in :math:`s^2_{AR}`.
+
+        On random walks of 500 observations detrended with a constant and
+        no lags, the simulated 5% points were :math:`-8.3`, :math:`-1.96`,
+        0.234 and 3.24, in the order of the keys.
+
+    See Also:
+        * :func:`_dickey_fuller_design` -- the regression behind
+          :math:`s^2_{AR}`.
+        * :func:`_resolve_dickey_fuller_lags` -- the lag choice.
+        * :func:`~cultivars.diagnostics.unit_roots.ng_perron` -- the
+          public test, which detrends and holds the table.
+
+    References:
+        Ng, S., & Perron, P. (2001). Lag length selection and the
+        construction of unit root tests with good size and power.
+        *Econometrica*, 69(6), 1519-1554.
+
+        Elliott, G., Rothenberg, T. J., & Stock, J. H. (1996). Efficient
+        tests for an autoregressive unit root. *Econometrica*, 64(4),
+        813-836.
+
+    Example:
+        The identity between the three ``MZ`` statistics, on a random
+        walk taken from its first value:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> walk = np.cumsum(rng.standard_normal(300))
+        >>> stats = _ng_perron_statistics(walk - walk[0], 0, "c")
+        >>> list(stats)
+        ['MZa', 'MZt', 'MSB', 'MPT']
+        >>> bool(np.isclose(stats["MZt"], stats["MZa"] * stats["MSB"]))
+        True
+        >>> bool(stats["MSB"] > 0.0)
+        True
     """
     nobs = detrended.shape[0]
     target, design = _dickey_fuller_design(detrended, lags, "n")
@@ -3949,21 +4753,84 @@ def _zivot_andrews(
     max_lags: int,
     trimming: float,
 ) -> tuple[float, int, int]:
-    """Minimum Dickey-Fuller ``t`` over candidate one-time breaks (Zivot & Andrews, 1992).
+    r"""Minimum Dickey-Fuller statistic over candidate one-time breaks.
+
+    For each candidate break date :math:`T_B` the regression
+
+    .. math::
+
+       \Delta y_t = \mu + \beta t + \theta\, DU_t(T_B)
+       + \gamma\, DT_t(T_B) + \rho\, y_{t-1}
+       + \sum_{j=1}^{k} b_j\, \Delta y_{t-j} + e_t
+
+    is fitted, with :math:`DU_t = 1\{t > T_B\}` the shift in the
+    intercept and :math:`DT_t = (t - T_B)\, 1\{t > T_B\}` the shift in
+    the slope, and the statistic is the smallest t-ratio on :math:`\rho`
+    over the dates. Choosing the date that is least favourable to the
+    unit root, and using critical values that account for the search,
+    removes the objection that a break date chosen by eye biases the test
+    toward rejection.
 
     Args:
         y: ``(T,)`` series.
-        model: ``"c"`` (intercept break), ``"t"`` (trend-slope break) or
-            ``"ct"`` (both).
-        lags: Fixed augmentation, or ``None`` for t-statistic selection on
-            the no-break regression, held fixed across candidates.
+        model: ``"c"`` (the intercept shifts), ``"t"`` (the slope shifts)
+            or ``"ct"`` (both).
+        lags: Fixed augmentation, or ``None`` to select it.
         max_lags: Largest augmentation under selection.
         trimming: Fraction of the sample excluded at each end.
 
     Returns:
-        ``(statistic, break_index, lags_used)`` where ``break_index`` is
-        the first observation of the new regime and ``lags_used`` the
-        augmentation at the minimizing date.
+        ``(statistic, break_index, lags_used)``, where ``break_index`` is
+        the zero-based position of the first observation of the new
+        regime.
+
+    Raises:
+        NumericalError: If no candidate date gives a regression of full
+            rank.
+        SpecificationError: If the sample is too short for the lag
+            selection.
+
+    Note:
+        The augmentation is chosen once, by the ``"t-stat"`` rule on the
+        regression with a trend and no break, and held fixed across the
+        dates; Zivot and Andrews select it again at every date. The
+        constant and the trend are in every model. The critical values
+        are the caller's.
+
+        Nothing is validated here. An unknown ``model`` adds no break
+        term and returns the smallest of identical statistics, a negative
+        ``lags`` raises a raw ``ValueError``, and a trimming of one half
+        or more leaves no date and is reported as a singular design. On
+        random walks of 200 observations with no lags, the simulated 5%
+        point for ``"c"`` was :math:`-4.86`.
+
+    See Also:
+        * :func:`_select_dickey_fuller_lags` -- the lag rule.
+        * :func:`~cultivars.diagnostics.unit_roots.zivot_andrews` -- the
+          public test, which validates and holds the table.
+        * :func:`~cultivars.diagnostics.breaks.sup_wald` -- a break test
+          for a stationary regression.
+
+    References:
+        Zivot, E., & Andrews, D. W. K. (1992). Further evidence on the
+        great crash, the oil-price shock, and the unit-root hypothesis.
+        *Journal of Business & Economic Statistics*, 10(3), 251-270.
+
+    Example:
+        White noise whose mean shifts at observation 100: the date is
+        found and the unit root rejected far beyond :math:`-4.80`.
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> y = np.concatenate([rng.standard_normal(100), 5.0 + rng.standard_normal(100)])
+        >>> stat, index, used = _zivot_andrews(y, model="c", lags=0, max_lags=0, trimming=0.15)
+        >>> bool(stat < -4.80), index, used
+        (True, 100, 0)
+        >>> _zivot_andrews(
+        ...     y, model="c", lags=0, max_lags=0, trimming=0.6
+        ... )  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: every candidate break produced a ...
     """
     nobs = y.shape[0]
     first = max(int(np.floor(trimming * nobs)), 2)
@@ -4002,16 +4869,61 @@ def _zivot_andrews(
 def _segment_ssr(
     y: npt.NDArray[np.float64], x: npt.NDArray[np.float64], min_size: int
 ) -> npt.NDArray[np.float64]:
-    """Sum of squared residuals of every admissible segment ``[i, j)``.
+    r"""Sum of squared residuals of every admissible segment of a regression.
+
+    .. math::
+
+       \mathrm{SSR}(i, j) = \min_{\beta} \sum_{t=i}^{j-1}
+       \bigl(y_t - x_t^\top \beta\bigr)^2 ,
+       \qquad j - i \ge h ,
+
+    for every pair of zero-based bounds, with :math:`h` the minimum
+    segment length. This triangular table is all that the search for
+    multiple breaks needs: any partition's fit is a sum of its entries.
+    For each start :math:`i` the cross-products are accumulated one row at
+    a time, so the table costs :math:`O(T^2)` small solves and no
+    regression is refitted from scratch.
 
     Args:
         y: ``(T,)`` target.
         x: ``(T, q)`` design.
-        min_size: Smallest admissible segment length.
+        min_size: Smallest admissible segment length :math:`h`.
 
     Returns:
-        A ``(T + 1, T + 1)`` array with ``ssr[i, j]`` for ``j - i >=
-        min_size`` and ``inf`` elsewhere.
+        A ``(T + 1, T + 1)`` array holding :math:`\mathrm{SSR}(i, j)` at
+        ``[i, j]`` and ``inf`` where the segment is shorter than
+        ``min_size`` or its cross-product matrix is singular.
+
+    Note:
+        The fit is computed from the normal equations as
+        :math:`y^\top y - \hat\beta^\top X^\top y`, floored at zero, which
+        loses accuracy when the regressors are badly scaled or nearly
+        collinear. Only an exactly singular segment is marked ``inf``.
+        The loop is in Python: 500 observations take 125,000 solves.
+
+    See Also:
+        * :func:`_bai_perron_partition` -- the search over the table.
+        * :func:`~cultivars.diagnostics.breaks.bai_perron` -- the public
+          test.
+        * :func:`~cultivars_engine._core._validators._validate_regression`
+          -- which assembles ``y`` and ``x`` for it.
+
+    References:
+        Bai, J., & Perron, P. (2003). Computation and analysis of multiple
+        structural change models. *Journal of Applied Econometrics*,
+        18(1), 1-22.
+
+    Example:
+        With a constant as the only regressor an entry is the sum of
+        squares about the segment's mean:
+
+        >>> import numpy as np
+        >>> y = np.array([1.0, 3.0, 2.0, 6.0, 8.0, 7.0])
+        >>> table = _segment_ssr(y, np.ones((6, 1)), 2)
+        >>> table.shape, float(table[0, 3]), float(table[3, 6])
+        ((7, 7), 2.0, 2.0)
+        >>> bool(np.isinf(table[0, 1])), bool(np.isinf(table[4, 2]))
+        (True, True)
     """
     nobs, q = x.shape
     out = np.full((nobs + 1, nobs + 1), np.inf)
@@ -4036,13 +4948,79 @@ def _segment_ssr(
 def _bai_perron_partition(
     ssr: npt.NDArray[np.float64], n_breaks: int, min_size: int
 ) -> tuple[float, tuple[int, ...]]:
-    """Global minimizer of the segmented sum of squares with ``n_breaks`` breaks.
+    r"""Global minimizer of the segmented sum of squares for a given number of breaks.
 
-    Dynamic programming over the segment table (Bai & Perron, 2003).
+    .. math::
+
+       \min_{0 < T_1 < \dots < T_m < T}\;
+       \sum_{i=0}^{m} \mathrm{SSR}(T_i, T_{i+1}),
+       \qquad T_0 = 0,\; T_{m+1} = T ,
+
+    subject to every segment holding at least :math:`h` observations.
+    The minimum over all partitions is found by dynamic programming on
+    the table of :func:`_segment_ssr`: with :math:`V_r(j)` the best fit of
+    the first :math:`j` observations using :math:`r` breaks,
+
+    .. math::
+
+       V_r(j) = \min_{b}\; \bigl[ V_{r-1}(b) + \mathrm{SSR}(b, j) \bigr],
+       \qquad V_0(j) = \mathrm{SSR}(0, j) ,
+
+    which examines :math:`O(m T^2)` candidates and not the
+    :math:`O(T^m)` partitions.
+
+    Args:
+        ssr: ``(T + 1, T + 1)`` table from :func:`_segment_ssr`.
+        n_breaks: Number of breaks :math:`m`.
+        min_size: Minimum segment length :math:`h`.
 
     Returns:
-        ``(ssr, break_indices)`` with each index the first observation of
-        a new regime.
+        ``(ssr, break_indices)``: the minimized sum of squares and the
+        breaks in increasing order, each the zero-based position of the
+        first observation of a new regime.
+
+    Raises:
+        SpecificationError: If no partition with that many breaks and
+            that segment length exists, or every one of them contains a
+            singular segment.
+
+    Note:
+        The table already encodes a minimum length; passing a larger one
+        here restricts the search further and a smaller one has no effect.
+        With no break the result is the full-sample entry, which is
+        ``inf`` and not an error when the full regression is singular.
+        The partition is optimal for the given count; choosing the count
+        is the caller's.
+
+    See Also:
+        * :func:`~cultivars.diagnostics.breaks.bai_perron` -- which
+          chooses the number of breaks by a criterion or sequentially.
+        * :func:`_bridge_functionals` -- the null law of the sequential
+          test.
+
+    References:
+        Bai, J., & Perron, P. (1998). Estimating and testing linear models
+        with multiple structural changes. *Econometrica*, 66(1), 47-78.
+
+        Bai, J., & Perron, P. (2003). Computation and analysis of multiple
+        structural change models. *Journal of Applied Econometrics*,
+        18(1), 1-22.
+
+    Example:
+        A mean that steps twice is fitted exactly by its two breaks, and
+        one break cannot do as well:
+
+        >>> import numpy as np
+        >>> y = np.repeat([0.0, 5.0, 1.0], 10)
+        >>> table = _segment_ssr(y, np.ones((30, 1)), 5)
+        >>> _bai_perron_partition(table, 2, 5)
+        (0.0, (10, 20))
+        >>> value, breaks = _bai_perron_partition(table, 1, 5)
+        >>> bool(value > 0.0), breaks
+        (True, (10,))
+        >>> _bai_perron_partition(table, 6, 5)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.SpecificationError: 6 breaks with segments of at least 5 ...
     """
     nobs = ssr.shape[0] - 1
     if n_breaks == 0:
@@ -4077,17 +5055,81 @@ def _bai_perron_partition(
 def _bridge_functionals(
     q: int, trimming: float, *, n_draws: int, grid: int, rng: np.random.Generator
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    """Draws of the sup, exp and ave functionals of the Andrews (1993) limit.
+    r"""Draws of the sup, exp and ave functionals of the break-test limit process.
 
-    ``F(s) = ||B(s)||^2 / (s (1 - s))`` for a ``q``-dimensional Brownian
-    bridge ``B`` on ``[trimming, 1 - trimming]``.
+    .. math::
+
+       F(s) = \frac{\lVert B_q(s) \rVert^2}{s\,(1 - s)},
+       \qquad s \in [\pi_0,\, 1 - \pi_0] ,
+
+    with :math:`B_q` a :math:`q`-dimensional Brownian bridge and
+    :math:`\pi_0` the trimming. This is the limit of the Wald statistic
+    for a break in :math:`q` coefficients at the sample fraction
+    :math:`s`, as a process in :math:`s`. The three functionals are
+
+    .. math::
+
+       \sup_s F(s), \qquad
+       \log \int \exp\bigl(\tfrac{1}{2} F(s)\bigr)\, ds, \qquad
+       \int F(s)\, ds ,
+
+    with the integrals taken as averages over the grid points inside the
+    window. The supremum is Andrews' test; the other two are the Andrews
+    and Ploberger statistics that are optimal against distant and local
+    alternatives.
+
+    Args:
+        q: Number of coefficients allowed to break.
+        trimming: Fraction :math:`\pi_0` excluded at each end.
+        n_draws: Number of draws.
+        grid: Steps of the random walk that approximates the Brownian
+            motion.
+        rng: Random generator.
 
     Returns:
-        ``(sup, exp, ave)`` each ``(n_draws,)``.
+        ``(sup, exp, ave)``, each ``(n_draws,)``.
+
+    Note:
+        A supremum over a grid is below the supremum of the process, so
+        the simulated critical values of the first functional are biased
+        down and the test built on them rejects a little too often. For
+        one coefficient and 15% trimming the 5% point was 8.63 on a grid
+        of 1,000 and 8.23 on a grid of 100, from 20,000 draws each;
+        Andrews tabulates 8.85. The averages are much less affected.
+
+        The draws are generated in batches of about two million normal
+        variates. Nothing is validated: a trimming of one half or more
+        leaves an empty window and raises a raw ``ValueError``, and
+        ``q = 0`` a ``ZeroDivisionError``.
+
+    See Also:
+        * :func:`_simulated_critical_values` -- which turns the draws into
+          a p-value.
+        * :func:`_von_mises_draws` -- the integral of the same bridge
+          without the weight.
+        * :func:`~cultivars.diagnostics.breaks.sup_wald` and
+          :func:`~cultivars.diagnostics.breaks.bai_perron` -- the public
+          tests.
+
+    References:
+        Andrews, D. W. K. (1993). Tests for parameter instability and
+        structural change with unknown change point. *Econometrica*,
+        61(4), 821-856.
+
+        Andrews, D. W. K., & Ploberger, W. (1994). Optimal tests when a
+        nuisance parameter is present only under the alternative.
+        *Econometrica*, 62(6), 1383-1414.
 
     Example:
+        The three functionals of one path are ordered: an average cannot
+        exceed the maximum, and the exponential average cannot exceed
+        half of it.
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
-        >>> sup, _, _ = _bridge_functionals(1, 0.15, n_draws=200, grid=200, rng=rng)
+        >>> sup, exp, ave = _bridge_functionals(1, 0.15, n_draws=200, grid=200, rng=rng)
+        >>> sup.shape, bool(np.all(ave <= sup)), bool(np.all(exp <= 0.5 * sup))
+        ((200,), True, True)
         >>> bool(6.0 < np.quantile(sup, 0.95) < 11.0)
         True
     """
@@ -4113,25 +5155,50 @@ def _bridge_functionals(
 def _simulated_critical_values(
     draws: npt.NDArray[np.float64], statistic: float, *, lower_tail: bool = False
 ) -> tuple[float, dict[str, float]]:
-    """P-value and critical values of a statistic against simulated null draws.
+    r"""P-value and critical values of a statistic against simulated null draws.
+
+    .. math::
+
+       \hat p = \frac{1}{R} \sum_{r=1}^{R} 1\{\xi_r \ge \xi\}
+
+    for a test that rejects in the upper tail, with the inequality
+    reversed for the lower tail, and the critical values are the
+    empirical quantiles of the draws at the 1%, 5% and 10% levels of that
+    tail.
 
     Args:
         draws: ``(R,)`` draws from the null law.
-        statistic: The observed statistic.
+        statistic: The observed statistic :math:`\xi`.
         lower_tail: Whether rejection lies in the lower tail.
 
     Returns:
-        ``(pvalue, critical_values)`` with the p-value the share of draws
-        at or beyond the statistic in the rejection direction and the
-        critical values keyed by ``_CRITICAL_LEVELS``.
+        ``(pvalue, critical_values)``, the second keyed ``"1%"``, ``"5%"``
+        and ``"10%"``.
+
+    Note:
+        The p-value is a proportion of the draws: it moves in steps of
+        :math:`1/R` and is exactly zero when the statistic lies beyond
+        every draw. A ``nan`` statistic compares false with every draw and
+        returns zero, which reads as the strongest possible rejection. An
+        empty array of draws raises a raw ``IndexError``.
+
+    See Also:
+        * :func:`_bridge_functionals`, :func:`_hegy_null_draws`,
+          :func:`_von_mises_draws` and :func:`_hansen_threshold` -- which
+          produce the draws.
+        * :data:`~cultivars_engine._core._defaults._CRITICAL_LEVELS` --
+          the keys.
 
     Example:
+        >>> import numpy as np
         >>> p, cv = _simulated_critical_values(np.arange(1000.0), 950.0)
         >>> round(p, 2), round(cv["5%"])
         (0.05, 949)
         >>> p, cv = _simulated_critical_values(np.arange(1000.0), 50.0, lower_tail=True)
         >>> round(p, 2), round(cv["5%"])
         (0.05, 50)
+        >>> _simulated_critical_values(np.arange(1000.0), 5000.0)[0]
+        0.0
     """
     if lower_tail:
         pvalue = float(np.mean(draws <= statistic))
@@ -4145,13 +5212,68 @@ def _simulated_critical_values(
 def _recursive_residuals(
     y: npt.NDArray[np.float64], x: npt.NDArray[np.float64]
 ) -> npt.NDArray[np.float64]:
-    """Standardized recursive residuals of Brown, Durbin and Evans (1975).
+    r"""Recursive residuals of Brown, Durbin and Evans (1975).
+
+    .. math::
+
+       w_t = \frac{y_t - x_t^\top \hat\beta_{t-1}}
+       {\sqrt{1 + x_t^\top (X_{t-1}^\top X_{t-1})^{-1} x_t}},
+       \qquad t = q + 1, \dots, T ,
+
+    where :math:`\hat\beta_{t-1}` is the least-squares estimate from the
+    first :math:`t - 1` observations and :math:`X_{t-1}` their design.
+    Each is a one-step forecast error scaled by its leverage. Under
+    constant coefficients and Gaussian errors the :math:`w_t` are
+    independent :math:`\mathcal{N}(0, \sigma^2)`, which ordinary residuals
+    are not, and a change in the coefficients shows as a drift in their
+    partial sums. The estimate and the inverse are updated one
+    observation at a time, so nothing is refitted.
+
+    Args:
+        y: ``(T,)`` target.
+        x: ``(T, q)`` design.
 
     Returns:
-        ``(T - q,)`` residuals from observation ``q + 1`` on.
+        ``(T - q,)`` residuals, the first for observation :math:`q + 1`.
 
     Raises:
-        NumericalError: If the first ``q`` rows are singular.
+        NumericalError: If the first :math:`q` rows of the design are
+            singular, so the recursion cannot start.
+
+    Note:
+        The residuals are scaled to a common variance :math:`\sigma^2`,
+        not to one; the caller divides by an estimate of :math:`\sigma`
+        where it needs to. The recursion starts from exactly :math:`q`
+        rows, so a regressor that does not vary over them, such as a
+        dummy that switches on later, is refused even though the full
+        regression is identified.
+
+    See Also:
+        * :func:`_cusum_squares_quantiles` -- the null law of the
+          squared path.
+        * :func:`~cultivars.diagnostics.breaks.cusum` -- the public test.
+
+    References:
+        Brown, R. L., Durbin, J., & Evans, J. M. (1975). Techniques for
+        testing the constancy of regression relationships over time.
+        *Journal of the Royal Statistical Society: Series B*, 37(2),
+        149-163.
+
+    Example:
+        The squared recursive residuals add up to the residual sum of
+        squares of the full regression:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> x = np.column_stack([np.ones(60), rng.standard_normal(60)])
+        >>> y = x @ np.array([1.0, 2.0]) + rng.standard_normal(60)
+        >>> w = _recursive_residuals(y, x)
+        >>> w.shape, bool(np.isclose(w @ w, _ols(x, y)[1]))
+        ((58,), True)
+        >>> late = np.column_stack([np.ones(60), np.arange(60) > 30])
+        >>> _recursive_residuals(y, late.astype(float))  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: the first q observations do not identify ...
     """
     nobs, q = x.shape
     xtx = x[:q].T @ x[:q]
@@ -4174,13 +5296,52 @@ def _recursive_residuals(
 def _cusum_squares_quantiles(
     count: int, levels: tuple[float, ...], *, n_draws: int, rng: np.random.Generator
 ) -> tuple[dict[float, float], npt.NDArray[np.float64]]:
-    """Null quantiles of ``max_t |S_t - t / n|`` for the CUSUM-of-squares path.
+    r"""Null quantiles of the CUSUM-of-squares statistic, by simulation.
 
-    Under the null the recursive residuals are i.i.d. Gaussian, so the
-    exact finite-sample law is simulated directly.
+    .. math::
+
+       \xi = \max_{1 \le t \le n} \Bigl| S_t - \frac{t}{n} \Bigr|,
+       \qquad
+       S_t = \frac{\sum_{i \le t} w_i^2}{\sum_{i \le n} w_i^2} ,
+
+    for :math:`n` recursive residuals. Under the null they are
+    independent Gaussian with one variance, which cancels in the ratio,
+    so the law of :math:`\xi` depends on :math:`n` alone and is drawn
+    exactly by replacing the residuals with standard normal variates.
+
+    Args:
+        count: Number of recursive residuals :math:`n`.
+        levels: Sizes at which quantiles are wanted.
+        n_draws: Number of simulated paths.
+        rng: Random generator.
 
     Returns:
-        ``({level: quantile}, draws)``.
+        ``(quantiles, draws)``: the upper quantile at each level, keyed
+        by the level, and the ``(n_draws,)`` simulated statistics.
+
+    Note:
+        An ``n_draws`` by ``count`` array is held in memory. A count of
+        zero raises a raw ``ValueError``.
+
+    See Also:
+        * :func:`_recursive_residuals` -- the residuals the statistic is
+          built from.
+        * :func:`~cultivars.diagnostics.breaks.cusum` -- the public test.
+
+    References:
+        Brown, R. L., Durbin, J., & Evans, J. M. (1975). Techniques for
+        testing the constancy of regression relationships over time.
+        *Journal of the Royal Statistical Society: Series B*, 37(2),
+        149-163.
+
+    Example:
+        A stricter level has a wider band:
+
+        >>> import numpy as np
+        >>> rng = np.random.default_rng(0)
+        >>> q, draws = _cusum_squares_quantiles(50, (0.01, 0.05), n_draws=2000, rng=rng)
+        >>> draws.shape, bool(q[0.01] > q[0.05]), bool(0.15 < q[0.05] < 0.35)
+        ((2000,), True, True)
     """
     z = rng.standard_normal((n_draws, count)) ** 2
     path = np.cumsum(z, axis=1) / z.sum(axis=1, keepdims=True)
@@ -4192,25 +5353,49 @@ def _cusum_squares_quantiles(
 def _nested_f_test(
     ssr_restricted: float, ssr_unrestricted: float, df_num: int, df_den: int
 ) -> tuple[float, float]:
-    """F statistic and p-value for nested least-squares fits.
+    r"""F statistic and p-value for two nested least-squares fits.
+
+    .. math::
+
+       F = \frac{(\mathrm{SSR}_0 - \mathrm{SSR}_1) / r}
+       {\mathrm{SSR}_1 / \nu}
+       \;\sim\; F(r, \nu) ,
+
+    with :math:`\mathrm{SSR}_0` from the restricted fit,
+    :math:`\mathrm{SSR}_1` from the unrestricted one, :math:`r`
+    restrictions and :math:`\nu` residual degrees of freedom of the
+    unrestricted fit.
 
     Args:
         ssr_restricted: Residual sum of squares under the null.
         ssr_unrestricted: Residual sum of squares under the alternative.
-        df_num: Restrictions.
-        df_den: Residual degrees of freedom of the unrestricted fit.
+        df_num: Number of restrictions :math:`r`.
+        df_den: Degrees of freedom :math:`\nu`.
 
     Returns:
         ``(statistic, pvalue)``.
 
     Raises:
-        NumericalError: If the unrestricted fit is exact or the degrees of
-            freedom are exhausted.
+        NumericalError: If either degrees-of-freedom count is below one,
+            or the unrestricted fit is exact.
+
+    Note:
+        A numerator that rounding has made negative is taken as zero.
+        The two sums are not checked to be nested or finite; ``nan``
+        passes through to both results.
+
+    See Also:
+        * :func:`_terasvirta_lm`, :func:`_tsay_arranged` and
+          :func:`_reset_test` -- the tests built on it.
+        * :func:`_ols` -- which returns the sums of squares.
 
     Example:
         >>> stat, p = _nested_f_test(10.0, 5.0, 2, 20)
         >>> round(stat, 2), bool(p < 0.01)
         (10.0, True)
+        >>> _nested_f_test(10.0, 5.0, 2, 0)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: the F test has no degrees of freedom left ...
     """
     if df_den < 1 or df_num < 1:
         raise NumericalError(
@@ -4225,24 +5410,46 @@ def _nested_f_test(
 def _autoregressive_design(
     y: npt.NDArray[np.float64], order: int, delay: int
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    """Target, ``[1, lags]`` design and delayed threshold variable of a nonlinearity test.
+    r"""Target, design and transition variable of an autoregressive nonlinearity test.
 
-    The sample starts at ``max(order, delay)`` so that every row has its
-    full lag history and its transition variable ``y_{t - delay}``.
+    .. math::
+
+       y_t = \beta_0 + \sum_{i=1}^{p} \beta_i\, y_{t-i} + u_t,
+       \qquad z_t = y_{t-d} ,
+
+    on the rows :math:`t \ge \max(p, d)`, so that every row has its full
+    lag history and its transition variable.
 
     Args:
         y: ``(T,)`` series.
-        order: Autoregressive order ``p``.
-        delay: Delay ``d`` of the transition variable.
+        order: Autoregressive order :math:`p`.
+        delay: Delay :math:`d` of the transition variable.
 
     Returns:
-        ``(target, design, transition)`` with ``design`` of shape
-        ``(T - start, 1 + p)``.
+        ``(target, design, transition)``: the :math:`T - \max(p, d)`
+        values of :math:`y_t`, the design with a constant followed by the
+        :math:`p` lags, and :math:`z_t`.
+
+    Note:
+        The counts are not validated. An order of zero leaves the
+        constant alone and a delay of zero makes the transition variable
+        the target itself.
+
+    See Also:
+        * :func:`_terasvirta_lm`, :func:`_tsay_arranged` and
+          :func:`_reset_test` -- which build on it.
+        * :func:`~cultivars_engine._core._matrices._lag_matrix` -- the
+          lag block.
+        * :func:`~cultivars_engine._core._validators._validate_specification`
+          -- the length check the public tests run first.
 
     Example:
+        >>> import numpy as np
         >>> target, design, z = _autoregressive_design(np.arange(6.0), 2, 1)
         >>> target, z
         (array([2., 3., 4., 5.]), array([1., 2., 3., 4.]))
+        >>> design[0]
+        array([1., 1., 0.])
     """
     n = y.shape[0]
     start = max(order, delay)
@@ -4253,37 +5460,94 @@ def _autoregressive_design(
 def _terasvirta_lm(
     y: npt.NDArray[np.float64], order: int, delay: int
 ) -> tuple[FTest, tuple[FTest, FTest, FTest]]:
-    """Teräsvirta's (1994) linearity test against smooth transition, with its escalation.
+    r"""Teräsvirta's (1994) linearity tests against a smooth transition.
 
-    The auxiliary regression of the AR(``p``) residual on ``w_t = (1,
-    y_{t-1}, ..., y_{t-p})`` and ``w~_t y_{t-d}^j`` for ``j = 1, 2, 3``
-    (``w~_t`` the lags alone) tests linearity through the ``3p`` cubic
-    terms; the F form is used throughout because the chi-squared form
-    over-rejects in the sample sizes the test meets. The sequence
-    ``H04: b3 = 0``, ``H03: b2 = 0 | b3 = 0`` and ``H02: b1 = 0 | b2 = b3
-    = 0`` is Teräsvirta's model-selection device: a quadratic term that
-    is the strongest of the three points to ESTAR, otherwise LSTAR.
+    A third-order expansion of the transition function around linearity
+    turns the smooth-transition model into the auxiliary regression
+
+    .. math::
+
+       y_t = w_t^\top \beta_0
+       + \sum_{j=1}^{3} \bigl(\tilde w_t\, z_t^{\,j}\bigr)^\top \beta_j
+       + u_t ,
+
+    with :math:`w_t = (1, y_{t-1}, \dots, y_{t-p})`, :math:`\tilde w_t`
+    the lags alone and :math:`z_t = y_{t-d}`. Linearity is
+    :math:`\beta_1 = \beta_2 = \beta_3 = 0`, tested with an
+    :math:`F(3p,\, n - 4p - 1)` statistic; the F form is used throughout
+    because the chi-squared form over-rejects in the sample sizes the
+    test meets. The nested sequence
+
+    .. math::
+
+       H_{04}:\ \beta_3 = 0, \qquad
+       H_{03}:\ \beta_2 = 0 \mid \beta_3 = 0, \qquad
+       H_{02}:\ \beta_1 = 0 \mid \beta_2 = \beta_3 = 0
+
+    is Teräsvirta's model-selection device: when the rejection of
+    :math:`H_{03}` is the strongest of the three, the quadratic term
+    dominates and the transition is exponential; otherwise it is
+    logistic.
 
     Args:
         y: ``(T,)`` series.
-        order: Autoregressive order.
-        delay: Delay of the transition variable.
+        order: Autoregressive order :math:`p`.
+        delay: Delay :math:`d` of the transition variable.
 
     Returns:
-        ``((F, pvalue, df1, df2), (H04, H03, H02))``, each inner tuple
+        ``(overall, (h04, h03, h02))``, each a tuple
         ``(F, pvalue, df1, df2)``.
 
     Raises:
-        NumericalError: If the auxiliary regressions are degenerate.
+        NumericalError: If an auxiliary regression fits exactly or has no
+            degrees of freedom left.
+
+    Note:
+        When ``delay`` exceeds ``order`` the transition variable is not
+        one of the lags, and the regression still holds only products of
+        the lags with its powers: the powers themselves are not added, so
+        a nonlinearity in the intercept alone is not picked up. The
+        powers of :math:`z_t` are not rescaled, which is harmless for a
+        series of unit scale and costs accuracy for a large one. On 1,000
+        linear AR(1) series of 300 observations the overall test rejected
+        in 4.0% at the nominal 5%.
+
+    See Also:
+        * :func:`_autoregressive_design` and :func:`_nested_f_test` --
+          the parts.
+        * :func:`_tsay_arranged` and :func:`_hansen_threshold` -- tests
+          against an abrupt threshold.
+        * :func:`~cultivars.diagnostics.nonlinearity.terasvirta` -- the
+          public test.
+
+    References:
+        Luukkonen, R., Saikkonen, P., & Teräsvirta, T. (1988). Testing
+        linearity against smooth transition autoregressive models.
+        *Biometrika*, 75(3), 491-499.
+
+        Teräsvirta, T. (1994). Specification, estimation, and evaluation
+        of smooth transition autoregressive models. *Journal of the
+        American Statistical Association*, 89(425), 208-218.
 
     Example:
+        A linear autoregression passes; one whose coefficient depends on
+        the sign of the last value does not:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
-        >>> y = np.zeros(300)
+        >>> e = rng.standard_normal(300)
+        >>> y, x = np.zeros(300), np.zeros(300)
         >>> for t in range(1, 300):
-        ...     y[t] = 0.5 * y[t - 1] + rng.standard_normal()
-        >>> (stat, p, df1, df2), _ = _terasvirta_lm(y, 1, 1)
-        >>> (df1, df2), bool(p > 0.01)
-        ((3, 294), True)
+        ...     y[t] = 0.5 * y[t - 1] + e[t]
+        ...     x[t] = (0.8 if x[t - 1] <= 0.0 else -0.5) * x[t - 1] + e[t]
+        >>> (stat, p, df1, df2), steps = _terasvirta_lm(y, 1, 1)
+        >>> (df1, df2), len(steps), bool(p > 0.01)
+        ((3, 294), 3, True)
+        >>> bool(_terasvirta_lm(x, 1, 1)[0][1] < 0.001)
+        True
+        >>> _terasvirta_lm(y[:8], 2, 1)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: the F test has no degrees of freedom left ...
     """
     target, design, z = _autoregressive_design(y, order, delay)
     lags = design[:, 1:]
@@ -4304,37 +5568,85 @@ def _terasvirta_lm(
 def _tsay_arranged(
     y: npt.NDArray[np.float64], order: int, delay: int
 ) -> tuple[float, float, int, int]:
-    """Tsay's (1989) arranged-autoregression test for a threshold.
+    r"""Tsay's (1989) arranged-autoregression test for a threshold.
 
-    Sort the AR(``p``) rows by the threshold variable ``y_{t-d}``, fit
-    least squares recursively down the sorted sample, and collect the
-    standardized one-step predictive residuals from ``m = 3 sqrt(T) + p``
-    on. Under linearity those residuals are orthogonal to the regressors;
-    under a threshold their mean shifts as the recursion crosses it. The
-    regression of the predictive residuals on ``(1, lags)`` gives an
-    ``F(p + 1, m' - p - 1)`` statistic, ``m'`` the number of predictive
-    residuals.
+    The rows of the AR(:math:`p`) regression are sorted by the threshold
+    variable :math:`z_t = y_{t-d}` and least squares is run recursively
+    down the sorted sample. From row
+    :math:`m = \lceil 3 \sqrt{n} \rceil + p` on, with :math:`n` the
+    number of rows, each new row gives a predictive residual
+
+    .. math::
+
+       \hat e_{(i)} = \frac{y_{(i)} - w_{(i)}^\top \hat\beta_{i-1}}
+       {\sqrt{1 + w_{(i)}^\top (W_{i-1}^\top W_{i-1})^{-1} w_{(i)}}} .
+
+    Under linearity these are orthogonal to the regressors; under a
+    threshold the coefficients change as the recursion crosses it and the
+    residuals become predictable. The regression of :math:`\hat e` on
+    :math:`w = (1, \text{lags})` gives
+
+    .. math::
+
+       F = \frac{\bigl(\sum \hat e^2 - \sum \hat\varepsilon^2\bigr)
+       / (p + 1)}{\sum \hat\varepsilon^2 / (n' - p - 1)}
+       \;\sim\; F(p + 1,\, n' - p - 1) ,
+
+    with :math:`\hat\varepsilon` its residuals and :math:`n' = n - m` the
+    number of predictive residuals.
 
     Args:
         y: ``(T,)`` series.
-        order: Autoregressive order.
-        delay: Delay of the threshold variable.
+        order: Autoregressive order :math:`p`.
+        delay: Delay :math:`d` of the threshold variable.
 
     Returns:
         ``(statistic, pvalue, df1, df2)``.
 
     Raises:
-        NumericalError: If the arranged recursion cannot start or the
-            final regression is degenerate.
+        NumericalError: If too few rows remain after the start of the
+            recursion, or the final regression is degenerate.
+
+    Note:
+        The test needs no threshold value and no grid, which is its
+        appeal over :func:`_hansen_threshold`; it has little to say about
+        where the threshold is. Equal values of the threshold variable
+        keep their time order. The starting fit uses a pseudo-inverse, so
+        a rank-deficient start is not reported. On 1,000 linear AR(1)
+        series of 300 observations the test rejected in 4.0% at the
+        nominal 5%.
+
+    See Also:
+        * :func:`_recursive_residuals` -- the same recursion in time
+          order.
+        * :func:`_hansen_threshold` -- the likelihood-ratio alternative.
+        * :func:`~cultivars.diagnostics.nonlinearity.tsay` -- the public
+          test.
+
+    References:
+        Tsay, R. S. (1989). Testing and modeling threshold autoregressive
+        processes. *Journal of the American Statistical Association*,
+        84(405), 231-240.
 
     Example:
+        The linear and the two-regime series of
+        :func:`_terasvirta_lm`:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
-        >>> y = np.zeros(300)
+        >>> e = rng.standard_normal(300)
+        >>> y, x = np.zeros(300), np.zeros(300)
         >>> for t in range(1, 300):
-        ...     y[t] = 0.5 * y[t - 1] + rng.standard_normal()
+        ...     y[t] = 0.5 * y[t - 1] + e[t]
+        ...     x[t] = (0.8 if x[t - 1] <= 0.0 else -0.5) * x[t - 1] + e[t]
         >>> stat, p, df1, df2 = _tsay_arranged(y, 1, 1)
-        >>> df1, bool(p > 0.01)
-        (2, True)
+        >>> (df1, df2), bool(p > 0.01)
+        ((2, 244), True)
+        >>> bool(_tsay_arranged(x, 1, 1)[1] < 0.001)
+        True
+        >>> _tsay_arranged(y[:12], 1, 1)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: the arranged autoregression needs more than ...
     """
     target, design, z = _autoregressive_design(y, order, delay)
     count, width = design.shape
@@ -4368,28 +5680,72 @@ def _tsay_arranged(
 def _reset_test(
     y: npt.NDArray[np.float64], order: int, powers: int
 ) -> tuple[float, float, int, int]:
-    """Ramsey's (1969) RESET on an AR(``p``): powers of the fitted values as omitted regressors.
+    r"""Ramsey's (1969) RESET on an autoregression.
+
+    .. math::
+
+       y_t = w_t^\top \beta + \sum_{k=2}^{K} \delta_k\, \hat y_t^{\,k}
+       + u_t ,
+       \qquad H_0:\ \delta_2 = \dots = \delta_K = 0 ,
+
+    with :math:`w_t = (1, y_{t-1}, \dots, y_{t-p})` and :math:`\hat y_t`
+    the fitted values of the linear autoregression. Powers of the fitted
+    value stand in for the squares and cross-products of the lags that a
+    neglected nonlinearity would bring in, at a cost of :math:`K - 1`
+    degrees of freedom whatever the order. The statistic is
+    :math:`F(K - 1,\, n - p - K)`.
 
     Args:
         y: ``(T,)`` series.
-        order: Autoregressive order.
-        powers: Highest power of the fitted value added; ``2`` adds the
-            square alone.
+        order: Autoregressive order :math:`p`.
+        powers: Highest power :math:`K` of the fitted value; ``2`` adds
+            the square alone.
 
     Returns:
         ``(statistic, pvalue, df1, df2)`` with ``df1 = powers - 1``.
 
     Raises:
-        NumericalError: If the augmented regression is degenerate.
+        NumericalError: If the fitted values are all zero, the augmented
+            regression fits exactly, or no degrees of freedom remain.
+
+    Note:
+        The fitted values are divided by their largest absolute value
+        before they are raised to a power; that conditions the regression
+        and leaves the statistic unchanged. The test has power against a
+        nonlinear mean in general and names no alternative. ``powers``
+        below two raises a raw ``ValueError``. On 1,000 linear AR(1)
+        series of 300 observations the test rejected in 4.2% at the
+        nominal 5%.
+
+    See Also:
+        * :func:`_terasvirta_lm` -- a test with a stated alternative.
+        * :func:`~cultivars.diagnostics.nonlinearity.ramsey_reset` -- the
+          public test.
+
+    References:
+        Ramsey, J. B. (1969). Tests for specification errors in classical
+        linear least-squares regression analysis. *Journal of the Royal
+        Statistical Society: Series B*, 31(2), 350-371.
 
     Example:
+        The linear and the two-regime series of
+        :func:`_terasvirta_lm`:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
-        >>> y = np.zeros(300)
+        >>> e = rng.standard_normal(300)
+        >>> y, x = np.zeros(300), np.zeros(300)
         >>> for t in range(1, 300):
-        ...     y[t] = 0.5 * y[t - 1] + rng.standard_normal()
+        ...     y[t] = 0.5 * y[t - 1] + e[t]
+        ...     x[t] = (0.8 if x[t - 1] <= 0.0 else -0.5) * x[t - 1] + e[t]
         >>> stat, p, df1, df2 = _reset_test(y, 1, 3)
         >>> (df1, df2), bool(p > 0.01)
         ((2, 295), True)
+        >>> bool(_reset_test(x, 1, 3)[1] < 0.001)
+        True
+        >>> _reset_test(np.zeros(50), 1, 3)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: the fitted values are zero; RESET has ...
     """
     target, design, _z = _autoregressive_design(y, order, 1)
     beta, ssr0 = _ols(design, target)
@@ -4407,35 +5763,97 @@ def _reset_test(
 def _bds(
     y: npt.NDArray[np.float64], dimension: int, epsilon: float
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    """Brock-Dechert-Scheinkman (1996) statistics for embedding dimensions ``2 .. dimension``.
+    r"""Brock, Dechert, Scheinkman and LeBaron's (1996) test of independence.
 
-    ``W_m = sqrt(n_m) (C_m - C_1^m) / sigma_m`` with ``C_m`` the
-    correlation integral of the ``m``-histories at radius ``epsilon``,
-    ``C_1`` re-computed on the same ``n_m = T - m + 1`` points so the two
-    are comparable, and ``sigma_m`` the Brock et al. asymptotic standard
-    deviation built from the full-sample ``C`` and the three-point
-    integral ``K``. The pairwise indicator matrix is formed once and the
-    ``m``-history matrices follow by shifting and multiplying, so the
-    cost is ``O(m T^2)`` memory-bound.
+    The correlation integral at embedding dimension :math:`m` is the
+    share of pairs of :math:`m`-histories that stay within a radius
+    :math:`\varepsilon` of each other in every coordinate,
+
+    .. math::
+
+       C_m = \frac{2}{n_m (n_m - 1)} \sum_{i < j}\;
+       \prod_{k=0}^{m-1} 1\{\lvert y_{i+k} - y_{j+k} \rvert \le
+       \varepsilon\},
+       \qquad n_m = T - m + 1 .
+
+    For an independent and identically distributed series
+    :math:`C_m = C_1^m`, and
+
+    .. math::
+
+       W_m = \sqrt{n_m}\; \frac{C_m - C_1^m}{\sigma_m}
+       \;\to\; \mathcal{N}(0, 1),
+
+    .. math::
+
+       \sigma_m^2 = 4 \Bigl[ K^m + 2 \sum_{j=1}^{m-1} K^{m-j} C^{2j}
+       + (m - 1)^2 C^{2m} - m^2 K C^{2m-2} \Bigr] ,
+
+    with :math:`C` the full-sample :math:`C_1` and :math:`K` the
+    probability that two points both lie within :math:`\varepsilon` of a
+    third. :math:`C_1` in the numerator is recomputed on the first
+    :math:`n_m` points so that it is comparable with :math:`C_m`. The
+    test has power against any departure from independence, linear or
+    not, which is why it is run on the residuals of a fitted model.
 
     Args:
         y: ``(T,)`` series, typically residuals.
         dimension: Largest embedding dimension.
-        epsilon: Radius, in the units of ``y``.
+        epsilon: Radius :math:`\varepsilon`, in the units of ``y``.
 
     Returns:
-        ``(statistics, pvalues)`` for ``m = 2 .. dimension``, two-sided
-        standard normal p-values.
+        ``(statistics, pvalues)`` for :math:`m = 2, \dots,`
+        ``dimension``, with two-sided standard normal p-values.
 
     Raises:
-        NumericalError: If the radius leaves no pairs close or every pair
-            close.
+        NumericalError: If the radius leaves no pair close or every pair
+            close, or the variance is not positive.
+
+    Note:
+        The pairwise indicator matrix is formed once and the
+        :math:`m`-history matrices follow by shifting and multiplying, so
+        the cost is :math:`O(m T^2)` time and three :math:`T \times T`
+        float arrays of memory: 600 MB at 5,000 observations.
+
+        The normal approximation is poor in short samples. On independent
+        Gaussian series with a radius of 1.5 standard deviations the test
+        at :math:`m = 2` rejected in 8.8% of samples of 200 and 5.3% of
+        samples of 500 at the nominal 5%. A ``nan`` is close to nothing
+        and passes through without an error. A dimension of one returns
+        empty arrays and a negative radius is reported as an integral of
+        zero.
+
+    See Also:
+        * :data:`~cultivars_engine._core._defaults._BDS_RADIUS` -- the
+          default radius in standard deviations.
+        * :func:`~cultivars.diagnostics.nonlinearity.bds` -- the public
+          test.
+
+    References:
+        Brock, W. A., Dechert, W. D., Scheinkman, J. A., & LeBaron, B.
+        (1996). A test for independence based on the correlation
+        dimension. *Econometric Reviews*, 15(3), 197-235.
 
     Example:
+        Independent draws pass. The logistic map is uncorrelated and
+        fully determined by its last value, and fails by a wide margin:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> w, p = _bds(rng.standard_normal(500), 3, 1.0)
         >>> w.shape, bool(np.all(p > 0.001))
         ((2,), True)
+        >>> x = np.empty(500)
+        >>> x[0] = 0.3
+        >>> for t in range(1, 500):
+        ...     x[t] = 4.0 * x[t - 1] * (1.0 - x[t - 1])
+        >>> bool(abs(np.corrcoef(x[1:], x[:-1])[0, 1]) < 0.15)
+        True
+        >>> bool(np.all(_bds(x, 3, x.std())[0] > 10.0))
+        True
+        >>> _bds(x, 2, 1e-12)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: a radius of 1e-12 leaves the correlation ...
     """
     count = y.shape[0]
     close = (np.abs(y[:, None] - y[None, :]) <= epsilon).astype(np.float64)
@@ -4480,46 +5898,102 @@ def _hansen_threshold(
     replications: int,
     rng: np.random.Generator,
 ) -> tuple[float, float, float, int, npt.NDArray[np.float64]]:
-    """Hansen's (1996) sup-F test of a threshold autoregression with simulated p-value.
+    r"""Hansen's (1996) sup-F test of a threshold autoregression, simulated p-value.
 
-    Under linearity the threshold is not identified, so the sup over the
-    grid has no chi-squared law; Hansen replaces the response by standard
-    normal draws with the regressors and candidate splits held fixed and
-    reads the p-value off the simulated sup. Only the sup-statistic's
-    numerator changes across draws, so each candidate split is reduced
-    once to orthonormal bases of its two regime blocks and every draw is
-    projected on all of them at once. The delay is searched jointly when
-    several are passed, and the simulated sup ranges over the same
-    delays, which is the size-correct treatment of a searched delay.
+    For a threshold :math:`\gamma` on :math:`z_t = y_{t-d}` the
+    two-regime autoregression lets every coefficient differ between
+    :math:`z_t \le \gamma` and :math:`z_t > \gamma`, and
+
+    .. math::
+
+       F_n = \sup_{d,\, \gamma}\;
+       n\, \frac{S_0 - S_1(d, \gamma)}{S_1(d, \gamma)} ,
+
+    with :math:`S_0` the residual sum of squares of the linear
+    autoregression and :math:`S_1` that of the two-regime one, the
+    supremum over a quantile grid of thresholds and the candidate delays.
+    Under linearity the threshold is not identified, so the supremum has
+    no chi-squared law. Hansen replaces the response by standard normal
+    draws with the regressors and candidate splits held fixed and reads
+    the p-value off the simulated supremum. Only the numerator changes
+    across draws, so each candidate split is reduced once to orthonormal
+    bases of its two regime blocks and every draw is projected on all of
+    them at once. When several delays are passed the simulated supremum
+    ranges over the same delays, which is the size-correct treatment of a
+    searched delay.
 
     Args:
         y: ``(T,)`` series.
-        order: Autoregressive order.
+        order: Autoregressive order :math:`p`.
         delays: Candidate delays of the threshold variable.
         trim: Fraction of the sorted threshold variable excluded at each
             end of the grid.
         n_grid: Candidate thresholds per delay, on the quantile grid.
-        replications: Simulated sup statistics behind the p-value.
+        replications: Simulated statistics behind the p-value.
         rng: Random generator.
 
     Returns:
-        ``(statistic, pvalue, threshold, delay, simulated)``; ``simulated``
-        are the replicated sup statistics.
+        ``(statistic, pvalue, threshold, delay, simulated)``: the
+        supremum, the share of simulated suprema at or above it, the
+        maximizing threshold and delay, and the ``(replications,)``
+        simulated statistics.
 
     Raises:
-        NumericalError: If no admissible split exists or the linear fit is
-            exact.
+        NumericalError: If no split leaves more than :math:`p + 1`
+            observations in each regime, or the linear fit is exact.
+
+    Note:
+        The simulation assumes homoskedastic errors; Hansen's
+        heteroskedasticity-robust variant is not implemented. A split is
+        admitted on its regime sizes alone: a regime whose design is rank
+        deficient is not detected and overstates the fit. The bases take
+        ``G * n * 2 (p + 1)`` floats for ``G`` admitted splits. ``trim``
+        is not validated here, and an empty ``delays`` raises a raw
+        ``ValueError``.
+
+        On 600 linear AR(1) series of 200 observations, with 50 grid
+        points and 400 replications, the test rejected in 4.7% at the
+        nominal 5% and 10.0% at 10%.
+
+    See Also:
+        * :func:`_simulated_critical_values` -- critical values from the
+          simulated statistics.
+        * :func:`_tsay_arranged` -- a test that needs no grid.
+        * :func:`~cultivars.diagnostics.nonlinearity.hansen_threshold` --
+          the public test.
+
+    References:
+        Hansen, B. E. (1996). Inference when a nuisance parameter is not
+        identified under the null hypothesis. *Econometrica*, 64(2),
+        413-430.
 
     Example:
+        A linear autoregression passes. A series whose coefficient
+        switches at zero is rejected, with the threshold found near zero.
+        A constant series has no threshold variable to split on:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
-        >>> y = np.zeros(200)
-        >>> for t in range(1, 200):
-        ...     y[t] = 0.5 * y[t - 1] + rng.standard_normal()
+        >>> e = rng.standard_normal(300)
+        >>> y, x = np.zeros(300), np.zeros(300)
+        >>> for t in range(1, 300):
+        ...     y[t] = 0.5 * y[t - 1] + e[t]
+        ...     x[t] = (0.8 if x[t - 1] <= 0.0 else -0.5) * x[t - 1] + e[t]
         >>> stat, p, r, d, sims = _hansen_threshold(
         ...     y, 1, (1,), trim=0.15, n_grid=50, replications=200, rng=rng
         ... )
         >>> d, sims.shape, bool(p > 0.01)
         (1, (200,), True)
+        >>> stat, p, r, d, sims = _hansen_threshold(
+        ...     x, 1, (1,), trim=0.15, n_grid=50, replications=200, rng=rng
+        ... )
+        >>> p, bool(abs(r) < 0.5)
+        (0.0, True)
+        >>> _hansen_threshold(
+        ...     np.ones(60), 1, (1,), trim=0.15, n_grid=10, replications=10, rng=rng
+        ... )  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: threshold grid search found no admissible ...
     """
     n = y.shape[0]
     start = max(order, max(delays))
@@ -4569,17 +6043,34 @@ def _hansen_threshold(
 
 
 def _gph(y: npt.NDArray[np.float64], m: int) -> tuple[float, float]:
-    """Geweke and Porter-Hudak's (1983) log-periodogram estimate of ``d`` with its standard error.
+    r"""Geweke and Porter-Hudak's (1983) log-periodogram estimate of ``d``.
 
-    ``log I(lambda_j) = c - d log(4 sin^2(lambda_j / 2)) + e_j`` over the
-    first ``m`` Fourier frequencies; the error is asymptotically
-    ``log chi^2_2 / 2`` with variance ``pi^2 / 6``, so the slope's
-    standard error is ``sqrt(pi^2 / (6 sum (x_j - x_bar)^2))``, which is
-    ``pi / sqrt(24 m)`` in the limit.
+    Near frequency zero the spectral density of a fractionally integrated
+    series behaves like :math:`\lvert 1 - e^{i\lambda} \rvert^{-2d}`, so
+    over the first :math:`m` Fourier frequencies
+
+    .. math::
+
+       \log I(\lambda_j) = c - d\, \log\bigl(4 \sin^2(\lambda_j / 2)\bigr)
+       + u_j, \qquad j = 1, \dots, m ,
+
+    and :math:`\hat d` is minus the least-squares slope. The error is
+    asymptotically the log of a :math:`\chi^2_2 / 2` variate, with
+    variance :math:`\pi^2 / 6`, which gives
+
+    .. math::
+
+       \operatorname{se}(\hat d) =
+       \sqrt{\frac{\pi^2}{6 \sum_j (x_j - \bar x)^2}}
+       \;\approx\; \frac{\pi}{\sqrt{24 m}} ,
+
+    with :math:`x_j` the regressor. Only the lowest frequencies enter, so
+    the short-run dynamics need not be modelled; the price is a rate of
+    :math:`\sqrt{m}` and not :math:`\sqrt{T}`.
 
     Args:
         y: ``(T,)`` series.
-        m: Fourier frequencies used.
+        m: Number of Fourier frequencies used.
 
     Returns:
         ``(d, se)``.
@@ -4588,11 +6079,45 @@ def _gph(y: npt.NDArray[np.float64], m: int) -> tuple[float, float]:
         NumericalError: If a periodogram ordinate is zero, so its log is
             undefined.
 
+    Note:
+        The bandwidth is the caller's and trades bias from the short-run
+        dynamics, which grows with ``m``, against variance. No frequency
+        is trimmed and no taper is applied. If ``m`` exceeds the
+        :math:`\lfloor T/2 \rfloor` frequencies that exist, the
+        regression runs on those and the standard error is theirs, while
+        the caller still records ``m``. ``m`` of one or zero raises a raw
+        ``ZeroDivisionError``.
+
+        On 200 series of 1,000 observations with :math:`d = 0.3` and
+        ``m = 31`` the estimates averaged 0.306 with a standard deviation
+        of 0.138, against a reported standard error of 0.137.
+
+    See Also:
+        * :func:`_periodogram` -- the ordinates.
+        * :func:`_local_whittle_d` and :func:`_exact_local_whittle` -- the
+          likelihood-based estimators, with half the variance.
+        * :func:`~cultivars_engine._core._validators._validate_semiparametric`
+          -- which sets ``m`` for the public estimators.
+        * :func:`~cultivars.diagnostics.long_memory.gph` -- the public
+          estimator.
+
+    References:
+        Geweke, J., & Porter-Hudak, S. (1983). The estimation and
+        application of long memory time series models. *Journal of Time
+        Series Analysis*, 4(4), 221-238.
+
     Example:
+        White noise has :math:`d = 0`, and the estimate is within three
+        standard errors of it:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> d, se = _gph(rng.standard_normal(1000), 31)
         >>> bool(abs(d) < 3 * se), round(se, 3)
         (True, 0.137)
+        >>> _gph(np.ones(100), 10)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: a periodogram ordinate is zero; the ...
     """
     freqs, ordinates = _periodogram(y)
     lam = freqs[:m]
@@ -4609,30 +6134,86 @@ def _gph(y: npt.NDArray[np.float64], m: int) -> tuple[float, float]:
 def _exact_local_whittle(
     y: npt.NDArray[np.float64], m: int, *, bounds: tuple[float, float]
 ) -> tuple[float, float]:
-    """Shimotsu and Phillips' (2005) exact local Whittle estimate of ``d`` with unknown mean.
+    r"""Shimotsu and Phillips' (2005) exact local Whittle estimate, unknown mean.
 
-    The Whittle objective is evaluated on the periodogram of ``(1 - L)^d
-    (y - mu(d))`` rather than on ``lambda^{2d} I_y(lambda)``, which keeps
-    the estimator consistent and ``N(0, 1/4)`` in ``sqrt(m)`` units for
-    every ``d``, stationary or not, instead of only for ``d < 3/4``. The
-    mean is Shimotsu's (2010) weighted estimate ``w(d) y_bar + (1 - w(d))
-    y_1`` with ``w`` falling from one at ``d = 1/2`` to zero at ``d =
-    3/4``, so that a unit-root series is anchored at its first value
-    and a stationary one at its mean.
+    .. math::
+
+       \hat d = \arg\min_{d}\;
+       \Bigl[ \log \hat G(d) - \frac{2d}{m} \sum_{j=1}^{m} \log \lambda_j
+       \Bigr],
+       \qquad
+       \hat G(d) = \frac{1}{m} \sum_{j=1}^{m}
+       I_{\Delta^d (y - \hat\mu(d))}(\lambda_j) ,
+
+    where the periodogram is that of the fractionally differenced,
+    mean-adjusted series. Differencing the data, instead of multiplying
+    the periodogram of the levels by :math:`\lambda_j^{2d}` as the local
+    Whittle estimator does, keeps the estimator consistent with
+    :math:`\sqrt{m}\,(\hat d - d) \to \mathcal{N}(0, 1/4)` for every
+    :math:`d`, stationary or not. The mean is Shimotsu's (2010) weighted
+    estimate
+
+    .. math::
+
+       \hat\mu(d) = w(d)\, \bar y + \bigl(1 - w(d)\bigr)\, y_1 ,
+
+    with :math:`w = 1` for :math:`d \le 1/2`,
+    :math:`w = \tfrac{1}{2}(1 + \cos 4\pi d)` between, and :math:`w = 0`
+    for :math:`d \ge 3/4`, so that a stationary series is centered at its
+    mean and a unit-root series at its first value.
 
     Args:
         y: ``(T,)`` series.
-        m: Fourier frequencies used.
-        bounds: Search interval for ``d``.
+        m: Number of Fourier frequencies used.
+        bounds: Search interval for :math:`d`.
 
     Returns:
         ``(d, se)`` with ``se = 1 / (2 sqrt(m))``.
 
+    Note:
+        The objective is minimized once over the interval by a bounded
+        scalar search. Shimotsu's two-step estimator, which starts from a
+        tapered estimate, is not implemented, and the search finds a
+        local minimum. An estimate at a bound is returned like any other:
+        a constant series and a series integrated beyond the upper bound
+        both return the upper bound. Each evaluation is a convolution of
+        cost :math:`O(T^2)`. ``m = 0`` returns an infinite standard
+        error.
+
+        On 200 series of 1,000 observations with ``m = 56``, the
+        estimates averaged 0.291 at :math:`d = 0.3`, 0.996 at
+        :math:`d = 1` and 1.404 at :math:`d = 1.4`, with standard
+        deviations of 0.07 to 0.08 against the reported 0.067.
+
+    See Also:
+        * :func:`_local_whittle_d` -- the estimator for the stationary
+          range.
+        * :func:`~cultivars_engine._core._transforms._fractional_difference_weights`
+          -- the filter :math:`\Delta^d`.
+        * :func:`~cultivars.diagnostics.long_memory.exact_local_whittle`
+          -- the public estimator.
+
+    References:
+        Shimotsu, K., & Phillips, P. C. B. (2005). Exact local Whittle
+        estimation of fractional integration. *Annals of Statistics*,
+        33(4), 1890-1933.
+
+        Shimotsu, K. (2010). Exact local Whittle estimation of fractional
+        integration with unknown mean and time trend. *Econometric
+        Theory*, 26(2), 501-540.
+
     Example:
+        A random walk is estimated near one, and the estimate does not
+        depend on the level of the series:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> walk = np.cumsum(rng.standard_normal(500))
         >>> d, se = _exact_local_whittle(walk, 56, bounds=(-0.5, 2.0))
-        >>> bool(abs(d - 1.0) < 3 * se)
+        >>> bool(abs(d - 1.0) < 3 * se), round(se, 4)
+        (True, 0.0668)
+        >>> shifted, _ = _exact_local_whittle(walk + 100.0, 56, bounds=(-0.5, 2.0))
+        >>> bool(np.isclose(shifted, d, atol=1e-6))
         True
     """
     n = y.shape[0]
@@ -4642,6 +6223,7 @@ def _exact_local_whittle(
     mean = float(y.mean())
 
     def weight(d: float) -> float:
+        """Weight of the sample mean in Shimotsu's (2010) mean estimate at ``d``."""
         if d <= 0.5:
             return 1.0
         if d >= 0.75:
@@ -4649,6 +6231,7 @@ def _exact_local_whittle(
         return 0.5 * (1.0 + np.cos(4.0 * np.pi * d))
 
     def objective(d: float) -> float:
+        """Exact local Whittle objective at ``d``; a large constant where it is undefined."""
         w = weight(d)
         centered = y - (w * mean + (1.0 - w) * first)
         differenced = np.convolve(centered, _fractional_difference_weights(d, n))[:n]
@@ -4664,30 +6247,72 @@ def _exact_local_whittle(
 
 
 def _hegy_regressors(y: npt.NDArray[np.float64], period: int) -> npt.NDArray[np.float64]:
-    """The HEGY level regressors at every ``t >= s - 1``, one block per unit root of ``1 - L^s``.
+    r"""The HEGY level regressors, one block per unit root of ``1 - L^s``.
 
-    Column ``0`` is ``sum_{j<s} y_{t-j}``, which keeps only the zero-frequency
-    root; column ``1`` is ``sum_{j<s} cos((j + 1) pi) y_{t-j}``, which keeps
-    only the Nyquist root; columns ``2k, 2k + 1`` for each harmonic
-    ``theta_k = 2 pi k / s`` are ``sum_{j<s} cos((j + 1) theta_k) y_{t-j}``
-    and ``-sum_{j<s} sin((j + 1) theta_k) y_{t-j}``, the pair that keeps
-    the complex root at ``theta_k``. Each column is the series filtered by
-    ``(1 - L^s)`` with that root's factor removed, so its coefficient in
-    the HEGY regression is the test of that root alone. At ``s = 4`` the
-    columns are Hylleberg et al.'s ``y_1, y_2, y_3(t-1), y_3(t)`` up to
-    sign.
+    The seasonal difference factors over the :math:`s` roots on the unit
+    circle. For each root the series is filtered by :math:`1 - L^s` with
+    that root's factor removed:
+
+    .. math::
+
+       x_{0,t} = \sum_{j=0}^{s-1} y_{t-j}, \qquad
+       x_{1,t} = \sum_{j=0}^{s-1} \cos\bigl((j + 1)\pi\bigr)\, y_{t-j},
+
+    .. math::
+
+       x_{2k,t} = \sum_{j=0}^{s-1} \cos\bigl((j + 1)\theta_k\bigr)\,
+       y_{t-j}, \qquad
+       x_{2k+1,t} = -\sum_{j=0}^{s-1} \sin\bigl((j + 1)\theta_k\bigr)\,
+       y_{t-j},
+
+    for the harmonics :math:`\theta_k = 2\pi k / s`,
+    :math:`k = 1, \dots, s/2 - 1`. The first keeps only the root at
+    frequency zero, the second only the root at the Nyquist frequency,
+    and each pair only the complex roots at :math:`\pm\theta_k`, so in
+    the HEGY regression the coefficient on a column tests that root
+    alone. At :math:`s = 4` the columns are Hylleberg et al.'s
+    :math:`y_1`, :math:`y_2`, :math:`y_{3,t-1}` and :math:`y_{3,t}`, with
+    the published signs.
 
     Args:
         y: ``(T,)`` series.
-        period: Seasonal period ``s``, even and at least 2.
+        period: Seasonal period :math:`s`, even and at least two.
 
     Returns:
-        ``(T - s + 1, s)`` array, row ``i`` for ``t = i + s - 1``.
+        ``(T - s + 1, s)`` array whose row ``i`` holds the regressors at
+        :math:`t = i + s - 1`, zero-based. The regression uses them
+        lagged once.
+
+    Note:
+        The period is not validated. An odd period fails an ``assert``
+        on the number of columns, and so returns an array of the wrong
+        width when assertions are disabled.
+
+    See Also:
+        * :func:`_hegy_design` -- which lags and stacks them.
+        * :func:`~cultivars_engine._core._spectra._seasonal_frequencies`
+          -- the harmonics.
+        * :func:`~cultivars_engine._core._validators._validate_seasonal`
+          -- which refuses an odd period for the public tests.
+
+    References:
+        Hylleberg, S., Engle, R. F., Granger, C. W. J., & Yoo, B. S.
+        (1990). Seasonal integration and cointegration. *Journal of
+        Econometrics*, 44(1-2), 215-238.
+
+        Beaulieu, J. J., & Miron, J. A. (1993). Seasonal unit roots in
+        aggregate U.S. data. *Journal of Econometrics*, 55(1-2), 305-328.
 
     Example:
+        The first row sums the first four values and alternates their
+        signs:
+
+        >>> import numpy as np
         >>> r = _hegy_regressors(np.arange(1.0, 9.0), 4)
         >>> r.shape, float(r[0, 0]), float(r[0, 1])
         ((5, 4), 10.0, -2.0)
+        >>> bool(np.allclose(r[0, 2:], [-(3.0 - 1.0), -(4.0 - 2.0)]))
+        True
     """
     n = y.shape[0]
     rows = n - period + 1
@@ -4703,26 +6328,52 @@ def _hegy_regressors(y: npt.NDArray[np.float64], period: int) -> npt.NDArray[np.
 
 
 def _seasonal_trig_columns(period: int, nobs: int, *, start: int = 1) -> npt.NDArray[np.float64]:
-    """Trigonometric seasonal regressors, a ``(cos, sin)`` pair per harmonic and ``(-1)^t`` last.
+    r"""Trigonometric seasonal regressors, ordered by frequency.
 
-    Spans the same space as ``s - 1`` centered seasonal dummies, ordered
-    by frequency so that a test of one frequency selects a contiguous
-    block: two columns per harmonic, one for the Nyquist frequency.
+    .. math::
+
+       \cos(\theta_k t),\ \sin(\theta_k t), \quad
+       k = 1, \dots, s/2 - 1, \qquad \text{then} \quad (-1)^t ,
+
+    with :math:`\theta_k = 2\pi k / s`. Together with a constant the
+    :math:`s - 1` columns span the same space as :math:`s` seasonal
+    dummies, so the fit of a regression is the same under either
+    parameterization; what the trigonometric form adds is that a test of
+    one seasonal frequency selects a contiguous block, two columns for a
+    harmonic and one for the Nyquist frequency.
 
     Args:
-        period: Seasonal period ``s``.
-        nobs: Rows.
-        start: Time index of the first row.
+        period: Seasonal period :math:`s`, even.
+        nobs: Number of rows.
+        start: Time index :math:`t` of the first row.
 
     Returns:
         ``(nobs, s - 1)`` array.
 
+    Note:
+        The period is not validated. For an odd period the columns do not
+        span the seasonal dummies: the top harmonic is missing and the
+        last column is not a harmonic of the period.
+
+    See Also:
+        * :func:`_seasonal_deterministics` and :func:`_canova_hansen` --
+          the callers.
+        * :func:`~cultivars_engine._core._spectra._seasonal_frequencies`
+          -- the harmonics.
+
     Example:
-        >>> _seasonal_trig_columns(4, 4).round(6)
+        With a constant the three quarterly columns have full rank over
+        one year:
+
+        >>> import numpy as np
+        >>> columns = _seasonal_trig_columns(4, 4)
+        >>> columns.round(6)
         array([[ 0.,  1., -1.],
                [-1.,  0.,  1.],
                [-0., -1., -1.],
                [ 1., -0.,  1.]])
+        >>> int(np.linalg.matrix_rank(np.column_stack([np.ones(4), columns])))
+        4
     """
     t = np.arange(start, start + nobs, dtype=np.float64)
     columns = []
@@ -4738,9 +6389,39 @@ def _seasonal_deterministics(
 ) -> npt.NDArray[np.float64]:
     """Deterministic block of a seasonal regression: trend terms, then seasonal terms.
 
+    Args:
+        period: Seasonal period :math:`s`.
+        nobs: Number of rows.
+        trend: ``"n"``, ``"c"`` or ``"ct"``.
+        seasonal: Whether the :math:`s - 1` trigonometric seasonal
+            columns follow the trend terms.
+        start: Time index of the first row.
+
+    Returns:
+        ``(nobs, d)`` array with :math:`d` zero, one or two trend columns
+        plus :math:`s - 1` when ``seasonal`` is set.
+
+    Raises:
+        SpecificationError: If the trend code is unknown.
+
+    Note:
+        Seasonal columns without a constant (``trend="n"`` with
+        ``seasonal=True``) give seasonal means that are restricted to sum
+        to zero.
+
+    See Also:
+        * :func:`~cultivars_engine._core._matrices._deterministic_columns`
+          -- the trend block.
+        * :func:`_seasonal_trig_columns` -- the seasonal block.
+        * :func:`_hegy_design` -- the caller.
+
     Example:
         >>> _seasonal_deterministics(4, 3, "c", seasonal=True, start=1).shape
         (3, 4)
+        >>> _seasonal_deterministics(4, 3, "ct", seasonal=False, start=5)
+        array([[1., 5.],
+               [1., 6.],
+               [1., 7.]])
     """
     blocks = [_deterministic_columns(trend, nobs, start=start)]
     if seasonal:
@@ -4751,25 +6432,55 @@ def _seasonal_deterministics(
 def _hegy_design(
     y: npt.NDArray[np.float64], period: int, trend: str, lags: int, *, seasonal: bool, drop: int = 0
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], int]:
-    """Target, design and the column offset of the ``pi`` block in the HEGY regression.
+    r"""Target, design and the offset of the level block in the HEGY regression.
+
+    .. math::
+
+       \Delta_s y_t = d_t^\top \gamma
+       + \sum_{i=0}^{s-1} \pi_i\, x_{i,t-1}
+       + \sum_{j=1}^{k} \phi_j\, \Delta_s y_{t-j} + e_t ,
+
+    with :math:`\Delta_s = 1 - L^s`, :math:`x_i` the regressors of
+    :func:`_hegy_regressors` and :math:`d_t` the block of
+    :func:`_seasonal_deterministics`. The columns are the deterministic
+    terms, the :math:`s` levels, then the :math:`k` lagged seasonal
+    differences. The first usable row is
+    :math:`t = s + \max(k, \text{drop})`, zero-based.
 
     Args:
         y: ``(T,)`` series.
-        period: Seasonal period ``s``.
+        period: Seasonal period :math:`s`.
         trend: ``"n"``, ``"c"`` or ``"ct"``.
-        lags: Augmentation lags of the seasonal difference.
-        seasonal: Whether seasonal dummies (in trigonometric form) enter.
-        drop: Extra leading observations to discard, so that fits with
-            different ``lags`` share a sample.
+        lags: Augmentation lags :math:`k` of the seasonal difference.
+        seasonal: Whether seasonal terms enter the deterministic block.
+        drop: Leading observations to discard when that exceeds ``lags``,
+            so that fits with different ``lags`` share one sample.
 
     Returns:
-        ``(target, design, offset)`` with the ``s`` level regressors at
+        ``(target, design, offset)`` with the level regressors at
         ``design[:, offset:offset + s]``.
 
+    Raises:
+        SpecificationError: If the trend code is unknown.
+
+    Note:
+        Nothing checks that rows remain; a series shorter than
+        :math:`s + \max(k, \text{drop})` gives empty arrays or a raw
+        error downstream.
+
+    See Also:
+        * :func:`_hegy_statistics` and :func:`_select_hegy_lags` -- which
+          fit it.
+        * :func:`_dickey_fuller_design` -- the non-seasonal counterpart.
+
     Example:
-        >>> target, design, offset = _hegy_design(np.arange(20.0), 4, "c", 1, seasonal=False)
+        >>> import numpy as np
+        >>> y = np.arange(20.0) ** 2
+        >>> target, design, offset = _hegy_design(y, 4, "c", 1, seasonal=False)
         >>> target.shape, design.shape, offset
         ((15,), (15, 6), 1)
+        >>> bool(np.allclose(target, y[5:] - y[1:-4]))
+        True
     """
     n = y.shape[0]
     start = period + max(lags, drop)
@@ -4791,35 +6502,80 @@ def _hegy_design(
 def _hegy_statistics(
     y: npt.NDArray[np.float64], period: int, trend: str, lags: int, *, seasonal: bool
 ) -> tuple[npt.NDArray[np.float64], int]:
-    """HEGY statistics: ``t`` at the two real roots, ``F`` at each harmonic pair, and joint ``F``.
+    r"""HEGY statistics: t at the two real roots, F at each harmonic, two joint F.
 
-    ``(1 - L^s) y_t = d_t' gamma + sum_i pi_i x_{i,t-1} + sum_j phi_j
-    (1 - L^s) y_{t-j} + e_t`` with ``x`` the :func:`_hegy_regressors`.
-    The returned vector is ``[t(pi_0), t(pi_{s/2}), F_1, ..., F_{s/2-1},
-    F_seasonal, F_all]`` where ``F_k`` tests the ``k``-th harmonic pair,
-    ``F_seasonal`` every coefficient but ``pi_0`` and ``F_all`` every
-    ``pi``. Under the null of a seasonal random walk none of these has a
-    standard law, so p-values come from :func:`_hegy_null_draws`.
+    From the regression of :func:`_hegy_design`,
+
+    .. math::
+
+       \bigl[\, t(\pi_0),\; t(\pi_{s/2}),\; F_1, \dots, F_{s/2-1},\;
+       F_{\text{seasonal}},\; F_{\text{all}} \,\bigr] ,
+
+    where :math:`t(\pi_0)` tests the root at frequency zero,
+    :math:`t(\pi_{s/2})` the root at the Nyquist frequency, :math:`F_k`
+    the pair of coefficients at the :math:`k`-th harmonic,
+    :math:`F_{\text{seasonal}}` every coefficient except :math:`\pi_0`
+    and :math:`F_{\text{all}}` all :math:`s` of them. Each null is a unit
+    root at the frequencies concerned, so a coefficient of zero; the
+    t-statistics reject for large negative values and the F statistics
+    for large positive ones. None has a standard law under the null, so
+    the p-values come from :func:`_hegy_null_draws`.
 
     Args:
         y: ``(T,)`` series.
-        period: Seasonal period ``s``.
+        period: Seasonal period :math:`s`.
         trend: ``"n"``, ``"c"`` or ``"ct"``.
         lags: Augmentation lags of the seasonal difference.
-        seasonal: Whether seasonal dummies (in trigonometric form) enter.
+        seasonal: Whether seasonal terms enter the deterministic block.
 
     Returns:
-        ``(statistics, nobs)``.
+        ``(statistics, nobs)``: the :math:`s/2 + 3` statistics in the
+        order above and the number of rows of the regression.
 
     Raises:
-        NumericalError: If the regression is exact or singular.
+        NumericalError: If the regression has no degrees of freedom, fits
+            exactly, or is singular.
+        SpecificationError: If the trend code is unknown.
+
+    Note:
+        The F statistics are Wald statistics divided by the number of
+        restrictions, with the residual variance on its degrees of
+        freedom. At :math:`s = 2` there is no harmonic and
+        :math:`F_{\text{seasonal}}` is the square of the Nyquist
+        t-statistic.
+
+    See Also:
+        * :func:`_select_hegy_lags` -- the lag choice.
+        * :func:`_hegy_null_draws` -- the null law.
+        * :func:`_canova_hansen` -- the test with the opposite null.
+        * :func:`~cultivars.diagnostics.seasonality.hegy` -- the public
+          test.
+
+    References:
+        Hylleberg, S., Engle, R. F., Granger, C. W. J., & Yoo, B. S.
+        (1990). Seasonal integration and cointegration. *Journal of
+        Econometrics*, 44(1-2), 215-238.
+
+        Ghysels, E., Lee, H. S., & Noh, J. (1994). Testing for unit roots
+        in seasonal time series. *Journal of Econometrics*, 62(2),
+        415-442.
 
     Example:
+        A random walk has a unit root at frequency zero and none at the
+        seasonal frequencies: the first statistic is small and the
+        seasonal F is large.
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> y = np.cumsum(rng.standard_normal(200))
         >>> stats, nobs = _hegy_statistics(y, 4, "c", 0, seasonal=True)
         >>> stats.shape, nobs
         ((5,), 196)
+        >>> bool(stats[0] > -2.9), bool(stats[3] > 20.0)
+        (True, True)
+        >>> _hegy_statistics(y[:10], 4, "c", 3, seasonal=True)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: the HEGY regression has 11 regressors on 3 ...
     """
     target, design, offset = _hegy_design(y, period, trend, lags, seasonal=seasonal)
     count, width = design.shape
@@ -4842,6 +6598,7 @@ def _hegy_statistics(
     covariance = sigma2 * inverse[offset : offset + period, offset : offset + period]
 
     def wald(indices: list[int]) -> float:
+        """Wald statistic for the coefficients at ``indices``, per restriction."""
         block = covariance[np.ix_(indices, indices)]
         vector = pi[indices]
         return float(vector @ np.linalg.solve(block, vector)) / len(indices)
@@ -4863,25 +6620,61 @@ def _select_hegy_lags(
     *,
     seasonal: bool,
 ) -> int:
-    """Choose the HEGY augmentation on the common sample the largest candidate leaves.
+    r"""Choose the HEGY augmentation on a common sample.
+
+    Every candidate :math:`k = 0, \dots, k_{\max}` is fitted on the rows
+    that :math:`k_{\max}` leaves. ``"aic"`` and ``"bic"`` minimize
+
+    .. math::
+
+       \log \hat\sigma_k^2 + \frac{2K}{n}
+       \qquad \text{and} \qquad
+       \log \hat\sigma_k^2 + \frac{K \log n}{n} ,
+
+    with :math:`K` regressors on :math:`n` rows; ``"t-stat"`` starts at
+    :math:`k_{\max}` and drops the last lag until its t-ratio exceeds
+    1.6449 in absolute value.
 
     Args:
         y: ``(T,)`` series.
         period: Seasonal period.
-        trend: Deterministic specification.
-        max_lags: Largest augmentation considered.
-        method: ``"aic"``, ``"bic"`` (Gaussian criteria on the common
-            sample) or ``"t-stat"`` (general-to-specific at the 10% level).
-        seasonal: Whether seasonal dummies enter.
+        trend: ``"n"``, ``"c"`` or ``"ct"``.
+        max_lags: Largest augmentation considered, :math:`k_{\max}`.
+        method: ``"aic"``, ``"bic"`` or ``"t-stat"``.
+        seasonal: Whether seasonal terms enter the deterministic block.
 
     Returns:
         The chosen number of lags.
 
+    Note:
+        The method is not validated: any value other than ``"aic"`` and
+        ``"t-stat"`` is treated as ``"bic"``, including ``"maic"``, which
+        the Dickey-Fuller selection accepts. Ties keep the shorter lag.
+
+    See Also:
+        * :func:`_select_dickey_fuller_lags` -- the non-seasonal
+          counterpart.
+        * :func:`_hegy_design` -- the regression.
+        * :func:`~cultivars.diagnostics.seasonality.hegy` -- which
+          validates the method.
+
     Example:
+        The seasonal difference of this series is an AR(1), which both
+        criteria find:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
-        >>> y = np.cumsum(rng.standard_normal(200))
+        >>> e = rng.standard_normal(404)
+        >>> d = np.zeros(404)
+        >>> for t in range(1, 404):
+        ...     d[t] = 0.6 * d[t - 1] + e[t]
+        >>> y = np.zeros(404)
+        >>> for t in range(4, 404):
+        ...     y[t] = y[t - 4] + d[t]
         >>> _select_hegy_lags(y, 4, "c", 4, "bic", seasonal=True)
-        0
+        1
+        >>> _select_hegy_lags(y, 4, "c", 4, "no such rule", seasonal=True)
+        1
     """
     if method == "t-stat":
         for lags in range(max_lags, 0, -1):
@@ -4916,31 +6709,63 @@ def _hegy_null_draws(
     replications: int,
     rng: np.random.Generator,
 ) -> npt.NDArray[np.float64]:
-    """Draws of the HEGY statistics under the seasonal random walk with the same deterministics.
+    r"""Draws of the HEGY statistics under a seasonal random walk.
 
-    Simulating the null directly at the sample size in hand, rather than
+    .. math::
+
+       y_t = y_{t-s} + \varepsilon_t,
+       \qquad \varepsilon_t \sim \mathcal{N}(0, 1) ,
+
+    which has a unit root at every seasonal frequency and at zero. Each
+    draw is a series of the length in hand, put through
+    :func:`_hegy_statistics` with the same deterministic terms and no
+    augmentation. Simulating the null at the sample size, instead of
     interpolating the published quarterly and monthly tables, gives every
-    statistic its finite-sample law at once and works for any period;
-    the augmentation is left at zero because under the null it changes
-    the law only through the degrees of freedom.
+    statistic its finite-sample law at once and works for any even
+    period.
 
     Args:
         period: Seasonal period.
         nobs: Length of the series the test was run on.
-        trend: Deterministic specification.
-        seasonal: Whether seasonal dummies enter.
-        replications: Draws.
+        trend: ``"n"``, ``"c"`` or ``"ct"``.
+        seasonal: Whether seasonal terms enter the deterministic block.
+        replications: Number of draws.
         rng: Random generator.
 
     Returns:
         ``(replications, s / 2 + 3)`` draws in the order of
         :func:`_hegy_statistics`.
 
+    Raises:
+        NumericalError: If the sample is too short for the regression.
+
+    Note:
+        The augmentation of the test is not reproduced: the draws use the
+        full length and no lags, where the test regression has lost
+        ``lags`` rows and degrees of freedom. The limit law is the same;
+        in a short sample with many lags the draws are for a slightly
+        larger regression. The innovations are Gaussian. Each draw is one
+        regression in a Python loop.
+
+        For a quarterly series of 200 observations with a constant and
+        seasonal terms, 3,000 draws gave 5% points of :math:`-2.80` and
+        :math:`-2.85` for the two t-statistics and 6.53 for the harmonic
+        F.
+
+    See Also:
+        * :func:`_simulated_critical_values` -- which turns the draws
+          into p-values, with the lower tail for the first two columns.
+        * :func:`~cultivars.diagnostics.seasonality.hegy` -- the public
+          test.
+
     Example:
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> draws = _hegy_null_draws(4, 100, "c", seasonal=True, replications=50, rng=rng)
         >>> draws.shape, bool(np.quantile(draws[:, 0], 0.05) < -2.0)
         ((50, 5), True)
+        >>> bool(np.all(draws[:, 2:] >= 0.0))
+        True
     """
     draws = np.empty((replications, period // 2 + 3))
     for r in range(replications):
@@ -4954,17 +6779,61 @@ def _hegy_null_draws(
 def _von_mises_draws(
     q: int, *, n_draws: int, grid: int, rng: np.random.Generator
 ) -> npt.NDArray[np.float64]:
-    """Draws of the generalized von Mises law, ``integral ||B_q(r)||^2 dr`` over a Brownian bridge.
+    r"""Draws of the generalized von Mises law of dimension ``q``.
 
-    The limit of the Canova-Hansen (and KPSS, at ``q = 1``) statistic.
-    The 5% point at ``q = 1`` is 0.461 and at ``q = 2`` is 0.749, which
-    the grid of 1000 points reproduces to two decimals.
+    .. math::
+
+       \mathrm{VM}(q) = \int_0^1 \lVert B_q(r) \rVert^2\, dr ,
+
+    with :math:`B_q` a :math:`q`-dimensional Brownian bridge: the limit
+    of the Canova-Hansen statistic for :math:`q` seasonal columns and, at
+    :math:`q = 1`, of the KPSS statistic with a constant. The bridge is
+    built from a random walk of ``grid`` steps and the integral taken as
+    the average over the steps.
+
+    Args:
+        q: Dimension of the bridge.
+        n_draws: Number of draws.
+        grid: Steps of the random walk.
+        rng: Random generator.
+
+    Returns:
+        ``(n_draws,)`` draws.
+
+    Note:
+        On a grid of 1,000 steps, 20,000 draws gave 5% points of 0.457,
+        0.741 and 0.991 for :math:`q = 1, 2, 3`, where the tables give
+        0.461, 0.749 and 1.01. The draws are generated in batches of
+        about two million normal variates. ``q = 0`` raises a raw
+        ``ZeroDivisionError``.
+
+    See Also:
+        * :func:`_canova_hansen` -- the statistic.
+        * :func:`_bridge_functionals` -- the weighted functionals of the
+          same bridge.
+        * :func:`~cultivars.diagnostics.seasonality.canova_hansen` -- the
+          public test.
+
+    References:
+        Canova, F., & Hansen, B. E. (1995). Are seasonal patterns constant
+        over time? A test for seasonal stability. *Journal of Business &
+        Economic Statistics*, 13(3), 237-252.
+
+        Nyblom, J. (1989). Testing for the constancy of parameters over
+        time. *Journal of the American Statistical Association*, 84(405),
+        223-230.
 
     Example:
+        The mean of the law is :math:`q / 6`:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> draws = _von_mises_draws(1, n_draws=2000, grid=500, rng=rng)
         >>> bool(0.40 < np.quantile(draws, 0.95) < 0.53)
         True
+        >>> pair = _von_mises_draws(2, n_draws=2000, grid=500, rng=rng)
+        >>> bool(abs(draws.mean() - 1 / 6) < 0.02), bool(abs(pair.mean() - 2 / 6) < 0.03)
+        (True, True)
     """
     s = np.arange(1, grid + 1) / grid
     out = np.empty(n_draws)
@@ -4986,39 +6855,88 @@ def _canova_hansen(
     *,
     bandwidth: int,
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.int64], int]:
-    """Canova and Hansen's (1995) LM statistics of stationary against unit-root seasonality.
+    r"""Canova and Hansen's (1995) statistics for stable against unit-root seasonality.
 
-    Regress ``y_t`` on the deterministic block (trend terms, the ``s - 1``
-    trigonometric seasonal columns, ``lags`` lags of ``y``) and form, for
-    the seasonal columns ``z_t`` of the frequency under test, the partial
-    sums ``F_t = sum_{i<=t} z_i e_i``. The statistic ``T^{-2} sum_t F_t'
-    Omega^{-1} F_t`` uses the Bartlett long-run covariance of ``z_t e_t``
-    through ``bandwidth`` lags and converges to the generalized von
-    Mises law with ``q`` the number of columns tested: one at the
-    Nyquist frequency, two at each harmonic, ``s - 1`` jointly.
+    The series is regressed on the trend terms, the :math:`s - 1`
+    trigonometric seasonal columns and ``lags`` of its own lags. With
+    :math:`z_t` the seasonal columns of the frequency under test,
+    :math:`\hat e_t` the residuals and
+    :math:`F_t = \sum_{i \le t} z_i \hat e_i` the partial sums of the
+    scores,
+
+    .. math::
+
+       L = \frac{1}{T^2} \sum_{t=1}^{T} F_t^\top\, \hat\Omega^{-1} F_t ,
+
+    where :math:`\hat\Omega` is the Bartlett long-run covariance of
+    :math:`z_t \hat e_t` through ``bandwidth`` lags. The null is that the
+    seasonal pattern is deterministic, so its coefficients are constant;
+    under the alternative they follow a random walk, a seasonal unit
+    root, and the partial sums grow. :math:`L` converges to the
+    generalized von Mises law of dimension :math:`q`, the number of
+    columns tested: one at the Nyquist frequency, two at each harmonic
+    and :math:`s - 1` jointly.
 
     Args:
         y: ``(T,)`` series.
-        period: Seasonal period.
+        period: Seasonal period :math:`s`.
         trend: ``"n"``, ``"c"`` or ``"ct"``.
         lags: Lags of ``y`` among the regressors.
         bandwidth: Bartlett lags of the long-run covariance.
 
     Returns:
         ``(statistics, degrees, nobs)``: the statistics in the order
-        ``[Nyquist, harmonic_1, ..., harmonic_{s/2-1}, joint]``, their
-        ``q``, and the observations.
+        Nyquist, each harmonic, joint; their dimensions :math:`q`; and
+        the number of rows of the regression.
 
     Raises:
-        NumericalError: If the long-run covariance is singular.
+        NumericalError: If a long-run covariance block is exactly
+            singular.
+        SpecificationError: If the trend code is unknown.
+
+    Note:
+        The lags of ``y`` are there to absorb short-run autocorrelation;
+        lags at the seasonal distance would absorb the seasonal unit
+        root the test is looking for, so the count is kept well below the
+        period. At :math:`s = 2` the Nyquist and the
+        joint statistic are the same. Nothing is validated: a negative
+        bandwidth acts as zero, and a constant series returns statistics
+        computed from rounding error with no complaint.
+
+        On 1,000 series of 200 observations with a deterministic
+        quarterly pattern and four Bartlett lags, the joint test rejected
+        in 4.3% and the Nyquist test in 5.1% at the nominal 5%. A
+        seasonal random walk of the same length gave 3.1, 3.1 and 3.7
+        against 5% points of 0.46, 0.75 and 1.01.
+
+    See Also:
+        * :func:`_von_mises_draws` -- the null law.
+        * :func:`_seasonal_trig_columns` -- the columns under test.
+        * :func:`_hegy_statistics` -- the test with the opposite null.
+        * :func:`~cultivars.diagnostics.seasonality.canova_hansen` -- the
+          public test.
+
+    References:
+        Canova, F., & Hansen, B. E. (1995). Are seasonal patterns constant
+        over time? A test for seasonal stability. *Journal of Business &
+        Economic Statistics*, 13(3), 237-252.
 
     Example:
+        A fixed seasonal cycle in noise stays below the joint 5% point
+        of 1.01; a seasonal random walk does not:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> t = np.arange(400)
-        >>> y = np.cos(np.pi * t / 2) + rng.standard_normal(400)
-        >>> stats, q, nobs = _canova_hansen(y, 4, "c", 0, bandwidth=4)
-        >>> stats.shape, q.tolist(), nobs
-        ((3,), [1, 2, 3], 400)
+        >>> stable = np.cos(np.pi * t / 2) + rng.standard_normal(400)
+        >>> stats, q, nobs = _canova_hansen(stable, 4, "c", 0, bandwidth=4)
+        >>> q.tolist(), nobs, bool(stats[2] < 1.01)
+        ([1, 2, 3], 400, True)
+        >>> walk = rng.standard_normal(400)
+        >>> for phase in range(4):
+        ...     walk[phase::4] = np.cumsum(walk[phase::4])
+        >>> bool(_canova_hansen(walk, 4, "c", 0, bandwidth=4)[0][2] > 1.01)
+        True
     """
     target = y[lags:]
     count = target.shape[0]
@@ -5059,29 +6977,67 @@ def _canova_hansen(
 def _hamilton_regression(
     y: npt.NDArray[np.float64], horizon: int, lags: int
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    """Hamilton's (2018) regression filter: ``y_{t+h}`` on a constant and ``y_t, ..., y_{t-p+1}``.
+    r"""Hamilton's (2018) regression filter.
 
-    The fitted value is the trend at ``t + h`` -- what could be predicted
-    ``h`` steps ahead from the level's own recent history -- and the
-    residual is the cycle. Both start at observation ``h + p - 1``.
+    .. math::
+
+       y_{t+h} = \beta_0 + \sum_{j=0}^{p-1} \beta_{j+1}\, y_{t-j}
+       + v_{t+h} ,
+
+    fitted by least squares. The fitted value is the trend at
+    :math:`t + h`, what could be predicted :math:`h` steps ahead from the
+    level's own recent history, and the residual :math:`\hat v_{t+h}` is
+    the cycle. Unlike the Hodrick-Prescott filter the cycle at a date
+    uses no observation after it, apart from the estimation of the
+    coefficients, and it is stationary for a series integrated up to
+    order :math:`p`.
 
     Args:
         y: ``(T,)`` series.
-        horizon: Steps ahead ``h``; 8 quarterly, 24 monthly.
-        lags: Regressors ``p``; 4 quarterly, 12 monthly.
+        horizon: Steps ahead :math:`h`; Hamilton uses two years, 8 for
+            quarterly and 24 for monthly data.
+        lags: Number of regressors :math:`p`; one year, 4 quarterly and
+            12 monthly.
 
     Returns:
-        ``(trend, cycle)`` each of length ``T - h - p + 1``.
+        ``(trend, cycle)``, each of length :math:`T - h - p + 1`; the
+        first value is for observation :math:`h + p - 1`, zero-based.
 
     Raises:
-        NumericalError: If the regression has no degrees of freedom.
+        NumericalError: If no more than :math:`p + 1` rows remain.
+
+    Note:
+        The trend and the cycle add up to the series over the returned
+        range, and the cycle is orthogonal to the regressors in sample.
+        For a random walk the population coefficients are
+        :math:`(0, 1, 0, \dots)` and the cycle is close to the
+        :math:`h`-period difference. The counts are not validated: a
+        horizon of zero regresses the series on itself and returns a
+        cycle of zeros, and no lags return the deviation from the mean.
+
+    See Also:
+        * :func:`_ols` -- the fit.
+        * :func:`_beveridge_nelson` -- a model-based trend.
+        * :class:`~cultivars.spectral.filters.HamiltonFilter` -- the
+          public filter.
+
+    References:
+        Hamilton, J. D. (2018). Why you should never use the
+        Hodrick-Prescott filter. *Review of Economics and Statistics*,
+        100(5), 831-843.
 
     Example:
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> y = np.cumsum(rng.standard_normal(200))
         >>> trend, cycle = _hamilton_regression(y, 8, 4)
-        >>> trend.shape, bool(abs(cycle.mean()) < 1e-8)
+        >>> trend.shape, bool(np.allclose(trend + cycle, y[11:]))
         ((189,), True)
+        >>> bool(abs(cycle.mean()) < 1e-8), bool(abs(cycle @ y[3:192]) < 1e-6)
+        (True, True)
+        >>> _hamilton_regression(y[:14], 8, 4)  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: the Hamilton regression needs more than ...
     """
     offset = horizon + lags - 1
     count = y.shape[0] - offset
@@ -5105,29 +7061,71 @@ def _beveridge_nelson(
     ar: npt.NDArray[np.float64],
     ma: npt.NDArray[np.float64],
 ) -> npt.NDArray[np.float64]:
-    """Sum of all future forecasts of a demeaned ARMA series at each date, in companion form.
+    r"""Sum of all future forecasts of a demeaned ARMA series, in companion form.
 
-    For ``z_t = phi(L)^{-1} theta(L) e_t`` write the state ``x_t = (z_t,
-    ..., z_{t-p+1}, e_t, ..., e_{t-q+1})``, ``z_t`` always present, with
-    companion ``F``; then
-    ``sum_{k>=1} E_t z_{t+k} = e_1' F (I - F)^{-1} x_t`` (Morley 2002).
-    Added to the level, that sum is the Beveridge-Nelson trend; its
+    For the differences :math:`z_t = \phi(L)^{-1} \theta(L)\, e_t` write
+    the state
+
+    .. math::
+
+       x_t = (z_t, \dots, z_{t-p+1},\; e_t, \dots, e_{t-q+1})^\top ,
+
+    with :math:`z_t` always present, and let :math:`F` be the matrix that
+    maps it to its one-step forecast, whose first row is
+    :math:`(\phi_1, \dots, \phi_p, \theta_1, \dots, \theta_q)`. Then
+
+    .. math::
+
+       \sum_{k=1}^{\infty} \mathbb{E}_t\, z_{t+k}
+       = e_1^\top F\, (I - F)^{-1} x_t .
+
+    Added to the level, that sum is the Beveridge-Nelson trend, the
+    long-horizon forecast of the level less its deterministic drift; its
     negative is the cycle.
 
     Args:
         z: ``(n,)`` demeaned first differences.
         resid: ``(n,)`` innovations aligned with ``z``.
-        ar: ``(p,)`` autoregressive coefficients.
-        ma: ``(q,)`` moving-average coefficients.
+        ar: ``(p,)`` autoregressive coefficients :math:`\phi`.
+        ma: ``(q,)`` moving-average coefficients :math:`\theta`.
 
     Returns:
-        ``(n,)`` the forecast sums.
+        ``(n,)`` forecast sums, zeros when :math:`p = q = 0`.
 
     Raises:
-        NumericalError: If ``I - F`` is singular, which is a unit root in
-            the differences.
+        NumericalError: If :math:`I - F` is singular, which is a unit
+            root in the differences.
+
+    Note:
+        Stationarity is not checked beyond that: an explosive
+        autoregression returns numbers that are not forecast sums. Lags
+        before the sample are taken as zero, so the first
+        :math:`\max(p, q) - 1` values are approximate. A residual array
+        of another length raises a raw ``ValueError``.
+
+    See Also:
+        * :func:`_hamilton_regression` -- a regression-based
+          alternative.
+        * :class:`~cultivars.spectral.filters.BeveridgeNelsonDecomposition`
+          -- the public decomposition, which fits the ARMA model.
+
+    References:
+        Beveridge, S., & Nelson, C. R. (1981). A new approach to
+        decomposition of economic time series into permanent and
+        transitory components with particular attention to measurement of
+        the business cycle. *Journal of Monetary Economics*, 7(2),
+        151-174.
+
+        Morley, J. C. (2002). A state-space approach to calculating the
+        Beveridge-Nelson decomposition. *Economics Letters*, 75(1),
+        123-127.
 
     Example:
+        For an AR(1) the sum is :math:`\phi / (1 - \phi)` times the
+        current value, which is the value itself at :math:`\phi = 1/2`;
+        for an MA(1) it is :math:`\theta` times the current innovation:
+
+        >>> import numpy as np
         >>> rng = np.random.default_rng(0)
         >>> e = rng.standard_normal(300)
         >>> z = np.zeros(300)
@@ -5136,6 +7134,14 @@ def _beveridge_nelson(
         >>> s = _beveridge_nelson(z, e, np.array([0.5]), np.zeros(0))
         >>> bool(np.allclose(s, z))
         True
+        >>> ma = e.copy()
+        >>> ma[1:] += 0.4 * e[:-1]
+        >>> s = _beveridge_nelson(ma, e, np.zeros(0), np.array([0.4]))
+        >>> bool(np.allclose(s, 0.4 * e))
+        True
+        >>> _beveridge_nelson(z, e, np.array([1.0]), np.zeros(0))  # doctest: +ELLIPSIS
+        Traceback (most recent call last):
+        cultivars_engine.exceptions.NumericalError: the differenced series has a unit root; ...
     """
     p, q = ar.shape[0], ma.shape[0]
     if p + q == 0:
@@ -5167,25 +7173,56 @@ def _beveridge_nelson(
 def _candidate_turns(
     y: npt.NDArray[np.float64], window: int
 ) -> tuple[npt.NDArray[np.int64], npt.NDArray[np.int64]]:
-    """Local maxima and minima over a two-sided window of ``window`` observations.
+    r"""Local maxima and minima over a two-sided window.
 
-    ``t`` is a candidate peak when ``y_t`` exceeds every ``y_{t +- k}``
-    for ``k = 1 .. window``, and a candidate trough symmetrically; the
-    first and last ``window`` observations cannot qualify.
+    .. math::
+
+       t \text{ is a peak if } y_t > y_{t \pm k}
+       \text{ for } k = 1, \dots, K,
+
+    and a trough with the inequality reversed. This is the first step of
+    the Bry-Boschan procedure in Harding and Pagan's quarterly form: a
+    turning point is a point higher, or lower, than everything within
+    :math:`K` observations on either side.
 
     Args:
-        y: ``(T,)`` series.
-        window: Half-width ``K``; Harding-Pagan use 2 quarterly, Bry-
-            Boschan 5 monthly.
+        y: ``(T,)`` series, usually in logs.
+        window: Half-width :math:`K`; 2 for quarterly and 5 for monthly
+            data.
 
     Returns:
-        ``(peaks, troughs)`` as sorted index arrays.
+        ``(peaks, troughs)`` as increasing zero-based index arrays.
+
+    Note:
+        The first and the last :math:`K` observations cannot qualify.
+        The inequalities are strict, so a flat top or bottom of two equal
+        values yields no turn. A ``nan`` is never a turn and prevents the
+        points within :math:`K` of it from being one, without an error.
+        A window of zero marks every observation as a peak.
+
+    See Also:
+        * :func:`_alternate_turns` and :func:`_enforce_durations` -- the
+          steps that follow.
+        * :class:`~cultivars.spectral.cycles.TurningPoints` -- the public
+          dating rule.
+
+    References:
+        Bry, G., & Boschan, C. (1971). *Cyclical Analysis of Time Series:
+        Selected Procedures and Computer Programs*. NBER.
+
+        Harding, D., & Pagan, A. (2002). Dissecting the cycle: A
+        methodological investigation. *Journal of Monetary Economics*,
+        49(2), 365-381.
 
     Example:
+        >>> import numpy as np
         >>> y = np.array([0.0, 1.0, 3.0, 1.0, 0.0, 2.0, 4.0, 2.0, 1.0])
         >>> peaks, troughs = _candidate_turns(y, 2)
         >>> peaks.tolist(), troughs.tolist()
         ([2, 6], [4])
+        >>> flat = np.array([0.0, 1.0, 3.0, 3.0, 1.0, 0.0])
+        >>> [turns.tolist() for turns in _candidate_turns(flat, 2)]
+        [[], []]
     """
     n = y.shape[0]
     peaks, troughs = [], []
@@ -5203,16 +7240,34 @@ def _alternate_turns(
 ) -> list[tuple[int, bool]]:
     """Merge candidate peaks and troughs into a strictly alternating sequence.
 
-    Of two or more consecutive peaks the highest survives, of consecutive
-    troughs the lowest, so the sequence reads peak, trough, peak, ...
+    Of a run of peaks with no trough between them the highest survives,
+    and of a run of troughs the lowest, so that the sequence reads peak,
+    trough, peak and so on.
+
+    Args:
+        y: ``(T,)`` series the turns were found in.
+        peaks: Candidate peak indices.
+        troughs: Candidate trough indices.
 
     Returns:
         ``[(index, is_peak), ...]`` in time order.
 
+    Note:
+        Of two equal extremes the earlier is kept.
+
+    See Also:
+        * :func:`_candidate_turns` -- which supplies the candidates.
+        * :func:`_enforce_durations` -- the censoring step.
+
     Example:
+        Two peaks without a trough between them leave the higher:
+
+        >>> import numpy as np
         >>> y = np.array([0.0, 3.0, 2.0, 4.0, 0.0, 1.0])
         >>> _alternate_turns(y, np.array([1, 3]), np.array([4]))
         [(3, True), (4, False)]
+        >>> _alternate_turns(y, np.array([], dtype=int), np.array([], dtype=int))
+        []
     """
     turns = sorted([(int(i), True) for i in peaks] + [(int(i), False) for i in troughs])
     merged: list[tuple[int, bool]] = []
@@ -5230,19 +7285,70 @@ def _alternate_turns(
 def _enforce_durations(
     y: npt.NDArray[np.float64], turns: list[tuple[int, bool]], min_phase: int, min_cycle: int
 ) -> list[tuple[int, bool]]:
-    """Drop turns until every phase lasts ``min_phase`` and every cycle ``min_cycle`` observations.
+    """Drop turns until every phase and every cycle meets its minimum length.
 
-    Turns are removed in pairs, which keeps the sequence alternating: a
-    phase shorter than the minimum loses both its ends, and a cycle
-    shorter than the minimum loses the ends of its smaller-amplitude
-    phase. Passes repeat until nothing changes, as in Harding-Pagan's
-    BBQ.
+    A phase is the stretch between consecutive turns and a cycle the
+    stretch between turns of the same kind, peak to peak or trough to
+    trough. The rule is applied in passes until nothing changes:
+
+    * a phase shorter than ``min_phase`` loses both its ends;
+    * otherwise a cycle shorter than ``min_cycle`` loses the two ends of
+      its smaller-amplitude phase.
+
+    Turns go in adjacent pairs, which keeps the sequence alternating.
+
+    Args:
+        y: ``(T,)`` series the turns were found in.
+        turns: Alternating ``(index, is_peak)`` pairs in time order.
+        min_phase: Minimum phase length in observations; 2 quarterly.
+        min_cycle: Minimum cycle length in observations; 5 quarterly.
+
+    Returns:
+        The surviving turns, in time order.
+
+    Warning:
+        After a pair is removed the surviving turns are not compared
+        again, so a dated peak need not be the highest point of its
+        expansion, nor a dated trough the lowest of its contraction. If a
+        short phase runs from a trough to a peak that is higher than the
+        preceding peak, both go and the lower, earlier peak stays as the
+        date of the expansion's end. The example pins this.
+
+    Note:
+        The distance from the first and the last turn to the ends of the
+        sample is not examined. The input is assumed to alternate and is
+        not checked.
+
+    See Also:
+        * :func:`_alternate_turns` -- which produces the input.
+        * :class:`~cultivars.spectral.cycles.TurningPoints` -- the public
+          dating rule, which holds the minimum lengths.
+
+    References:
+        Harding, D., & Pagan, A. (2002). Dissecting the cycle: A
+        methodological investigation. *Journal of Monetary Economics*,
+        49(2), 365-381.
 
     Example:
+        A cycle of two observations between the first and the second
+        peak is too short; its first phase is the smaller and goes:
+
+        >>> import numpy as np
         >>> y = np.array([0.0, 3.0, 2.9, 3.1, 0.0, 1.0, 5.0, 1.0])
         >>> turns = [(1, True), (2, False), (3, True), (4, False), (6, True)]
         >>> _enforce_durations(y, turns, 1, 3)
         [(3, True), (4, False), (6, True)]
+
+        Here the trough at 8 and the peak at 9 are one observation apart
+        and are removed together, which leaves the peak at 4, of height
+        3, although the series reaches 6 before the trough at 15:
+
+        >>> y = np.array([0, 1, 2, 2.5, 3, 2.8, 2.5, 2, 1, 6, 4, 3, 2.5, 2, 1, 0, 1, 2, 3, 4])
+        >>> turns = [(4, True), (8, False), (9, True), (15, False)]
+        >>> _enforce_durations(y, turns, 2, 5)
+        [(4, True), (15, False)]
+        >>> float(y[4]), float(y[4:15].max())
+        (3.0, 6.0)
     """
     current = list(turns)
     while len(current) >= 2:
