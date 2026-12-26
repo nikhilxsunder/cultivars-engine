@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_SmootherResult &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._SmootherResult.2c8cbd31-5beb-4564-b9e0-5e8a43e0bc51.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._SmootherResult.b717d5d6-e778-472e-9f2a-47bbeca23f71.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._results._SmootherResult';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,13 +1960,27 @@
 <h1>_SmootherResult<a class="headerlink" href="#smootherresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._SmootherResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_SmootherResult</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L195-L203"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._SmootherResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_SmootherResult</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L289-L308"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._SmootherResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Common ancestor of every backward-smoothing output.</p>
 <p>Deliberately empty of fields: smoothed states and smoothed regime
 probabilities share no data, only the fact that both condition on the
 full sample. This exists to bound the <span class="math notranslate nohighlight">\(S\)</span> parameter of
-<a class="reference internal" href="cultivars_engine._internals._substrates._StateSpace.html#cultivars_engine._internals._substrates._StateSpace" title="cultivars_engine._internals._substrates._StateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StateSpace</span></code></a>, not to factor out shared state.</p>
+<a class="reference internal" href="cultivars_engine._internals._substrates._StateSpace.html#cultivars_engine._internals._substrates._StateSpace" title="cultivars_engine._internals._substrates._StateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StateSpace</span></code></a>, not to
+factor out shared state.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._results._DurbinKoopmanSmootherResult.html#cultivars_engine._internals._results._DurbinKoopmanSmootherResult" title="cultivars_engine._internals._results._DurbinKoopmanSmootherResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_DurbinKoopmanSmootherResult</span></code></a>
+– smoothed Gaussian moments.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._results._KimSmootherResult.html#cultivars_engine._internals._results._KimSmootherResult" title="cultivars_engine._internals._results._KimSmootherResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_KimSmootherResult</span></code></a> –
+smoothed regime probabilities.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._results._RtsSmootherResult.html#cultivars_engine._internals._results._RtsSmootherResult" title="cultivars_engine._internals._results._RtsSmootherResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_RtsSmootherResult</span></code></a> –
+smoothed moments of a nonlinear model.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._results._ParticleSmootherResult.html#cultivars_engine._internals._results._ParticleSmootherResult" title="cultivars_engine._internals._results._ParticleSmootherResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ParticleSmootherResult</span></code></a>
+– smoothed cloud moments.</p></li>
+</ul>
+</div>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2200,7 +2214,7 @@ full sample. This exists to bound the <span class="math notranslate nohighlight"
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

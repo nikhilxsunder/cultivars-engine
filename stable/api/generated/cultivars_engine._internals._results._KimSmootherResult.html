@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_KimSmootherResult &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._KimSmootherResult.c18be8fb-aaaa-478f-b63d-ed9f8d18313e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._KimSmootherResult.302b20b8-38e9-497c-b47b-11299a3307ff.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._results._KimSmootherResult';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_KimSmootherResult<a class="headerlink" href="#kimsmootherresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._KimSmootherResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_KimSmootherResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_prob</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_joint_prob</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L382-L425"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._KimSmootherResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_KimSmootherResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_prob</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_joint_prob</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L585-L662"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._KimSmootherResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._results._SmootherResult.html#cultivars_engine._internals._results._SmootherResult" title="cultivars_engine._internals._results._SmootherResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmootherResult</span></code></a></p>
 <p>Output of the Kim backward smoother.</p>
 <p>The backward pass turns the filtered probabilities into probabilities given
@@ -1994,23 +1994,54 @@ These are the expected-transition weights of the EM M-step.</p></li>
 <ul class="simple">
 <li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.state_space.regime_switching.KimSmootherResult.html#cultivars.state_space.regime_switching.KimSmootherResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">KimSmootherResult</span></code></a> –
 the public name of this class.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">MarkovSwitchingSSM.smooth()</span></code> – returns an instance.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">MarkovSwitchingSSM.smooth_densities()</span></code> – returns an instance.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">RegimeSwitchingLinearSSM.smooth()</span></code> – returns an instance.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._smoothers._kim_smoother.html#cultivars_engine._internals._smoothers._kim_smoother" title="cultivars_engine._internals._smoothers._kim_smoother"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kim_smoother()</span></code></a> – returns an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._smoothers._kim_smoother.html#cultivars_engine._internals._smoothers._kim_smoother" title="cultivars_engine._internals._smoothers._kim_smoother"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kim_smoother()</span></code></a> –
+returns an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.html#cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.smooth" title="cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.smooth"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_MarkovSwitchingStateSpace.smooth()</span></code></a> – returns an instance,
+from data.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._RegimeSwitchingLinearStateSpace.html#cultivars_engine._internals._substrates._RegimeSwitchingLinearStateSpace.smooth" title="cultivars_engine._internals._substrates._RegimeSwitchingLinearStateSpace.smooth"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_RegimeSwitchingLinearStateSpace.smooth()</span></code></a> – returns an
+instance over the regimes of a switching system.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.state_space.regime_switching.MarkovSwitchingSSM.smooth.html#cultivars.state_space.regime_switching.MarkovSwitchingSSM.smooth" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">smooth()</span></code></a>
+– the first method under its public name.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The last smoothed row is the last filtered row, and the pair
+probabilities have the smoothed rows as their margins:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates"><span class="nn">cultivars_engine._internals._substrates</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.html#cultivars_engine._internals._substrates._MarkovSwitchingStateSpace" title="cultivars_engine._internals._substrates._MarkovSwitchingStateSpace"><span class="n">_MarkovSwitchingStateSpace</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.html#cultivars_engine._internals._substrates._MarkovSwitchingStateSpace" title="cultivars_engine._internals._substrates._MarkovSwitchingStateSpace"><span class="n">chain</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.html#cultivars_engine._internals._substrates._MarkovSwitchingStateSpace" title="cultivars_engine._internals._substrates._MarkovSwitchingStateSpace"><span class="n">_MarkovSwitchingStateSpace</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">transition</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]],</span>
+<span class="gp">... </span>    <span class="n">intercepts</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">ar_params</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">variances</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">2.9</span><span class="p">,</span> <span class="mf">3.3</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">])</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">smoothed</span><span class="p">,</span> <span class="n">filtered</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">smooth</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="n">chain</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_prob</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">filtered</span><span class="o">.</span><span class="n">filtered_prob</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pairs</span> <span class="o">=</span> <span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_joint_prob</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pairs</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(4, 2, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">pairs</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_prob</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">pairs</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_prob</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._results._KimSmootherResult.smoothed_prob" title="cultivars_engine._internals._results._KimSmootherResult.smoothed_prob"><code class="xref py py-obj docutils literal notranslate"><span class="pre">smoothed_prob</span></code></a></p></td>
-<td><p>Full-sample regime probabilities <span class="math notranslate nohighlight">\(\Pr(S_t = j \mid y_{1:T})\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">K)</span></code>.</p></td>
+<td><p>Full-sample regime probabilities, shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">K)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._results._KimSmootherResult.smoothed_joint_prob" title="cultivars_engine._internals._results._KimSmootherResult.smoothed_joint_prob"><code class="xref py py-obj docutils literal notranslate"><span class="pre">smoothed_joint_prob</span></code></a></p></td>
-<td><p>Consecutive-pair probabilities <span class="math notranslate nohighlight">\(\Pr(S_t = i, S_{t+1} = j \mid y_{1:T})\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(T</span> <span class="pre">-</span> <span class="pre">1,</span> <span class="pre">K,</span> <span class="pre">K)</span></code>; entry <code class="docutils literal notranslate"><span class="pre">[t]</span></code> links period <span class="math notranslate nohighlight">\(t\)</span> to <span class="math notranslate nohighlight">\(t + 1\)</span>.</p></td>
+<td><p>Consecutive-pair probabilities, shape <code class="docutils literal notranslate"><span class="pre">(T</span> <span class="pre">-</span> <span class="pre">1,</span> <span class="pre">K,</span> <span class="pre">K)</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2021,17 +2052,17 @@ the public name of this class.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._KimSmootherResult.smoothed_prob">
 <span class="sig-prename descclassname"><span class="pre">_KimSmootherResult.</span></span><span class="sig-name descname"><span class="pre">smoothed_prob</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._KimSmootherResult.smoothed_prob" title="Link to this definition">#</a></dt>
-<dd><p>Full-sample regime probabilities <span class="math notranslate nohighlight">\(\Pr(S_t = j \mid y_{1:T})\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">K)</span></code>.</p>
+<dd><p>Full-sample regime probabilities, shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">K)</span></code>.</p>
+<p><span class="math notranslate nohighlight">\(\Pr(S_t = j \mid y_{1:T})\)</span>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._KimSmootherResult.smoothed_joint_prob">
 <span class="sig-prename descclassname"><span class="pre">_KimSmootherResult.</span></span><span class="sig-name descname"><span class="pre">smoothed_joint_prob</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._KimSmootherResult.smoothed_joint_prob" title="Link to this definition">#</a></dt>
-<dd><p>Consecutive-pair probabilities <span class="math notranslate nohighlight">\(\Pr(S_t = i, S_{t+1} = j \mid y_{1:T})\)</span>, shape
-<code class="docutils literal notranslate"><span class="pre">(T</span> <span class="pre">-</span> <span class="pre">1,</span> <span class="pre">K,</span> <span class="pre">K)</span></code>; entry <code class="docutils literal notranslate"><span class="pre">[t]</span></code> links period <span class="math notranslate nohighlight">\(t\)</span> to <span class="math notranslate nohighlight">\(t + 1\)</span>. Empty when
-<code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">==</span> <span class="pre">1</span></code>. These are the expected-transition weights of the EM M-step.</p>
+<dd><p>Consecutive-pair probabilities, shape <code class="docutils literal notranslate"><span class="pre">(T</span> <span class="pre">-</span> <span class="pre">1,</span> <span class="pre">K,</span> <span class="pre">K)</span></code>.</p>
+<p><span class="math notranslate nohighlight">\(\Pr(S_t = i, S_{t+1} = j \mid y_{1:T})\)</span>; entry <code class="docutils literal notranslate"><span class="pre">[t]</span></code> links period
+<span class="math notranslate nohighlight">\(t\)</span> to <span class="math notranslate nohighlight">\(t + 1\)</span>. Empty when <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">==</span> <span class="pre">1</span></code>. These are the
+expected-transition weights of the EM M-step.</p>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2268,7 +2299,7 @@ the public name of this class.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

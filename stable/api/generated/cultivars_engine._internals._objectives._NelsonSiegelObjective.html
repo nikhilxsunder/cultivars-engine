@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_NelsonSiegelObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.ec612fbc-7c80-4041-8ed2-9d43aecdfa7b.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.fe48b1b5-c573-472e-b701-e59a223d476b.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1961,7 @@
 <h1>_NelsonSiegelObjective<a class="headerlink" href="#nelsonsiegelobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._NelsonSiegelObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_NelsonSiegelObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maturities</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fixed_decay</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1626-L1738"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._NelsonSiegelObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_NelsonSiegelObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">panel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maturities</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fixed_decay</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2238-L2388"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._NelsonSiegelObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._Objective.html#cultivars_engine._internals._objectives._Objective" title="cultivars_engine._internals._objectives._Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Objective</span></code></a>[<a class="reference internal" href="cultivars_engine._internals._parameters._NelsonSiegelParameters.html#cultivars_engine._internals._parameters._NelsonSiegelParameters" title="cultivars_engine._internals._parameters._NelsonSiegelParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NelsonSiegelParameters</span></code></a>]</p>
 <p>Exact Gaussian likelihood of the dynamic Nelson-Siegel state space.</p>
 <p>The flat vector holds the log decay (unless fixed), raw factor means,
@@ -1981,14 +1981,46 @@ missing and skipped element-wise by the filter.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.term_structure.DynamicNelsonSiegel.fit.html#cultivars.multivariate.reduced_form.term_structure.DynamicNelsonSiegel.fit" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>
+– builds an instance and searches it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._DecayNelsonSiegelModel.html#cultivars_engine._internals._models._DecayNelsonSiegelModel._fit_decay" title="cultivars_engine._internals._models._DecayNelsonSiegelModel._fit_decay"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_DecayNelsonSiegelModel._fit_decay()</span></code></a> – builds one for the warm
+start of the time-varying decay.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._parameters._NelsonSiegelParameters.html#cultivars_engine._internals._parameters._NelsonSiegelParameters" title="cultivars_engine._internals._parameters._NelsonSiegelParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NelsonSiegelParameters</span></code></a>
+– what <code class="docutils literal notranslate"><span class="pre">unpack</span></code> returns.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Six maturities give nineteen coordinates, one fewer when the decay
+is fixed, and the decay starts where the curvature loading peaks at
+the median maturity:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives"><span class="nn">cultivars_engine._internals._objectives</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective" title="cultivars_engine._internals._objectives._NelsonSiegelObjective"><span class="n">_NelsonSiegelObjective</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">maturities</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">,</span> <span class="mf">24.0</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mf">120.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">panel</span> <span class="o">=</span> <span class="mf">5.0</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">40</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective" title="cultivars_engine._internals._objectives._NelsonSiegelObjective"><span class="n">surface</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective" title="cultivars_engine._internals._objectives._NelsonSiegelObjective"><span class="n">_NelsonSiegelObjective</span></a><span class="p">(</span><span class="n">panel</span><span class="o">=</span><span class="n">panel</span><span class="p">,</span> <span class="n">maturities</span><span class="o">=</span><span class="n">maturities</span><span class="p">,</span> <span class="n">fixed_decay</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">start</span><span class="p">,)</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective.starts" title="cultivars_engine._internals._objectives._NelsonSiegelObjective.starts"><span class="n">surface</span><span class="o">.</span><span class="n">starts</span></a><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._NelsonSiegelParameters.html#cultivars_engine._internals._parameters._NelsonSiegelParameters" title="cultivars_engine._internals._parameters._NelsonSiegelParameters"><span class="n">params</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective.unpack" title="cultivars_engine._internals._objectives._NelsonSiegelObjective.unpack"><span class="n">surface</span><span class="o">.</span><span class="n">unpack</span></a><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">start</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._NelsonSiegelParameters.html#cultivars_engine._internals._parameters._NelsonSiegelParameters.decay" title="cultivars_engine._internals._parameters._NelsonSiegelParameters.decay"><span class="n">params</span><span class="o">.</span><span class="n">decay</span></a><span class="p">,</span> <span class="mf">1.79</span> <span class="o">/</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.median.html#numpy.median" title="numpy.median"><span class="n">np</span><span class="o">.</span><span class="n">median</span></a><span class="p">(</span><span class="n">maturities</span><span class="p">)))</span>
+<span class="go">((19,), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective" title="cultivars_engine._internals._objectives._NelsonSiegelObjective"><span class="n">fixed</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective" title="cultivars_engine._internals._objectives._NelsonSiegelObjective"><span class="n">_NelsonSiegelObjective</span></a><span class="p">(</span><span class="n">panel</span><span class="o">=</span><span class="n">panel</span><span class="p">,</span> <span class="n">maturities</span><span class="o">=</span><span class="n">maturities</span><span class="p">,</span> <span class="n">fixed_decay</span><span class="o">=</span><span class="mf">0.06</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective.starts" title="cultivars_engine._internals._objectives._NelsonSiegelObjective.starts"><span class="n">fixed</span><span class="o">.</span><span class="n">starts</span></a><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective.unpack" title="cultivars_engine._internals._objectives._NelsonSiegelObjective.unpack"><span class="n">fixed</span><span class="o">.</span><span class="n">unpack</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective.starts" title="cultivars_engine._internals._objectives._NelsonSiegelObjective.starts"><span class="n">fixed</span><span class="o">.</span><span class="n">starts</span></a><span class="p">()[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._NelsonSiegelParameters.html#cultivars_engine._internals._parameters._NelsonSiegelParameters.decay" title="cultivars_engine._internals._parameters._NelsonSiegelParameters.decay"><span class="n">decay</span></a>
+<span class="go">((18,), 0.06)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective" title="cultivars_engine._internals._objectives._NelsonSiegelObjective"><span class="n">surface</span></a><span class="p">(</span><span class="n">start</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e10</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._NelsonSiegelObjective.panel" title="cultivars_engine._internals._objectives._NelsonSiegelObjective.panel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">panel</span></code></a></p></td>
-<td><p>The <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">p)</span></code> yield panel; <code class="docutils literal notranslate"><span class="pre">numpy.nan</span></code> entries are missing and skipped element-wise by the filter.</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">p)</span></code> yield panel.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._NelsonSiegelObjective.maturities" title="cultivars_engine._internals._objectives._NelsonSiegelObjective.maturities"><code class="xref py py-obj docutils literal notranslate"><span class="pre">maturities</span></code></a></p></td>
 <td><p>Strictly positive maturities, shape <code class="docutils literal notranslate"><span class="pre">(p,)</span></code>.</p></td>
@@ -2019,36 +2051,40 @@ missing and skipped element-wise by the filter.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._NelsonSiegelObjective.panel">
 <span class="sig-prename descclassname"><span class="pre">_NelsonSiegelObjective.</span></span><span class="sig-name descname"><span class="pre">panel</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._NelsonSiegelObjective.panel" title="Link to this definition">#</a></dt>
-<dd><p>The <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">p)</span></code> yield panel; <code class="docutils literal notranslate"><span class="pre">numpy.nan</span></code> entries are missing and skipped
-element-wise by the filter.</p>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">p)</span></code> yield panel.</p>
+<p><code class="docutils literal notranslate"><span class="pre">numpy.nan</span></code> entries are missing and skipped element-wise by the filter.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._NelsonSiegelObjective.maturities">
 <span class="sig-prename descclassname"><span class="pre">_NelsonSiegelObjective.</span></span><span class="sig-name descname"><span class="pre">maturities</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._NelsonSiegelObjective.maturities" title="Link to this definition">#</a></dt>
 <dd><p>Strictly positive maturities, shape <code class="docutils literal notranslate"><span class="pre">(p,)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._NelsonSiegelObjective.fixed_decay">
 <span class="sig-prename descclassname"><span class="pre">_NelsonSiegelObjective.</span></span><span class="sig-name descname"><span class="pre">fixed_decay</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._NelsonSiegelObjective.fixed_decay" title="Link to this definition">#</a></dt>
 <dd><p>A decay to hold fixed, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to estimate it.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._NelsonSiegelObjective.starts">
-<span class="sig-prename descclassname"><span class="pre">_NelsonSiegelObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1654-L1691"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._NelsonSiegelObjective.starts" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_NelsonSiegelObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2295-L2341"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._NelsonSiegelObjective.starts" title="Link to this definition">#</a></dt>
 <dd><p>The Diebold-Li two-step warm start.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One point. The factors are the cross-section regressions of each
+curve on the loadings, with missing cells filled by the column
+mean for this step only; their sample means, first-order
+autocorrelations (clipped at 0.97 in absolute value) and
+innovation covariance fill the dynamics, and the residual
+variances the measurement block.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._NelsonSiegelObjective.unpack">
-<span class="sig-prename descclassname"><span class="pre">_NelsonSiegelObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1693-L1717"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._NelsonSiegelObjective.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_NelsonSiegelObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2343-L2367"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._NelsonSiegelObjective.unpack" title="Link to this definition">#</a></dt>
 <dd><p>Map the flat vector to the Nelson-Siegel parameter record.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2063,7 +2099,6 @@ consumers read.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2304,7 +2339,7 @@ consumers read.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

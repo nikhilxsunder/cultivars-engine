@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._substrates.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="State-space substrates: the linear-Gaussian and nonlinear engines. Split out of_models so that objectives, samplers, and models can all import the substrates without a cycle. Classes:" />
+<meta property="og:description" content="State-space substrates: the systems that filter, smooth and score data. A state-space model pairs a latent state with what is observed of it,\alpha_1 \sim p(\alpha_1), \qquad \alpha_{t+1} \sim p(\alpha_{t+1} \mid \alpha_t), \qquad y_t \sim p(y_t \mid \alpha_t), and every substrate here answers th..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="State-space substrates: the linear-Gaussian and nonlinear engines. Split out of_models so that objectives, samplers, and models can all import the substrates without a cycle. Classes:" />
+<meta name="description" content="State-space substrates: the systems that filter, smooth and score data. A state-space model pairs a latent state with what is observed of it,\alpha_1 \sim p(\alpha_1), \qquad \alpha_{t+1} \sim p(\alpha_{t+1} \mid \alpha_t), \qquad y_t \sim p(y_t \mid \alpha_t), and every substrate here answers th..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>cultivars_engine._internals._substrates &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._substrates.c981d0e8-fe1b-4ac1-abd4-d8fa6442a4a9.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._substrates.eda9b17b-95ab-4703-b1b5-7ab303206ff5.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._substrates';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,9 +1957,118 @@
                   
   <section id="module-cultivars_engine._internals._substrates">
 <span id="cultivars-engine-internals-substrates"></span><h1>cultivars_engine._internals._substrates<a class="headerlink" href="#module-cultivars_engine._internals._substrates" title="Link to this heading">#</a></h1>
-<p>State-space substrates: the linear-Gaussian and nonlinear engines.</p>
-<p>Split out of <a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_models</span></code></a> so that objectives,
-samplers, and models can all import the substrates without a cycle.</p>
+<p>State-space substrates: the systems that filter, smooth and score data.</p>
+<p>A state-space model pairs a latent state with what is observed of it,</p>
+<div class="math notranslate nohighlight">
+\[\alpha_1 \sim p(\alpha_1), \qquad
+\alpha_{t+1} \sim p(\alpha_{t+1} \mid \alpha_t), \qquad
+y_t \sim p(y_t \mid \alpha_t),\]</div>
+<p>and every substrate here answers the same three questions about a
+sample <span class="math notranslate nohighlight">\(y_{1:n}\)</span>: the filtering law
+<span class="math notranslate nohighlight">\(p(\alpha_t \mid y_{1:t})\)</span>, the smoothing law
+<span class="math notranslate nohighlight">\(p(\alpha_t \mid y_{1:n})\)</span>, and the likelihood through its
+prediction-error decomposition
+<span class="math notranslate nohighlight">\(\log L = \sum_t \log p(y_t \mid y_{1:t-1})\)</span>. They differ in the
+state they carry and therefore in how exactly they can answer.</p>
+<p>Two commitments shape the module. First, a substrate is a fully
+specified system and not an estimator. It holds the parameters it was
+given, filters whatever data it is handed, and estimates nothing: an
+objective builds one per draw of the optimizer, a sampler one per
+sweep, and a fitted result one at the estimate, which is what lets the
+same instance score a series other than the one it was fitted to.
+Second, each substrate says how exact its likelihood is. The Kalman
+filter of the linear-Gaussian model and the Hamilton filter of a
+discrete chain are exact; the Kim filter, the extended filter and the
+unscented filter are approximations; the particle filter returns an
+unbiased estimate with Monte Carlo noise.</p>
+<p>The substrates share two conventions. The initial law is that of the
+state at the first observation, so no transition is applied before the
+first update. A missing observation is <code class="docutils literal notranslate"><span class="pre">numpy.nan</span></code>: the
+linear-Gaussian filter drops missing elements one by one, the
+nonlinear and regime-switching filters skip a row only when all of it
+is missing and refuse a partly observed one, and the switching
+autoregression refuses any, because its densities condition on lagged
+observations.</p>
+<p>Layout. The classes, by the state they carry:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._StateSpace.html#cultivars_engine._internals._substrates._StateSpace" title="cultivars_engine._internals._substrates._StateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StateSpace</span></code></a> is the contract: two dimensions, <code class="docutils literal notranslate"><span class="pre">filter</span></code>,
+<code class="docutils literal notranslate"><span class="pre">smooth</span></code> and <code class="docutils literal notranslate"><span class="pre">loglikelihood</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearGaussianStateSpace</span></code></a> carries a Gaussian state through
+the Kalman filter and the Durbin-Koopman smoother, simulates, and
+draws states given the data. Its class methods build the ARMA, the
+structural, the Nelson-Siegel and the mixed-frequency forms.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.html#cultivars_engine._internals._substrates._MarkovSwitchingStateSpace" title="cultivars_engine._internals._substrates._MarkovSwitchingStateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MarkovSwitchingStateSpace</span></code></a> carries a regime distribution
+through the Hamilton filter and the Kim smoother, for an
+autoregression whose parameters switch.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._RegimeSwitchingLinearStateSpace.html#cultivars_engine._internals._substrates._RegimeSwitchingLinearStateSpace" title="cultivars_engine._internals._substrates._RegimeSwitchingLinearStateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_RegimeSwitchingLinearStateSpace</span></code></a> carries both: a Gaussian
+state per regime, collapsed each period by Kim’s filter.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NonlinearStateSpace</span></code></a> carries whatever its two maps imply,
+read by the extended, unscented and particle filters and their
+smoothers. It does not derive from <a class="reference internal" href="cultivars_engine._internals._substrates._StateSpace.html#cultivars_engine._internals._substrates._StateSpace" title="cultivars_engine._internals._substrates._StateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StateSpace</span></code></a>: it has
+three filters and no single one to call <code class="docutils literal notranslate"><span class="pre">filter</span></code>.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The module was split out of
+<a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_models</span></code></a> so that objectives,
+samplers and models can all import the substrates without a cycle.
+It imports the result records, the Hamilton filter, the Kim
+smoother and the structural system builder, and nothing that
+estimates.</p>
+</div>
+<p class="rubric">References</p>
+<p>Durbin, J., &amp; Koopman, S. J. (2002). A simple and efficient
+simulation smoother for state space time series analysis.
+<em>Biometrika</em>, 89(3), 603-616.</p>
+<p>Durbin, J., &amp; Koopman, S. J. (2012). <em>Time Series Analysis by State
+Space Methods</em> (2nd ed.). Oxford University Press.</p>
+<p>Gordon, N. J., Salmond, D. J., &amp; Smith, A. F. M. (1993). Novel
+approach to nonlinear/non-Gaussian Bayesian state estimation. <em>IEE
+Proceedings F</em>, 140(2), 107-113.</p>
+<p>Hamilton, J. D. (1989). A new approach to the economic analysis of
+nonstationary time series and the business cycle. <em>Econometrica</em>,
+57(2), 357-384.</p>
+<p>Julier, S. J., &amp; Uhlmann, J. K. (2004). Unscented filtering and
+nonlinear estimation. <em>Proceedings of the IEEE</em>, 92(3), 401-422.</p>
+<p>Kim, C.-J. (1994). Dynamic linear models with Markov-switching.
+<em>Journal of Econometrics</em>, 60(1-2), 1-22.</p>
+<p>Pitt, M. K., &amp; Shephard, N. (1999). Filtering via simulation:
+Auxiliary particle filters. <em>Journal of the American Statistical
+Association</em>, 94(446), 590-599.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>One linear model stated twice. The Kalman filter is exact, the
+unscented filter reproduces it, the extended filter differs by the
+error of a numerical Jacobian, and the particle filter by Monte
+Carlo noise:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates"><span class="nn">cultivars_engine._internals._substrates</span></a><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">_LinearGaussianStateSpace</span></a><span class="p">,</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><span class="n">_NonlinearStateSpace</span></a><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">linear</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">_LinearGaussianStateSpace</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">0.8</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">0.5</span><span class="p">]],</span> <span class="n">initial_state_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">1.0</span><span class="p">]]</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><span class="n">nonlinear</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><span class="n">_NonlinearStateSpace</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="k">lambda</span> <span class="n">states</span><span class="p">:</span> <span class="mf">0.8</span> <span class="o">*</span> <span class="n">states</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="k">lambda</span> <span class="n">states</span><span class="p">:</span> <span class="n">states</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">state_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.5</span><span class="p">]],</span>
+<span class="gp">... </span>    <span class="n">obs_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span>
+<span class="gp">... </span>    <span class="n">initial_state</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">initial_state_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace.simulate" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace.simulate"><span class="n">linear</span><span class="o">.</span><span class="n">simulate</span></a><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">exact</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace.loglikelihood" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace.loglikelihood"><span class="n">linear</span><span class="o">.</span><span class="n">loglikelihood</span></a><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace.unscented_filter" title="cultivars_engine._internals._substrates._NonlinearStateSpace.unscented_filter"><span class="n">nonlinear</span><span class="o">.</span><span class="n">unscented_filter</span></a><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">loglikelihood</span> <span class="o">-</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">exact</span></a><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-9</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace.extended_filter" title="cultivars_engine._internals._substrates._NonlinearStateSpace.extended_filter"><span class="n">nonlinear</span><span class="o">.</span><span class="n">extended_filter</span></a><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">loglikelihood</span> <span class="o">-</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">exact</span></a><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">estimate</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace.particle_filter" title="cultivars_engine._internals._substrates._NonlinearStateSpace.particle_filter"><span class="n">nonlinear</span><span class="o">.</span><span class="n">particle_filter</span></a><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">n_particles</span><span class="o">=</span><span class="mi">4000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">loglikelihood</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">estimate</span> <span class="o">-</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">exact</span></a><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2211,7 +2321,7 @@ samplers, and models can all import the substrates without a cycle.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

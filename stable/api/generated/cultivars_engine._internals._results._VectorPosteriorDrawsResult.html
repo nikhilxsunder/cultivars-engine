@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_VectorPosteriorDrawsResult &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._VectorPosteriorDrawsResult.10c52f0d-4d57-4b3b-b8b2-b22c0cbca278.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._VectorPosteriorDrawsResult.c983f14d-537b-48d1-8703-2f1d10c3ca7c.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._results._VectorPosteriorDrawsResult';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_VectorPosteriorDrawsResult<a class="headerlink" href="#vectorposteriordrawsresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_VectorPosteriorDrawsResult</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1773-L2227"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_VectorPosteriorDrawsResult</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2417-L2946"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._mixins._SummaryMixin.html#cultivars_engine._internals._mixins._SummaryMixin" title="cultivars_engine._internals._mixins._SummaryMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SummaryMixin</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._mixins._ConvergenceMixin.html#cultivars_engine._internals._mixins._ConvergenceMixin" title="cultivars_engine._internals._mixins._ConvergenceMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConvergenceMixin</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._mixins._ReplicationMixin.html#cultivars_engine._internals._mixins._ReplicationMixin" title="cultivars_engine._internals._mixins._ReplicationMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ReplicationMixin</span></code></a></p>
 <p>What every fitted Bayesian VAR with retained <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">Sigma)</span></code> draws reports.</p>
 <p>The shared propagation surface of the conjugate family: point summaries
@@ -1996,8 +1996,80 @@ heteroskedastic member, the covariance its own docstring names.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.large_dim.bayesian.BVARResult.html#cultivars.multivariate.large_dim.bayesian.BVARResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">BVARResult</span></code></a> – the
+conjugate member.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._ReplicationMixin.html#cultivars_engine._internals._mixins._ReplicationMixin" title="cultivars_engine._internals._mixins._ReplicationMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ReplicationMixin</span></code></a> –
+supplies the replications and <code class="docutils literal notranslate"><span class="pre">simulate</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._ConvergenceMixin.html#cultivars_engine._internals._mixins._ConvergenceMixin" title="cultivars_engine._internals._mixins._ConvergenceMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConvergenceMixin</span></code></a> –
+supplies <code class="docutils literal notranslate"><span class="pre">convergence</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._fits._VectorConjugateFit.html#cultivars_engine._internals._fits._VectorConjugateFit" title="cultivars_engine._internals._fits._VectorConjugateFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorConjugateFit</span></code></a> – one
+of the raw records it is assembled from.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The base declares the fields and a family makes them a dataclass.
+Two hundred draws around a known lag matrix:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#module-dataclasses"><span class="nn">dataclasses</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass" title="dataclasses.dataclass"><span class="n">dataclass</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._containers.html#module-cultivars_engine._core._containers"><span class="nn">cultivars_engine._core._containers</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable" title="cultivars_engine.summary.SummaryTable"><span class="n">_SummaryTable</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results.html#module-cultivars_engine._internals._results"><span class="nn">cultivars_engine._internals._results</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._VectorPosteriorDrawsResult.html#cultivars_engine._internals._results._VectorPosteriorDrawsResult" title="cultivars_engine._internals._results._VectorPosteriorDrawsResult"><span class="n">_VectorPosteriorDrawsResult</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass" title="dataclasses.dataclass"><span class="nd">@dataclass</span></a><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">class</span><span class="w"> </span><span class="nc">Result</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._VectorPosteriorDrawsResult.html#cultivars_engine._internals._results._VectorPosteriorDrawsResult" title="cultivars_engine._internals._results._VectorPosteriorDrawsResult"><span class="n">_VectorPosteriorDrawsResult</span></a><span class="p">):</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">endog</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="tuple"><span class="n">names</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#tuple"><span class="nb">tuple</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">order</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#int"><span class="nb">int</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">trend</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#str"><span class="nb">str</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">coefficients</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">deterministic</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">beta_mean</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">sigma_u</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">beta_draws</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">sigma_draws</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">resid</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">fittedvalues</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#int" title="int"><span class="n">nobs</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#int"><span class="nb">int</span></a>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">_summary_table</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable" title="cultivars_engine.summary.SummaryTable"><span class="n">_SummaryTable</span></a><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"t"</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">(),</span> <span class="n">columns</span><span class="o">=</span><span class="p">(</span><span class="s2">""</span><span class="p">,),</span> <span class="n">rows</span><span class="o">=</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lag</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">beta</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">200</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">beta</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span> <span class="o">=</span> <span class="n">lag</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="mf">0.05</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">200</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sigma</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.tile.html#numpy.tile" title="numpy.tile"><span class="n">np</span><span class="o">.</span><span class="n">tile</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]]),</span> <span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mean</span> <span class="o">=</span> <span class="n">beta</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">Result</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">endog</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">30</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">names</span><span class="o">=</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">trend</span><span class="o">=</span><span class="s2">"c"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">coefficients</span><span class="o">=</span><span class="n">mean</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">deterministic</span><span class="o">=</span><span class="n">mean</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">beta_mean</span><span class="o">=</span><span class="n">mean</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma_u</span><span class="o">=</span><span class="n">sigma</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">beta_draws</span><span class="o">=</span><span class="n">beta</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma_draws</span><span class="o">=</span><span class="n">sigma</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">resid</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">29</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">fittedvalues</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">29</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">nobs</span><span class="o">=</span><span class="mi">29</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span><span class="o">.</span><span class="n">n_kept</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">stable_share</span>
+<span class="go">(200, 1.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">low</span><span class="p">,</span> <span class="n">centre</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">credible_interval</span><span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="s2">"x.L1"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">low</span> <span class="o">&lt;</span> <span class="mf">0.4</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">centre</span><span class="p">,</span> <span class="n">beta</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()))</span>
+<span class="go">(True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bands</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">irf_bands</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bands</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">bands</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">result</span><span class="o">.</span><span class="n">irf</span><span class="p">(</span><span class="mi">4</span><span class="p">)))</span>
+<span class="go">((5, 2, 2, 3), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">forecast_paths</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">((3, 2, 3), (200, 3, 2))</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2036,7 +2108,7 @@ heteroskedastic member, the covariance its own docstring names.</p></li>
 <td><p><code class="docutils literal notranslate"><span class="pre">(w,</span> <span class="pre">k)</span></code> full posterior mean coefficient matrix.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.sigma_u" title="cultivars_engine._internals._results._VectorPosteriorDrawsResult.sigma_u"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sigma_u</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> posterior mean innovation covariance -- for a heteroskedastic member, the covariance its own docstring names.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> posterior mean innovation covariance.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.beta_draws" title="cultivars_engine._internals._results._VectorPosteriorDrawsResult.beta_draws"><code class="xref py py-obj docutils literal notranslate"><span class="pre">beta_draws</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">w,</span> <span class="pre">k)</span></code> coefficient draws.</p></td>
@@ -2105,19 +2177,18 @@ heteroskedastic member, the covariance its own docstring names.</p></li>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult._n_deterministic">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_n_deterministic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1880-L1883"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._n_deterministic" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_n_deterministic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2596-L2599"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._n_deterministic" title="Link to this definition">#</a></dt>
 <dd><p>Deterministic columns per equation.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.k_endog">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1835-L1838"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.k_endog" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2548-L2554"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.k_endog" title="Link to this definition">#</a></dt>
 <dd><p>Number of endogenous variables.</p>
+<p>The length of <code class="docutils literal notranslate"><span class="pre">names</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.n_kept">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">n_kept</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1840-L1851"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.n_kept" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">n_kept</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2556-L2567"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.n_kept" title="Link to this definition">#</a></dt>
 <dd><p>Posterior draws retained.</p>
 <p>Every sampler that returns this record keeps
 <code class="docutils literal notranslate"><span class="pre">ceil((n_draws</span> <span class="pre">-</span> <span class="pre">n_burn)</span> <span class="pre">/</span> <span class="pre">thin)</span></code> draws, computed as
@@ -2126,10 +2197,9 @@ burn-in is always kept and every <code class="docutils literal notranslate"><spa
 remainder rounds the count up, not down. The <code class="docutils literal notranslate"><span class="pre">fit</span></code> docstrings refer
 here instead of restating the rule.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.stable_share">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">stable_share</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2211-L2227"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.stable_share" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">stable_share</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2930-L2946"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.stable_share" title="Link to this definition">#</a></dt>
 <dd><p>Posterior probability that the system is stable.</p>
 <p>The share of retained draws whose companion matrix has every root
 strictly inside the unit circle. Under a random-walk-centred prior
@@ -2137,89 +2207,75 @@ this is routinely well below one, and that is information about the
 posterior, not a defect: near-unit-root mass is what the prior
 asserts.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.endog">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">endog</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.endog" title="Link to this definition">#</a></dt>
 <dd><p>The observed panel.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.names">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.names" title="Link to this definition">#</a></dt>
 <dd><p>Variable labels, in column order.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.order">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">order</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.order" title="Link to this definition">#</a></dt>
 <dd><p>Autoregressive order.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.trend">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">trend</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.trend" title="Link to this definition">#</a></dt>
 <dd><p>Deterministic specification.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.coefficients">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">coefficients</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.coefficients" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">k,</span> <span class="pre">k)</span></code> lag stack at the posterior mean.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.deterministic">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">deterministic</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.deterministic" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(n_det,</span> <span class="pre">k)</span></code> deterministic block at the posterior mean.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.beta_mean">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">beta_mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.beta_mean" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(w,</span> <span class="pre">k)</span></code> full posterior mean coefficient matrix.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.sigma_u">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">sigma_u</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.sigma_u" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> posterior mean innovation covariance – for a heteroskedastic
-member, the covariance its own docstring names.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> posterior mean innovation covariance.</p>
+<p>For a heteroskedastic member, the covariance its own docstring names.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.beta_draws">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">beta_draws</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.beta_draws" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">w,</span> <span class="pre">k)</span></code> coefficient draws.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.sigma_draws">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">sigma_draws</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.sigma_draws" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">k,</span> <span class="pre">k)</span></code> covariance draws, one per kept draw.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.resid">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">resid</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.resid" title="Link to this definition">#</a></dt>
 <dd><p>Residuals at the posterior mean.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.fittedvalues">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">fittedvalues</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.fittedvalues" title="Link to this definition">#</a></dt>
 <dd><p>One-step means at the posterior mean.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.nobs">
 <span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">nobs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.nobs" title="Link to this definition">#</a></dt>
 <dd><p>Effective sample size.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult._irf_draws">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_irf_draws</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">orthogonalized</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">response_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shock_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1957-L1995"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._irf_draws" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_irf_draws</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">orthogonalized</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">response_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shock_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2673-L2711"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._irf_draws" title="Link to this definition">#</a></dt>
 <dd><p>Impulse responses of every retained draw.</p>
 <p>Propagation runs the moving-average recursion <code class="docutils literal notranslate"><span class="pre">Psi_h</span> <span class="pre">=</span> <span class="pre">sum_l</span> <span class="pre">A_l</span>
 <span class="pre">Psi_{h-l}</span></code> directly on the <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> lag matrices rather than
@@ -2237,10 +2293,9 @@ returned array without changing any number in it.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult._predictive_noise">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_predictive_noise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draw</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2087-L2109"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._predictive_noise" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_predictive_noise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draw</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2803-L2825"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._predictive_noise" title="Link to this definition">#</a></dt>
 <dd><p>One draw’s future innovations, <code class="docutils literal notranslate"><span class="pre">(steps,</span> <span class="pre">k)</span></code>.</p>
 <p>The hook a heteroskedastic member overrides: the base draws i.i.d.
 Gaussian innovations from the draw’s covariance, which is exact for
@@ -2265,10 +2320,9 @@ every homoskedastic member of the family.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult._regressor_labels">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_regressor_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1885-L1889"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._regressor_labels" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_regressor_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2601-L2605"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._regressor_labels" title="Link to this definition">#</a></dt>
 <dd><p>Per-equation regressor labels, in design order.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2276,10 +2330,9 @@ every homoskedastic member of the family.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult._resolve_subset">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_resolve_subset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chosen</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1935-L1955"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._resolve_subset" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_resolve_subset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chosen</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2651-L2671"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._resolve_subset" title="Link to this definition">#</a></dt>
 <dd><p>Column indices for a subset of variables, all of them when omitted.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2299,25 +2352,26 @@ every homoskedastic member of the family.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult._stability_note">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_stability_note</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2190-L2209"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._stability_note" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_stability_note</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2906-L2928"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._stability_note" title="Link to this definition">#</a></dt>
 <dd><p>The summary’s stability sentence, deferring the eigenwork at scale.</p>
 <p>A summary must be cheap to print, and the exact stability share
 costs a dense eigendecomposition of the companion per draw. Past a
 500-dimensional companion the summary says so and defers instead of
-stalling; <a class="reference internal" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.stable_share" title="cultivars_engine._internals._results._VectorPosteriorDrawsResult.stable_share"><code class="xref py py-attr docutils literal notranslate"><span class="pre">stable_share</span></code></a> computes the exact number on demand.</p>
+stalling; <code class="docutils literal notranslate"><span class="pre">stable_share</span></code> computes the exact number on demand.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One sentence for the notes of the summary table.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult._stack_of">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_stack_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1917-L1933"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._stack_of" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">_stack_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">beta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2633-L2649"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult._stack_of" title="Link to this definition">#</a></dt>
 <dd><p>Slice one <code class="docutils literal notranslate"><span class="pre">(w,</span> <span class="pre">k)</span></code> draw into its <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">k,</span> <span class="pre">k)</span></code> lag stack.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2333,17 +2387,16 @@ so that rows are equations; an empty stack when the order is zero.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.credible_interval">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">credible_interval</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">equation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regressor</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1891-L1915"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.credible_interval" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">credible_interval</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">equation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regressor</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2607-L2631"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.credible_interval" title="Link to this definition">#</a></dt>
 <dd><p>One coefficient’s posterior summary: 16th percentile, mean, 84th.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>equation</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – An endogenous variable.</p></li>
-<li><p><strong>regressor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – A per-equation regressor label – <code class="docutils literal notranslate"><span class="pre">&quot;const&quot;</span></code>,
-<code class="docutils literal notranslate"><span class="pre">&quot;trend&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;{name}.L{lag}&quot;</span></code>.</p></li>
+<li><p><strong>regressor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – A per-equation regressor label – <code class="docutils literal notranslate"><span class="pre">"const"</span></code>,
+<code class="docutils literal notranslate"><span class="pre">"trend"</span></code>, or <code class="docutils literal notranslate"><span class="pre">"{name}.L{lag}"</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -2357,12 +2410,11 @@ so that rows are equations; an empty stack when the order is zero.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.forecast">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">forecast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2157-L2188"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.forecast" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">forecast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2873-L2904"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.forecast" title="Link to this definition">#</a></dt>
 <dd><p>The posterior predictive: parameter <em>and</em> shock uncertainty.</p>
-<p>The three-number summary of <a class="reference internal" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.forecast_paths" title="cultivars_engine._internals._results._VectorPosteriorDrawsResult.forecast_paths"><code class="xref py py-meth docutils literal notranslate"><span class="pre">forecast_paths()</span></code></a> – the bands are
+<p>The three-number summary of <code class="docutils literal notranslate"><span class="pre">forecast_paths</span></code> – the bands are
 bands of the predictive distribution, which is the object a
 forecast evaluation actually scores through the raw paths.</p>
 <dl class="field-list simple">
@@ -2384,16 +2436,15 @@ forecast evaluation actually scores through the raw paths.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.forecast_paths">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">forecast_paths</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2111-L2155"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.forecast_paths" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">forecast_paths</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2827-L2871"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.forecast_paths" title="Link to this definition">#</a></dt>
 <dd><p>The posterior predictive’s raw simulated paths, one per kept draw.</p>
 <p>Each retained draw simulates its own future – its coefficients, its
 covariance, its innovations – and this method hands the paths over
 unsummarized: the object a forecast evaluation actually scores, and
-what a fan chart takes quantiles of. <a class="reference internal" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.forecast" title="cultivars_engine._internals._results._VectorPosteriorDrawsResult.forecast"><code class="xref py py-meth docutils literal notranslate"><span class="pre">forecast()</span></code></a> is these
-paths’ three-number summary.</p>
+what a fan chart takes quantiles of. <code class="docutils literal notranslate"><span class="pre">forecast</span></code> is these paths’
+three-number summary.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2412,10 +2463,9 @@ paths’ three-number summary.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.irf">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">irf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">orthogonalized</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cumulative</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shocks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1997-L2038"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.irf" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">irf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">orthogonalized</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cumulative</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shocks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2713-L2754"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.irf" title="Link to this definition">#</a></dt>
 <dd><p>Posterior mean impulse responses.</p>
 <p>The mean of each draw’s response, not the response of the mean draw
 – the distinction matters because propagation is nonlinear in the
@@ -2448,10 +2498,9 @@ entry <code class="docutils literal notranslate"><span class="pre">[h,</span> <s
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.irf_bands">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">irf_bands</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">orthogonalized</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cumulative</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shocks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2040-L2085"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.irf_bands" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">irf_bands</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">orthogonalized</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cumulative</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shocks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2756-L2801"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.irf_bands" title="Link to this definition">#</a></dt>
 <dd><p>Posterior bands of the impulse responses.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2480,16 +2529,15 @@ across draws.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._VectorPosteriorDrawsResult.ma_representation">
-<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">ma_representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1853-L1878"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.ma_representation" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorPosteriorDrawsResult.</span></span><span class="sig-name descname"><span class="pre">ma_representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2569-L2594"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.ma_representation" title="Link to this definition">#</a></dt>
 <dd><p>Moving-average matrices at the posterior-mean coefficients.</p>
 <p>The member that completes the closed-system surface: with it, a
 posterior result passes wherever a fitted VAR passes as the source of
 a spillover table, a spectral view, or an identification scheme, each
 of which reads the reduced form at a point.</p>
-<p>The matrices are those of <a class="reference internal" href="#cultivars_engine._internals._results._VectorPosteriorDrawsResult.coefficients" title="cultivars_engine._internals._results._VectorPosteriorDrawsResult.coefficients"><code class="xref py py-attr docutils literal notranslate"><span class="pre">coefficients</span></code></a>, the lag stack at the
+<p>The matrices are those of <code class="docutils literal notranslate"><span class="pre">coefficients</span></code>, the lag stack at the
 posterior mean. They are not the posterior mean of the moving-average
 matrices: <span class="math notranslate nohighlight">\(\Psi_h\)</span> is a polynomial of degree <span class="math notranslate nohighlight">\(h\)</span> in the
 lag matrices, so the mean of the matrices and the matrices of the mean
@@ -2510,7 +2558,6 @@ read from the draws, not from this method.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2775,7 +2822,7 @@ read from the draws, not from this method.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

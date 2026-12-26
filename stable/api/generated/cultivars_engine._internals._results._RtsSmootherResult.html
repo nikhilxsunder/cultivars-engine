@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_RtsSmootherResult &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._RtsSmootherResult.4271c479-e03e-4399-b958-75c51d394c98.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._RtsSmootherResult.108803c4-3713-4237-8f43-a651bc6b3548.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._results._RtsSmootherResult';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_RtsSmootherResult<a class="headerlink" href="#rtssmootherresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RtsSmootherResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_RtsSmootherResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_state_cov</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2230-L2258"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RtsSmootherResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_RtsSmootherResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_state_cov</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2949-L3003"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RtsSmootherResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._results._SmootherResult.html#cultivars_engine._internals._results._SmootherResult" title="cultivars_engine._internals._results._SmootherResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmootherResult</span></code></a></p>
 <p>Output of a Rauch-Tung-Striebel backward pass on a nonlinear model.</p>
 <p>Emitted by both the extended and the unscented smoother – the
@@ -1974,7 +1974,7 @@ forward moments and the smoother gain were approximated, which
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>smoothed_state</strong> – Smoothed state means <span class="math notranslate nohighlight">\(a_{t \mid n}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p></li>
 <li><p><strong>smoothed_state_cov</strong> – Smoothed covariances <span class="math notranslate nohighlight">\(V_{t \mid n}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></li>
-<li><p><strong>method</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;extended&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;unscented&quot;</span></code>.</p></li>
+<li><p><strong>method</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"extended"</span></code> or <code class="docutils literal notranslate"><span class="pre">"unscented"</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1983,14 +1983,42 @@ forward moments and the smoother gain were approximated, which
 <ul class="simple">
 <li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.state_space.nonlinear.RtsSmootherResult.html#cultivars.state_space.nonlinear.RtsSmootherResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RtsSmootherResult</span></code></a> – the
 public name of this class.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">NonlinearSSM._rts_backward()</span></code> – returns an instance.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">NonlinearSSM.extended_smoother()</span></code> – returns an instance.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">NonlinearSSM.unscented_smoother()</span></code> – returns an instance.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace._rts_backward" title="cultivars_engine._internals._substrates._NonlinearStateSpace._rts_backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_NonlinearStateSpace._rts_backward()</span></code></a> – returns an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace.extended_smoother" title="cultivars_engine._internals._substrates._NonlinearStateSpace.extended_smoother"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_NonlinearStateSpace.extended_smoother()</span></code></a> – returns an
+instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace.unscented_smoother" title="cultivars_engine._internals._substrates._NonlinearStateSpace.unscented_smoother"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_NonlinearStateSpace.unscented_smoother()</span></code></a> – returns an
+instance.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.state_space.nonlinear.NonlinearSSM.extended_smoother.html#cultivars.state_space.nonlinear.NonlinearSSM.extended_smoother" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">extended_smoother()</span></code></a>
+– the first method under its public name.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>On a linear model the two approximations are exact and agree:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates"><span class="nn">cultivars_engine._internals._substrates</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><span class="n">_NonlinearStateSpace</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><span class="n">model</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><span class="n">_NonlinearStateSpace</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="k">lambda</span> <span class="n">states</span><span class="p">:</span> <span class="mf">0.8</span> <span class="o">*</span> <span class="n">states</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="k">lambda</span> <span class="n">states</span><span class="p">:</span> <span class="n">states</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">state_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.5</span><span class="p">]],</span>
+<span class="gp">... </span>    <span class="n">obs_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span>
+<span class="gp">... </span>    <span class="n">initial_state</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">initial_state_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">])</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">extended</span><span class="p">,</span> <span class="n">unscented</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">extended_smoother</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="n">model</span><span class="o">.</span><span class="n">unscented_smoother</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">extended</span><span class="o">.</span><span class="n">method</span><span class="p">,</span> <span class="n">unscented</span><span class="o">.</span><span class="n">method</span>
+<span class="go">('extended', 'unscented')</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">extended</span><span class="o">.</span><span class="n">smoothed_state</span><span class="p">,</span> <span class="n">unscented</span><span class="o">.</span><span class="n">smoothed_state</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">last</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">extended_filter</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">filtered_state</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">extended</span><span class="o">.</span><span class="n">smoothed_state</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">last</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2002,7 +2030,7 @@ public name of this class.</p></li>
 <td><p>Smoothed covariances <span class="math notranslate nohighlight">\(V_{t \mid n}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._results._RtsSmootherResult.method" title="cultivars_engine._internals._results._RtsSmootherResult.method"><code class="xref py py-obj docutils literal notranslate"><span class="pre">method</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;extended&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;unscented&quot;</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">"extended"</span></code> or <code class="docutils literal notranslate"><span class="pre">"unscented"</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2015,19 +2043,16 @@ public name of this class.</p></li>
 <span class="sig-prename descclassname"><span class="pre">_RtsSmootherResult.</span></span><span class="sig-name descname"><span class="pre">smoothed_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._RtsSmootherResult.smoothed_state" title="Link to this definition">#</a></dt>
 <dd><p>Smoothed state means <span class="math notranslate nohighlight">\(a_{t \mid n}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RtsSmootherResult.smoothed_state_cov">
 <span class="sig-prename descclassname"><span class="pre">_RtsSmootherResult.</span></span><span class="sig-name descname"><span class="pre">smoothed_state_cov</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._RtsSmootherResult.smoothed_state_cov" title="Link to this definition">#</a></dt>
 <dd><p>Smoothed covariances <span class="math notranslate nohighlight">\(V_{t \mid n}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RtsSmootherResult.method">
 <span class="sig-prename descclassname"><span class="pre">_RtsSmootherResult.</span></span><span class="sig-name descname"><span class="pre">method</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._RtsSmootherResult.method" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;extended&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;unscented&quot;</span></code>.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">"extended"</span></code> or <code class="docutils literal notranslate"><span class="pre">"unscented"</span></code>.</p>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2265,7 +2290,7 @@ public name of this class.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

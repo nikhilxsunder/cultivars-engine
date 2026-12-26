@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_PerturbationObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._PerturbationObjective.8d83d45d-2419-485b-9833-dc51740ac02b.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._PerturbationObjective.e96d048a-64ce-4ad5-9098-0fc5d0100265.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._PerturbationObjective';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,13 +1961,13 @@
 <h1>_PerturbationObjective<a class="headerlink" href="#perturbationobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._PerturbationObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_PerturbationObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">engine</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_name</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2086-L2152"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._PerturbationObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_PerturbationObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">engine</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_name</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2841-L2913"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._PerturbationObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._Objective.html#cultivars_engine._internals._objectives._Objective" title="cultivars_engine._internals._objectives._Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Objective</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</p>
 <p>Deterministic-filter likelihood surface of a perturbation model.</p>
-<p>Lives beside the engine rather than in
-<a class="reference internal" href="cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives" title="cultivars_engine._internals._objectives"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_objectives</span></code></a> because its criterion is
-the engine’s own <code class="docutils literal notranslate"><span class="pre">_loglikelihood</span></code>: the surface is a closure over a model
-specification, not over a parameter record.</p>
+<p>Differs from the other surfaces in what it closes over: its criterion
+is the perturbation model’s own <code class="docutils literal notranslate"><span class="pre">_loglikelihood</span></code>, so the context is a
+model and its specification, not a parameter record, and <code class="docutils literal notranslate"><span class="pre">unpack</span></code>
+returns the unconstrained vector unchanged.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1977,6 +1977,15 @@ specification, not over a parameter record.</p>
 </ul>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._PerturbationModel.html#cultivars_engine._internals._models._PerturbationModel._fit_point" title="cultivars_engine._internals._models._PerturbationModel._fit_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_PerturbationModel._fit_point()</span></code></a> – builds an instance for the
+three deterministic filters.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.html#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ParticleLikelihoodObjective</span></code></a>
+– the surface used under the particle filter.</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <section id="attributes">
@@ -2032,7 +2041,7 @@ specification, not over a parameter record.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._PerturbationObjective.starts">
-<span class="sig-prename descclassname"><span class="pre">_PerturbationObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2108-L2110"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._PerturbationObjective.starts" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_PerturbationObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2869-L2871"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._PerturbationObjective.starts" title="Link to this definition">#</a></dt>
 <dd><p>The supplied warm start.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2043,7 +2052,7 @@ specification, not over a parameter record.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._PerturbationObjective.unpack">
-<span class="sig-prename descclassname"><span class="pre">_PerturbationObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2112-L2122"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._PerturbationObjective.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_PerturbationObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2873-L2883"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._PerturbationObjective.unpack" title="Link to this definition">#</a></dt>
 <dd><p>The unconstrained vector; the engine owns the mapping.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2299,7 +2308,7 @@ consumers read.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_ConditionalVarianceObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._ConditionalVarianceObjective.00e36f1c-d4d5-4dcf-8e0d-b7ef158b6936.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._ConditionalVarianceObjective.a6933508-5644-4ee0-b359-e7eab9bfecae.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._ConditionalVarianceObjective';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,9 +1962,18 @@
 <h1>_ConditionalVarianceObjective<a class="headerlink" href="#conditionalvarianceobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ConditionalVarianceObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_ConditionalVarianceObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backcast</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L682-L791"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_ConditionalVarianceObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backcast</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L917-L1065"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._VarianceObjective.html#cultivars_engine._internals._objectives._VarianceObjective" title="cultivars_engine._internals._objectives._VarianceObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VarianceObjective</span></code></a>[<a class="reference internal" href="cultivars_engine._internals._parameters._ConditionalVarianceParameters.html#cultivars_engine._internals._parameters._ConditionalVarianceParameters" title="cultivars_engine._internals._parameters._ConditionalVarianceParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceParameters</span></code></a>]</p>
 <p>Joint Gaussian likelihood of an AR mean with a finite-order variance.</p>
+<p>The variance block of the flat vector depends on the family. For
+GARCH the intercept is an exponential and the two lag blocks are
+softplus transforms, so every draw has non-negative coefficients. For
+GJR the asymmetry block is free and a draw is admissible when
+<span class="math notranslate nohighlight">\(\alpha_i + \gamma_i \ge 0\)</span> at every lag. For EGARCH the whole
+block is free, since the recursion is in the log variance. In every
+family a draw is refused when its persistence reaches 0.999:
+<span class="math notranslate nohighlight">\(\sum \alpha + \tfrac{1}{2} \sum \gamma + \sum \beta\)</span> for the level
+recursions and <span class="math notranslate nohighlight">\(|\sum \beta|\)</span> for the log recursion.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1979,10 +1989,40 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="cultivars_engine._internals._models._ShortMemoryVarianceModel.html#cultivars_engine._internals._models._ShortMemoryVarianceModel._build_objective" title="cultivars_engine._internals._models._ShortMemoryVarianceModel._build_objective"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_ShortMemoryVarianceModel._build_objective()</span></code></a> – returns an
 instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._parameters._ConditionalVarianceParameters.html#cultivars_engine._internals._parameters._ConditionalVarianceParameters" title="cultivars_engine._internals._parameters._ConditionalVarianceParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceParameters</span></code></a>
+– what <code class="docutils literal notranslate"><span class="pre">unpack</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._recursions._linear_variance_recursion.html#cultivars_engine._core._recursions._linear_variance_recursion" title="cultivars_engine._core._recursions._linear_variance_recursion"><code class="xref py py-func docutils literal notranslate"><span class="pre">_linear_variance_recursion()</span></code></a>
+– the GARCH and GJR path.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._recursions._log_variance_recursion.html#cultivars_engine._core._recursions._log_variance_recursion" title="cultivars_engine._core._recursions._log_variance_recursion"><code class="xref py py-func docutils literal notranslate"><span class="pre">_log_variance_recursion()</span></code></a> –
+the EGARCH path.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The engine model is abstract in its public <code class="docutils literal notranslate"><span class="pre">fit</span></code>, so a subclass
+that supplies one stands in for the public model. The criterion is
+the Gaussian likelihood of the residuals at the variance path, and a
+draw at the persistence bound is refused:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models.html#module-cultivars_engine._internals._models"><span class="nn">cultivars_engine._internals._models</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._ShortMemoryVarianceModel.html#cultivars_engine._internals._models._ShortMemoryVarianceModel" title="cultivars_engine._internals._models._ShortMemoryVarianceModel"><span class="n">_ShortMemoryVarianceModel</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._ShortMemoryVarianceModel.html#cultivars_engine._internals._models._ShortMemoryVarianceModel" title="cultivars_engine._internals._models._ShortMemoryVarianceModel"><span class="n">_ShortMemoryVarianceModel</span></a><span class="p">[</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#object"><span class="nb">object</span></a><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">returns</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">surface</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">vol</span><span class="o">=</span><span class="s2">"GARCH"</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">o</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">_build_objective</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">params</span> <span class="o">=</span> <span class="n">surface</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="n">surface</span><span class="o">.</span><span class="n">theta0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resid</span> <span class="o">=</span> <span class="n">surface</span><span class="o">.</span><span class="n">residuals</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">path</span> <span class="o">=</span> <span class="n">surface</span><span class="o">.</span><span class="n">variance_path</span><span class="p">(</span><span class="n">resid</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">by_hand</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sum.html#numpy.sum" title="numpy.sum"><span class="n">np</span><span class="o">.</span><span class="n">sum</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a><span class="p">)</span> <span class="o">+</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">+</span> <span class="n">resid</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">path</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">surface</span><span class="p">(</span><span class="n">surface</span><span class="o">.</span><span class="n">theta0</span><span class="p">),</span> <span class="n">by_hand</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">explosive</span> <span class="o">=</span> <span class="n">surface</span><span class="o">.</span><span class="n">theta0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">explosive</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">10.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">surface</span><span class="o">.</span><span class="n">is_admissible</span><span class="p">(</span><span class="n">surface</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="n">explosive</span><span class="p">)),</span> <span class="n">surface</span><span class="p">(</span><span class="n">explosive</span><span class="p">)</span>
+<span class="go">(False, 10000000000.0)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2027,28 +2067,24 @@ instance.</p></li>
 <span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">vol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective.vol" title="Link to this definition">#</a></dt>
 <dd><p>Family key selecting the recursion and the reparameterization.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ConditionalVarianceObjective.p">
 <span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">p</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective.p" title="Link to this definition">#</a></dt>
 <dd><p>Order of the shock-magnitude block.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ConditionalVarianceObjective.o">
 <span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">o</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective.o" title="Link to this definition">#</a></dt>
 <dd><p>Order of the asymmetry block.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ConditionalVarianceObjective.q">
 <span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective.q" title="Link to this definition">#</a></dt>
 <dd><p>Order of the persistence block.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ConditionalVarianceObjective.is_admissible">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">is_admissible</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L766-L791"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective.is_admissible" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">is_admissible</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1040-L1065"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective.is_admissible" title="Link to this definition">#</a></dt>
 <dd><p>Whether the draw implies a covariance-stationary variance process.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2069,10 +2105,9 @@ zero.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ConditionalVarianceObjective.unpack">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L706-L740"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L980-L1014"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective.unpack" title="Link to this definition">#</a></dt>
 <dd><p>Split the vector into the mean block and the variance block.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2087,10 +2122,9 @@ already inverted.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ConditionalVarianceObjective.variance_path">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">variance_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L742-L764"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective.variance_path" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">variance_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1016-L1038"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ConditionalVarianceObjective.variance_path" title="Link to this definition">#</a></dt>
 <dd><p>Run the family’s variance recursion.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2107,7 +2141,6 @@ already inverted.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2350,7 +2383,7 @@ already inverted.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

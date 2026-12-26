@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_RegimeSystemResult &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._RegimeSystemResult.547d8143-43cf-4994-8deb-c62c543ae3bb.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._RegimeSystemResult.5ce6eb10-97de-42da-9a0c-c1a9147a0ac2.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._results._RegimeSystemResult';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_RegimeSystemResult<a class="headerlink" href="#regimesystemresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_RegimeSystemResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coefficients</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deterministic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_u</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1662-L1770"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_RegimeSystemResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coefficients</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deterministic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_u</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2270-L2414"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>One regime of a fitted regime model, dressed as a closed linear system.</p>
 <p>The interchange view of the regime families, on the pattern
@@ -1979,7 +1979,7 @@ number of periods governed by this regime – the sum of its weights, a
 float, because under a latent chain no date belongs to a regime with
 certainty. <code class="docutils literal notranslate"><span class="pre">resid</span></code> is the full-sample residuals under this regime’s
 parameters, weighted by the square root of the regime weights and scaled
-so their second moment matches <a class="reference internal" href="#cultivars_engine._internals._results._RegimeSystemResult.sigma_u" title="cultivars_engine._internals._results._RegimeSystemResult.sigma_u"><code class="xref py py-attr docutils literal notranslate"><span class="pre">sigma_u</span></code></a>; a scheme that only reads
+so their second moment matches <code class="docutils literal notranslate"><span class="pre">sigma_u</span></code>; a scheme that only reads
 the covariance (recursive, long-run, short-run) is unaffected, while a
 scheme that reads residual moments directly is consuming a
 weight-averaged object and should be interpreted accordingly.</p>
@@ -2006,11 +2006,41 @@ latent chain – one per effective row.</p></li>
 <ul class="simple">
 <li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.regime_switching.markov_switching.RegimeSystemResult.html#cultivars.multivariate.regime_switching.markov_switching.RegimeSystemResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RegimeSystemResult</span></code></a>
 – the public name of this class.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">MarkovSwitchingVARResult.regime()</span></code> – returns an instance.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.regime_switching.markov_switching.html#module-cultivars.multivariate.regime_switching.markov_switching" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">markov_switching</span></code></a> –
+whose results build one per regime, through their <code class="docutils literal notranslate"><span class="pre">regime</span></code> method.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._protocols.ClosedSystemResult.html#cultivars_engine._core._protocols.ClosedSystemResult" title="cultivars_engine._core._protocols.ClosedSystemResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClosedSystemResult</span></code></a> – the
+protocol this record satisfies.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The record is built by hand here. It satisfies the closed-system
+protocol an identification scheme reads, and its moving-average
+matrices are powers of the lag matrix:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._protocols.html#module-cultivars_engine._core._protocols"><span class="nn">cultivars_engine._core._protocols</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._protocols.ClosedSystemResult.html#cultivars_engine._core._protocols.ClosedSystemResult" title="cultivars_engine._core._protocols.ClosedSystemResult"><span class="n">ClosedSystemResult</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results.html#module-cultivars_engine._internals._results"><span class="nn">cultivars_engine._internals._results</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._RegimeSystemResult.html#cultivars_engine._internals._results._RegimeSystemResult" title="cultivars_engine._internals._results._RegimeSystemResult"><span class="n">_RegimeSystemResult</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lag</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._RegimeSystemResult.html#cultivars_engine._internals._results._RegimeSystemResult" title="cultivars_engine._internals._results._RegimeSystemResult"><span class="n">regime</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._RegimeSystemResult.html#cultivars_engine._internals._results._RegimeSystemResult" title="cultivars_engine._internals._results._RegimeSystemResult"><span class="n">_RegimeSystemResult</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">index</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">names</span><span class="o">=</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">trend</span><span class="o">=</span><span class="s2">"c"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">coefficients</span><span class="o">=</span><span class="n">lag</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">deterministic</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">sigma_u</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">resid</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">weight</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">nobs</span><span class="o">=</span><span class="mf">1.8</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._RegimeSystemResult.html#cultivars_engine._internals._results._RegimeSystemResult" title="cultivars_engine._internals._results._RegimeSystemResult"><span class="n">regime</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._protocols.ClosedSystemResult.html#cultivars_engine._core._protocols.ClosedSystemResult" title="cultivars_engine._core._protocols.ClosedSystemResult"><span class="n">ClosedSystemResult</span></a><span class="p">),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._RegimeSystemResult.html#cultivars_engine._internals._results._RegimeSystemResult.is_stable" title="cultivars_engine._internals._results._RegimeSystemResult.is_stable"><span class="n">regime</span><span class="o">.</span><span class="n">is_stable</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._RegimeSystemResult.html#cultivars_engine._internals._results._RegimeSystemResult.k_endog" title="cultivars_engine._internals._results._RegimeSystemResult.k_endog"><span class="n">regime</span><span class="o">.</span><span class="n">k_endog</span></a>
+<span class="go">(True, True, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._RegimeSystemResult.html#cultivars_engine._internals._results._RegimeSystemResult.ma_representation" title="cultivars_engine._internals._results._RegimeSystemResult.ma_representation"><span class="n">regime</span><span class="o">.</span><span class="n">ma_representation</span></a><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">3</span><span class="p">],</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.matrix_power.html#numpy.linalg.matrix_power" title="numpy.linalg.matrix_power"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">matrix_power</span></a><span class="p">(</span><span class="n">lag</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2040,7 +2070,7 @@ latent chain – one per effective row.</p></li>
 <td><p>Probability-weighted residuals, aligned with the effective sample.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._results._RegimeSystemResult.weight" title="cultivars_engine._internals._results._RegimeSystemResult.weight"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weight</span></code></a></p></td>
-<td><p>This regime's weights -- smoothed probabilities for a latent chain -- one per effective row.</p></td>
+<td><p>This regime's weights, one per effective row.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._results._RegimeSystemResult.nobs" title="cultivars_engine._internals._results._RegimeSystemResult.nobs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nobs</span></code></a></p></td>
 <td><p>Expected periods governed by this regime.</p></td>
@@ -2076,77 +2106,67 @@ latent chain – one per effective row.</p></li>
 <span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">index</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.index" title="Link to this definition">#</a></dt>
 <dd><p>This regime’s label under the producing fit’s convention.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.names">
 <span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.names" title="Link to this definition">#</a></dt>
 <dd><p>Variable labels, in column order.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.order">
 <span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">order</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.order" title="Link to this definition">#</a></dt>
 <dd><p>Autoregressive order.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.trend">
 <span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">trend</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.trend" title="Link to this definition">#</a></dt>
 <dd><p>Deterministic specification.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.coefficients">
 <span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">coefficients</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.coefficients" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">k,</span> <span class="pre">k)</span></code> lag stack of this regime.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.deterministic">
 <span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">deterministic</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.deterministic" title="Link to this definition">#</a></dt>
 <dd><p>This regime’s deterministic coefficients.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.sigma_u">
 <span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">sigma_u</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.sigma_u" title="Link to this definition">#</a></dt>
 <dd><p>This regime’s innovation covariance.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.resid">
 <span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">resid</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.resid" title="Link to this definition">#</a></dt>
 <dd><p>Probability-weighted residuals, aligned with the effective sample.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.weight">
 <span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.weight" title="Link to this definition">#</a></dt>
-<dd><p>This regime’s weights – smoothed probabilities for a latent chain – one per
-effective row.</p>
+<dd><p>This regime’s weights, one per effective row.</p>
+<p>Smoothed probabilities for a latent chain.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.nobs">
 <span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">nobs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.nobs" title="Link to this definition">#</a></dt>
 <dd><p>Expected periods governed by this regime.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.is_stable">
-<span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">is_stable</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1738-L1741"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.is_stable" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">is_stable</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2379-L2385"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.is_stable" title="Link to this definition">#</a></dt>
 <dd><p>Whether this regime, read as a linear VAR, is stable.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">is_stable</span></code> field of <code class="docutils literal notranslate"><span class="pre">stability_check()</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.k_endog">
-<span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1729-L1732"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.k_endog" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2367-L2373"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.k_endog" title="Link to this definition">#</a></dt>
 <dd><p>Number of endogenous variables.</p>
+<p>The length of <code class="docutils literal notranslate"><span class="pre">names</span></code>.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.ma_representation">
-<span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">ma_representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1743-L1770"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.ma_representation" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">ma_representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2387-L2414"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.ma_representation" title="Link to this definition">#</a></dt>
 <dd><p>Moving-average matrices of this regime, held frozen.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2163,10 +2183,9 @@ effective row.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._RegimeSystemResult.stability_check">
-<span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">stability_check</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L1734-L1736"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.stability_check" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_RegimeSystemResult.</span></span><span class="sig-name descname"><span class="pre">stability_check</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L2375-L2377"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._RegimeSystemResult.stability_check" title="Link to this definition">#</a></dt>
 <dd><p>Companion-eigenvalue verdict for this regime’s lag stack.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2174,7 +2193,6 @@ effective row.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2424,7 +2442,7 @@ effective row.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

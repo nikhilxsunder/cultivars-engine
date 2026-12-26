@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_FittedResult &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._FittedResult.33624a87-6bf0-4c12-b2d0-13ac298354c3.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._FittedResult.92011e54-80ec-45ea-ba33-defabe246964.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._results._FittedResult';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,12 +1961,12 @@
 <h1>_FittedResult<a class="headerlink" href="#fittedresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._FittedResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_FittedResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">llf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema_version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L122-L171"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_FittedResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">llf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema_version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L173-L253"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Root of every fitted-result object.</p>
-<p>Carries the likelihood summary every estimator produces and derives the
-information criteria from it, so no subclass stores <code class="docutils literal notranslate"><span class="pre">aic</span></code>/<code class="docutils literal notranslate"><span class="pre">bic</span></code>/<code class="docutils literal notranslate"><span class="pre">hqic</span></code>
-as fields that could drift out of sync with <code class="docutils literal notranslate"><span class="pre">llf</span></code>.</p>
+<p>A likelihood summary with the information criteria derived from it.</p>
+<p>Carries the three numbers every likelihood fit produces and derives the
+criteria from them, so no subclass stores <code class="docutils literal notranslate"><span class="pre">aic</span></code>/<code class="docutils literal notranslate"><span class="pre">bic</span></code>/<code class="docutils literal notranslate"><span class="pre">hqic</span></code> as
+fields that could drift out of sync with <code class="docutils literal notranslate"><span class="pre">llf</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1980,8 +1980,33 @@ actually used.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Only <a class="reference internal" href="cultivars_engine._internals._results._MeanResult.html#cultivars_engine._internals._results._MeanResult" title="cultivars_engine._internals._results._MeanResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MeanResult</span></code></a> descends from this class, and no public
+result descends from either. The result bases below take the same
+summary from the comparison mixin.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._containers._InformationCriteria.html#cultivars_engine._core._containers._InformationCriteria" title="cultivars_engine._core._containers._InformationCriteria"><code class="xref py py-class docutils literal notranslate"><span class="pre">_InformationCriteria</span></code></a> –
+the criteria and their formulas.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._ComparisonMixin.html#cultivars_engine._internals._mixins._ComparisonMixin.information_criteria" title="cultivars_engine._internals._mixins._ComparisonMixin.information_criteria"><code class="xref py py-attr docutils literal notranslate"><span class="pre">_ComparisonMixin.information_criteria</span></code></a> – the same derivation
+on the result bases.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results.html#module-cultivars_engine._internals._results"><span class="nn">cultivars_engine._internals._results</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._FittedResult.html#cultivars_engine._internals._results._FittedResult" title="cultivars_engine._internals._results._FittedResult"><span class="n">_FittedResult</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._FittedResult.html#cultivars_engine._internals._results._FittedResult" title="cultivars_engine._internals._results._FittedResult"><span class="n">fit</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._FittedResult.html#cultivars_engine._internals._results._FittedResult" title="cultivars_engine._internals._results._FittedResult"><span class="n">_FittedResult</span></a><span class="p">(</span><span class="n">llf</span><span class="o">=-</span><span class="mf">120.0</span><span class="p">,</span> <span class="n">nobs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">n_params</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._FittedResult.html#cultivars_engine._internals._results._FittedResult.aic" title="cultivars_engine._internals._results._FittedResult.aic"><span class="n">fit</span><span class="o">.</span><span class="n">aic</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._FittedResult.html#cultivars_engine._internals._results._FittedResult.bic" title="cultivars_engine._internals._results._FittedResult.bic"><span class="n">fit</span><span class="o">.</span><span class="n">bic</span></a><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._FittedResult.html#cultivars_engine._internals._results._FittedResult.hqic" title="cultivars_engine._internals._results._FittedResult.hqic"><span class="n">fit</span><span class="o">.</span><span class="n">hqic</span></a><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="go">(246.0, 253.816, 249.163)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">information_criteria</span><span class="o">.</span><span class="n">aic</span> <span class="o">==</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._FittedResult.html#cultivars_engine._internals._results._FittedResult.aic" title="cultivars_engine._internals._results._FittedResult.aic"><span class="n">fit</span><span class="o">.</span><span class="n">aic</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._FittedResult.html#cultivars_engine._internals._results._FittedResult.schema_version" title="cultivars_engine._internals._results._FittedResult.schema_version"><span class="n">fit</span><span class="o">.</span><span class="n">schema_version</span></a>
+<span class="go">(True, 1)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2021,13 +2046,11 @@ actually used.</p></li>
 <span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">llf</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.llf" title="Link to this definition">#</a></dt>
 <dd><p>Maximized log-likelihood.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._FittedResult.nobs">
 <span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">nobs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.nobs" title="Link to this definition">#</a></dt>
 <dd><p>Observations the likelihood was evaluated on.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._FittedResult.n_params">
 <span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">n_params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.n_params" title="Link to this definition">#</a></dt>
@@ -2035,37 +2058,35 @@ actually used.</p></li>
 <p>Not necessarily an integer: a shrunk fit spends effective rather than nominal
 freedom, and the criteria must charge what was actually used.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._FittedResult.schema_version">
 <span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">schema_version</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.schema_version" title="Link to this definition">#</a></dt>
 <dd><p>Serialization schema version.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._FittedResult.aic">
-<span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">aic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L158-L161"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.aic" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">aic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L231-L237"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.aic" title="Link to this definition">#</a></dt>
 <dd><p>Akaike information criterion.</p>
+<p><code class="docutils literal notranslate"><span class="pre">-2</span> <span class="pre">llf</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">n_params</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._FittedResult.bic">
-<span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">bic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L163-L166"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.bic" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">bic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L239-L245"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.bic" title="Link to this definition">#</a></dt>
 <dd><p>Bayesian (Schwarz) information criterion.</p>
+<p><code class="docutils literal notranslate"><span class="pre">-2</span> <span class="pre">llf</span> <span class="pre">+</span> <span class="pre">n_params</span> <span class="pre">log(nobs)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._FittedResult.hqic">
-<span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">hqic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L168-L171"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.hqic" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">hqic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L247-L253"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.hqic" title="Link to this definition">#</a></dt>
 <dd><p>Hannan-Quinn information criterion.</p>
+<p><code class="docutils literal notranslate"><span class="pre">-2</span> <span class="pre">llf</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">n_params</span> <span class="pre">log(log(nobs))</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._FittedResult.information_criteria">
-<span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">information_criteria</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L153-L156"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.information_criteria" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FittedResult.</span></span><span class="sig-name descname"><span class="pre">information_criteria</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L223-L229"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._FittedResult.information_criteria" title="Link to this definition">#</a></dt>
 <dd><p>All three model-selection criteria for this fit.</p>
+<p>Computed from <code class="docutils literal notranslate"><span class="pre">llf</span></code>, <code class="docutils literal notranslate"><span class="pre">nobs</span></code> and <code class="docutils literal notranslate"><span class="pre">n_params</span></code> at each access.</p>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2308,7 +2329,7 @@ freedom, and the criteria must charge what was actually used.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

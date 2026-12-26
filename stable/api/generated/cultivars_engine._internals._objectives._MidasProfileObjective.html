@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_MidasProfileObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._MidasProfileObjective.580e8d68-d3fb-49c9-a380-c03ab061752a.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._MidasProfileObjective.4647178c-ea24-46ba-b1d1-b6501fbbdedc.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._MidasProfileObjective';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1962,7 @@
 <h1>_MidasProfileObjective<a class="headerlink" href="#midasprofileobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MidasProfileObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_MidasProfileObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_design</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">windows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1136-L1240"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_MidasProfileObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_design</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">windows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1522-L1669"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._Objective.html#cultivars_engine._internals._objectives._Objective" title="cultivars_engine._internals._objectives._Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Objective</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</p>
 <p>Concentrated Gaussian likelihood of a MIDAS vector autoregression.</p>
 <p>Only the lag-polynomial parameters are searched: conditional on them, each
@@ -1970,6 +1971,12 @@ model is linear, and every coefficient comes from a single least-squares
 solve with the innovation covariance concentrated out at its maximum. The
 surface is smooth but can be multi-modal in the decay parameter, which is
 why the algorithm is derivative-free and the search is multi-start.</p>
+<p>With <span class="math notranslate nohighlight">\(X(\theta)\)</span> the design at the polynomial parameters and
+<span class="math notranslate nohighlight">\(\hat\Sigma(\theta)\)</span> the residual covariance of the least-squares
+fit on it, the criterion is</p>
+<div class="math notranslate nohighlight">
+\[Q(\theta) = \frac{n}{2} \Bigl( k \log 2\pi
++ \log \det \hat\Sigma(\theta) + k \Bigr).\]</div>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1982,8 +1989,42 @@ low-frequency row, most recent sub-period first.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.mixed_frequency.MIDASVAR.fit.html#cultivars.multivariate.reduced_form.mixed_frequency.MIDASVAR.fit" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>
+– builds an instance and searches it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._polynomials._midas_weights.html#cultivars_engine._core._polynomials._midas_weights" title="cultivars_engine._core._polynomials._midas_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_midas_weights()</span></code></a> – the lag
+polynomial.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>At the origin the lag polynomial is flat, so each high-frequency
+history is compressed to its mean:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives"><span class="nn">cultivars_engine._internals._objectives</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._MidasProfileObjective.html#cultivars_engine._internals._objectives._MidasProfileObjective" title="cultivars_engine._internals._objectives._MidasProfileObjective"><span class="n">_MidasProfileObjective</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">windows</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">50</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">target</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">+</span> <span class="n">windows</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">50</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._MidasProfileObjective.html#cultivars_engine._internals._objectives._MidasProfileObjective" title="cultivars_engine._internals._objectives._MidasProfileObjective"><span class="n">surface</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._MidasProfileObjective.html#cultivars_engine._internals._objectives._MidasProfileObjective" title="cultivars_engine._internals._objectives._MidasProfileObjective"><span class="n">_MidasProfileObjective</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">target</span><span class="o">=</span><span class="n">target</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">base_design</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">((</span><span class="mi">50</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">windows</span><span class="o">=</span><span class="n">windows</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">seeds</span><span class="o">=</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._MidasProfileObjective.html#cultivars_engine._internals._objectives._MidasProfileObjective.unpack" title="cultivars_engine._internals._objectives._MidasProfileObjective.unpack"><span class="n">surface</span><span class="o">.</span><span class="n">unpack</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[[0.0, 0.0]]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._MidasProfileObjective.html#cultivars_engine._internals._objectives._MidasProfileObjective.compressed" title="cultivars_engine._internals._objectives._MidasProfileObjective.compressed"><span class="n">surface</span><span class="o">.</span><span class="n">compressed</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)),</span> <span class="n">windows</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._MidasProfileObjective.html#cultivars_engine._internals._objectives._MidasProfileObjective.design" title="cultivars_engine._internals._objectives._MidasProfileObjective.design"><span class="n">surface</span><span class="o">.</span><span class="n">design</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(50, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._MidasProfileObjective.html#cultivars_engine._internals._objectives._MidasProfileObjective" title="cultivars_engine._internals._objectives._MidasProfileObjective"><span class="n">surface</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.nan" title="numpy.nan"><span class="n">np</span><span class="o">.</span><span class="n">nan</span></a><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))</span>
+<span class="go">10000000000.0</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1992,10 +2033,10 @@ low-frequency row, most recent sub-period first.</p></li>
 <td><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code> low-frequency block being explained.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._MidasProfileObjective.base_design" title="cultivars_engine._internals._objectives._MidasProfileObjective.base_design"><code class="xref py py-obj docutils literal notranslate"><span class="pre">base_design</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">d</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">p)</span></code> deterministic and endogenous-lag columns, fixed across the search.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">d</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">p)</span></code> deterministic and endogenous-lag columns.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._MidasProfileObjective.windows" title="cultivars_engine._internals._objectives._MidasProfileObjective.windows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">windows</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">lags,</span> <span class="pre">m)</span></code> high-frequency history behind each low-frequency row, most recent sub-period first.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">lags,</span> <span class="pre">m)</span></code> high-frequency history behind each low-frequency row.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._MidasProfileObjective.seeds" title="cultivars_engine._internals._objectives._MidasProfileObjective.seeds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">seeds</span></code></a></p></td>
 <td><p>Starting points, two polynomial parameters per series.</p></td>
@@ -2037,41 +2078,36 @@ low-frequency row, most recent sub-period first.</p></li>
 <span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">target</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.target" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code> low-frequency block being explained.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MidasProfileObjective.base_design">
 <span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">base_design</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.base_design" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">d</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">p)</span></code> deterministic and endogenous-lag columns, fixed across the search.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">d</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">p)</span></code> deterministic and endogenous-lag columns.</p>
+<p>Fixed across the search.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MidasProfileObjective.windows">
 <span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">windows</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.windows" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">lags,</span> <span class="pre">m)</span></code> high-frequency history behind each low-frequency row, most
-recent sub-period first.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">lags,</span> <span class="pre">m)</span></code> high-frequency history behind each low-frequency row.</p>
+<p>Most recent sub-period first.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MidasProfileObjective.seeds">
 <span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">seeds</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.seeds" title="Link to this definition">#</a></dt>
 <dd><p>Starting points, two polynomial parameters per series.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MidasProfileObjective.method">
 <span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">method</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="cultivars_engine.typing.OptimizerMethod.html#cultivars_engine.typing.OptimizerMethod" title="cultivars_engine.typing.OptimizerMethod"><span class="pre">OptimizerMethod</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Nelder-Mead'</span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.method" title="Link to this definition">#</a></dt>
 <dd><p>Nelder-Mead, a derivative-free search over the profiled weight parameters.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MidasProfileObjective.options">
 <span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">options</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'fatol':</span> <span class="pre">1e-09,</span> <span class="pre">'maxiter':</span> <span class="pre">5000,</span> <span class="pre">'xatol':</span> <span class="pre">1e-06}</span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.options" title="Link to this definition">#</a></dt>
 <dd><p>Simplex tolerances and iteration cap for this surface.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MidasProfileObjective.compressed">
-<span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">compressed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1192-L1203"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.compressed" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">compressed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1621-L1632"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.compressed" title="Link to this definition">#</a></dt>
 <dd><p>One regressor column per high-frequency series at these parameters.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2085,10 +2121,9 @@ recent sub-period first.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MidasProfileObjective.design">
-<span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">design</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1205-L1215"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.design" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">design</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1634-L1644"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.design" title="Link to this definition">#</a></dt>
 <dd><p>Assemble the full regressor matrix at these parameters.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2103,10 +2138,9 @@ columns.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MidasProfileObjective.starts">
-<span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1176-L1178"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.starts" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1605-L1607"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.starts" title="Link to this definition">#</a></dt>
 <dd><p>Return the multi-start grid over the polynomial parameters.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2114,10 +2148,9 @@ columns.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MidasProfileObjective.unpack">
-<span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1180-L1190"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_MidasProfileObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1609-L1619"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MidasProfileObjective.unpack" title="Link to this definition">#</a></dt>
 <dd><p>Map the flat vector to one <code class="docutils literal notranslate"><span class="pre">(theta_1,</span> <span class="pre">theta_2)</span></code> row per series.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2132,7 +2165,6 @@ consumers read.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2378,7 +2410,7 @@ consumers read.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

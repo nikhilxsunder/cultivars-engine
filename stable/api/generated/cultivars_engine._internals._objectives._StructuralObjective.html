@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_StructuralObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._StructuralObjective.93feed72-6886-41fd-8258-f98f02bd8342.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._StructuralObjective.518fb197-fe24-4ae5-b125-354e89a25965.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._StructuralObjective';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1961,7 @@
 <h1>_StructuralObjective<a class="headerlink" href="#structuralobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._StructuralObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_StructuralObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cycle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seasonal</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1513-L1623"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_StructuralObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cycle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seasonal</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2079-L2235"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._Objective.html#cultivars_engine._internals._objectives._Objective" title="cultivars_engine._internals._objectives._Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Objective</span></code></a>[<a class="reference internal" href="cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StructuralParameters</span></code></a>]</p>
 <p>Exact Gaussian likelihood of a structural time-series model.</p>
 <p>The flat vector holds log variances, a logit-damped cycle amplitude,
@@ -1973,14 +1973,53 @@ initialization the builder documents.</p>
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>endog</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The observed series.</p></li>
-<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;level&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;lltrend&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;smooth&quot;</span></code>.</p></li>
+<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"level"</span></code>, <code class="docutils literal notranslate"><span class="pre">"lltrend"</span></code>, or <code class="docutils literal notranslate"><span class="pre">"smooth"</span></code>.</p></li>
 <li><p><strong>cycle</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether the damped stochastic cycle is present.</p></li>
 <li><p><strong>seasonal</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Trigonometric seasonal period, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The start values are scaled to the variance of the first difference
+of the data, but the initial state law is not: the level starts at a
+fixed variance, so the likelihood depends on the units and the level
+of the series.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._UnobservedComponentsModel.html#cultivars_engine._internals._models._UnobservedComponentsModel._fit_structural" title="cultivars_engine._internals._models._UnobservedComponentsModel._fit_structural"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_UnobservedComponentsModel._fit_structural()</span></code></a> – builds an
+instance and searches it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StructuralParameters</span></code></a>
+– what <code class="docutils literal notranslate"><span class="pre">unpack</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._systems._structural_matrices.html#cultivars_engine._internals._systems._structural_matrices" title="cultivars_engine._internals._systems._structural_matrices"><code class="xref py py-func docutils literal notranslate"><span class="pre">_structural_matrices()</span></code></a> –
+the system at a parameter record.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A local-level model has two log variances, started from the variance
+of the first difference:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives"><span class="nn">cultivars_engine._internals._objectives</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._StructuralObjective.html#cultivars_engine._internals._objectives._StructuralObjective" title="cultivars_engine._internals._objectives._StructuralObjective"><span class="n">_StructuralObjective</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.cumsum.html#numpy.cumsum" title="numpy.cumsum"><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">40</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._StructuralObjective.html#cultivars_engine._internals._objectives._StructuralObjective" title="cultivars_engine._internals._objectives._StructuralObjective"><span class="n">surface</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._StructuralObjective.html#cultivars_engine._internals._objectives._StructuralObjective" title="cultivars_engine._internals._objectives._StructuralObjective"><span class="n">_StructuralObjective</span></a><span class="p">(</span><span class="n">endog</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">trend</span><span class="o">=</span><span class="s2">"level"</span><span class="p">,</span> <span class="n">cycle</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">seasonal</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">start</span><span class="p">,)</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._StructuralObjective.html#cultivars_engine._internals._objectives._StructuralObjective.starts" title="cultivars_engine._internals._objectives._StructuralObjective.starts"><span class="n">surface</span><span class="o">.</span><span class="n">starts</span></a><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><span class="n">params</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._StructuralObjective.html#cultivars_engine._internals._objectives._StructuralObjective.unpack" title="cultivars_engine._internals._objectives._StructuralObjective.unpack"><span class="n">surface</span><span class="o">.</span><span class="n">unpack</span></a><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">scale</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.var.html#numpy.var" title="numpy.var"><span class="n">np</span><span class="o">.</span><span class="n">var</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.diff.html#numpy.diff" title="numpy.diff"><span class="n">np</span><span class="o">.</span><span class="n">diff</span></a><span class="p">(</span><span class="n">y</span><span class="p">)))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters.sigma2_irregular" title="cultivars_engine._internals._parameters._StructuralParameters.sigma2_irregular"><span class="n">params</span><span class="o">.</span><span class="n">sigma2_irregular</span></a><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">scale</span></a><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters.sigma2_level" title="cultivars_engine._internals._parameters._StructuralParameters.sigma2_level"><span class="n">params</span><span class="o">.</span><span class="n">sigma2_level</span></a><span class="p">,</span> <span class="mf">0.1</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">scale</span></a><span class="p">)),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters.sigma2_slope" title="cultivars_engine._internals._parameters._StructuralParameters.sigma2_slope"><span class="n">params</span><span class="o">.</span><span class="n">sigma2_slope</span></a>
+<span class="go">(True, None)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._StructuralObjective.html#cultivars_engine._internals._objectives._StructuralObjective" title="cultivars_engine._internals._objectives._StructuralObjective"><span class="n">surface</span></a><span class="p">(</span><span class="n">start</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e10</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._StructuralObjective.html#cultivars_engine._internals._objectives._StructuralObjective" title="cultivars_engine._internals._objectives._StructuralObjective"><span class="n">surface</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">61.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))</span>
+<span class="go">(True, 10000000000.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#len"><span class="nb">len</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._StructuralObjective.html#cultivars_engine._internals._objectives._StructuralObjective" title="cultivars_engine._internals._objectives._StructuralObjective"><span class="n">_StructuralObjective</span></a><span class="p">(</span><span class="n">endog</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">trend</span><span class="o">=</span><span class="s2">"level"</span><span class="p">,</span> <span class="n">cycle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">seasonal</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._StructuralObjective.html#cultivars_engine._internals._objectives._StructuralObjective.starts" title="cultivars_engine._internals._objectives._StructuralObjective.starts"><span class="n">starts</span></a><span class="p">())</span>
+<span class="go">2</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1989,7 +2028,7 @@ initialization the builder documents.</p>
 <td><p>The observed series.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._StructuralObjective.trend" title="cultivars_engine._internals._objectives._StructuralObjective.trend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">trend</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;level&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;lltrend&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;smooth&quot;</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">"level"</span></code>, <code class="docutils literal notranslate"><span class="pre">"lltrend"</span></code>, or <code class="docutils literal notranslate"><span class="pre">"smooth"</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._StructuralObjective.cycle" title="cultivars_engine._internals._objectives._StructuralObjective.cycle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cycle</span></code></a></p></td>
 <td><p>Whether the damped stochastic cycle is present.</p></td>
@@ -2025,50 +2064,54 @@ initialization the builder documents.</p>
 <span class="sig-prename descclassname"><span class="pre">_StructuralObjective.</span></span><span class="sig-name descname"><span class="pre">endog</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective.endog" title="Link to this definition">#</a></dt>
 <dd><p>The observed series.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._StructuralObjective.trend">
 <span class="sig-prename descclassname"><span class="pre">_StructuralObjective.</span></span><span class="sig-name descname"><span class="pre">trend</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective.trend" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;level&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;lltrend&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;smooth&quot;</span></code>.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">"level"</span></code>, <code class="docutils literal notranslate"><span class="pre">"lltrend"</span></code>, or <code class="docutils literal notranslate"><span class="pre">"smooth"</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._StructuralObjective.cycle">
 <span class="sig-prename descclassname"><span class="pre">_StructuralObjective.</span></span><span class="sig-name descname"><span class="pre">cycle</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective.cycle" title="Link to this definition">#</a></dt>
 <dd><p>Whether the damped stochastic cycle is present.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._StructuralObjective.seasonal">
 <span class="sig-prename descclassname"><span class="pre">_StructuralObjective.</span></span><span class="sig-name descname"><span class="pre">seasonal</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective.seasonal" title="Link to this definition">#</a></dt>
 <dd><p>Trigonometric seasonal period, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._StructuralObjective._scale">
-<span class="sig-prename descclassname"><span class="pre">_StructuralObjective.</span></span><span class="sig-name descname"><span class="pre">_scale</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1539-L1542"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective._scale" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_StructuralObjective.</span></span><span class="sig-name descname"><span class="pre">_scale</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2139-L2147"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective._scale" title="Link to this definition">#</a></dt>
 <dd><p>A positive variance scale read off the data.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The variance of the first difference of the series, floored at
+<code class="docutils literal notranslate"><span class="pre">1e-8</span></code>.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._StructuralObjective.starts">
-<span class="sig-prename descclassname"><span class="pre">_StructuralObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1544-L1560"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective.starts" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_StructuralObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2149-L2172"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective.starts" title="Link to this definition">#</a></dt>
 <dd><p>Data-scaled variance starts; two cycle configurations.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One point without a cycle, two with one. The irregular, level,
+slope and seasonal variances start at 0.5, 0.1, 0.01 and 0.01 of
+the scale; the two cycle starts differ in damping, frequency and
+variance.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._StructuralObjective.unpack">
-<span class="sig-prename descclassname"><span class="pre">_StructuralObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1562-L1600"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_StructuralObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2174-L2212"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._StructuralObjective.unpack" title="Link to this definition">#</a></dt>
 <dd><p>Map the flat vector to the structural parameter record.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2083,7 +2126,6 @@ consumers read.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2326,7 +2368,7 @@ consumers read.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

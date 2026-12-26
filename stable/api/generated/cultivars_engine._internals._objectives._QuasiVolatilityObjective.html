@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_QuasiVolatilityObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._QuasiVolatilityObjective.2c1a981d-56b0-4a7d-ae83-eacca856d695.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._QuasiVolatilityObjective.5688ebbf-5dd7-4362-b606-302aba570f05.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._QuasiVolatilityObjective';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_QuasiVolatilityObjective<a class="headerlink" href="#quasivolatilityobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._QuasiVolatilityObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_QuasiVolatilityObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heavy_tailed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1908-L1997"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_QuasiVolatilityObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heavy_tailed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2618-L2742"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._Objective.html#cultivars_engine._internals._objectives._Objective" title="cultivars_engine._internals._objectives._Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Objective</span></code></a>[<a class="reference internal" href="cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StochasticVolatilityParameters</span></code></a>]</p>
 <p>Harvey-Ruiz-Shephard quasi-likelihood of the stochastic-volatility model.</p>
 <p>The flat vector holds the log-variance mean, an <code class="docutils literal notranslate"><span class="pre">arctanh</span></code> persistence,
@@ -1980,8 +1980,40 @@ hence a quasi-likelihood for the true model.</p>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Under <code class="docutils literal notranslate"><span class="pre">heavy_tailed</span></code> the degrees of freedom are
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">+</span> <span class="pre">exp(theta[3])</span></code>, admissible between 2.05 and 500. On Gaussian
+data the search runs to the upper bound and reports it as the
+estimate.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._StochasticVolatilityModel.html#cultivars_engine._internals._models._StochasticVolatilityModel._quasi_start" title="cultivars_engine._internals._models._StochasticVolatilityModel._quasi_start"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_StochasticVolatilityModel._quasi_start()</span></code></a> – builds an
+instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StochasticVolatilityParameters</span></code></a>
+– what <code class="docutils literal notranslate"><span class="pre">unpack</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._emitters._quasi_volatility_state_space.html#cultivars_engine._internals._emitters._quasi_volatility_state_space" title="cultivars_engine._internals._emitters._quasi_volatility_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_quasi_volatility_state_space()</span></code></a>
+– the linearized system the likelihood is evaluated on.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives"><span class="nn">cultivars_engine._internals._objectives</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._QuasiVolatilityObjective.html#cultivars_engine._internals._objectives._QuasiVolatilityObjective" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective"><span class="n">_QuasiVolatilityObjective</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">returns</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">300</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._QuasiVolatilityObjective.html#cultivars_engine._internals._objectives._QuasiVolatilityObjective" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective"><span class="n">surface</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._QuasiVolatilityObjective.html#cultivars_engine._internals._objectives._QuasiVolatilityObjective" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective"><span class="n">_QuasiVolatilityObjective</span></a><span class="p">(</span><span class="n">endog</span><span class="o">=</span><span class="n">returns</span><span class="p">,</span> <span class="n">mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._QuasiVolatilityObjective.html#cultivars_engine._internals._objectives._QuasiVolatilityObjective.starts" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective.starts"><span class="n">surface</span><span class="o">.</span><span class="n">starts</span></a><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">params</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._QuasiVolatilityObjective.html#cultivars_engine._internals._objectives._QuasiVolatilityObjective.unpack" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective.unpack"><span class="n">surface</span><span class="o">.</span><span class="n">unpack</span></a><span class="p">(</span><span class="n">second</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters.phi" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters.phi"><span class="n">params</span><span class="o">.</span><span class="n">phi</span></a><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters.nu" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters.nu"><span class="n">params</span><span class="o">.</span><span class="n">nu</span></a>
+<span class="go">(0.9, None)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._QuasiVolatilityObjective.html#cultivars_engine._internals._objectives._QuasiVolatilityObjective" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective"><span class="n">surface</span></a><span class="p">(</span><span class="n">first</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e10</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._QuasiVolatilityObjective.html#cultivars_engine._internals._objectives._QuasiVolatilityObjective" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective"><span class="n">surface</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))</span>
+<span class="go">(True, 10000000000.0)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1990,10 +2022,10 @@ hence a quasi-likelihood for the true model.</p>
 <td><p>The observed series.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective.mean" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective.mean"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mean</span></code></a></p></td>
-<td><p>The observation mean <code class="docutils literal notranslate"><span class="pre">c</span></code> used to demean, already resolved (the sample mean or zero).</p></td>
+<td><p>The observation mean <code class="docutils literal notranslate"><span class="pre">c</span></code> used to demean.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective.heavy_tailed" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective.heavy_tailed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">heavy_tailed</span></code></a></p></td>
-<td><p>Whether the observation noise is Student-t, which adds the degrees of freedom to the parameter vector.</p></td>
+<td><p>Whether the observation noise is Student-t.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2004,7 +2036,7 @@ hence a quasi-likelihood for the true model.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective._log_squared" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective._log_squared"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_log_squared</span></code></a>()</p></td>
-<td><p><span class="math notranslate nohighlight">\(\log\bigl((y - c)^2 + \mathrm{offset}\bigr)\)</span>, the linearized observation.</p></td>
+<td><p>The linearized observation, the log of the squared demeaned series.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective.starts" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective.starts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">starts</span></code></a>()</p></td>
 <td><p>Moment-based warm starts: two persistence configurations.</p></td>
@@ -2023,34 +2055,35 @@ hence a quasi-likelihood for the true model.</p>
 <span class="sig-prename descclassname"><span class="pre">_QuasiVolatilityObjective.</span></span><span class="sig-name descname"><span class="pre">endog</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective.endog" title="Link to this definition">#</a></dt>
 <dd><p>The observed series.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._QuasiVolatilityObjective.mean">
 <span class="sig-prename descclassname"><span class="pre">_QuasiVolatilityObjective.</span></span><span class="sig-name descname"><span class="pre">mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective.mean" title="Link to this definition">#</a></dt>
-<dd><p>The observation mean <code class="docutils literal notranslate"><span class="pre">c</span></code> used to demean, already resolved (the sample mean or zero).</p>
+<dd><p>The observation mean <code class="docutils literal notranslate"><span class="pre">c</span></code> used to demean.</p>
+<p>Already resolved: the sample mean or zero.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._QuasiVolatilityObjective.heavy_tailed">
 <span class="sig-prename descclassname"><span class="pre">_QuasiVolatilityObjective.</span></span><span class="sig-name descname"><span class="pre">heavy_tailed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective.heavy_tailed" title="Link to this definition">#</a></dt>
-<dd><p>Whether the observation noise is Student-t, which adds the degrees of freedom
-to the parameter vector.</p>
+<dd><p>Whether the observation noise is Student-t.</p>
+<p>If so the degrees of freedom join the parameter vector.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._QuasiVolatilityObjective._log_squared">
-<span class="sig-prename descclassname"><span class="pre">_QuasiVolatilityObjective.</span></span><span class="sig-name descname"><span class="pre">_log_squared</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1934-L1936"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective._log_squared" title="Link to this definition">#</a></dt>
-<dd><p><span class="math notranslate nohighlight">\(\log\bigl((y - c)^2 + \mathrm{offset}\bigr)\)</span>, the linearized observation.</p>
+<span class="sig-prename descclassname"><span class="pre">_QuasiVolatilityObjective.</span></span><span class="sig-name descname"><span class="pre">_log_squared</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2674-L2681"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective._log_squared" title="Link to this definition">#</a></dt>
+<dd><p>The linearized observation, the log of the squared demeaned series.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="math notranslate nohighlight">\(\log\bigl((y - c)^2 + 10^{-6}\bigr)\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(nobs,)</span></code>. The
+offset keeps an exact zero finite.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._QuasiVolatilityObjective.starts">
-<span class="sig-prename descclassname"><span class="pre">_QuasiVolatilityObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1938-L1955"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective.starts" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_QuasiVolatilityObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2683-L2700"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective.starts" title="Link to this definition">#</a></dt>
 <dd><p>Moment-based warm starts: two persistence configurations.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2058,10 +2091,9 @@ to the parameter vector.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._QuasiVolatilityObjective.unpack">
-<span class="sig-prename descclassname"><span class="pre">_QuasiVolatilityObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1957-L1973"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_QuasiVolatilityObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2702-L2718"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._QuasiVolatilityObjective.unpack" title="Link to this definition">#</a></dt>
 <dd><p>Map the flat vector to the parameter record.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2076,7 +2108,6 @@ consumers read.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2318,7 +2349,7 @@ consumers read.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

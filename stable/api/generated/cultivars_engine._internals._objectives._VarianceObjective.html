@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_VarianceObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._VarianceObjective.67bd42da-b35c-43cb-b89c-3f643451034d.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._VarianceObjective.ed85889c-0902-4f72-801c-43179bffeb9b.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._VarianceObjective';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1962,7 @@
 <h1>_VarianceObjective<a class="headerlink" href="#varianceobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VarianceObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_VarianceObjective</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">P</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="cultivars_engine._internals._parameters._VarianceParameters.html#cultivars_engine._internals._parameters._VarianceParameters" title="cultivars_engine._internals._parameters._VarianceParameters"><span class="pre">_VarianceParameters</span></a></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backcast</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L572-L679"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_VarianceObjective</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">P</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="cultivars_engine._internals._parameters._VarianceParameters.html#cultivars_engine._internals._parameters._VarianceParameters" title="cultivars_engine._internals._parameters._VarianceParameters"><span class="pre">_VarianceParameters</span></a></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backcast</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L778-L914"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._Objective.html#cultivars_engine._internals._objectives._Objective" title="cultivars_engine._internals._objectives._Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Objective</span></code></a>[<code class="docutils literal notranslate"><span class="pre">P</span></code>], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">P</span></code>]</p>
 <p>Gaussian likelihood of a conditional-mean model with a time-varying variance.</p>
 <p>Holds the estimation context every conditional-variance family shares: the
@@ -1970,6 +1971,12 @@ pre-sample variance the recursion is seeded with. The criterion is written
 once here, because it is the same for every family once the variance path
 exists — what differs is how the path is produced and which draws are
 admissible, and those are the two abstract hooks.</p>
+<p>With <span class="math notranslate nohighlight">\(\hat\varepsilon_t\)</span> the mean residuals and <span class="math notranslate nohighlight">\(h_t\)</span> the
+variance path at a draw, the criterion is</p>
+<div class="math notranslate nohighlight">
+\[Q(\theta) = \frac{1}{2} \sum_{t} \Bigl( \log 2\pi + \log h_t
++ \frac{\hat\varepsilon_t^2}{h_t} \Bigr),\]</div>
+<p>or the penalty when the draw is not admissible.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1982,6 +1989,19 @@ and a moving-average recursion alike.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._ConditionalVarianceObjective.html#cultivars_engine._internals._objectives._ConditionalVarianceObjective" title="cultivars_engine._internals._objectives._ConditionalVarianceObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceObjective</span></code></a>
+– the finite-order families.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._FractionalVarianceObjective.html#cultivars_engine._internals._objectives._FractionalVarianceObjective" title="cultivars_engine._internals._objectives._FractionalVarianceObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalVarianceObjective</span></code></a>
+– the fractionally integrated family.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._means._MeanLayer.html#cultivars_engine._internals._means._MeanLayer" title="cultivars_engine._internals._means._MeanLayer"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MeanLayer</span></code></a> – the
+conditional-mean layer the residuals come from.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._gaussian_negloglik.html#cultivars_engine._core._estimators._gaussian_negloglik" title="cultivars_engine._core._estimators._gaussian_negloglik"><code class="xref py py-func docutils literal notranslate"><span class="pre">_gaussian_negloglik()</span></code></a> – the
+criterion.</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <section id="attributes">
@@ -1989,7 +2009,7 @@ and a moving-average recursion alike.</p></li>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._VarianceObjective.mean" title="cultivars_engine._internals._objectives._VarianceObjective.mean"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mean</span></code></a></p></td>
-<td><p>The conditional-mean layer, which owns its own data and turns a parameter block into residuals.</p></td>
+<td><p>The conditional-mean layer.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._VarianceObjective.backcast" title="cultivars_engine._internals._objectives._VarianceObjective.backcast"><code class="xref py py-obj docutils literal notranslate"><span class="pre">backcast</span></code></a></p></td>
 <td><p>Pre-sample variance, an exponentially weighted mean square.</p></td>
@@ -2035,8 +2055,9 @@ and a moving-average recursion alike.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VarianceObjective.mean">
 <span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="cultivars_engine._internals._means._MeanLayer.html#cultivars_engine._internals._means._MeanLayer" title="cultivars_engine._internals._means._MeanLayer"><span class="pre">_MeanLayer</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.mean" title="Link to this definition">#</a></dt>
-<dd><p>The conditional-mean layer, which owns its own data and turns a parameter block
-into residuals. Delegating rather than holding a design matrix is what lets one
+<dd><p>The conditional-mean layer.</p>
+<p>It owns its own data and turns a parameter block into residuals.
+Delegating to it, in place of holding a design matrix, is what lets one
 criterion serve a regression mean and a moving-average recursion alike.</p>
 </dd></dl>
 
@@ -2054,19 +2075,22 @@ criterion serve a regression mean and a moving-average recursion alike.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VarianceObjective.k_mean">
-<span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">k_mean</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L607-L610"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.k_mean" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">k_mean</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L838-L845"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.k_mean" title="Link to this definition">#</a></dt>
 <dd><p>Width of the conditional-mean parameter block.</p>
+<p>The mean block comes first in the flat vector; the variance block
+starts at this position.</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VarianceObjective.target">
-<span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">target</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L602-L605"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.target" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">target</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L830-L836"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.target" title="Link to this definition">#</a></dt>
 <dd><p>The series the mean model explains, as the layer trimmed it.</p>
+<p>Shape <code class="docutils literal notranslate"><span class="pre">(nobs,)</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VarianceObjective.fitted">
-<span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">fitted</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L628-L637"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.fitted" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">fitted</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L863-L872"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.fitted" title="Link to this definition">#</a></dt>
 <dd><p>Conditional means implied by the mean block.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2083,7 +2107,7 @@ criterion serve a regression mean and a moving-average recursion alike.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VarianceObjective.is_admissible">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">is_admissible</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L653-L662"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.is_admissible" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">is_admissible</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L888-L897"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.is_admissible" title="Link to this definition">#</a></dt>
 <dd><p>Whether the draw implies a usable variance path.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2100,7 +2124,7 @@ criterion serve a regression mean and a moving-average recursion alike.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VarianceObjective.residuals">
-<span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">residuals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L616-L626"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.residuals" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">residuals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L851-L861"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.residuals" title="Link to this definition">#</a></dt>
 <dd><p>Mean residuals the variance recursion is driven by.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2118,7 +2142,7 @@ target.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VarianceObjective.starts">
-<span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L612-L614"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.starts" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L847-L849"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.starts" title="Link to this definition">#</a></dt>
 <dd><p>Return the single warm start.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2129,7 +2153,7 @@ target.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VarianceObjective.variance_path">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">variance_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L639-L651"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.variance_path" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_VarianceObjective.</span></span><span class="sig-name descname"><span class="pre">variance_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L874-L886"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VarianceObjective.variance_path" title="Link to this definition">#</a></dt>
 <dd><p>Run the family’s variance recursion.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2392,7 +2416,7 @@ target.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

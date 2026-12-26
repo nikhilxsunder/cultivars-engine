@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_DurbinKoopmanSmootherResult &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._DurbinKoopmanSmootherResult.021deec9-172d-4bea-a65d-1fafa8bf7642.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._DurbinKoopmanSmootherResult.2c86964b-0a59-44a7-a153-36de3488b051.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._results._DurbinKoopmanSmootherResult';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,17 +1962,18 @@
 <h1>_DurbinKoopmanSmootherResult<a class="headerlink" href="#durbinkoopmansmootherresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._DurbinKoopmanSmootherResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_DurbinKoopmanSmootherResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_state_cov</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L286-L329"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._DurbinKoopmanSmootherResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_DurbinKoopmanSmootherResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_state_cov</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L432-L495"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._DurbinKoopmanSmootherResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._results._SmootherResult.html#cultivars_engine._internals._results._SmootherResult" title="cultivars_engine._internals._results._SmootherResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmootherResult</span></code></a></p>
 <p>Output of a linear-Gaussian backward smoothing pass.</p>
 <p>The pass conditions every state on the whole sample,</p>
 <div class="math notranslate nohighlight">
 \[a_{t \mid n} = \mathbb{E}[\alpha_t \mid y_{1:n}], \qquad
 V_{t \mid n} = \operatorname{Var}[\alpha_t \mid y_{1:n}],\]</div>
-<p>held in <a class="reference internal" href="#cultivars_engine._internals._results._DurbinKoopmanSmootherResult.smoothed_state" title="cultivars_engine._internals._results._DurbinKoopmanSmootherResult.smoothed_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">smoothed_state</span></code></a> and <a class="reference internal" href="#cultivars_engine._internals._results._DurbinKoopmanSmootherResult.smoothed_state_cov" title="cultivars_engine._internals._results._DurbinKoopmanSmootherResult.smoothed_state_cov"><code class="xref py py-attr docutils literal notranslate"><span class="pre">smoothed_state_cov</span></code></a>. The smoothed
-moments satisfy the backward recursion of Durbin and Koopman (2012, section
-4.4). With <span class="math notranslate nohighlight">\(L_t = T_t - K_t Z_t\)</span>, <span class="math notranslate nohighlight">\(K_t = T_t P_{t \mid t-1} Z_t^\top
-F_t^{-1}\)</span>, and the terminal values <span class="math notranslate nohighlight">\(r_n = 0\)</span>, <span class="math notranslate nohighlight">\(N_n = 0\)</span>,</p>
+<p>held in <a class="reference internal" href="#cultivars_engine._internals._results._DurbinKoopmanSmootherResult.smoothed_state" title="cultivars_engine._internals._results._DurbinKoopmanSmootherResult.smoothed_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">smoothed_state</span></code></a> and <a class="reference internal" href="#cultivars_engine._internals._results._DurbinKoopmanSmootherResult.smoothed_state_cov" title="cultivars_engine._internals._results._DurbinKoopmanSmootherResult.smoothed_state_cov"><code class="xref py py-attr docutils literal notranslate"><span class="pre">smoothed_state_cov</span></code></a>. The
+smoothed moments satisfy the backward recursion of Durbin and Koopman
+(2012, section 4.4). With <span class="math notranslate nohighlight">\(L_t = T_t - K_t Z_t\)</span>,
+<span class="math notranslate nohighlight">\(K_t = T_t P_{t \mid t-1} Z_t^\top F_t^{-1}\)</span>, and the terminal
+values <span class="math notranslate nohighlight">\(r_n = 0\)</span>, <span class="math notranslate nohighlight">\(N_n = 0\)</span>,</p>
 <div class="math notranslate nohighlight">
 \[ \begin{align}\begin{aligned}r_{t-1} = Z_t^\top F_t^{-1} v_t + L_t^\top r_t,
 \qquad
@@ -1985,7 +1986,8 @@ in the positive semi-definite order, with equality at the last date.</p>
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>smoothed_state</strong> – Smoothed states <span class="math notranslate nohighlight">\(a_{t \mid n}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p></li>
-<li><p><strong>smoothed_state_cov</strong> – Smoothed state covariances <span class="math notranslate nohighlight">\(V_{t \mid n}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></li>
+<li><p><strong>smoothed_state_cov</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Smoothed state covariances
+<span class="math notranslate nohighlight">\(V_{t \mid n}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1994,12 +1996,32 @@ in the positive semi-definite order, with equality at the last date.</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.state_space.linear_gaussian.DurbinKoopmanSmootherResult.html#cultivars.state_space.linear_gaussian.DurbinKoopmanSmootherResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DurbinKoopmanSmootherResult</span></code></a>
 – the public name of this class.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">LinearGaussianSSM.smooth()</span></code> – returns an instance.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace.smooth" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace.smooth"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_LinearGaussianStateSpace.smooth()</span></code></a> – returns an instance.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.state_space.linear_gaussian.LinearGaussianSSM.smooth.html#cultivars.state_space.linear_gaussian.LinearGaussianSSM.smooth" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">smooth()</span></code></a>
+– the same method under its public name.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._results._KalmanFilterResult.html#cultivars_engine._internals._results._KalmanFilterResult" title="cultivars_engine._internals._results._KalmanFilterResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_KalmanFilterResult</span></code></a> –
+the forward pass the recursion reads.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates"><span class="nn">cultivars_engine._internals._substrates</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">_LinearGaussianStateSpace</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">one</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">half</span><span class="p">,</span> <span class="n">prior</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">one</span><span class="p">,</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">one</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">model</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">_LinearGaussianStateSpace</span></a><span class="p">(</span><span class="n">one</span><span class="p">,</span> <span class="n">one</span><span class="p">,</span> <span class="n">one</span><span class="p">,</span> <span class="n">one</span><span class="p">,</span> <span class="n">half</span><span class="p">,</span> <span class="n">initial_state_cov</span><span class="o">=</span><span class="n">prior</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">smoothed</span><span class="p">,</span> <span class="n">filtered</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace.smooth" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace.smooth"><span class="n">model</span><span class="o">.</span><span class="n">smooth</span></a><span class="p">(</span><span class="n">y</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace.filter" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace.filter"><span class="n">model</span><span class="o">.</span><span class="n">filter</span></a><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_state</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_state_cov</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">((4, 1), (4, 1, 1))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.all.html#numpy.all" title="numpy.all"><span class="n">np</span><span class="o">.</span><span class="n">all</span></a><span class="p">(</span><span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_state_cov</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">filtered</span><span class="o">.</span><span class="n">filtered_state_cov</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_state</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">filtered</span><span class="o">.</span><span class="n">filtered_state</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2021,13 +2043,11 @@ in the positive semi-definite order, with equality at the last date.</p>
 <span class="sig-prename descclassname"><span class="pre">_DurbinKoopmanSmootherResult.</span></span><span class="sig-name descname"><span class="pre">smoothed_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._DurbinKoopmanSmootherResult.smoothed_state" title="Link to this definition">#</a></dt>
 <dd><p>Smoothed states <span class="math notranslate nohighlight">\(a_{t \mid n}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._DurbinKoopmanSmootherResult.smoothed_state_cov">
 <span class="sig-prename descclassname"><span class="pre">_DurbinKoopmanSmootherResult.</span></span><span class="sig-name descname"><span class="pre">smoothed_state_cov</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._DurbinKoopmanSmootherResult.smoothed_state_cov" title="Link to this definition">#</a></dt>
 <dd><p>Smoothed state covariances <span class="math notranslate nohighlight">\(V_{t \mid n}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2264,7 +2284,7 @@ in the positive semi-definite order, with equality at the last date.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

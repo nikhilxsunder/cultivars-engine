@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_VectorSmoothTransitionObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.5c4dfc8d-e648-4230-8908-ed37f1bdb4b1.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.0a2f1108-5d41-4e27-9817-967993498d47.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_VectorSmoothTransitionObjective<a class="headerlink" href="#vectorsmoothtransitionobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_VectorSmoothTransitionObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">design</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1009-L1133"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_VectorSmoothTransitionObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">design</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seeds</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1344-L1519"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._Objective.html#cultivars_engine._internals._objectives._Objective" title="cultivars_engine._internals._objectives._Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Objective</span></code></a>[<a class="reference internal" href="cultivars_engine._internals._parameters._SmoothTransitionParameters.html#cultivars_engine._internals._parameters._SmoothTransitionParameters" title="cultivars_engine._internals._parameters._SmoothTransitionParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmoothTransitionParameters</span></code></a>]</p>
 <p>Concentrated Gaussian likelihood of a smooth-transition VAR.</p>
 <p>The multivariate counterpart of <a class="reference internal" href="cultivars_engine._internals._objectives._SmoothTransitionObjective.html#cultivars_engine._internals._objectives._SmoothTransitionObjective" title="cultivars_engine._internals._objectives._SmoothTransitionObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmoothTransitionObjective</span></code></a>, with
@@ -1975,6 +1975,10 @@ coefficients come from one multivariate least-squares solve and only the
 two transition parameters are searched – derivative-free and multi-start,
 for the same flat-in-<code class="docutils literal notranslate"><span class="pre">gamma</span></code>, multimodal-in-<code class="docutils literal notranslate"><span class="pre">c</span></code> reasons as the
 univariate surface.</p>
+<p>The criterion is <span class="math notranslate nohighlight">\(\log \det \bigl( \hat U^\top \hat U / n \bigr)\)</span>
+with <span class="math notranslate nohighlight">\(\hat U\)</span> the residuals of the multivariate least-squares fit
+at <span class="math notranslate nohighlight">\((\gamma, c)\)</span>, which is the concentrated negative log
+likelihood up to a constant and a factor <span class="math notranslate nohighlight">\(n / 2\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1983,20 +1987,61 @@ delay.</p></li>
 <li><p><strong>design</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The per-regime regressor block, deterministic terms first.</p></li>
 <li><p><strong>z</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The transition variable, aligned with <code class="docutils literal notranslate"><span class="pre">target</span></code>.</p></li>
 <li><p><strong>scale</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Standard deviation of <code class="docutils literal notranslate"><span class="pre">z</span></code>; <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is per unit of it.</p></li>
-<li><p><strong>transition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;logistic&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;exponential&quot;</span></code>.</p></li>
+<li><p><strong>transition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"logistic"</span></code> or <code class="docutils literal notranslate"><span class="pre">"exponential"</span></code>.</p></li>
 <li><p><strong>seeds</strong> – Starting points over <span class="math notranslate nohighlight">\([\log \gamma,\; c]\)</span>.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Unlike the univariate surface, this one has no admissible region. A
+threshold outside the range of the transition variable, or a regime
+left with fewer effective observations than it has coefficients, is
+scored like any other point, and the log determinant rewards a regime
+that a handful of observations fit exactly. On linear data the search
+can therefore end at a split that gives one regime two observations
+and coefficients of arbitrary size.</p>
+</div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="cultivars_engine._internals._models._SmoothTransitionVectorAutoRegressionModel.html#cultivars_engine._internals._models._SmoothTransitionVectorAutoRegressionModel._build_objective" title="cultivars_engine._internals._models._SmoothTransitionVectorAutoRegressionModel._build_objective"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_SmoothTransitionVectorAutoRegressionModel._build_objective()</span></code></a>
 – returns an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._parameters._SmoothTransitionParameters.html#cultivars_engine._internals._parameters._SmoothTransitionParameters" title="cultivars_engine._internals._parameters._SmoothTransitionParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmoothTransitionParameters</span></code></a>
+– what <code class="docutils literal notranslate"><span class="pre">unpack</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._SmoothTransitionObjective.html#cultivars_engine._internals._objectives._SmoothTransitionObjective" title="cultivars_engine._internals._objectives._SmoothTransitionObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmoothTransitionObjective</span></code></a>
+– the univariate counterpart.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The same two-regime line in two equations. A threshold far beyond
+the data leaves the upper regime empty and is still scored:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives"><span class="nn">cultivars_engine._internals._objectives</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.html#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective"><span class="n">_VectorSmoothTransitionObjective</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">z</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linspace.html#numpy.linspace" title="numpy.linspace"><span class="n">np</span><span class="o">.</span><span class="n">linspace</span></a><span class="p">(</span><span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mi">41</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">design</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html#numpy.column_stack" title="numpy.column_stack"><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">41</span><span class="p">),</span> <span class="n">z</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">line</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.where.html#numpy.where" title="numpy.where"><span class="n">np</span><span class="o">.</span><span class="n">where</span></a><span class="p">(</span><span class="n">z</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">z</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">noise</span> <span class="o">=</span> <span class="mf">0.01</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">41</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.html#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective"><span class="n">surface</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.html#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective"><span class="n">_VectorSmoothTransitionObjective</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">target</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html#numpy.column_stack" title="numpy.column_stack"><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span></a><span class="p">([</span><span class="n">line</span><span class="p">,</span> <span class="o">-</span><span class="n">line</span><span class="p">])</span> <span class="o">+</span> <span class="n">noise</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">design</span><span class="o">=</span><span class="n">design</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">z</span><span class="o">=</span><span class="n">z</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">scale</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">transition</span><span class="o">=</span><span class="s2">"logistic"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">seeds</span><span class="o">=</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]),),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">beyond</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.html#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.weights" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.weights"><span class="n">surface</span><span class="o">.</span><span class="n">weights</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.html#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.unpack" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.unpack"><span class="n">surface</span><span class="o">.</span><span class="n">unpack</span></a><span class="p">(</span><span class="n">beyond</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isfinite.html#numpy.isfinite" title="numpy.isfinite"><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.html#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective"><span class="n">surface</span></a><span class="p">(</span><span class="n">beyond</span><span class="p">))),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.html#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective"><span class="n">surface</span></a><span class="p">(</span><span class="n">beyond</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e10</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.html#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective"><span class="n">surface</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">]))</span> <span class="o">&lt;</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.html#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective"><span class="n">surface</span></a><span class="p">(</span><span class="n">beyond</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2014,13 +2059,13 @@ delay.</p></li>
 <td><p>Standard deviation of <code class="docutils literal notranslate"><span class="pre">z</span></code>; <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is per unit of it.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.transition" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.transition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transition</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;logistic&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;exponential&quot;</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">"logistic"</span></code> or <code class="docutils literal notranslate"><span class="pre">"exponential"</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.seeds" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.seeds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">seeds</span></code></a></p></td>
 <td><p>Starting points over <span class="math notranslate nohighlight">\([\log \gamma,\; c]\)</span>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.method" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.method"><code class="xref py py-obj docutils literal notranslate"><span class="pre">method</span></code></a></p></td>
-<td><p>Nelder-Mead simplex search, the algorithm chosen for this concentrated criterion.</p></td>
+<td><p>Nelder-Mead simplex search.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.options" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.options"><code class="xref py py-obj docutils literal notranslate"><span class="pre">options</span></code></a></p></td>
 <td><p>Simplex tolerances and iteration cap for this surface.</p></td>
@@ -2059,52 +2104,45 @@ delay.</p></li>
 <span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">target</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.target" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code> block being explained, trimmed for lags and delay.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.design">
 <span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">design</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.design" title="Link to this definition">#</a></dt>
 <dd><p>The per-regime regressor block, deterministic terms first.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.z">
 <span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">z</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.z" title="Link to this definition">#</a></dt>
 <dd><p>The transition variable, aligned with <code class="docutils literal notranslate"><span class="pre">target</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.scale">
 <span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">scale</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.scale" title="Link to this definition">#</a></dt>
 <dd><p>Standard deviation of <code class="docutils literal notranslate"><span class="pre">z</span></code>; <code class="docutils literal notranslate"><span class="pre">gamma</span></code> is per unit of it.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.transition">
 <span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">transition</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.transition" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;logistic&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;exponential&quot;</span></code>.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">"logistic"</span></code> or <code class="docutils literal notranslate"><span class="pre">"exponential"</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.seeds">
 <span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">seeds</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.seeds" title="Link to this definition">#</a></dt>
 <dd><p>Starting points over <span class="math notranslate nohighlight">\([\log \gamma,\; c]\)</span>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.method">
 <span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">method</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="cultivars_engine.typing.OptimizerMethod.html#cultivars_engine.typing.OptimizerMethod" title="cultivars_engine.typing.OptimizerMethod"><span class="pre">OptimizerMethod</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Nelder-Mead'</span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.method" title="Link to this definition">#</a></dt>
-<dd><p>Nelder-Mead simplex search, the algorithm chosen for this concentrated criterion.</p>
+<dd><p>Nelder-Mead simplex search.</p>
+<p>The concentrated criterion has no reliable gradient in the threshold.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.options">
 <span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">options</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'fatol':</span> <span class="pre">1e-07,</span> <span class="pre">'maxiter':</span> <span class="pre">2000,</span> <span class="pre">'xatol':</span> <span class="pre">0.0001}</span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.options" title="Link to this definition">#</a></dt>
 <dd><p>Simplex tolerances and iteration cap for this surface.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.concentrated">
-<span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">concentrated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1104-L1122"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.concentrated" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">concentrated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1485-L1503"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.concentrated" title="Link to this definition">#</a></dt>
 <dd><p>Solve for the regime coefficients at fixed transition parameters.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2121,10 +2159,9 @@ residuals.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.regressors">
-<span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">regressors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1091-L1102"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.regressors" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">regressors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1472-L1483"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.regressors" title="Link to this definition">#</a></dt>
 <dd><p>Stack the two weighted regime blocks side by side, lower first.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2139,10 +2176,9 @@ block weighted by its regime’s transition weight.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.starts">
-<span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1061-L1063"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.starts" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1442-L1444"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.starts" title="Link to this definition">#</a></dt>
 <dd><p>Return the multi-start grid.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2150,10 +2186,9 @@ block weighted by its regime’s transition weight.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.unpack">
-<span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1065-L1075"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1446-L1456"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.unpack" title="Link to this definition">#</a></dt>
 <dd><p>Map <span class="math notranslate nohighlight">\([\log \gamma,\; c]\)</span> to the transition parameters.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2168,10 +2203,9 @@ consumers read.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.weights">
-<span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1077-L1089"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.weights" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorSmoothTransitionObjective.</span></span><span class="sig-name descname"><span class="pre">weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1458-L1470"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.weights" title="Link to this definition">#</a></dt>
 <dd><p>Evaluate the transition function, exponent clipped against overflow.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2185,7 +2219,6 @@ consumers read.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2434,7 +2467,7 @@ consumers read.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

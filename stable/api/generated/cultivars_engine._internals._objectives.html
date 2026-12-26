@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._objectives.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Optimizer surfaces: the estimation context an objective function closes over. An objective function is a closure over the estimation context — the data, the design blocks, the pre-sample constants, the specification orders. This module makes that context an object instead of a lexical scope, so t..." />
+<meta property="og:description" content="Optimizer surfaces: the estimation context an objective function closes over. An objective here is a scalar function Q of an unconstrained vector\theta, together with the map u from that vector to the parameters of the model. A fit is\hat\theta = \arg\min_{\theta} Q(\theta), \qquad \hat\psi = u(\..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Optimizer surfaces: the estimation context an objective function closes over. An objective function is a closure over the estimation context — the data, the design blocks, the pre-sample constants, the specification orders. This module makes that context an object instead of a lexical scope, so t..." />
+<meta name="description" content="Optimizer surfaces: the estimation context an objective function closes over. An objective here is a scalar function Q of an unconstrained vector\theta, together with the map u from that vector to the parameters of the model. A fit is\hat\theta = \arg\min_{\theta} Q(\theta), \qquad \hat\psi = u(\..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>cultivars_engine._internals._objectives &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives.8ee0585f-ed1b-4589-9455-8ab5e5001c3e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives.67300ad3-9b96-4966-89d3-5e6b047c69f7.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,20 +1958,100 @@
   <section id="module-cultivars_engine._internals._objectives">
 <span id="cultivars-engine-internals-objectives"></span><h1>cultivars_engine._internals._objectives<a class="headerlink" href="#module-cultivars_engine._internals._objectives" title="Link to this heading">#</a></h1>
 <p>Optimizer surfaces: the estimation context an objective function closes over.</p>
-<p>An objective function is a closure over the estimation context — the data, the
-design blocks, the pre-sample constants, the specification orders. This module
-makes that context an object instead of a lexical scope, so the criterion, the
-parameter map, and the intermediate quantities every fit method needs after
-convergence are all reachable by name rather than trapped inside a <code class="docutils literal notranslate"><span class="pre">def</span></code>
-nested in a classmethod.</p>
-<p>Each concrete objective is a frozen, slotted dataclass whose fields are exactly
-the variables the old closures captured, and whose methods are exactly the old
-closures. <code class="docutils literal notranslate"><span class="pre">__call__</span></code> makes the instance directly passable to
-<a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html#scipy.optimize.minimize" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.minimize()</span></code></a> with no <code class="docutils literal notranslate"><span class="pre">functools.partial</span></code> and no <code class="docutils literal notranslate"><span class="pre">args=</span></code>.</p>
-<p>The optimizer configuration lives on the objective, not at the call site,
-because the choice of algorithm is a property of the surface: a concentrated
-sum of squares that is non-smooth in the threshold wants Nelder-Mead, while a
-reparameterized Gaussian likelihood wants L-BFGS-B.</p>
+<p>An objective here is a scalar function <span class="math notranslate nohighlight">\(Q\)</span> of an unconstrained
+vector <span class="math notranslate nohighlight">\(\theta\)</span>, together with the map <span class="math notranslate nohighlight">\(u\)</span> from that vector to
+the parameters of the model. A fit is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\hat\theta = \arg\min_{\theta} Q(\theta), \qquad
+\hat\psi = u(\hat\theta), \qquad
+Q(\theta) =
+\begin{cases}
+-\ell\bigl(u(\theta)\bigr), &amp; \text{where it can be evaluated}, \\
+10^{10}, &amp; \text{otherwise},
+\end{cases}\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\ell\)</span> a log likelihood for most members and a sum of squares,
+a restriction violation or a spectral criterion for the rest. The search
+is unconstrained because <span class="math notranslate nohighlight">\(u\)</span> carries the constraints: a variance is
+an exponential, a stationary block a map from the reals to the
+stationary region, a bounded parameter a scaled <code class="docutils literal notranslate"><span class="pre">tanh</span></code> or logistic.</p>
+<p>Two commitments shape the module. First, the estimation context is an
+object and not a lexical scope. Each concrete objective is a frozen,
+slotted dataclass whose fields are what a closure would have captured
+– the data, the design blocks, the pre-sample constants, the orders –
+and whose methods are what the closure would have computed, so the
+criterion, the parameter map and the intermediate quantities a fit
+needs after convergence are reachable by name. <code class="docutils literal notranslate"><span class="pre">__call__</span></code> makes the
+instance itself the function handed to
+<a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html#scipy.optimize.minimize" title="(in SciPy v1.18.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">scipy.optimize.minimize()</span></code></a>. Second, what an optimizer needs to
+know about a surface lives on the surface: the algorithm and its
+options are class attributes, the starting points are a method, and a
+draw that cannot be evaluated returns the penalty instead of raising,
+because an exception inside a line search ends the fit and a large
+value only ends the step.</p>
+<p>Layout. The surfaces, by criterion:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._Objective.html#cultivars_engine._internals._objectives._Objective" title="cultivars_engine._internals._objectives._Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Objective</span></code></a> is the interface: <code class="docutils literal notranslate"><span class="pre">starts</span></code>, <code class="docutils literal notranslate"><span class="pre">unpack</span></code> and
+<code class="docutils literal notranslate"><span class="pre">__call__</span></code>, with <code class="docutils literal notranslate"><span class="pre">method</span></code> and <code class="docutils literal notranslate"><span class="pre">options</span></code>.</p></li>
+<li><p>Exact Kalman likelihoods of univariate models:
+<a class="reference internal" href="cultivars_engine._internals._objectives._AutoRegressionObjective.html#cultivars_engine._internals._objectives._AutoRegressionObjective" title="cultivars_engine._internals._objectives._AutoRegressionObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_AutoRegressionObjective</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._objectives._BoxJenkinsObjective.html#cultivars_engine._internals._objectives._BoxJenkinsObjective" title="cultivars_engine._internals._objectives._BoxJenkinsObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_BoxJenkinsObjective</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._objectives._FractionalIntegrationObjective.html#cultivars_engine._internals._objectives._FractionalIntegrationObjective" title="cultivars_engine._internals._objectives._FractionalIntegrationObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalIntegrationObjective</span></code></a>.</p></li>
+<li><p>Gaussian likelihoods with a variance recursion:
+<a class="reference internal" href="cultivars_engine._internals._objectives._VarianceObjective.html#cultivars_engine._internals._objectives._VarianceObjective" title="cultivars_engine._internals._objectives._VarianceObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VarianceObjective</span></code></a> with <a class="reference internal" href="cultivars_engine._internals._objectives._ConditionalVarianceObjective.html#cultivars_engine._internals._objectives._ConditionalVarianceObjective" title="cultivars_engine._internals._objectives._ConditionalVarianceObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceObjective</span></code></a>
+and <a class="reference internal" href="cultivars_engine._internals._objectives._FractionalVarianceObjective.html#cultivars_engine._internals._objectives._FractionalVarianceObjective" title="cultivars_engine._internals._objectives._FractionalVarianceObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalVarianceObjective</span></code></a>.</p></li>
+<li><p>Concentrated criteria, searched without derivatives from several
+starts: <a class="reference internal" href="cultivars_engine._internals._objectives._SmoothTransitionObjective.html#cultivars_engine._internals._objectives._SmoothTransitionObjective" title="cultivars_engine._internals._objectives._SmoothTransitionObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmoothTransitionObjective</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective.html#cultivars_engine._internals._objectives._VectorSmoothTransitionObjective" title="cultivars_engine._internals._objectives._VectorSmoothTransitionObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorSmoothTransitionObjective</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._objectives._MidasProfileObjective.html#cultivars_engine._internals._objectives._MidasProfileObjective" title="cultivars_engine._internals._objectives._MidasProfileObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MidasProfileObjective</span></code></a>.</p></li>
+<li><p>Structural identification: <a class="reference internal" href="cultivars_engine._internals._objectives._ShortRunObjective.html#cultivars_engine._internals._objectives._ShortRunObjective" title="cultivars_engine._internals._objectives._ShortRunObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ShortRunObjective</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._objectives._MixedHorizonObjective.html#cultivars_engine._internals._objectives._MixedHorizonObjective" title="cultivars_engine._internals._objectives._MixedHorizonObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MixedHorizonObjective</span></code></a> and <a class="reference internal" href="cultivars_engine._internals._objectives._CoDiagonalObjective.html#cultivars_engine._internals._objectives._CoDiagonalObjective" title="cultivars_engine._internals._objectives._CoDiagonalObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_CoDiagonalObjective</span></code></a>.</p></li>
+<li><p>Likelihoods of latent-state models: <a class="reference internal" href="cultivars_engine._internals._objectives._StructuralObjective.html#cultivars_engine._internals._objectives._StructuralObjective" title="cultivars_engine._internals._objectives._StructuralObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StructuralObjective</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._objectives._NelsonSiegelObjective.html#cultivars_engine._internals._objectives._NelsonSiegelObjective" title="cultivars_engine._internals._objectives._NelsonSiegelObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NelsonSiegelObjective</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._objectives._QuasiVolatilityObjective.html#cultivars_engine._internals._objectives._QuasiVolatilityObjective" title="cultivars_engine._internals._objectives._QuasiVolatilityObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_QuasiVolatilityObjective</span></code></a>
+and, in the frequency domain, <a class="reference internal" href="cultivars_engine._internals._objectives._WhittleVolatilityObjective.html#cultivars_engine._internals._objectives._WhittleVolatilityObjective" title="cultivars_engine._internals._objectives._WhittleVolatilityObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WhittleVolatilityObjective</span></code></a>;
+<a class="reference internal" href="cultivars_engine._internals._objectives._NonlinearLikelihoodObjective.html#cultivars_engine._internals._objectives._NonlinearLikelihoodObjective" title="cultivars_engine._internals._objectives._NonlinearLikelihoodObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NonlinearLikelihoodObjective</span></code></a> with
+<a class="reference internal" href="cultivars_engine._internals._objectives._DecayNelsonSiegelObjective.html#cultivars_engine._internals._objectives._DecayNelsonSiegelObjective" title="cultivars_engine._internals._objectives._DecayNelsonSiegelObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_DecayNelsonSiegelObjective</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.html#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ParticleLikelihoodObjective</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._objectives._PerturbationObjective.html#cultivars_engine._internals._objectives._PerturbationObjective" title="cultivars_engine._internals._objectives._PerturbationObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PerturbationObjective</span></code></a> on the nonlinear substrate.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The penalty is <a class="reference internal" href="cultivars_engine._core._defaults._PENALTY.html#cultivars_engine._core._defaults._PENALTY" title="cultivars_engine._core._defaults._PENALTY"><code class="xref py py-data docutils literal notranslate"><span class="pre">_PENALTY</span></code></a>.
+The consumer is
+<a class="reference internal" href="cultivars_engine._internals._solvers._solve.html#cultivars_engine._internals._solvers._solve" title="cultivars_engine._internals._solvers._solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve()</span></code></a>, which runs the
+optimizer from every start and keeps the smallest value; it does not
+read the optimizer’s convergence flag, so a surface that returns the
+penalty at every point yields its first start with the penalty as
+the criterion.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The exact likelihood of a Gaussian AR(1), against its closed form:
+the stationary density of the first observation and the conditional
+densities of the rest.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives"><span class="nn">cultivars_engine._internals._objectives</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._AutoRegressionObjective.html#cultivars_engine._internals._objectives._AutoRegressionObjective" title="cultivars_engine._internals._objectives._AutoRegressionObjective"><span class="n">_AutoRegressionObjective</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._AutoRegressionObjective.html#cultivars_engine._internals._objectives._AutoRegressionObjective" title="cultivars_engine._internals._objectives._AutoRegressionObjective"><span class="n">surface</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._AutoRegressionObjective.html#cultivars_engine._internals._objectives._AutoRegressionObjective" title="cultivars_engine._internals._objectives._AutoRegressionObjective"><span class="n">_AutoRegressionObjective</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">has_const</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">state_unit</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">identity</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">theta0</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._AutoRegressionParameters.html#cultivars_engine._internals._parameters._AutoRegressionParameters" title="cultivars_engine._internals._parameters._AutoRegressionParameters"><span class="n">params</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._AutoRegressionObjective.html#cultivars_engine._internals._objectives._AutoRegressionObjective.unpack" title="cultivars_engine._internals._objectives._AutoRegressionObjective.unpack"><span class="n">surface</span><span class="o">.</span><span class="n">unpack</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._AutoRegressionObjective.html#cultivars_engine._internals._objectives._AutoRegressionObjective.theta0" title="cultivars_engine._internals._objectives._AutoRegressionObjective.theta0"><span class="n">surface</span><span class="o">.</span><span class="n">theta0</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">c</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="n">s2</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._AutoRegressionParameters.html#cultivars_engine._internals._parameters._AutoRegressionParameters.const" title="cultivars_engine._internals._parameters._AutoRegressionParameters.const"><span class="n">params</span><span class="o">.</span><span class="n">const</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._AutoRegressionParameters.html#cultivars_engine._internals._parameters._AutoRegressionParameters.ar_params" title="cultivars_engine._internals._parameters._AutoRegressionParameters.ar_params"><span class="n">params</span><span class="o">.</span><span class="n">ar_params</span></a><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._AutoRegressionParameters.html#cultivars_engine._internals._parameters._AutoRegressionParameters.sigma2" title="cultivars_engine._internals._parameters._AutoRegressionParameters.sigma2"><span class="n">params</span><span class="o">.</span><span class="n">sigma2</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">s2</span>
+<span class="go">(0.4621, 1.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">first</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">*</span> <span class="n">s2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">phi</span><span class="o">**</span><span class="mi">2</span><span class="p">)))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">first</span> <span class="o">-=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">c</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">phi</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">phi</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="n">s2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rest</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sum.html#numpy.sum" title="numpy.sum"><span class="n">np</span><span class="o">.</span><span class="n">sum</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">*</span> <span class="n">s2</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">-</span> <span class="n">c</span> <span class="o">-</span> <span class="n">phi</span> <span class="o">*</span> <span class="n">y</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">s2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="o">-</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._AutoRegressionObjective.html#cultivars_engine._internals._objectives._AutoRegressionObjective" title="cultivars_engine._internals._objectives._AutoRegressionObjective"><span class="n">surface</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._AutoRegressionObjective.html#cultivars_engine._internals._objectives._AutoRegressionObjective.theta0" title="cultivars_engine._internals._objectives._AutoRegressionObjective.theta0"><span class="n">surface</span><span class="o">.</span><span class="n">theta0</span></a><span class="p">),</span> <span class="n">first</span> <span class="o">+</span> <span class="n">rest</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._AutoRegressionObjective.html#cultivars_engine._internals._objectives._AutoRegressionObjective" title="cultivars_engine._internals._objectives._AutoRegressionObjective"><span class="n">surface</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))</span>
+<span class="go">10000000000.0</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1991,7 +2072,7 @@ reparameterized Gaussian likelihood wants L-BFGS-B.</p>
 <td><p>Approximate likelihood of the Nelson-Siegel model with a time-varying decay.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._internals._objectives._FractionalIntegrationObjective.html#cultivars_engine._internals._objectives._FractionalIntegrationObjective" title="cultivars_engine._internals._objectives._FractionalIntegrationObjective"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_FractionalIntegrationObjective</span></code></a></p></td>
-<td><p>Exact likelihood of an ARFIMA(p, d, q) on the fractionally differenced series.</p></td>
+<td><p>Likelihood of an ARFIMA(p, d, q) on the fractionally differenced series.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._internals._objectives._FractionalVarianceObjective.html#cultivars_engine._internals._objectives._FractionalVarianceObjective" title="cultivars_engine._internals._objectives._FractionalVarianceObjective"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_FractionalVarianceObjective</span></code></a></p></td>
 <td><p>Gaussian likelihood of a fractionally integrated variance process.</p></td>
@@ -2271,7 +2352,7 @@ reparameterized Gaussian likelihood wants L-BFGS-B.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

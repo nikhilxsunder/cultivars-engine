@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_ComparisonMixin &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._ComparisonMixin.e52da218-45d2-49ed-84ea-9fd408d31c72.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._ComparisonMixin.e56da5d9-ffe0-48e7-97e7-e77d478822b1.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._mixins._ComparisonMixin';</script>
     <script>
@@ -1962,7 +1962,7 @@
 <h1>_ComparisonMixin<a class="headerlink" href="#comparisonmixin" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ComparisonMixin">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_ComparisonMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L548-L770"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ComparisonMixin" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_ComparisonMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L548-L779"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ComparisonMixin" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Explicit, criterion-named comparison between fitted results.</p>
 <p>Deliberately not ordering dunders. <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">&lt;</span> <span class="pre">b</span></code> would have to silently pick a
@@ -2162,7 +2162,7 @@ its first observations removed to put both on one sample.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ComparisonMixin.likelihood_ratio_test">
-<span class="sig-prename descclassname"><span class="pre">_ComparisonMixin.</span></span><span class="sig-name descname"><span class="pre">likelihood_ratio_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unrestricted</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L713-L770"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ComparisonMixin.likelihood_ratio_test" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ComparisonMixin.</span></span><span class="sig-name descname"><span class="pre">likelihood_ratio_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unrestricted</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L713-L779"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ComparisonMixin.likelihood_ratio_test" title="Link to this definition">#</a></dt>
 <dd><p>Test this result as the restricted model against a nesting one.</p>
 <p>The statistic is <span class="math notranslate nohighlight">\(2 (\ell_u - \ell_r)\)</span>, referred to a chi-squared
 law with as many degrees of freedom as the unrestricted model has
@@ -2179,19 +2179,27 @@ additional parameters.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">unrestricted</span></code> does not have strictly more
-    parameters, or its likelihood is lower – either indicates the
-    two models are not nested the way the call assumes.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If either result refuses the pairing, if
+    <code class="docutils literal notranslate"><span class="pre">unrestricted</span></code> does not have strictly more parameters, or if
+    its likelihood is lower – the last two indicate that the models
+    are not nested the way the call assumes.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the two were fitted to different samples.</p></li>
 </ul>
 </dd>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Nesting is the caller’s claim. Only its two visible consequences are
-checked, the parameter counts and the order of the likelihoods, so
-two unrelated models that happen to satisfy both produce a statistic
-with no chi-squared reading.</p>
+<p>Nesting is the caller’s claim. What is checked is a common sample, a
+positive difference in the parameter counts and the order of the
+likelihoods, so two unrelated models that satisfy all three produce a
+statistic with no chi-squared reading. Either result can refuse the
+pairing outright by defining <code class="docutils literal notranslate"><span class="pre">_likelihood_ratio_obstacle</span></code>, which
+returns the reason or <code class="docutils literal notranslate"><span class="pre">None</span></code>; the learned-mean and regime results
+use it where the chi-squared law does not hold.</p>
+<p>A positive difference that is not a whole number, as between two
+shrunk fits, is not refused: the p-value is computed at the
+fractional degrees of freedom and the record stores their integer
+part.</p>
 </div>
 </dd></dl>
 </section>

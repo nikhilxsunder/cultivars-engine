@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_FractionalVarianceObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._FractionalVarianceObjective.06f6a198-a817-4f43-9e98-87bbde7de3c4.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._FractionalVarianceObjective.d2bf3e03-7deb-413c-8406-57c156e8d90a.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._FractionalVarianceObjective';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,9 +1962,14 @@
 <h1>_FractionalVarianceObjective<a class="headerlink" href="#fractionalvarianceobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._FractionalVarianceObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_FractionalVarianceObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backcast</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncation</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L794-L868"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._FractionalVarianceObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_FractionalVarianceObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backcast</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncation</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1068-L1152"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._FractionalVarianceObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._VarianceObjective.html#cultivars_engine._internals._objectives._VarianceObjective" title="cultivars_engine._internals._objectives._VarianceObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VarianceObjective</span></code></a>[<a class="reference internal" href="cultivars_engine._internals._parameters._FractionalVarianceParameters.html#cultivars_engine._internals._parameters._FractionalVarianceParameters" title="cultivars_engine._internals._parameters._FractionalVarianceParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalVarianceParameters</span></code></a>]</p>
 <p>Gaussian likelihood of a fractionally integrated variance process.</p>
+<p>The variance is the ARCH(<span class="math notranslate nohighlight">\(\infty\)</span>) form
+<span class="math notranslate nohighlight">\(h_t = \omega + \sum_{j \ge 1} \lambda_j \varepsilon_{t-j}^2\)</span>
+truncated at <code class="docutils literal notranslate"><span class="pre">truncation</span></code> lags, with the weights <span class="math notranslate nohighlight">\(\lambda_j\)</span>
+implied by <span class="math notranslate nohighlight">\((\phi, d, \beta)\)</span>. All three are logistic transforms,
+so each lies in <span class="math notranslate nohighlight">\((0, 1)\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>truncation</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of infinite-order weights retained.</p>
@@ -1974,6 +1980,10 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="cultivars_engine._internals._models._FractionalVarianceModel.html#cultivars_engine._internals._models._FractionalVarianceModel._build_objective" title="cultivars_engine._internals._models._FractionalVarianceModel._build_objective"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_FractionalVarianceModel._build_objective()</span></code></a> – returns an
 instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._parameters._FractionalVarianceParameters.html#cultivars_engine._internals._parameters._FractionalVarianceParameters" title="cultivars_engine._internals._parameters._FractionalVarianceParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalVarianceParameters</span></code></a>
+– what <code class="docutils literal notranslate"><span class="pre">unpack</span></code> returns.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._recursions._arch_infinity_weights.html#cultivars_engine._core._recursions._arch_infinity_weights" title="cultivars_engine._core._recursions._arch_infinity_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">_arch_infinity_weights()</span></code></a> –
+the weights and their sign condition.</p></li>
 </ul>
 </div>
 </dd></dl>
@@ -2016,7 +2026,7 @@ instance.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._FractionalVarianceObjective.is_admissible">
-<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">is_admissible</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L852-L868"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._FractionalVarianceObjective.is_admissible" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">is_admissible</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1136-L1152"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._FractionalVarianceObjective.is_admissible" title="Link to this definition">#</a></dt>
 <dd><p>Whether every retained weight is non-negative.</p>
 <p>A negative weight implies a negative conditional variance somewhere in
 the sample, so the draw is rejected on a short prefix before the full
@@ -2036,7 +2046,7 @@ recursion runs.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._FractionalVarianceObjective.unpack">
-<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L809-L826"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._FractionalVarianceObjective.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1093-L1110"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._FractionalVarianceObjective.unpack" title="Link to this definition">#</a></dt>
 <dd><p>Split the vector into the mean block, intercept, and three weights.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2054,7 +2064,7 @@ consumers read.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._FractionalVarianceObjective.variance_path">
-<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">variance_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L828-L850"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._FractionalVarianceObjective.variance_path" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FractionalVarianceObjective.</span></span><span class="sig-name descname"><span class="pre">variance_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1112-L1134"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._FractionalVarianceObjective.variance_path" title="Link to this definition">#</a></dt>
 <dd><p>Run the truncated infinite-order variance recursion.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2311,7 +2321,7 @@ consumers read.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

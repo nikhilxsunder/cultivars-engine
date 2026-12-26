@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_ParticleLikelihoodObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective.51764327-86f1-479b-99d1-ba1d26a4496e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective.b2134a50-4974-4b70-8aae-b38c55ba3068.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1961,7 @@
 <h1>_ParticleLikelihoodObjective<a class="headerlink" href="#particlelikelihoodobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ParticleLikelihoodObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_ParticleLikelihoodObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_particles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_method</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1815-L1905"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_ParticleLikelihoodObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_particles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_method</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2477-L2615"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._Objective.html#cultivars_engine._internals._objectives._Objective" title="cultivars_engine._internals._objectives._Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Objective</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</p>
 <p>A particle-likelihood surface under common random numbers.</p>
 <p>The particle filter’s likelihood estimate is stochastic; fixing the
@@ -1989,8 +1989,58 @@ reports as the penalty.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._StochasticVolatilityModel.html#cultivars_engine._internals._models._StochasticVolatilityModel._fit_particle" title="cultivars_engine._internals._models._StochasticVolatilityModel._fit_particle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_StochasticVolatilityModel._fit_particle()</span></code></a> – builds an
+instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._PerturbationModel.html#cultivars_engine._internals._models._PerturbationModel._fit_point" title="cultivars_engine._internals._models._PerturbationModel._fit_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_PerturbationModel._fit_point()</span></code></a> – builds one for a
+perturbation model under the particle filter.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace.particle_filter" title="cultivars_engine._internals._substrates._NonlinearStateSpace.particle_filter"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_NonlinearStateSpace.particle_filter()</span></code></a> – the likelihood
+estimate.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._chains._ParticleMarginalChain.html#cultivars_engine._internals._chains._ParticleMarginalChain" title="cultivars_engine._internals._chains._ParticleMarginalChain"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ParticleMarginalChain</span></code></a>
+– the sampler on the same estimate.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The generator is rebuilt from the seed at every evaluation, so the
+surface is a function: the same point gives the same value, and a
+different seed gives a different surface.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#module-dataclasses"><span class="nn">dataclasses</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives"><span class="nn">cultivars_engine._internals._objectives</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective.html#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective"><span class="n">_ParticleLikelihoodObjective</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates"><span class="nn">cultivars_engine._internals._substrates</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><span class="n">_NonlinearStateSpace</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">phi</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.tanh.html#numpy.tanh" title="numpy.tanh"><span class="n">np</span><span class="o">.</span><span class="n">tanh</span></a><span class="p">(</span><span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<span class="gp">... </span>    <span class="k">return</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><span class="n">_NonlinearStateSpace</span></a><span class="p">(</span>
+<span class="gp">... </span>        <span class="k">lambda</span> <span class="n">states</span><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">phi</span></a> <span class="o">*</span> <span class="n">states</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="k">lambda</span> <span class="n">states</span><span class="p">:</span> <span class="n">states</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="n">state_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span>
+<span class="gp">... </span>        <span class="n">obs_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.5</span><span class="p">]],</span>
+<span class="gp">... </span>        <span class="n">initial_state</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">],</span>
+<span class="gp">... </span>        <span class="n">initial_state_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective.html#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective"><span class="n">surface</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective.html#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective"><span class="n">_ParticleLikelihoodObjective</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">build</span><span class="o">=</span><span class="n">build</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">theta0</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">n_particles</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">filter_method</span><span class="o">=</span><span class="s2">"bootstrap"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">point</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.3</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective.html#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective"><span class="n">surface</span></a><span class="p">(</span><span class="n">point</span><span class="p">)</span> <span class="o">==</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective.html#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective"><span class="n">surface</span></a><span class="p">(</span><span class="n">point</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.replace"><span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective.html#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective"><span class="n">surface</span></a><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)(</span><span class="n">point</span><span class="p">)</span> <span class="o">==</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective.html#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective"><span class="n">surface</span></a><span class="p">(</span><span class="n">point</span><span class="p">)</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective.html#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.method" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.method"><span class="n">surface</span><span class="o">.</span><span class="n">method</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._ParticleLikelihoodObjective.html#cultivars_engine._internals._objectives._ParticleLikelihoodObjective" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective"><span class="n">surface</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">70.0</span><span class="p">]))</span>
+<span class="go">('Nelder-Mead', 10000000000.0)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2014,7 +2064,7 @@ reports as the penalty.</p></li>
 <td><p>The common seed.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.method" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.method"><code class="xref py py-obj docutils literal notranslate"><span class="pre">method</span></code></a></p></td>
-<td><p>Nelder-Mead simplex search, which needs no derivative of the particle likelihood estimate.</p></td>
+<td><p>Nelder-Mead simplex search.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.options" title="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.options"><code class="xref py py-obj docutils literal notranslate"><span class="pre">options</span></code></a></p></td>
 <td><p>Simplex tolerances and iteration cap for this surface.</p></td>
@@ -2044,7 +2094,6 @@ reports as the penalty.</p></li>
 <span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">data</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.data" title="Link to this definition">#</a></dt>
 <dd><p>The observations.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.build">
 <span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">build</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><span class="pre">_NonlinearStateSpace</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.build" title="Link to this definition">#</a></dt>
@@ -2053,46 +2102,40 @@ reports as the penalty.</p></li>
 <a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><code class="xref py py-class docutils literal notranslate"><span class="pre">NumericalError</span></code></a>, which the criterion reports
 as the penalty.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.theta0">
 <span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">theta0</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.theta0" title="Link to this definition">#</a></dt>
 <dd><p>The single warm start, in the unconstrained space.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.n_particles">
 <span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">n_particles</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.n_particles" title="Link to this definition">#</a></dt>
 <dd><p>Particles per evaluation.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.filter_method">
 <span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">filter_method</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.filter_method" title="Link to this definition">#</a></dt>
 <dd><p>Particle filter flavor.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.seed">
 <span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">seed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.seed" title="Link to this definition">#</a></dt>
 <dd><p>The common seed.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.method">
 <span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">method</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="cultivars_engine.typing.OptimizerMethod.html#cultivars_engine.typing.OptimizerMethod" title="cultivars_engine.typing.OptimizerMethod"><span class="pre">OptimizerMethod</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Nelder-Mead'</span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.method" title="Link to this definition">#</a></dt>
-<dd><p>Nelder-Mead simplex search, which needs no derivative of the particle likelihood estimate.</p>
+<dd><p>Nelder-Mead simplex search.</p>
+<p>It needs no derivative of the particle likelihood estimate.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.options">
 <span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">options</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'fatol':</span> <span class="pre">0.001,</span> <span class="pre">'maxiter':</span> <span class="pre">2000,</span> <span class="pre">'xatol':</span> <span class="pre">0.0001}</span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.options" title="Link to this definition">#</a></dt>
 <dd><p>Simplex tolerances and iteration cap for this surface.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.starts">
-<span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1866-L1868"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.starts" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2576-L2578"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.starts" title="Link to this definition">#</a></dt>
 <dd><p>The supplied warm start.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2100,10 +2143,9 @@ as the penalty.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._ParticleLikelihoodObjective.unpack">
-<span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1870-L1880"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ParticleLikelihoodObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L2580-L2590"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._ParticleLikelihoodObjective.unpack" title="Link to this definition">#</a></dt>
 <dd><p>The unconstrained vector itself; the caller owns the mapping.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2118,7 +2160,6 @@ consumers read.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2364,7 +2405,7 @@ consumers read.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

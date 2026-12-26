@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_KalmanFilterResult &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._KalmanFilterResult.57403b1a-ccbc-43c7-865e-5fa3a5b7912d.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._results._KalmanFilterResult.ef87c891-8acd-4456-9b0f-e8120566f842.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._results._KalmanFilterResult';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_KalmanFilterResult<a class="headerlink" href="#kalmanfilterresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._KalmanFilterResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_KalmanFilterResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">loglikelihood</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loglikelihood_contributions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predicted_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predicted_state_cov</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filtered_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filtered_state_cov</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L227-L283"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._KalmanFilterResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._results.</span></span><span class="sig-name descname"><span class="pre">_KalmanFilterResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">loglikelihood</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loglikelihood_contributions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predicted_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predicted_state_cov</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filtered_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filtered_state_cov</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_results.py#L343-L429"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._results._KalmanFilterResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._results._FilterResult.html#cultivars_engine._internals._results._FilterResult" title="cultivars_engine._internals._results._FilterResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FilterResult</span></code></a></p>
 <p>Output of a linear-Gaussian forward filtering pass.</p>
 <p>For the model of
@@ -1989,10 +1989,14 @@ P_{t+1 \mid t} = T_t P_{t \mid t} T_t^\top + R_t Q_t R_t^\top.\end{aligned}\end{
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>predicted_state</strong> – One-step-ahead predicted states <span class="math notranslate nohighlight">\(a_{t \mid t-1}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p></li>
-<li><p><strong>predicted_state_cov</strong> – Predicted state covariances <span class="math notranslate nohighlight">\(P_{t \mid t-1}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></li>
-<li><p><strong>filtered_state</strong> – Contemporaneously filtered states <span class="math notranslate nohighlight">\(a_{t \mid t}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p></li>
-<li><p><strong>filtered_state_cov</strong> – Filtered state covariances <span class="math notranslate nohighlight">\(P_{t \mid t}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></li>
+<li><p><strong>predicted_state</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – One-step-ahead predicted states
+<span class="math notranslate nohighlight">\(a_{t \mid t-1}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p></li>
+<li><p><strong>predicted_state_cov</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Predicted state covariances
+<span class="math notranslate nohighlight">\(P_{t \mid t-1}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></li>
+<li><p><strong>filtered_state</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Contemporaneously filtered states
+<span class="math notranslate nohighlight">\(a_{t \mid t}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p></li>
+<li><p><strong>filtered_state_cov</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Filtered state covariances
+<span class="math notranslate nohighlight">\(P_{t \mid t}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -2001,14 +2005,41 @@ P_{t+1 \mid t} = T_t P_{t \mid t} T_t^\top + R_t Q_t R_t^\top.\end{aligned}\end{
 <ul class="simple">
 <li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.state_space.linear_gaussian.KalmanFilterResult.html#cultivars.state_space.linear_gaussian.KalmanFilterResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">KalmanFilterResult</span></code></a> –
 the public name of this class.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">MFVAR.filter()</span></code> – returns an instance.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">LinearGaussianSSM.filter()</span></code> – returns an instance.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">NonlinearSSM.extended_filter()</span></code> – returns an instance.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">NonlinearSSM.unscented_filter()</span></code> – returns an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace.filter" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace.filter"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_LinearGaussianStateSpace.filter()</span></code></a> – returns an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace.extended_filter" title="cultivars_engine._internals._substrates._NonlinearStateSpace.extended_filter"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_NonlinearStateSpace.extended_filter()</span></code></a> – returns an instance,
+from a linearization.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace.unscented_filter" title="cultivars_engine._internals._substrates._NonlinearStateSpace.unscented_filter"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_NonlinearStateSpace.unscented_filter()</span></code></a> – returns an instance,
+from sigma points.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.state_space.linear_gaussian.LinearGaussianSSM.filter.html#cultivars.state_space.linear_gaussian.LinearGaussianSSM.filter" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">filter()</span></code></a>
+– the first of these under its public name.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.mixed_frequency.MFVAR.filter.html#cultivars.multivariate.reduced_form.mixed_frequency.MFVAR.filter" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">filter()</span></code></a>
+– returns an instance for a mixed-frequency system.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A local level observed with noise. The first prediction is the
+prior, and the first update weighs the observation by the share of
+the prior variance in the innovation variance:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates"><span class="nn">cultivars_engine._internals._substrates</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">_LinearGaussianStateSpace</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">one</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">half</span><span class="p">,</span> <span class="n">prior</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">one</span><span class="p">,</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">one</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">model</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">_LinearGaussianStateSpace</span></a><span class="p">(</span><span class="n">one</span><span class="p">,</span> <span class="n">one</span><span class="p">,</span> <span class="n">one</span><span class="p">,</span> <span class="n">one</span><span class="p">,</span> <span class="n">half</span><span class="p">,</span> <span class="n">initial_state_cov</span><span class="o">=</span><span class="n">prior</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._KalmanFilterResult.html#cultivars_engine._internals._results._KalmanFilterResult" title="cultivars_engine._internals._results._KalmanFilterResult"><span class="n">result</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace.filter" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace.filter"><span class="n">model</span><span class="o">.</span><span class="n">filter</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span><span class="o">.</span><span class="n">predicted_state</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">result</span><span class="o">.</span><span class="n">predicted_state_cov</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">([0.0], [[4.0]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gain</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">4.0</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">filtered_state</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">gain</span> <span class="o">*</span> <span class="mf">2.0</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">filtered_state_cov</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">gain</span><span class="p">)))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">predicted_state_cov</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">gain</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2042,37 +2073,31 @@ the public name of this class.</p></li>
 <span class="sig-prename descclassname"><span class="pre">_KalmanFilterResult.</span></span><span class="sig-name descname"><span class="pre">predicted_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._KalmanFilterResult.predicted_state" title="Link to this definition">#</a></dt>
 <dd><p>One-step-ahead predicted states <span class="math notranslate nohighlight">\(a_{t \mid t-1}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._KalmanFilterResult.predicted_state_cov">
 <span class="sig-prename descclassname"><span class="pre">_KalmanFilterResult.</span></span><span class="sig-name descname"><span class="pre">predicted_state_cov</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._KalmanFilterResult.predicted_state_cov" title="Link to this definition">#</a></dt>
 <dd><p>Predicted state covariances <span class="math notranslate nohighlight">\(P_{t \mid t-1}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._KalmanFilterResult.filtered_state">
 <span class="sig-prename descclassname"><span class="pre">_KalmanFilterResult.</span></span><span class="sig-name descname"><span class="pre">filtered_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._KalmanFilterResult.filtered_state" title="Link to this definition">#</a></dt>
 <dd><p>Contemporaneously filtered states <span class="math notranslate nohighlight">\(a_{t \mid t}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._KalmanFilterResult.filtered_state_cov">
 <span class="sig-prename descclassname"><span class="pre">_KalmanFilterResult.</span></span><span class="sig-name descname"><span class="pre">filtered_state_cov</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._KalmanFilterResult.filtered_state_cov" title="Link to this definition">#</a></dt>
 <dd><p>Filtered state covariances <span class="math notranslate nohighlight">\(P_{t \mid t}\)</span>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._KalmanFilterResult.loglikelihood">
 <span class="sig-prename descclassname"><span class="pre">_KalmanFilterResult.</span></span><span class="sig-name descname"><span class="pre">loglikelihood</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._results._KalmanFilterResult.loglikelihood" title="Link to this definition">#</a></dt>
 <dd><p>Total log-likelihood of the data under the model.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._results._KalmanFilterResult.loglikelihood_contributions">
 <span class="sig-prename descclassname"><span class="pre">_KalmanFilterResult.</span></span><span class="sig-name descname"><span class="pre">loglikelihood_contributions</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._results._KalmanFilterResult.loglikelihood_contributions" title="Link to this definition">#</a></dt>
 <dd><p>Per-period contributions, shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>.</p>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2313,7 +2338,7 @@ the public name of this class.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T15:35:53+00:00" />
     <title>_MixedHorizonObjective &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._MixedHorizonObjective.17eac1b9-f668-4c96-ad6a-67bbd59ef317.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._objectives._MixedHorizonObjective.631ac410-0fe8-487a-8782-9ca140d7053b.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._objectives._MixedHorizonObjective';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_MixedHorizonObjective<a class="headerlink" href="#mixedhorizonobjective" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MixedHorizonObjective">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_MixedHorizonObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">impact_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">impact_cells</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long_cells</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1354-L1440"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MixedHorizonObjective" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._objectives.</span></span><span class="sig-name descname"><span class="pre">_MixedHorizonObjective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">impact_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long_factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">impact_cells</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long_cells</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1841-L1969"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MixedHorizonObjective" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._objectives._Objective.html#cultivars_engine._internals._objectives._Objective" title="cultivars_engine._internals._objectives._Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Objective</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</p>
 <p>Feasibility surface for zero restrictions split across two horizons.</p>
 <p>The candidate impact matrix is <span class="math notranslate nohighlight">\(\operatorname{chol}(\Sigma)\, Q\)</span> with
@@ -1972,6 +1972,11 @@ cells of the impact and long-run matrices sit from their fixed values. At
 an exactly identified pattern whose rank condition holds, the minimum is
 zero and the minimizer is the identification; a strictly positive minimum
 is the rank condition failing, and the caller reports it as exactly that.</p>
+<p>With <span class="math notranslate nohighlight">\(P\)</span> the impact factor, <span class="math notranslate nohighlight">\(L\)</span> the long-run factor and
+<span class="math notranslate nohighlight">\(Q(\theta)\)</span> the rotation the angles compose, the criterion is</p>
+<div class="math notranslate nohighlight">
+\[\sum_{(i, j, v) \in \text{impact}} \bigl( [P\, Q(\theta)]_{ij} - v \bigr)^2
++ \sum_{(i, j, v) \in \text{long}} \bigl( [L\, Q(\theta)]_{ij} - v \bigr)^2 .\]</div>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1986,14 +1991,52 @@ matrix.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For a system of one variable there is no angle, and the fourth start
+still has one entry; evaluating the surface there raises
+<code class="docutils literal notranslate"><span class="pre">DimensionError</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.zero_restrictions.MixedSVAR.identify.html#cultivars.multivariate.structural.zero_restrictions.MixedSVAR.identify" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identify()</span></code></a>
+– builds an instance and searches it.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._matrices._orthogonal_from_angles.html#cultivars_engine._core._matrices._orthogonal_from_angles" title="cultivars_engine._core._matrices._orthogonal_from_angles"><code class="xref py py-func docutils literal notranslate"><span class="pre">_orthogonal_from_angles()</span></code></a> –
+the rotation.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>One long-run zero identifies a bivariate system. The minimum is
+zero, and the rotation found puts the zero where it was declared:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives"><span class="nn">cultivars_engine._internals._objectives</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._MixedHorizonObjective.html#cultivars_engine._internals._objectives._MixedHorizonObjective" title="cultivars_engine._internals._objectives._MixedHorizonObjective"><span class="n">_MixedHorizonObjective</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers.html#module-cultivars_engine._internals._solvers"><span class="nn">cultivars_engine._internals._solvers</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers._solve.html#cultivars_engine._internals._solvers._solve" title="cultivars_engine._internals._solvers._solve"><span class="n">_solve</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">impact</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.cholesky.html#numpy.linalg.cholesky" title="numpy.linalg.cholesky"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cholesky</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]]))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lag</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">long_run</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.inv.html#numpy.linalg.inv" title="numpy.linalg.inv"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">lag</span><span class="p">)</span> <span class="o">@</span> <span class="n">impact</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._MixedHorizonObjective.html#cultivars_engine._internals._objectives._MixedHorizonObjective" title="cultivars_engine._internals._objectives._MixedHorizonObjective"><span class="n">surface</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._MixedHorizonObjective.html#cultivars_engine._internals._objectives._MixedHorizonObjective" title="cultivars_engine._internals._objectives._MixedHorizonObjective"><span class="n">_MixedHorizonObjective</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">impact_factor</span><span class="o">=</span><span class="n">impact</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">long_factor</span><span class="o">=</span><span class="n">long_run</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">impact_cells</span><span class="o">=</span><span class="p">(),</span>
+<span class="gp">... </span>    <span class="n">long_cells</span><span class="o">=</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rotation</span><span class="p">,</span> <span class="n">violation</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers._solve.html#cultivars_engine._internals._solvers._solve" title="cultivars_engine._internals._solvers._solve"><span class="n">_solve</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._objectives._MixedHorizonObjective.html#cultivars_engine._internals._objectives._MixedHorizonObjective" title="cultivars_engine._internals._objectives._MixedHorizonObjective"><span class="n">surface</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">violation</span> <span class="o">&lt;</span> <span class="mf">1e-10</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">((</span><span class="n">long_run</span> <span class="o">@</span> <span class="n">rotation</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">1e-5</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">rotation</span> <span class="o">@</span> <span class="n">rotation</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._MixedHorizonObjective.impact_factor" title="cultivars_engine._internals._objectives._MixedHorizonObjective.impact_factor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">impact_factor</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> Cholesky factor of the innovation covariance, possibly sign-flipped in its last column when the caller explores the reflection component of the orthogonal group.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> Cholesky factor of the innovation covariance.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._objectives._MixedHorizonObjective.long_factor" title="cultivars_engine._internals._objectives._MixedHorizonObjective.long_factor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">long_factor</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> long-run matrix times the same factor.</p></td>
@@ -2030,38 +2073,33 @@ matrix.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MixedHorizonObjective.impact_factor">
 <span class="sig-prename descclassname"><span class="pre">_MixedHorizonObjective.</span></span><span class="sig-name descname"><span class="pre">impact_factor</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._MixedHorizonObjective.impact_factor" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> Cholesky factor of the innovation covariance, possibly sign-flipped
-in its last column when the caller explores the reflection component of the
-orthogonal group.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> Cholesky factor of the innovation covariance.</p>
+<p>Possibly sign-flipped in its last column when the caller explores the
+reflection component of the orthogonal group.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MixedHorizonObjective.long_factor">
 <span class="sig-prename descclassname"><span class="pre">_MixedHorizonObjective.</span></span><span class="sig-name descname"><span class="pre">long_factor</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._MixedHorizonObjective.long_factor" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> long-run matrix times the same factor.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MixedHorizonObjective.impact_cells">
 <span class="sig-prename descclassname"><span class="pre">_MixedHorizonObjective.</span></span><span class="sig-name descname"><span class="pre">impact_cells</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._MixedHorizonObjective.impact_cells" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(row,</span> <span class="pre">column,</span> <span class="pre">value)</span></code> restrictions on the impact matrix.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MixedHorizonObjective.long_cells">
 <span class="sig-prename descclassname"><span class="pre">_MixedHorizonObjective.</span></span><span class="sig-name descname"><span class="pre">long_cells</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._MixedHorizonObjective.long_cells" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(row,</span> <span class="pre">column,</span> <span class="pre">value)</span></code> restrictions on the long-run matrix.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MixedHorizonObjective.options">
 <span class="sig-prename descclassname"><span class="pre">_MixedHorizonObjective.</span></span><span class="sig-name descname"><span class="pre">options</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'ftol':</span> <span class="pre">1e-18,</span> <span class="pre">'gtol':</span> <span class="pre">1e-14,</span> <span class="pre">'maxiter':</span> <span class="pre">20000}</span></span><a class="headerlink" href="#cultivars_engine._internals._objectives._MixedHorizonObjective.options" title="Link to this definition">#</a></dt>
 <dd><p>Algorithm options passed through to the optimizer for this surface.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MixedHorizonObjective.starts">
-<span class="sig-prename descclassname"><span class="pre">_MixedHorizonObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1396-L1405"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MixedHorizonObjective.starts" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_MixedHorizonObjective.</span></span><span class="sig-name descname"><span class="pre">starts</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1925-L1934"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MixedHorizonObjective.starts" title="Link to this definition">#</a></dt>
 <dd><p>A small deterministic fan across the rotation group.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2069,10 +2107,9 @@ orthogonal group.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._objectives._MixedHorizonObjective.unpack">
-<span class="sig-prename descclassname"><span class="pre">_MixedHorizonObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1407-L1417"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MixedHorizonObjective.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_MixedHorizonObjective.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_objectives.py#L1936-L1946"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._objectives._MixedHorizonObjective.unpack" title="Link to this definition">#</a></dt>
 <dd><p>Map the angles to the rotation they compose.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2087,7 +2124,6 @@ consumers read.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2330,7 +2366,7 @@ consumers read.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
