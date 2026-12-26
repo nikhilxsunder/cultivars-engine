@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_ARMAMean &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._means._ARMAMean.10b8217f-2a53-4483-bd51-ca825368c725.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._means._ARMAMean.7e1eae0d-6d93-48a4-8a12-4d3e8dd6da6b.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._means._ARMAMean';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,20 +1962,26 @@
 <h1>_ARMAMean<a class="headerlink" href="#armamean" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._means.</span></span><span class="sig-name descname"><span class="pre">_ARMAMean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_const</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L273-L427"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._means.</span></span><span class="sig-name descname"><span class="pre">_ARMAMean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_const</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L370-L631"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._means._MeanLayer.html#cultivars_engine._internals._means._MeanLayer" title="cultivars_engine._internals._means._MeanLayer"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MeanLayer</span></code></a></p>
 <p>A mean produced by a conditional-sum-of-squares ARMA recursion.</p>
-<p>The recursion conditions on the first <code class="docutils literal notranslate"><span class="pre">max(p,</span> <span class="pre">q)</span></code> observations: lagged
-levels before that point are taken from the untrimmed series, and lagged
-residuals before it are set to zero, which is the standard conditional
-convention. Exact maximum likelihood through the state-space form is not
-available here – it assumes a constant innovation variance, and the whole
-point of the surrounding model is that the variance is not constant.</p>
-<p>Both blocks are searched through the partial autocorrelations, so the
-autoregressive roots stay inside the unit circle and the moving-average
-roots stay outside it for every draw the optimizer can propose. That is not
-cosmetic: the residual recursion is fed by its own past output, so an
-explosive draw does not merely score badly, it overflows.</p>
+<div class="math notranslate nohighlight">
+\[\varepsilon_t = y_t - c - \sum_{i=1}^{p} \phi_i\, y_{t-i}
+- \sum_{j=1}^{q} \theta_j\, \varepsilon_{t-j},
+\qquad t &gt; \max(p, q) .\]</div>
+<p>The recursion conditions on the first <code class="docutils literal notranslate"><span class="pre">max(p,</span> <span class="pre">q)</span></code> observations:
+lagged levels before that point are taken from the untrimmed series,
+and lagged residuals before it are set to zero, which is the
+standard conditional convention. Exact maximum likelihood through
+the state-space form is not available here – it assumes a constant
+innovation variance, and the whole point of the surrounding model is
+that the variance is not constant.</p>
+<p>Both blocks are searched through the partial autocorrelations, so
+the autoregressive roots stay inside the unit circle and the
+moving-average roots stay outside it for every draw the optimizer
+can propose. That is not cosmetic: the residual recursion is fed by
+its own past output, so an explosive draw does not merely score
+badly, it overflows.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1989,22 +1995,82 @@ explosive draw does not merely score badly, it overflows.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>The claim above about the moving-average roots holds only for
-<code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">&lt;=</span> <span class="pre">1</span></code>. The recursion adds <code class="docutils literal notranslate"><span class="pre">ma[j]</span> <span class="pre">*</span> <span class="pre">eps[t</span> <span class="pre">-</span> <span class="pre">j</span> <span class="pre">-</span> <span class="pre">1]</span></code>, so the
-moving-average polynomial is <span class="math notranslate nohighlight">\(1 + \mathrm{ma}_1 L + \cdots + \mathrm{ma}_q L^q\)</span>, while
-the reparameterization returns coefficients for which
-<span class="math notranslate nohighlight">\(1 - \mathrm{ma}_1 L - \cdots - \mathrm{ma}_q L^q\)</span> has its roots outside the unit
-circle. For <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">&gt;=</span> <span class="pre">2</span></code> those are different regions: some searched
-draws are not invertible and make the recursion explode, and some
-invertible moving averages cannot be reached.</p>
+<code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">&lt;=</span> <span class="pre">1</span></code>. The recursion adds <code class="docutils literal notranslate"><span class="pre">ma[j]</span> <span class="pre">*</span> <span class="pre">eps[t</span> <span class="pre">-</span> <span class="pre">j</span> <span class="pre">-</span> <span class="pre">1]</span></code>, so
+the moving-average polynomial is
+<span class="math notranslate nohighlight">\(1 + \theta_1 L + \cdots + \theta_q L^q\)</span>, while the
+reparameterization returns coefficients for which
+<span class="math notranslate nohighlight">\(1 - \theta_1 L - \cdots - \theta_q L^q\)</span> has its roots
+outside the unit circle. For <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">&gt;=</span> <span class="pre">2</span></code> those are different
+regions: some searched draws are not invertible and make the
+recursion explode, and some invertible moving averages cannot be
+reached. The last example pins this.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Nothing is validated: a series shorter than <code class="docutils literal notranslate"><span class="pre">max(p,</span> <span class="pre">q)</span></code> raises
+a raw <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> from <code class="docutils literal notranslate"><span class="pre">start</span></code>, and a parameter block of the
+wrong length a raw <code class="docutils literal notranslate"><span class="pre">IndexError</span></code> or a wrong split. The loop over
+periods is in Python.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._means._LinearMean.html#cultivars_engine._internals._means._LinearMean" title="cultivars_engine._internals._means._LinearMean"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearMean</span></code></a> – the layer for a mean without
+moving-average lags.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._reparams._unpack_stationary.html#cultivars_engine._core._reparams._unpack_stationary" title="cultivars_engine._core._reparams._unpack_stationary"><code class="xref py py-func docutils literal notranslate"><span class="pre">_unpack_stationary()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._reparams._pack_stationary.html#cultivars_engine._core._reparams._pack_stationary" title="cultivars_engine._core._reparams._pack_stationary"><code class="xref py py-func docutils literal notranslate"><span class="pre">_pack_stationary()</span></code></a> –
+the map between search coordinates and coefficients.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._ConditionalVarianceModel.html#cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer" title="cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_ConditionalVarianceModel._mean_layer()</span></code></a> – builds one
+when <code class="docutils literal notranslate"><span class="pre">ma_lags</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.conditional_variance.ARMAGARCH.html#cultivars.univariate.conditional_variance.ARMAGARCH" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARMAGARCH</span></code></a> –
+the public model that uses it.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>At the coefficients that generated a series, with the innovation
+before the sample equal to zero as the recursion assumes, the
+residuals are the innovations:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._reparams.html#module-cultivars_engine._core._reparams"><span class="nn">cultivars_engine._core._reparams</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._reparams._pack_stationary.html#cultivars_engine._core._reparams._pack_stationary" title="cultivars_engine._core._reparams._pack_stationary"><span class="n">_pack_stationary</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shocks</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shocks</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">200</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.3</span> <span class="o">+</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">shocks</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">shocks</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">layer</span> <span class="o">=</span> <span class="n">_ARMAMean</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">layer</span><span class="o">.</span><span class="n">burn</span><span class="p">,</span> <span class="n">layer</span><span class="o">.</span><span class="n">n_parameters</span><span class="p">,</span> <span class="n">layer</span><span class="o">.</span><span class="n">target</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(1, 3, (199,))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">searched</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.concatenate.html#numpy.concatenate" title="numpy.concatenate"><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[[</span><span class="mf">0.3</span><span class="p">],</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._reparams._pack_stationary.html#cultivars_engine._core._reparams._pack_stationary" title="cultivars_engine._core._reparams._pack_stationary"><span class="n">_pack_stationary</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.6</span><span class="p">])),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._reparams._pack_stationary.html#cultivars_engine._core._reparams._pack_stationary" title="cultivars_engine._core._reparams._pack_stationary"><span class="n">_pack_stationary</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.4</span><span class="p">]))]</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">coefficients</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="n">searched</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">coefficients</span><span class="o">.</span><span class="n">ar</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">coefficients</span><span class="o">.</span><span class="n">ma</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">([0.6], [0.4])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">layer</span><span class="o">.</span><span class="n">residuals</span><span class="p">(</span><span class="n">searched</span><span class="p">),</span> <span class="n">shocks</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>The defect stated above. A searched draw of an MA(2) whose
+polynomial, as the recursion applies it, has a root inside the
+unit circle, and the residuals it produces:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">two</span> <span class="o">=</span> <span class="n">_ARMAMean</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">theta</span> <span class="o">=</span> <span class="n">two</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">]))</span><span class="o">.</span><span class="n">ma</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">roots</span><span class="p">([</span><span class="n">theta</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mf">1.0</span><span class="p">]))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[2.714, 0.484]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">two</span><span class="o">.</span><span class="n">residuals</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">])))</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mf">1e50</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
 </div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._means._ARMAMean.endog" title="cultivars_engine._internals._means._ARMAMean.endog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">endog</span></code></a></p></td>
-<td><p>The untrimmed series, <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>; the recursion reads levels before the first target.</p></td>
+<td><p>The untrimmed series, <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._means._ARMAMean.p" title="cultivars_engine._internals._means._ARMAMean.p"><code class="xref py py-obj docutils literal notranslate"><span class="pre">p</span></code></a></p></td>
 <td><p>Autoregressive order.</p></td>
@@ -2013,7 +2079,7 @@ invertible moving averages cannot be reached.</p>
 <td><p>Moving-average order.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._means._ARMAMean.include_const" title="cultivars_engine._internals._means._ARMAMean.include_const"><code class="xref py py-obj docutils literal notranslate"><span class="pre">include_const</span></code></a></p></td>
-<td><p>Whether an intercept is estimated; it leads the parameter block when present.</p></td>
+<td><p>Whether an intercept is estimated.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._means._ARMAMean.burn" title="cultivars_engine._internals._means._ARMAMean.burn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">burn</span></code></a></p></td>
 <td><p>Leading observations the recursion conditions on.</p></td>
@@ -2053,30 +2119,28 @@ invertible moving averages cannot be reached.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean.endog">
 <span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">endog</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.endog" title="Link to this definition">#</a></dt>
-<dd><p>The untrimmed series, <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>; the recursion reads levels before the first target.</p>
+<dd><p>The untrimmed series, <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>.</p>
+<p>The recursion reads levels from before the first target observation.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean.p">
 <span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">p</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.p" title="Link to this definition">#</a></dt>
 <dd><p>Autoregressive order.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean.q">
 <span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">q</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.q" title="Link to this definition">#</a></dt>
 <dd><p>Moving-average order.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean.include_const">
 <span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">include_const</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.include_const" title="Link to this definition">#</a></dt>
-<dd><p>Whether an intercept is estimated; it leads the parameter block when present.</p>
+<dd><p>Whether an intercept is estimated.</p>
+<p>It leads the parameter block when present.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean.burn">
-<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">burn</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L316-L323"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.burn" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">burn</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L482-L489"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.burn" title="Link to this definition">#</a></dt>
 <dd><p>Leading observations the recursion conditions on.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2084,10 +2148,9 @@ invertible moving averages cannot be reached.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean.n_parameters">
-<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">n_parameters</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L334-L341"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.n_parameters" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">n_parameters</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L500-L507"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.n_parameters" title="Link to this definition">#</a></dt>
 <dd><p>Intercept plus both blocks.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2095,10 +2158,9 @@ invertible moving averages cannot be reached.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean.target">
-<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">target</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L325-L332"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.target" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">target</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L491-L498"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.target" title="Link to this definition">#</a></dt>
 <dd><p>The series past the conditioning block.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2106,10 +2168,9 @@ invertible moving averages cannot be reached.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean._split">
-<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">_split</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L343-L360"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean._split" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">_split</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L509-L526"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean._split" title="Link to this definition">#</a></dt>
 <dd><p>Map search coordinates to an intercept and two natural-scale blocks.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2125,11 +2186,14 @@ mapped through the same partial-autocorrelation transform.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean.residuals">
-<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">residuals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L362-L382"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.residuals" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">residuals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L528-L567"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.residuals" title="Link to this definition">#</a></dt>
 <dd><p>Run the conditional recursion over the untrimmed series.</p>
+<div class="math notranslate nohighlight">
+\[\varepsilon_t = y_t - c - \sum_{i=1}^{p} \phi_i\, y_{t-i}
+- \sum_{j=1}^{q} \theta_j\, \varepsilon_{t-j} ,\]</div>
+<p>from <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">=</span> <span class="pre">burn</span></code> on, with <span class="math notranslate nohighlight">\(\varepsilon_t = 0\)</span> before it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>params</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">[const?,</span> <span class="pre">psi_ar,</span> <span class="pre">psi_ma]</span></code> in unconstrained coordinates.</p>
@@ -2141,11 +2205,24 @@ mapped through the same partial-autocorrelation transform.</p>
 <dd class="field-odd"><p>Residuals for the trimmed sample, length <code class="docutils literal notranslate"><span class="pre">len(endog)</span> <span class="pre">-</span> <span class="pre">burn</span></code>.</p>
 </dd>
 </dl>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>With no moving-average lags the recursion is a regression on
+lags:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._reparams.html#module-cultivars_engine._core._reparams"><span class="nn">cultivars_engine._core._reparams</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._reparams._pack_stationary.html#cultivars_engine._core._reparams._pack_stationary" title="cultivars_engine._core._reparams._pack_stationary"><span class="n">_pack_stationary</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">layer</span> <span class="o">=</span> <span class="n">_ARMAMean</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">residuals</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">residuals</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._reparams._pack_stationary.html#cultivars_engine._core._reparams._pack_stationary" title="cultivars_engine._core._reparams._pack_stationary"><span class="n">_pack_stationary</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">])))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">residuals</span><span class="p">,</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">y</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean.start">
-<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L384-L411"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.start" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L569-L615"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.start" title="Link to this definition">#</a></dt>
 <dd><p>Least-squares autoregression for the level blocks, zero for the MA.</p>
 <p>A zero moving-average start is deliberate rather than lazy: it places
 the search at an ARMA whose MA polynomial is the identity, which is the
@@ -2161,11 +2238,31 @@ autoregressive lags the constant starts at the mean of the
 target.</p>
 </dd>
 </dl>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The start of an ARMA(1, 1) is the least-squares AR(1), mapped to
+search coordinates, with a moving-average coordinate of zero:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">200</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">layer</span> <span class="o">=</span> <span class="n">_ARMAMean</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">start</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">design</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html#numpy.column_stack" title="numpy.column_stack"><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">199</span><span class="p">),</span> <span class="n">y</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ols</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html#numpy.linalg.lstsq" title="numpy.linalg.lstsq"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span></a><span class="p">(</span><span class="n">design</span><span class="p">,</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">coefficients</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">([</span><span class="n">coefficients</span><span class="o">.</span><span class="n">const</span><span class="p">,</span> <span class="n">coefficients</span><span class="o">.</span><span class="n">ar</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span> <span class="n">ols</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">coefficients</span><span class="o">.</span><span class="n">ma</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.0]</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._ARMAMean.unpack">
-<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L413-L427"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.unpack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ARMAMean.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L617-L631"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._ARMAMean.unpack" title="Link to this definition">#</a></dt>
 <dd><p>Report the intercept and both blocks on their natural scale.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2179,7 +2276,6 @@ target.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2426,7 +2522,7 @@ target.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_solve_global &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solvers._solve_global.f4ee63f5-739e-4097-81b0-599ad471d712.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solvers._solve_global.ee0db6c6-b4e5-430d-8049-fc273d5ff9ce.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._solvers._solve_global';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,15 +1960,16 @@
 <h1>_solve_global<a class="headerlink" href="#solve-global" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solvers._solve_global">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._solvers.</span></span><span class="sig-name descname"><span class="pre">_solve_global</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">units</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit_of_column</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">variable_of_column</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solvers.py#L127-L213"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solvers._solve_global" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._solvers.</span></span><span class="sig-name descname"><span class="pre">_solve_global</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">units</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit_of_column</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">variable_of_column</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solvers.py#L240-L367"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solvers._solve_global" title="Link to this definition">#</a></dt>
 <dd><p>Stack conditional unit equations into one closed global autoregression.</p>
-<p>Each unit satisfies <span class="math notranslate nohighlight">\(A_{i0} z_{it} = d_{it} + \sum_{l} A_{il} z_{i,t-l} + u_{it}\)</span> with
+<p>Each unit satisfies
+<span class="math notranslate nohighlight">\(A_{i0} z_{it} = d_{it} + \sum_{l} A_{il} z_{i,t-l} + u_{it}\)</span> with
 <span class="math notranslate nohighlight">\(A_{i0} = [I,\; -\Lambda_{i0}]\)</span> and
 <span class="math notranslate nohighlight">\(A_{il} = [\Phi_{il},\; \Lambda_{il}]\)</span>. Substituting
-<span class="math notranslate nohighlight">\(z_{it} = W_i x_t\)</span> writes every unit against the same global vector,
-and stacking the results gives
-<span class="math notranslate nohighlight">\(G_0 x_t = d_t + \sum_{l} G_l x_{t-l} + u_t\)</span>, which is square because
-the units’ own blocks partition the global vector exactly once.</p>
+<span class="math notranslate nohighlight">\(z_{it} = W_i x_t\)</span> writes every unit against the same global
+vector, and stacking the results gives
+<span class="math notranslate nohighlight">\(G_0 x_t = d_t + \sum_{l} G_l x_{t-l} + u_t\)</span>, which is square
+because the units’ own blocks partition the global vector exactly once.</p>
 <p>The inversion of <span class="math notranslate nohighlight">\(G_0\)</span> is the moment the system closes. Individually no
 unit has a law of motion for its foreign variables; jointly they do, because
 one unit’s foreign aggregate is a weighted sum of other units’ domestic
@@ -2002,8 +2003,53 @@ coefficients.</p>
 </ul>
 </dd>
 </dl>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The singularity check reads the sign of the determinant, so it
+catches a <span class="math notranslate nohighlight">\(G_0\)</span> that is exactly singular. One that is singular
+to rounding is inverted, and the global coefficients are then
+dominated by rounding error.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._levels._ConditionalLevels.html#cultivars_engine._internals._levels._ConditionalLevels" title="cultivars_engine._internals._levels._ConditionalLevels"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalLevels</span></code></a> –
+the unit record.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._matrices._link_matrix.html#cultivars_engine._core._matrices._link_matrix" title="cultivars_engine._core._matrices._link_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_link_matrix()</span></code></a> – the matrix
+<span class="math notranslate nohighlight">\(W_i\)</span> that selects a unit’s own and foreign variables.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Two units with one variable each, each reading the other as its
+foreign aggregate. The stacked system is the two equations written
+against the global vector:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._levels.html#module-cultivars_engine._internals._levels"><span class="nn">cultivars_engine._internals._levels</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._levels._ConditionalLevels.html#cultivars_engine._internals._levels._ConditionalLevels" title="cultivars_engine._internals._levels._ConditionalLevels"><span class="n">_ConditionalLevels</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">unit</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">impact</span><span class="p">,</span> <span class="n">lagged</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">return</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._levels._ConditionalLevels.html#cultivars_engine._internals._levels._ConditionalLevels" title="cultivars_engine._internals._levels._ConditionalLevels"><span class="n">_ConditionalLevels</span></a><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">phi</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[[</span><span class="n">phi</span><span class="p">]]]),</span>
+<span class="gp">... </span>        <span class="n">impact</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="n">impact</span><span class="p">]]),</span>
+<span class="gp">... </span>        <span class="n">exog_lags</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[[</span><span class="n">lagged</span><span class="p">]]]),</span>
+<span class="gp">... </span>        <span class="n">deterministic</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
+<span class="gp">... </span>        <span class="n">names</span><span class="o">=</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,),</span>
+<span class="gp">... </span>        <span class="n">exog_names</span><span class="o">=</span><span class="p">(</span><span class="s2">"x_star"</span><span class="p">,),</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">g_zero</span><span class="p">,</span> <span class="n">blocks</span><span class="p">,</span> <span class="n">drift</span> <span class="o">=</span> <span class="n">_solve_global</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="n">unit</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">),</span> <span class="n">unit</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)],</span>
+<span class="gp">... </span>    <span class="n">weights</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">unit_of_column</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">variable_of_column</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">g_zero</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[[1.0, -0.2], [0.4, 1.0]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lagged</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">blocks</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html#numpy.linalg.solve" title="numpy.linalg.solve"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span></a><span class="p">(</span><span class="n">g_zero</span><span class="p">,</span> <span class="n">lagged</span><span class="p">)))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2233,7 +2279,7 @@ coefficients.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

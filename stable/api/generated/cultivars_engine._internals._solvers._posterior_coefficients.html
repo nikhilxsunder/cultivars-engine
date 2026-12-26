@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_posterior_coefficients &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solvers._posterior_coefficients.6f6cdfe0-3dda-4ef5-add4-d49e96ec77c7.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solvers._posterior_coefficients.1a87c81a-4aef-40be-aaa2-da2f5dbc103c.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._solvers._posterior_coefficients';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,15 +1960,23 @@
 <h1>_posterior_coefficients<a class="headerlink" href="#posterior-coefficients" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solvers._posterior_coefficients">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._solvers.</span></span><span class="sig-name descname"><span class="pre">_posterior_coefficients</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">design</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solvers.py#L216-L280"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solvers._posterior_coefficients" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._solvers.</span></span><span class="sig-name descname"><span class="pre">_posterior_coefficients</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">design</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solvers.py#L370-L492"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solvers._posterior_coefficients" title="Link to this definition">#</a></dt>
 <dd><p>Posterior mean of the coefficient matrix, equation by equation.</p>
-<p>Each equation solves <code class="docutils literal notranslate"><span class="pre">(X'X</span> <span class="pre">/</span> <span class="pre">s_i^2</span> <span class="pre">+</span> <span class="pre">V_i^-1)</span> <span class="pre">b_i</span> <span class="pre">=</span> <span class="pre">X'y_i</span> <span class="pre">/</span> <span class="pre">s_i^2</span> <span class="pre">+</span>
-<span class="pre">V_i^-1</span> <span class="pre">m_i</span></code> with <span class="math notranslate nohighlight">\(V_i\)</span> the prior variances for that equation and <span class="math notranslate nohighlight">\(m_i\)</span>
-its prior mean. Running equation by equation is not an approximation and
-not a shortcut: once the cross-equation weight differs from one, the prior
-variance stops factoring as a Kronecker product, the Normal-inverse-Wishart
-conjugacy is gone, and Litterman’s original per-equation procedure is the
-correct one.</p>
+<p>Each equation solves</p>
+<div class="math notranslate nohighlight">
+\[\Bigl( \frac{X^\top X}{s_i^2} + V_i^{-1} \Bigr) b_i
+= \frac{X^\top y_i}{s_i^2} + V_i^{-1} m_i ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(V_i\)</span> the diagonal matrix of prior variances for that
+equation, <span class="math notranslate nohighlight">\(m_i\)</span> its prior mean and <span class="math notranslate nohighlight">\(s_i\)</span> the scale of the
+equation in the context. The posterior covariance is the inverse of the
+matrix on the left, and the effective parameter count is the sum over
+equations of
+<span class="math notranslate nohighlight">\(\operatorname{tr}\bigl[ (X^\top X / s_i^2 + V_i^{-1})^{-1} X^\top X / s_i^2 \bigr]\)</span>.
+Running equation by equation is not an approximation and not a shortcut:
+once the cross-equation weight differs from one, the prior variance
+stops factoring as a Kronecker product, the Normal-inverse-Wishart
+conjugacy is gone, and Litterman’s original per-equation procedure is
+the correct one.</p>
 <p>Any dummy rows the prior contributes are stacked under the sample first,
 which is how a restriction on a <em>sum</em> of coefficients enters a problem
 whose other restrictions are diagonal variances.</p>
@@ -1997,8 +2005,60 @@ shrunk model for freedom it never used.</p>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the design does not match the context’s width.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>An infinite prior variance is a precision of zero, so a prior that
+is flat on a coefficient leaves it at least squares. A singular
+system escapes as a raw <code class="docutils literal notranslate"><span class="pre">numpy.linalg.LinAlgError</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._covariances._PosteriorCovariance.html#cultivars_engine._internals._covariances._PosteriorCovariance" title="cultivars_engine._internals._covariances._PosteriorCovariance"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PosteriorCovariance</span></code></a>
+– the record returned.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._priors._Prior.html#cultivars_engine._internals._priors._Prior" title="cultivars_engine._internals._priors._Prior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Prior</span></code></a> – the mean, the
+variances and the dummy rows.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PriorContext</span></code></a> – the
+scales and the column layout.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._solvers._conjugate_posterior.html#cultivars_engine._internals._solvers._conjugate_posterior" title="cultivars_engine._internals._solvers._conjugate_posterior"><code class="xref py py-func docutils literal notranslate"><span class="pre">_conjugate_posterior()</span></code></a> –
+the joint update under a Kronecker prior.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._VectorAutoRegressionModel.html#cultivars_engine._internals._models._VectorAutoRegressionModel._shrunk_moments" title="cultivars_engine._internals._models._VectorAutoRegressionModel._shrunk_moments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_VectorAutoRegressionModel._shrunk_moments()</span></code></a> – the caller.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Without a prior the posterior mean is least squares and every
+parameter is spent; under a common prior variance it is the ridge
+estimate and fewer are:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors.html#module-cultivars_engine._internals._priors"><span class="nn">cultivars_engine._internals._priors</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._NoPrior.html#cultivars_engine._internals._priors._NoPrior" title="cultivars_engine._internals._priors._NoPrior"><span class="n">_NoPrior</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._Prior.html#cultivars_engine._internals._priors._Prior" title="cultivars_engine._internals._priors._Prior"><span class="n">_Prior</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><span class="n">_PriorContext</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">design</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html#numpy.column_stack" title="numpy.column_stack"><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">80</span><span class="p">),</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">80</span><span class="p">)])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">target</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">80</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><span class="n">context</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><span class="n">_PriorContext</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">k_endog</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">scales</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">presample_mean</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">k_exog</span><span class="o">=</span><span class="mi">1</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">flat</span> <span class="o">=</span> <span class="n">_posterior_coefficients</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">design</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._NoPrior.html#cultivars_engine._internals._priors._NoPrior" title="cultivars_engine._internals._priors._NoPrior"><span class="n">_NoPrior</span></a><span class="p">(),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><span class="n">context</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">least_squares</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html#numpy.linalg.lstsq" title="numpy.linalg.lstsq"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span></a><span class="p">(</span><span class="n">design</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">least_squares</span><span class="p">)),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">effective_parameters</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+<span class="go">(True, 4.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Ridge</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._Prior.html#cultivars_engine._internals._priors._Prior" title="cultivars_engine._internals._priors._Prior"><span class="n">_Prior</span></a><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">coefficient_mean</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="n">context</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">context</span><span class="o">.</span><span class="n">k_endog</span><span class="p">))</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">coefficient_variance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">((</span><span class="n">context</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">context</span><span class="o">.</span><span class="n">k_endog</span><span class="p">),</span> <span class="mf">0.05</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">_label</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="s2">"ridge"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shrunk</span> <span class="o">=</span> <span class="n">_posterior_coefficients</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">design</span><span class="p">,</span> <span class="n">Ridge</span><span class="p">(),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><span class="n">context</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ridge</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html#numpy.linalg.solve" title="numpy.linalg.solve"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span></a><span class="p">(</span><span class="n">design</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">design</span> <span class="o">+</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mf">0.05</span><span class="p">,</span> <span class="n">design</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">target</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">shrunk</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">ridge</span><span class="p">)),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">shrunk</span><span class="o">.</span><span class="n">effective_parameters</span> <span class="o">&lt;</span> <span class="mf">4.0</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2228,7 +2288,7 @@ shrunk model for freedom it never used.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

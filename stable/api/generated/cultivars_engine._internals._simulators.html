@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>cultivars_engine._internals._simulators &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._simulators.e9c7fd78-bd3a-4212-9ef0-7a59f2bc2add.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._simulators.6aeb7e80-e821-41f7-96ad-8a88fbe3bfbc.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._simulators';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,17 +1958,55 @@
   <section id="module-cultivars_engine._internals._simulators">
 <span id="cultivars-engine-internals-simulators"></span><h1>cultivars_engine._internals._simulators<a class="headerlink" href="#module-cultivars_engine._internals._simulators" title="Link to this heading">#</a></h1>
 <p>Simulators: sample paths generated from stated parameters.</p>
-<p>Each function produces data from one model family, given its parameters
-and either a random generator or an array of shocks drawn by the caller:
-perturbation solutions through the pruned system, vector autoregressions,
-the log-AR(1) stochastic-volatility model, ARMA processes and their
-integration, the conditional-variance families, and Markov-switching and
-two-regime autoregressions. They back the <code class="docutils literal notranslate"><span class="pre">simulate</span></code> methods of the
-result records, the prior and posterior replication checks, and the
-impulse responses of the perturbation models.</p>
-<p>The functions take parameters, not result objects. The same routine
-therefore serves a fitted model, a draw from a prior, and a test fixture,
-and nothing here depends on how the parameters were obtained.</p>
+<p>Each function produces data from one model family, given its
+parameters and either a random generator or an array of shocks drawn
+by the caller: perturbation solutions through the pruned system,
+vector autoregressions, the log-AR(1) stochastic-volatility model,
+ARMA processes and their integration, the conditional-variance
+families, and Markov-switching and two-regime autoregressions. They
+back the <code class="docutils literal notranslate"><span class="pre">simulate</span></code> methods of the result records, the prior and
+posterior replication checks, and the impulse responses of the
+perturbation models.</p>
+<p>Two commitments shape the module. First, the functions take
+parameters, not result objects. The same routine therefore serves a
+fitted model, a draw from a prior, and a test fixture, and nothing
+here depends on how the parameters were obtained. Second, the
+randomness is the caller’s: a function either receives the generator
+or receives the shocks already drawn, and none creates a generator
+of its own, so a path is reproduced by reproducing the generator’s
+state.</p>
+<p>Layout. Deterministic passes through given shocks:
+<a class="reference internal" href="cultivars_engine._internals._simulators._simulate_pruned.html#cultivars_engine._internals._simulators._simulate_pruned" title="cultivars_engine._internals._simulators._simulate_pruned"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_pruned()</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._simulators._impulse_responses.html#cultivars_engine._internals._simulators._impulse_responses" title="cultivars_engine._internals._simulators._impulse_responses"><code class="xref py py-func docutils literal notranslate"><span class="pre">_impulse_responses()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._simulators._simulate_vector_autoregression.html#cultivars_engine._internals._simulators._simulate_vector_autoregression" title="cultivars_engine._internals._simulators._simulate_vector_autoregression"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_vector_autoregression()</span></code></a> and <a class="reference internal" href="cultivars_engine._internals._simulators._integrate.html#cultivars_engine._internals._simulators._integrate" title="cultivars_engine._internals._simulators._integrate"><code class="xref py py-func docutils literal notranslate"><span class="pre">_integrate()</span></code></a>.
+Paths drawn from a generator: <a class="reference internal" href="cultivars_engine._internals._simulators._simulate_perturbation.html#cultivars_engine._internals._simulators._simulate_perturbation" title="cultivars_engine._internals._simulators._simulate_perturbation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_perturbation()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._simulators._simulate_stochastic_volatility.html#cultivars_engine._internals._simulators._simulate_stochastic_volatility" title="cultivars_engine._internals._simulators._simulate_stochastic_volatility"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_stochastic_volatility()</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._simulators._simulate_arma.html#cultivars_engine._internals._simulators._simulate_arma" title="cultivars_engine._internals._simulators._simulate_arma"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_arma()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._simulators._simulate_conditional_variance.html#cultivars_engine._internals._simulators._simulate_conditional_variance" title="cultivars_engine._internals._simulators._simulate_conditional_variance"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_conditional_variance()</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._simulators._simulate_markov_switching.html#cultivars_engine._internals._simulators._simulate_markov_switching" title="cultivars_engine._internals._simulators._simulate_markov_switching"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_markov_switching()</span></code></a> and <a class="reference internal" href="cultivars_engine._internals._simulators._simulate_two_regime.html#cultivars_engine._internals._simulators._simulate_two_regime" title="cultivars_engine._internals._simulators._simulate_two_regime"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_two_regime()</span></code></a>.
+The recursions over time are Python loops.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The parameters are checked only where a function says so. A
+count that is not usable is refused; a variance that is negative
+or a coefficient array of the wrong length generally is not, and
+gives <code class="docutils literal notranslate"><span class="pre">nan</span></code> or a raw NumPy exception.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The same generator state gives the same path, and the sample
+variance of a long AR(1) path is near
+<span class="math notranslate nohighlight">\(\sigma^2 / (1 - \phi^2)\)</span>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._simulators.html#module-cultivars_engine._internals._simulators"><span class="nn">cultivars_engine._internals._simulators</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._simulators._simulate_arma.html#cultivars_engine._internals._simulators._simulate_arma" title="cultivars_engine._internals._simulators._simulate_arma"><span class="n">_simulate_arma</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">settings</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict"><span class="nb">dict</span></a><span class="p">(</span><span class="n">ar</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">]),</span> <span class="n">ma</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">burn</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">first</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._simulators._simulate_arma.html#cultivars_engine._internals._simulators._simulate_arma" title="cultivars_engine._internals._simulators._simulate_arma"><span class="n">_simulate_arma</span></a><span class="p">(</span><span class="mi">20000</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="o">**</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">settings</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">again</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._simulators._simulate_arma.html#cultivars_engine._internals._simulators._simulate_arma" title="cultivars_engine._internals._simulators._simulate_arma"><span class="n">_simulate_arma</span></a><span class="p">(</span><span class="mi">20000</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="o">**</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">settings</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array_equal.html#numpy.array_equal" title="numpy.array_equal"><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span></a><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">again</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">-</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">0.75</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1976,7 +2015,7 @@ and nothing here depends on how the parameters were obtained.</p>
 <td><p>Responses of states and controls to each shock, <code class="docutils literal notranslate"><span class="pre">(n_eps,</span> <span class="pre">horizon,</span> <span class="pre">n)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._internals._simulators._integrate.html#cultivars_engine._internals._simulators._integrate" title="cultivars_engine._internals._simulators._integrate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_integrate</span></code></a>(w, d, capital_d, s)</p></td>
-<td><p>Undo <code class="docutils literal notranslate"><span class="pre">combined_difference</span></code> from zero initial levels.</p></td>
+<td><p>Undo regular and seasonal differencing from zero initial levels.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._internals._simulators._simulate_arma.html#cultivars_engine._internals._simulators._simulate_arma" title="cultivars_engine._internals._simulators._simulate_arma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_simulate_arma</span></code></a>(n, *, ar, ma, sigma, rng[, ...])</p></td>
 <td><p>One ARMA disturbance path plus an intercept path.</p></td>
@@ -1985,7 +2024,7 @@ and nothing here depends on how the parameters were obtained.</p>
 <td><p>One path of an ARMA mean with a GARCH, GJR, or EGARCH variance.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._internals._simulators._simulate_markov_switching.html#cultivars_engine._internals._simulators._simulate_markov_switching" title="cultivars_engine._internals._simulators._simulate_markov_switching"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_simulate_markov_switching</span></code></a>(n, *, transition, ...)</p></td>
-<td><p>One path of a Markov-switching autoregression and the regimes that generated it.</p></td>
+<td><p>One path of a Markov-switching autoregression, with its regimes.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._internals._simulators._simulate_perturbation.html#cultivars_engine._internals._simulators._simulate_perturbation" title="cultivars_engine._internals._simulators._simulate_perturbation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_simulate_perturbation</span></code></a>(solution, n, *, ...)</p></td>
 <td><p>One path of the observables of a perturbation solution.</p></td>
@@ -1994,7 +2033,7 @@ and nothing here depends on how the parameters were obtained.</p>
 <td><p>Deterministic pass of the pruned system through a shock sequence.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._internals._simulators._simulate_stochastic_volatility.html#cultivars_engine._internals._simulators._simulate_stochastic_volatility" title="cultivars_engine._internals._simulators._simulate_stochastic_volatility"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_simulate_stochastic_volatility</span></code></a>(n, *, mu, ...)</p></td>
-<td><p>One path of the log-AR(1) stochastic-volatility model from its stationary start.</p></td>
+<td><p>One path of the log-AR(1) stochastic-volatility model.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._internals._simulators._simulate_two_regime.html#cultivars_engine._internals._simulators._simulate_two_regime" title="cultivars_engine._internals._simulators._simulate_two_regime"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_simulate_two_regime</span></code></a>(n, *, lower, upper, ...)</p></td>
 <td><p>One path of a self-exciting two-regime autoregression, hard or smooth.</p></td>
@@ -2235,7 +2274,7 @@ and nothing here depends on how the parameters were obtained.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

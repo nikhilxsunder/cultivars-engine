@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_simulate_conditional_variance &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._simulators._simulate_conditional_variance.eab15ddf-8de8-482b-b4fb-6ce27ca79fc9.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._simulators._simulate_conditional_variance.eee7c482-9c27-463d-8159-cf711ad679a8.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._simulators._simulate_conditional_variance';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,7 +1960,7 @@
 <h1>_simulate_conditional_variance<a class="headerlink" href="#simulate-conditional-variance" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._simulators._simulate_conditional_variance">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._simulators.</span></span><span class="sig-name descname"><span class="pre">_simulate_conditional_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">vol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gamma</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">const</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">burn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_simulators.py#L428-L518"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._simulators._simulate_conditional_variance" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._simulators.</span></span><span class="sig-name descname"><span class="pre">_simulate_conditional_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">vol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gamma</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">const</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">burn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_simulators.py#L690-L833"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._simulators._simulate_conditional_variance" title="Link to this definition">#</a></dt>
 <dd><p>One path of an ARMA mean with a GARCH, GJR, or EGARCH variance.</p>
 <p>The variance recursions mirror the estimators’ exactly: linear in past
 squared residuals and variances (with the sign-asymmetry term for
@@ -1969,11 +1969,24 @@ for EGARCH. Pre-sample terms start at the unconditional variance for
 the linear families and at
 <span class="math notranslate nohighlight">\(\exp\bigl( \omega / (1 - \textstyle\sum_j \beta_j) \bigr)\)</span> for
 EGARCH.</p>
+<p>With <span class="math notranslate nohighlight">\(\varepsilon_t = \sigma_t z_t\)</span> and <span class="math notranslate nohighlight">\(z_t\)</span> standard
+normal, the linear families and EGARCH are</p>
+<div class="math notranslate nohighlight">
+\[\sigma_t^2 = \omega + \sum_i \alpha_i\, \varepsilon_{t-i}^2
++ \sum_k \gamma_k\, \varepsilon_{t-k}^2\,
+\mathbf{1}[\varepsilon_{t-k} &lt; 0]
++ \sum_j \beta_j\, \sigma_{t-j}^2 ,\]</div>
+<div class="math notranslate nohighlight">
+\[\log \sigma_t^2 = \omega
++ \sum_i \alpha_i \bigl( \lvert z_{t-i} \rvert - \sqrt{2 / \pi} \bigr)
++ \sum_k \gamma_k\, z_{t-k} + \sum_j \beta_j \log \sigma_{t-j}^2 ,\]</div>
+<p>and the mean is <span class="math notranslate nohighlight">\(y_t = c + \sum_i \phi_i y_{t-i} + \varepsilon_t
++ \sum_j \theta_j \varepsilon_{t-j}\)</span>, started from zeros.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>n</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Observations kept.</p></li>
-<li><p><strong>vol</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;GARCH&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;GJR&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;EGARCH&quot;</span></code>.</p></li>
+<li><p><strong>vol</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"GARCH"</span></code>, <code class="docutils literal notranslate"><span class="pre">"GJR"</span></code> or <code class="docutils literal notranslate"><span class="pre">"EGARCH"</span></code>.</p></li>
 <li><p><strong>omega</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Variance intercept.</p></li>
 <li><p><strong>alpha</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Coefficients on the shock magnitude.</p></li>
 <li><p><strong>gamma</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Asymmetry coefficients; empty when symmetric.</p></li>
@@ -1992,12 +2005,51 @@ EGARCH.</p>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">sigma2)</span></code>, each <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the family is unknown or the counts are
-    not usable.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the family is unknown, <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">&lt;</span> <span class="pre">1</span></code> or
+    <code class="docutils literal notranslate"><span class="pre">burn</span> <span class="pre">&lt;</span> <span class="pre">0</span></code>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The parameters are not checked for admissibility. A persistence of
+one or more starts the recursion at <code class="docutils literal notranslate"><span class="pre">omega</span></code>; a negative <code class="docutils literal notranslate"><span class="pre">omega</span></code>
+gives a negative variance and <code class="docutils literal notranslate"><span class="pre">nan</span></code> from its square root.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._recursions._linear_variance_recursion.html#cultivars_engine._core._recursions._linear_variance_recursion" title="cultivars_engine._core._recursions._linear_variance_recursion"><code class="xref py py-func docutils literal notranslate"><span class="pre">_linear_variance_recursion()</span></code></a>
+– the estimator’s recursion for the linear families.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._simulators._simulate_arma.html#cultivars_engine._internals._simulators._simulate_arma" title="cultivars_engine._internals._simulators._simulate_arma"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_arma()</span></code></a> – the
+mean with a constant variance.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.conditional_variance.ARMAGARCH.html#cultivars.univariate.conditional_variance.ARMAGARCH" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARMAGARCH</span></code></a> – the
+public model whose results simulate through this.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A GARCH(1, 1) path has the unconditional variance
+<span class="math notranslate nohighlight">\(\omega / (1 - \alpha - \beta)\)</span> and the stated mean:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span><span class="p">,</span> <span class="n">sigma2</span> <span class="o">=</span> <span class="n">_simulate_conditional_variance</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="mi">100000</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">vol</span><span class="o">=</span><span class="s2">"GARCH"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">omega</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">alpha</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.1</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">gamma</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">beta</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.8</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">const</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">ar</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">ma</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">rng</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">burn</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">sigma2</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="mf">0.2</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.02</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2227,7 +2279,7 @@ EGARCH.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

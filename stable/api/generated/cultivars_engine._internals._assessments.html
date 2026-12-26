@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._assessments.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Assessment records: the companion-eigenvalue verdict on stability and invertibility. A linear recursion y_t = A_1 y_{t-1} + \cdots + A_p y_{t-p} + u_t is stable exactly when every eigenvalue of its companion matrix lies strictly inside the unit circle, which is the same statement as\det(I - A_1 z..." />
+<meta property="og:description" content="Assessment records: the companion-eigenvalue verdict on stability. A linear recursion y_t = A_1 y_{t-1} + \cdots + A_p y_{t-p} + u_t is stable exactly when every eigenvalue of its companion matrix lies strictly inside the unit circle, which is the same statement as\det(I - A_1 z - \cdots - A_p z^..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Assessment records: the companion-eigenvalue verdict on stability and invertibility. A linear recursion y_t = A_1 y_{t-1} + \cdots + A_p y_{t-p} + u_t is stable exactly when every eigenvalue of its companion matrix lies strictly inside the unit circle, which is the same statement as\det(I - A_1 z..." />
+<meta name="description" content="Assessment records: the companion-eigenvalue verdict on stability. A linear recursion y_t = A_1 y_{t-1} + \cdots + A_p y_{t-p} + u_t is stable exactly when every eigenvalue of its companion matrix lies strictly inside the unit circle, which is the same statement as\det(I - A_1 z - \cdots - A_p z^..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>cultivars_engine._internals._assessments &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._assessments.721b3fe6-382f-48eb-9dfb-4e49e744aeb4.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._assessments.103e8174-2eb3-4920-81a0-afb52df7cac8.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._assessments';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,16 +1957,18 @@
                   
   <section id="module-cultivars_engine._internals._assessments">
 <span id="cultivars-engine-internals-assessments"></span><h1>cultivars_engine._internals._assessments<a class="headerlink" href="#module-cultivars_engine._internals._assessments" title="Link to this heading">#</a></h1>
-<p>Assessment records: the companion-eigenvalue verdict on stability and invertibility.</p>
-<p>A linear recursion <span class="math notranslate nohighlight">\(y_t = A_1 y_{t-1} + \cdots + A_p y_{t-p} + u_t\)</span> is stable
-exactly when every eigenvalue of its companion matrix lies strictly inside
-the unit circle, which is the same statement as
-<span class="math notranslate nohighlight">\(\det(I - A_1 z - \cdots - A_p z^p)\)</span> having no root with <span class="math notranslate nohighlight">\(|z| \le 1\)</span>. This
-module holds the one record that carries that reading,
-<a class="reference internal" href="cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment" title="cultivars_engine._internals._assessments._StabilityAssessment"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StabilityAssessment</span></code></a>, together with the class methods that produce
-it. Every stationarity, invertibility, and transition-stability check in the
-package routes through here, so the classification rule and the tolerance
-that decides it are defined once rather than per model family.</p>
+<p>Assessment records: the companion-eigenvalue verdict on stability.</p>
+<p>A linear recursion
+<span class="math notranslate nohighlight">\(y_t = A_1 y_{t-1} + \cdots + A_p y_{t-p} + u_t\)</span> is stable exactly
+when every eigenvalue of its companion matrix lies strictly inside the
+unit circle, which is the same statement as
+<span class="math notranslate nohighlight">\(\det(I - A_1 z - \cdots - A_p z^p)\)</span> having no root with
+<span class="math notranslate nohighlight">\(|z| \le 1\)</span>. This module holds the one record that carries that
+reading, <a class="reference internal" href="cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment" title="cultivars_engine._internals._assessments._StabilityAssessment"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StabilityAssessment</span></code></a>, together with the class methods
+that produce it. Every stationarity, invertibility, and
+transition-stability check in the package routes through here, so the
+classification rule and the tolerance that decides it are defined once
+rather than per model family.</p>
 <p>The rule is a three-way partition of the eigenvalue moduli by a band of
 half-width <code class="docutils literal notranslate"><span class="pre">tol</span></code> around the circle:</p>
 <ul class="simple">
@@ -1981,21 +1983,24 @@ root that is inside the circle but within <code class="docutils literal notransl
 root and fails. The permissive verdict is the one a VECM asks for, since it
 carries <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">-</span> <span class="pre">r</span></code> unit roots by construction, and the one a state-space
 transition with random-walk states asks for.</p>
-<p>Two conventions are fixed here and assumed by every caller.</p>
+<p>Two commitments shape the module, both conventions that are fixed here
+and assumed by every caller.</p>
 <p>Sign. All four entry points read their argument in the autoregressive
-convention, testing <span class="math notranslate nohighlight">\(1 - c_1 z - \cdots - c_q z^q\)</span>. A moving-average
-polynomial stored as <span class="math notranslate nohighlight">\(\theta(L) = 1 + \theta_1 L + \cdots + \theta_q L^q\)</span> must be
+convention, testing <span class="math notranslate nohighlight">\(1 - c_1 z - \cdots - c_q z^q\)</span>. A
+moving-average polynomial stored as
+<span class="math notranslate nohighlight">\(\theta(L) = 1 + \theta_1 L + \cdots + \theta_q L^q\)</span> must be
 negated before it is passed, <a class="reference internal" href="cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment.is_invertible" title="cultivars_engine._internals._assessments._StabilityAssessment.is_invertible"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_StabilityAssessment.is_invertible()</span></code></a>
 included. The fitted results do this in
-<a class="reference internal" href="cultivars_engine._internals._mixins._InvertibilityMixin.html#cultivars_engine._internals._mixins._InvertibilityMixin" title="cultivars_engine._internals._mixins._InvertibilityMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_InvertibilityMixin</span></code></a>; a direct
-caller has to do it by hand.</p>
+<a class="reference internal" href="cultivars_engine._internals._mixins._InvertibilityMixin.html#cultivars_engine._internals._mixins._InvertibilityMixin" title="cultivars_engine._internals._mixins._InvertibilityMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_InvertibilityMixin</span></code></a>; a
+direct caller has to do it by hand.</p>
 <p>Accuracy. The eigenvalues are those of a general real matrix
-(<code class="docutils literal notranslate"><span class="pre">numpy.linalg.eigvals</span></code>), and a defective eigenvalue of multiplicity <span class="math notranslate nohighlight">\(m\)</span>
-is recovered only to about <code class="docutils literal notranslate"><span class="pre">eps</span> <span class="pre">**</span> <span class="pre">(1</span> <span class="pre">/</span> <span class="pre">m)</span></code>. Simple and double unit roots
-land inside the default band of <code class="docutils literal notranslate"><span class="pre">1e-8</span></code>. A triple unit root does not: the
-companion of <span class="math notranslate nohighlight">\((1 - L)^3\)</span> returns moduli about <code class="docutils literal notranslate"><span class="pre">7e-6</span></code> from one, so at the
-default tolerance two of its three roots are classified as explosive. Models
-that carry higher-order integration by design should pass a wider <code class="docutils literal notranslate"><span class="pre">tol</span></code>.</p>
+(<code class="docutils literal notranslate"><span class="pre">numpy.linalg.eigvals</span></code>), and a defective eigenvalue of multiplicity
+<span class="math notranslate nohighlight">\(m\)</span> is recovered only to about <code class="docutils literal notranslate"><span class="pre">eps</span> <span class="pre">**</span> <span class="pre">(1</span> <span class="pre">/</span> <span class="pre">m)</span></code>. Simple and
+double unit roots land inside the default band of <code class="docutils literal notranslate"><span class="pre">1e-8</span></code>. A triple
+unit root does not: the companion of <span class="math notranslate nohighlight">\((1 - L)^3\)</span> returns moduli
+about <code class="docutils literal notranslate"><span class="pre">7e-6</span></code> from one, so at the default tolerance two of its three
+roots are classified as explosive. Models that carry higher-order
+integration by design should pass a wider <code class="docutils literal notranslate"><span class="pre">tol</span></code>.</p>
 <p>In companion form the recursion is first order in the stacked vector,</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}\begin{pmatrix} y_t \\ y_{t-1} \\ \vdots \\ y_{t-p+1} \end{pmatrix}
@@ -2017,11 +2022,12 @@ their moduli against the tolerance: a root counts as stable when
 <span class="math notranslate nohighlight">\(|\lambda| &gt; 1 + \mathrm{tol}\)</span>. A moving-average polynomial is assessed
 the same way through its own companion matrix, which is why invertibility
 needs no second implementation.</p>
-<p>Layout. The record is a frozen dataclass and is re-exported under its public
-name as <code class="docutils literal notranslate"><span class="pre">cultivars.diagnostics.stability.StabilityAssessment</span></code>. The
-companion is built by <a class="reference internal" href="cultivars_engine._core._matrices._companion_matrix.html#cultivars_engine._core._matrices._companion_matrix" title="cultivars_engine._core._matrices._companion_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_companion_matrix()</span></code></a>;
-<code class="docutils literal notranslate"><span class="pre">_assess</span></code> is the single classification kernel, and <code class="docutils literal notranslate"><span class="pre">_trivial</span></code> is the
-record of a recursion with no lags.</p>
+<p>Layout. The record is a frozen dataclass and is re-exported under its
+public name as <code class="docutils literal notranslate"><span class="pre">cultivars.diagnostics.stability.StabilityAssessment</span></code>.
+The companion is built by
+<a class="reference internal" href="cultivars_engine._core._matrices._companion_matrix.html#cultivars_engine._core._matrices._companion_matrix" title="cultivars_engine._core._matrices._companion_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_companion_matrix()</span></code></a>; <code class="docutils literal notranslate"><span class="pre">_assess</span></code>
+is the single classification kernel, and <code class="docutils literal notranslate"><span class="pre">_trivial</span></code> is the record of a
+recursion with no lags.</p>
 <p class="rubric">References</p>
 <p>Lütkepohl, H. (2005). <em>New Introduction to Multiple Time Series
 Analysis</em>. Springer. Section 2.1.1.</p>
@@ -2029,6 +2035,26 @@ Analysis</em>. Springer. Section 2.1.1.</p>
 Press. Sections 1.2 and 10.1.</p>
 <p>Golub, G. H., &amp; Van Loan, C. F. (2013). <em>Matrix Computations</em> (4th
 ed.). Johns Hopkins University Press. Section 7.2.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A random walk fails the strict verdict and passes the permissive
+one, and the moduli are the reciprocals of the roots of the lag
+polynomial:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._assessments.html#module-cultivars_engine._internals._assessments"><span class="nn">cultivars_engine._internals._assessments</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment" title="cultivars_engine._internals._assessments._StabilityAssessment"><span class="n">_StabilityAssessment</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment" title="cultivars_engine._internals._assessments._StabilityAssessment"><span class="n">strict</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment.assess_stability" title="cultivars_engine._internals._assessments._StabilityAssessment.assess_stability"><span class="n">_StabilityAssessment</span><span class="o">.</span><span class="n">assess_stability</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">]))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">strict</span><span class="o">.</span><span class="n">is_stable</span><span class="p">,</span> <span class="n">strict</span><span class="o">.</span><span class="n">n_unit_roots</span><span class="p">,</span> <span class="n">strict</span><span class="o">.</span><span class="n">n_explosive</span>
+<span class="go">(False, 1, 0)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment.assess_stability" title="cultivars_engine._internals._assessments._StabilityAssessment.assess_stability"><span class="n">_StabilityAssessment</span><span class="o">.</span><span class="n">assess_stability</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">]),</span> <span class="n">allow_unit_roots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">is_stable</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ar</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">moduli</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment.assess_stability" title="cultivars_engine._internals._assessments._StabilityAssessment.assess_stability"><span class="n">_StabilityAssessment</span><span class="o">.</span><span class="n">assess_stability</span></a><span class="p">(</span><span class="n">ar</span><span class="p">)</span><span class="o">.</span><span class="n">eigenvalues</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">roots</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.roots.html#numpy.roots" title="numpy.roots"><span class="n">np</span><span class="o">.</span><span class="n">roots</span></a><span class="p">([</span><span class="o">-</span><span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sort.html#numpy.sort" title="numpy.sort"><span class="n">np</span><span class="o">.</span><span class="n">sort</span></a><span class="p">(</span><span class="n">moduli</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sort.html#numpy.sort" title="numpy.sort"><span class="n">np</span><span class="o">.</span><span class="n">sort</span></a><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">roots</span><span class="p">))))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2269,7 +2295,7 @@ ed.). Johns Hopkins University Press. Section 7.2.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

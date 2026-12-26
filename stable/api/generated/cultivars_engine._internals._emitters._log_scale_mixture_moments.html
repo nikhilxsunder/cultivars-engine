@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_log_scale_mixture_moments &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._emitters._log_scale_mixture_moments.f10dac66-a073-493f-ba2c-d8142d3ab08b.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._emitters._log_scale_mixture_moments.6181e69b-d1b4-4269-bcb7-988b646af652.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._emitters._log_scale_mixture_moments';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,12 +1960,13 @@
 <h1>_log_scale_mixture_moments<a class="headerlink" href="#log-scale-mixture-moments" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._emitters._log_scale_mixture_moments">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._emitters.</span></span><span class="sig-name descname"><span class="pre">_log_scale_mixture_moments</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nu</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_emitters.py#L73-L90"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._emitters._log_scale_mixture_moments" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._emitters.</span></span><span class="sig-name descname"><span class="pre">_log_scale_mixture_moments</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nu</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_emitters.py#L133-L170"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._emitters._log_scale_mixture_moments" title="Link to this definition">#</a></dt>
 <dd><p>Mean and variance of <span class="math notranslate nohighlight">\(\log \lambda\)</span> for the Student-t mixing scale.</p>
 <p>The mixing scale is <span class="math notranslate nohighlight">\(\lambda \sim \mathcal{IG}(\nu/2, \nu/2)\)</span>.</p>
-<p>Under the Student-t scale mixture <span class="math notranslate nohighlight">\(\log \varepsilon^2 = \log z^2 + \log \lambda\)</span>,
-so the linearized measurement noise of the quasi-likelihood shifts by
-these two moments: <span class="math notranslate nohighlight">\(\mathbb{E}[\log \lambda] = \log(\nu/2) - \psi(\nu/2)\)</span> and
+<p>Under the Student-t scale mixture
+<span class="math notranslate nohighlight">\(\log \varepsilon^2 = \log z^2 + \log \lambda\)</span>, so the linearized
+measurement noise of the quasi-likelihood shifts by these two moments:
+<span class="math notranslate nohighlight">\(\mathbb{E}[\log \lambda] = \log(\nu/2) - \psi(\nu/2)\)</span> and
 <span class="math notranslate nohighlight">\(\operatorname{Var}[\log \lambda] = \psi'(\nu/2)\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1978,8 +1979,32 @@ these two moments: <span class="math notranslate nohighlight">\(\mathbb{E}[\log 
 <dd class="field-odd"><p>The mean and the variance of <span class="math notranslate nohighlight">\(\log \lambda\)</span>.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">nu</span></code> is not validated; it must be positive.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._emitters._quasi_volatility_state_space.html#cultivars_engine._internals._emitters._quasi_volatility_state_space" title="cultivars_engine._internals._emitters._quasi_volatility_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_quasi_volatility_state_space()</span></code></a>
+– which shifts the measurement noise by these moments.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The two moments against a simulation of the mixing scale:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mean</span><span class="p">,</span> <span class="n">variance</span> <span class="o">=</span> <span class="n">_log_scale_mixture_moments</span><span class="p">(</span><span class="mf">5.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">variance</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="go">(0.2131, 0.4904)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">log_scale</span> <span class="o">=</span> <span class="o">-</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">gamma</span><span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="mf">2.5</span><span class="p">,</span> <span class="mi">200000</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">log_scale</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#abs"><span class="nb">abs</span></a><span class="p">(</span><span class="n">log_scale</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">-</span> <span class="n">variance</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2209,7 +2234,7 @@ these two moments: <span class="math notranslate nohighlight">\(\mathbb{E}[\log 
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

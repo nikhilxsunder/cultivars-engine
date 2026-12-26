@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_CoefficientCovariance &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._covariances._CoefficientCovariance.f402f16b-013e-4178-ade0-48ccc47110dd.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._covariances._CoefficientCovariance.871ab3f5-5ab7-449a-bf3f-f88a8f158668.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._covariances._CoefficientCovariance';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,27 +1962,48 @@
 <h1>_CoefficientCovariance<a class="headerlink" href="#coefficientcovariance" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._covariances.</span></span><span class="sig-name descname"><span class="pre">_CoefficientCovariance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">coefficients</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_u</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xtx_inv</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L84-L301"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._covariances.</span></span><span class="sig-name descname"><span class="pre">_CoefficientCovariance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">coefficients</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma_u</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xtx_inv</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L127-L443"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Asymptotic covariance of a multivariate least-squares coefficient matrix.</p>
-<p>For <span class="math notranslate nohighlight">\(Y = Z B + U\)</span> with <span class="math notranslate nohighlight">\(B\)</span> of shape <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code>, the estimator’s
-asymptotic covariance is <span class="math notranslate nohighlight">\(\Sigma_u \otimes (Z^\top Z)^{-1}\)</span> over <code class="docutils literal notranslate"><span class="pre">vec(B)</span></code> stacked
-equation by equation. This holds the two Kronecker factors rather than their
-product. The product is <code class="docutils literal notranslate"><span class="pre">(k</span> <span class="pre">*</span> <span class="pre">width)</span></code> square, which for a fixed-effects
-panel with two hundred units is a third of a million floats to answer a
-question about four slopes, and every quantity anyone actually asks for –
-a standard error, a Wald block over one equation’s lags – reads a handful
-of entries that both factors already carry.</p>
+<p>For <span class="math notranslate nohighlight">\(Y = Z B + U\)</span> with <span class="math notranslate nohighlight">\(B\)</span> of shape <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code>, the
+estimator’s asymptotic covariance is
+<span class="math notranslate nohighlight">\(\Sigma_u \otimes (Z^\top Z)^{-1}\)</span> over <code class="docutils literal notranslate"><span class="pre">vec(B)</span></code> stacked
+equation by equation. This holds the two Kronecker factors rather
+than their product. The product is <code class="docutils literal notranslate"><span class="pre">(k</span> <span class="pre">*</span> <span class="pre">width)</span></code> square, which for
+a fixed-effects panel with two hundred units is a third of a million
+floats to answer a question about four slopes, and every quantity
+anyone actually asks for – a standard error, a Wald block over one
+equation’s lags – reads a handful of entries that both factors
+already carry.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>coefficients</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code> estimate, in design-column order.</p></li>
 <li><p><strong>sigma_u</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> residual covariance, degrees-of-freedom
 corrected.</p></li>
-<li><p><strong>xtx_inv</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">width)</span></code> inverse cross-product of the design.</p></li>
+<li><p><strong>xtx_inv</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">width)</span></code> inverse cross-product of the
+design.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The record is frozen and keyword-only and validates nothing: the
+three arrays are not checked against one another, and a zero
+standard error gives an infinite ratio and a p-value of zero.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._inferences._CoefficientInference.html#cultivars_engine._internals._inferences._CoefficientInference" title="cultivars_engine._internals._inferences._CoefficientInference"><code class="xref py py-class docutils literal notranslate"><span class="pre">_CoefficientInference</span></code></a>
+– the protocol this satisfies.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._covariances._PosteriorCovariance.html#cultivars_engine._internals._covariances._PosteriorCovariance" title="cultivars_engine._internals._covariances._PosteriorCovariance"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PosteriorCovariance</span></code></a> – the counterpart under a prior.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._VectorInferenceMixin.html#cultivars_engine._internals._mixins._VectorInferenceMixin.coefficient_covariance" title="cultivars_engine._internals._mixins._VectorInferenceMixin.coefficient_covariance"><code class="xref py py-attr docutils literal notranslate"><span class="pre">_VectorInferenceMixin.coefficient_covariance</span></code></a> – builds
+one for a result that was not shrunk.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._moments._VectorMoments.html#cultivars_engine._internals._moments._VectorMoments" title="cultivars_engine._internals._moments._VectorMoments"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorMoments</span></code></a> –
+whose <code class="docutils literal notranslate"><span class="pre">sigma_u</span></code> is the first factor.</p></li>
+</ul>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -1998,6 +2019,15 @@ corrected.</p></li>
 <span class="go">(2.5, 1)</span>
 </pre></div>
 </div>
+<p>The standard errors are the square roots of the diagonal of the
+full matrix, and a test of one coefficient is its squared ratio:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">diagonal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">cov</span><span class="o">.</span><span class="n">to_matrix</span><span class="p">()))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">cov</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">flatten</span><span class="p">(</span><span class="n">order</span><span class="o">=</span><span class="s2">"F"</span><span class="p">),</span> <span class="n">diagonal</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">test</span><span class="o">.</span><span class="n">statistic</span><span class="p">,</span> <span class="n">cov</span><span class="o">.</span><span class="n">tstat</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
 </div>
 </dd></dl>
 <section id="attributes">
@@ -2005,16 +2035,16 @@ corrected.</p></li>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance.coefficients" title="cultivars_engine._internals._covariances._CoefficientCovariance.coefficients"><code class="xref py py-obj docutils literal notranslate"><span class="pre">coefficients</span></code></a></p></td>
-<td><p>design columns by equations.</p></td>
+<td><p>The estimate, <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance.sigma_u" title="cultivars_engine._internals._covariances._CoefficientCovariance.sigma_u"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sigma_u</span></code></a></p></td>
 <td><p>Residual covariance, <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code>, degrees-of-freedom corrected.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance.xtx_inv" title="cultivars_engine._internals._covariances._CoefficientCovariance.xtx_inv"><code class="xref py py-obj docutils literal notranslate"><span class="pre">xtx_inv</span></code></a></p></td>
-<td><p>Inverse cross-product of the design, <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">width)</span></code>, shared by every equation.</p></td>
+<td><p>Inverse cross-product of the design, <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">width)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance._IS_POSTERIOR" title="cultivars_engine._internals._covariances._CoefficientCovariance._IS_POSTERIOR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_IS_POSTERIOR</span></code></a></p></td>
-<td><p>these are sampling moments, and summaries head the columns accordingly.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">False</span></code>, since these are sampling moments.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance.effective_parameters" title="cultivars_engine._internals._covariances._CoefficientCovariance.effective_parameters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">effective_parameters</span></code></a></p></td>
 <td><p>Every coefficient, since nothing was shrunk.</p></td>
@@ -2026,7 +2056,7 @@ corrected.</p></li>
 <td><p>Two-sided normal p-values for the hypothesis that a coefficient is zero.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance.stderr" title="cultivars_engine._internals._covariances._CoefficientCovariance.stderr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stderr</span></code></a></p></td>
-<td><p>Standard errors, shaped and ordered like <code class="xref py py-attr docutils literal notranslate"><span class="pre">coefficients</span></code>.</p></td>
+<td><p>Standard errors, shaped and ordered like the coefficients.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance.tstat" title="cultivars_engine._internals._covariances._CoefficientCovariance.tstat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tstat</span></code></a></p></td>
 <td><p>Coefficients divided by their standard errors.</p></td>
@@ -2063,36 +2093,30 @@ corrected.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.coefficients">
 <span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">coefficients</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.coefficients" title="Link to this definition">#</a></dt>
-<dd><p>design columns by equations.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The estimate, <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code></p>
-</dd>
-</dl>
+<dd><p>The estimate, <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code>.</p>
+<p>Design columns down the rows, equations across the columns.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.sigma_u">
 <span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">sigma_u</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.sigma_u" title="Link to this definition">#</a></dt>
 <dd><p>Residual covariance, <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code>, degrees-of-freedom corrected.</p>
+<p>The first Kronecker factor.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.xtx_inv">
 <span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">xtx_inv</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.xtx_inv" title="Link to this definition">#</a></dt>
-<dd><p>Inverse cross-product of the design, <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">width)</span></code>, shared by every equation.</p>
+<dd><p>Inverse cross-product of the design, <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">width)</span></code>.</p>
+<p>The second Kronecker factor, shared by every equation.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance._IS_POSTERIOR">
 <span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">_IS_POSTERIOR</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance._IS_POSTERIOR" title="Link to this definition">#</a></dt>
-<dd><p>these are sampling moments, and summaries head the columns accordingly.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p>
-</dd>
-</dl>
+<dd><p><code class="docutils literal notranslate"><span class="pre">False</span></code>, since these are sampling moments.</p>
+<p>Summaries head the columns accordingly.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.effective_parameters">
-<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">effective_parameters</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L289-L301"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.effective_parameters" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">effective_parameters</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L431-L443"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.effective_parameters" title="Link to this definition">#</a></dt>
 <dd><p>Every coefficient, since nothing was shrunk.</p>
 <p>Unrestricted least squares spends one parameter per design column per
 equation. The property exists so that a caller can ask the same
@@ -2106,7 +2130,7 @@ it has.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.k_endog">
-<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L126-L133"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.k_endog" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L207-L214"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.k_endog" title="Link to this definition">#</a></dt>
 <dd><p>Number of equations.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2116,7 +2140,7 @@ it has.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.pvalue">
-<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">pvalue</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L165-L172"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.pvalue" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">pvalue</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L246-L253"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.pvalue" title="Link to this definition">#</a></dt>
 <dd><p>Two-sided normal p-values for the hypothesis that a coefficient is zero.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2126,14 +2150,14 @@ it has.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.stderr">
-<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">stderr</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L144-L151"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.stderr" title="Link to this definition">#</a></dt>
-<dd><p>Standard errors, shaped and ordered like <a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance.coefficients" title="cultivars_engine._internals._covariances._CoefficientCovariance.coefficients"><code class="xref py py-attr docutils literal notranslate"><span class="pre">coefficients</span></code></a>.</p>
+<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">stderr</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L225-L232"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.stderr" title="Link to this definition">#</a></dt>
+<dd><p>Standard errors, shaped and ordered like the coefficients.</p>
 <p>The diagonal of the Kronecker product factorizes, so this is an outer
 product of two diagonals rather than a square root of a large matrix.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.tstat">
-<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">tstat</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L153-L163"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.tstat" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">tstat</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L234-L244"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.tstat" title="Link to this definition">#</a></dt>
 <dd><p>Coefficients divided by their standard errors.</p>
 <p>Referred to the normal rather than a <span class="math notranslate nohighlight">\(t\)</span>: the asymptotics for a
 vector autoregression are normal, the residual covariance is estimated
@@ -2143,7 +2167,7 @@ approximation of.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.width">
-<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">width</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L135-L142"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.width" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">width</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L216-L223"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.width" title="Link to this definition">#</a></dt>
 <dd><p>Regressors per equation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2153,7 +2177,7 @@ approximation of.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.conf_int">
-<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">conf_int</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L174-L190"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.conf_int" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">conf_int</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L255-L271"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.conf_int" title="Link to this definition">#</a></dt>
 <dd><p>Symmetric normal confidence bounds.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2173,7 +2197,7 @@ approximation of.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.to_matrix">
-<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">to_matrix</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L192-L202"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.to_matrix" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">to_matrix</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L273-L283"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.to_matrix" title="Link to this definition">#</a></dt>
 <dd><p>Materialize the full <code class="docutils literal notranslate"><span class="pre">(k</span> <span class="pre">*</span> <span class="pre">width)</span></code> square covariance of <code class="docutils literal notranslate"><span class="pre">vec(B)</span></code>.</p>
 <p>Provided for the caller who genuinely needs the whole thing – a
 restriction spanning several equations, a delta-method transform. Every
@@ -2189,8 +2213,11 @@ method above avoids it deliberately.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.wald">
-<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">wald</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cells</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">null</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L204-L242"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.wald" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">wald</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cells</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">null</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L285-L348"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.wald" title="Link to this definition">#</a></dt>
 <dd><p>Test that a set of coefficients is jointly zero.</p>
+<p>The covariance of the named coefficients is assembled entry by
+entry from the two factors, <code class="docutils literal notranslate"><span class="pre">sigma_u[i,</span> <span class="pre">j]</span> <span class="pre">*</span> <span class="pre">xtx_inv[r,</span> <span class="pre">s]</span></code> for
+cells <code class="docutils literal notranslate"><span class="pre">(i,</span> <span class="pre">r)</span></code> and <code class="docutils literal notranslate"><span class="pre">(j,</span> <span class="pre">s)</span></code>, so the full matrix is never formed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2213,29 +2240,58 @@ degrees of freedom equal to the number of restrictions.</p>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If no cells are given.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If any index is out of range.</p></li>
-<li><p><a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.LinAlgError.html#scipy.linalg.LinAlgError" title="(in SciPy v1.18.0)"><strong>numpy.linalg.LinAlgError</strong></a> – If the restricted covariance is
-    singular, for instance when a cell is repeated. Unlike
-    <a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance.wald_restriction" title="cultivars_engine._internals._covariances._CoefficientCovariance.wald_restriction"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wald_restriction()</span></code></a>, this method does not convert it.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A singular restricted covariance, for instance when a cell is
+repeated, escapes as a raw <code class="docutils literal notranslate"><span class="pre">numpy.linalg.LinAlgError</span></code>. Unlike
+<a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance.wald_restriction" title="cultivars_engine._internals._covariances._CoefficientCovariance.wald_restriction"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wald_restriction()</span></code></a>, this method does not convert it.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The test agrees with the general form on the same restriction:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cov</span> <span class="o">=</span> <span class="n">_CoefficientCovariance</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">coefficients</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">sigma_u</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">xtx_inv</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]]),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cells</span> <span class="o">=</span> <span class="n">cov</span><span class="o">.</span><span class="n">wald</span><span class="p">([(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span> <span class="n">null</span><span class="o">=</span><span class="s2">"equation 1 is empty"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">restriction</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">restriction</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">restriction</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">general</span> <span class="o">=</span> <span class="n">cov</span><span class="o">.</span><span class="n">wald_restriction</span><span class="p">(</span><span class="n">restriction</span><span class="p">,</span> <span class="n">null</span><span class="o">=</span><span class="s2">"equation 1 is empty"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">cells</span><span class="o">.</span><span class="n">statistic</span><span class="p">,</span> <span class="n">general</span><span class="o">.</span><span class="n">statistic</span><span class="p">)),</span> <span class="n">cells</span><span class="o">.</span><span class="n">df</span>
+<span class="go">(True, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cov</span><span class="o">.</span><span class="n">wald</span><span class="p">([],</span> <span class="n">null</span><span class="o">=</span><span class="s2">"nothing"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">a Wald test needs at least one ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._covariances._CoefficientCovariance.wald_restriction">
-<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">wald_restriction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">restriction</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">null</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L244-L287"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.wald_restriction" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CoefficientCovariance.</span></span><span class="sig-name descname"><span class="pre">wald_restriction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">restriction</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">null</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_covariances.py#L350-L429"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._covariances._CoefficientCovariance.wald_restriction" title="Link to this definition">#</a></dt>
 <dd><p>Test a general set of linear restrictions on <code class="docutils literal notranslate"><span class="pre">vec(B)</span></code>.</p>
-<p>The companion to <a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance.wald" title="cultivars_engine._internals._covariances._CoefficientCovariance.wald"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wald()</span></code></a>, which handles the common case where each
-restriction sets one coefficient to zero. This one takes an arbitrary
-matrix, which is what a restriction spanning several coefficients needs
-– a long-run non-causality condition that weights the adjustment
-loadings by a cointegrating vector, an identifying restriction on a
-cointegrating space, a linear combination anyone wants a p-value for.</p>
+<p>The companion to <a class="reference internal" href="#cultivars_engine._internals._covariances._CoefficientCovariance.wald" title="cultivars_engine._internals._covariances._CoefficientCovariance.wald"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wald()</span></code></a>, which handles the common case where
+each restriction sets one coefficient to zero. This one takes an
+arbitrary matrix, which is what a restriction spanning several
+coefficients needs – a long-run non-causality condition that
+weights the adjustment loadings by a cointegrating vector, an
+identifying restriction on a cointegrating space, a linear
+combination anyone wants a p-value for.</p>
+<div class="math notranslate nohighlight">
+\[W = (R \hat b)^\top \bigl[ R\, (\Sigma_u \otimes (Z^\top Z)^{-1})\,
+R^\top \bigr]^{-1} (R \hat b) .\]</div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>restriction</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – A <code class="docutils literal notranslate"><span class="pre">(q,</span> <span class="pre">k</span> <span class="pre">*</span> <span class="pre">width)</span></code> matrix over <code class="docutils literal notranslate"><span class="pre">vec(B)</span></code> in
 equation-major order, so equation <span class="math notranslate nohighlight">\(i\)</span> occupies columns
-<code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">*</span> <span class="pre">width</span></code> through <code class="docutils literal notranslate"><span class="pre">(i</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">width</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">*</span> <span class="pre">width</span></code> through <code class="docutils literal notranslate"><span class="pre">(i</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">width</span> <span class="pre">-</span> <span class="pre">1</span></code>. It must be an
+array; a nested list is not coerced.</p></li>
 <li><p><strong>null</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Plain-language statement of the hypothesis.</p></li>
 </ul>
 </dd>
@@ -2243,17 +2299,49 @@ equation-major order, so equation <span class="math notranslate nohighlight">\(i
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WaldTest</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A <a class="reference internal" href="cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WaldTest</span></code></a> with <code class="docutils literal notranslate"><span class="pre">q</span></code> degrees of freedom.</p>
+<dd class="field-odd"><p>A <a class="reference internal" href="cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WaldTest</span></code></a> with
+<code class="docutils literal notranslate"><span class="pre">q</span></code> degrees of freedom.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the matrix has the wrong width or no rows.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the restricted covariance is singular, which
-    means the rows are linearly dependent and the restriction
-    counts something twice.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the restricted covariance is exactly singular,
+    which means the rows are linearly dependent and the
+    restriction counts something twice.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Linear dependence is detected only when the linear solve meets
+an exactly zero pivot. Rows that are dependent in exact
+arithmetic can pass after rounding, and the test is then
+returned with a degree of freedom for each row. Whether a given
+matrix passes depends on the rounding, so no example pins it.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>One restriction on the second coefficient of the second
+equation is the squared ratio of that coefficient:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">design</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html#numpy.column_stack" title="numpy.column_stack"><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">120</span><span class="p">),</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">120</span><span class="p">,</span> <span class="mi">2</span><span class="p">))])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">target</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">120</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">estimate</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html#numpy.linalg.lstsq" title="numpy.linalg.lstsq"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span></a><span class="p">(</span><span class="n">design</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">resid</span> <span class="o">=</span> <span class="n">target</span> <span class="o">-</span> <span class="n">design</span> <span class="o">@</span> <span class="n">estimate</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cov</span> <span class="o">=</span> <span class="n">_CoefficientCovariance</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">coefficients</span><span class="o">=</span><span class="n">estimate</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma_u</span><span class="o">=</span><span class="n">resid</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">resid</span> <span class="o">/</span> <span class="mi">117</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">xtx_inv</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.inv.html#numpy.linalg.inv" title="numpy.linalg.inv"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span></a><span class="p">(</span><span class="n">design</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">design</span><span class="p">),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">row</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">once</span> <span class="o">=</span> <span class="n">cov</span><span class="o">.</span><span class="n">wald_restriction</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">null</span><span class="o">=</span><span class="s2">"one slope is zero"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">once</span><span class="o">.</span><span class="n">statistic</span><span class="p">,</span> <span class="n">cov</span><span class="o">.</span><span class="n">tstat</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">once</span><span class="o">.</span><span class="n">df</span>
+<span class="go">(True, 1)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
 </section>
 </section>
@@ -2504,7 +2592,7 @@ equation-major order, so equation <span class="math notranslate nohighlight">\(i
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_StructuralParameters &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._parameters._StructuralParameters.4e3d8c61-9b46-4e68-8ee0-90df11b82f3e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._parameters._StructuralParameters.15124fda-338d-4476-bc5f-9cd9dd97b908.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._parameters._StructuralParameters';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1961,7 @@
 <h1>_StructuralParameters<a class="headerlink" href="#structuralparameters" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._StructuralParameters">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._parameters.</span></span><span class="sig-name descname"><span class="pre">_StructuralParameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2_irregular</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2_level</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2_slope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cycle_rho</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cycle_freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2_cycle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2_seasonal</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_parameters.py#L371-L409"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._parameters._StructuralParameters" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._parameters.</span></span><span class="sig-name descname"><span class="pre">_StructuralParameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2_irregular</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2_level</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2_slope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cycle_rho</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cycle_freq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2_cycle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2_seasonal</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_parameters.py#L495-L557"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._parameters._StructuralParameters" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>The variance-and-cycle parameter record of a structural model.</p>
 <p>Fields for components the specification excludes are <code class="docutils literal notranslate"><span class="pre">None</span></code>; the
@@ -1990,8 +1990,27 @@ stochastic slope.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine._internals._fits._StructuralFit.html#cultivars_engine._internals._fits._StructuralFit.params" title="cultivars_engine._internals._fits._StructuralFit.params"><code class="xref py py-attr docutils literal notranslate"><span class="pre">_StructuralFit.params</span></code></a> – holds an instance.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A local level with a quarterly seasonal: the slope and the cycle
+fields are <code class="docutils literal notranslate"><span class="pre">None</span></code>, and the builder reads the rest.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._systems.html#module-cultivars_engine._internals._systems"><span class="nn">cultivars_engine._internals._systems</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._systems._structural_matrices.html#cultivars_engine._internals._systems._structural_matrices" title="cultivars_engine._internals._systems._structural_matrices"><span class="n">_structural_matrices</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">params</span> <span class="o">=</span> <span class="n">_StructuralParameters</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">sigma2_irregular</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma2_level</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma2_slope</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">cycle_rho</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">cycle_freq</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma2_cycle</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma2_seasonal</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">slices</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._systems._structural_matrices.html#cultivars_engine._internals._systems._structural_matrices" title="cultivars_engine._internals._systems._structural_matrices"><span class="n">_structural_matrices</span></a><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">trend</span><span class="o">=</span><span class="s2">"level"</span><span class="p">,</span> <span class="n">cycle</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">seasonal</span><span class="o">=</span><span class="mi">4</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">slices</span>
+<span class="go">{'level': slice(0, 1, None), 'seasonal': slice(1, 4, None)}</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2012,10 +2031,10 @@ stochastic slope.</p></li>
 <td><p>Cycle frequency in radians, in <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">pi)</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a cycle.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._parameters._StructuralParameters.sigma2_cycle" title="cultivars_engine._internals._parameters._StructuralParameters.sigma2_cycle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sigma2_cycle</span></code></a></p></td>
-<td><p>Cycle innovation variance, shared by both cycle states; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a cycle.</p></td>
+<td><p>Cycle innovation variance; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a cycle.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._parameters._StructuralParameters.sigma2_seasonal" title="cultivars_engine._internals._parameters._StructuralParameters.sigma2_seasonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sigma2_seasonal</span></code></a></p></td>
-<td><p>Seasonal innovation variance, shared by every harmonic; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a seasonal.</p></td>
+<td><p>Seasonal innovation variance; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a seasonal.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2028,43 +2047,38 @@ stochastic slope.</p></li>
 <span class="sig-prename descclassname"><span class="pre">_StructuralParameters.</span></span><span class="sig-name descname"><span class="pre">sigma2_irregular</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._parameters._StructuralParameters.sigma2_irregular" title="Link to this definition">#</a></dt>
 <dd><p>Observation noise variance.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._StructuralParameters.sigma2_level">
 <span class="sig-prename descclassname"><span class="pre">_StructuralParameters.</span></span><span class="sig-name descname"><span class="pre">sigma2_level</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cultivars_engine._internals._parameters._StructuralParameters.sigma2_level" title="Link to this definition">#</a></dt>
 <dd><p>Level innovation variance; <code class="docutils literal notranslate"><span class="pre">None</span></code> when the level has no noise of its own.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._StructuralParameters.sigma2_slope">
 <span class="sig-prename descclassname"><span class="pre">_StructuralParameters.</span></span><span class="sig-name descname"><span class="pre">sigma2_slope</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cultivars_engine._internals._parameters._StructuralParameters.sigma2_slope" title="Link to this definition">#</a></dt>
 <dd><p>Slope innovation variance; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a stochastic slope.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._StructuralParameters.cycle_rho">
 <span class="sig-prename descclassname"><span class="pre">_StructuralParameters.</span></span><span class="sig-name descname"><span class="pre">cycle_rho</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cultivars_engine._internals._parameters._StructuralParameters.cycle_rho" title="Link to this definition">#</a></dt>
 <dd><p>Cycle damping, in <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">1)</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a cycle.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._StructuralParameters.cycle_freq">
 <span class="sig-prename descclassname"><span class="pre">_StructuralParameters.</span></span><span class="sig-name descname"><span class="pre">cycle_freq</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cultivars_engine._internals._parameters._StructuralParameters.cycle_freq" title="Link to this definition">#</a></dt>
 <dd><p>Cycle frequency in radians, in <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">pi)</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a cycle.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._StructuralParameters.sigma2_cycle">
 <span class="sig-prename descclassname"><span class="pre">_StructuralParameters.</span></span><span class="sig-name descname"><span class="pre">sigma2_cycle</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cultivars_engine._internals._parameters._StructuralParameters.sigma2_cycle" title="Link to this definition">#</a></dt>
-<dd><p>Cycle innovation variance, shared by both cycle states; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a cycle.</p>
+<dd><p>Cycle innovation variance; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a cycle.</p>
+<p>Shared by both cycle states.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._StructuralParameters.sigma2_seasonal">
 <span class="sig-prename descclassname"><span class="pre">_StructuralParameters.</span></span><span class="sig-name descname"><span class="pre">sigma2_seasonal</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cultivars_engine._internals._parameters._StructuralParameters.sigma2_seasonal" title="Link to this definition">#</a></dt>
-<dd><p>Seasonal innovation variance, shared by every harmonic; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a seasonal.</p>
+<dd><p>Seasonal innovation variance; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a seasonal.</p>
+<p>Shared by every harmonic.</p>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2306,7 +2320,7 @@ stochastic slope.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

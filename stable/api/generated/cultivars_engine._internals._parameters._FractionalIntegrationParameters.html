@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_FractionalIntegrationParameters &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._parameters._FractionalIntegrationParameters.162a1a77-4ea6-44ba-98bd-c5d19d4a3889.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._parameters._FractionalIntegrationParameters.42277477-16a0-4fbb-a2aa-0372da72d2b6.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._parameters._FractionalIntegrationParameters';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_FractionalIntegrationParameters<a class="headerlink" href="#fractionalintegrationparameters" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._FractionalIntegrationParameters">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._parameters.</span></span><span class="sig-name descname"><span class="pre">_FractionalIntegrationParameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_parameters.py#L161-L203"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._parameters._FractionalIntegrationParameters" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._parameters.</span></span><span class="sig-name descname"><span class="pre">_FractionalIntegrationParameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_parameters.py#L223-L273"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._parameters._FractionalIntegrationParameters" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Structured parameters of an ARFIMA(p, d, q) draw.</p>
 <p>The record is one point of the parameter space of</p>
@@ -1996,8 +1996,18 @@ interval set by <a class="reference internal" href="cultivars_engine._core._defa
 instance.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">params</span> <span class="o">=</span> <span class="n">_FractionalIntegrationParameters</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">ar_params</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">]),</span> <span class="n">ma_params</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">sigma2</span><span class="o">=</span><span class="mf">1.0</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">params</span><span class="o">.</span><span class="n">d</span><span class="p">,</span> <span class="n">params</span><span class="o">.</span><span class="n">ar_params</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">params</span><span class="o">.</span><span class="n">ma_params</span><span class="o">.</span><span class="n">size</span>
+<span class="go">(0.3, 1, 0)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2028,31 +2038,26 @@ instance.</p></li>
 <span class="sig-prename descclassname"><span class="pre">_FractionalIntegrationParameters.</span></span><span class="sig-name descname"><span class="pre">mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._parameters._FractionalIntegrationParameters.mean" title="Link to this definition">#</a></dt>
 <dd><p>Estimated mean; <code class="docutils literal notranslate"><span class="pre">0.0</span></code> when the mean is not estimated.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._FractionalIntegrationParameters.d">
 <span class="sig-prename descclassname"><span class="pre">_FractionalIntegrationParameters.</span></span><span class="sig-name descname"><span class="pre">d</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._parameters._FractionalIntegrationParameters.d" title="Link to this definition">#</a></dt>
 <dd><p>Fractional integration order.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._FractionalIntegrationParameters.ar_params">
 <span class="sig-prename descclassname"><span class="pre">_FractionalIntegrationParameters.</span></span><span class="sig-name descname"><span class="pre">ar_params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._parameters._FractionalIntegrationParameters.ar_params" title="Link to this definition">#</a></dt>
 <dd><p>Short-memory autoregressive coefficients, <code class="docutils literal notranslate"><span class="pre">(p,)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._FractionalIntegrationParameters.ma_params">
 <span class="sig-prename descclassname"><span class="pre">_FractionalIntegrationParameters.</span></span><span class="sig-name descname"><span class="pre">ma_params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._parameters._FractionalIntegrationParameters.ma_params" title="Link to this definition">#</a></dt>
 <dd><p>Short-memory moving-average coefficients, <code class="docutils literal notranslate"><span class="pre">(q,)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._parameters._FractionalIntegrationParameters.sigma2">
 <span class="sig-prename descclassname"><span class="pre">_FractionalIntegrationParameters.</span></span><span class="sig-name descname"><span class="pre">sigma2</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._parameters._FractionalIntegrationParameters.sigma2" title="Link to this definition">#</a></dt>
 <dd><p>Innovation variance.</p>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2292,7 +2297,7 @@ instance.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

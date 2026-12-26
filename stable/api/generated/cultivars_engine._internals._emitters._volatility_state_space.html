@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_volatility_state_space &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._emitters._volatility_state_space.63090815-e190-4391-9e33-bf86af9cd2a2.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._emitters._volatility_state_space.e1c054b3-0eeb-4d05-94cb-64c4a5088379.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._emitters._volatility_state_space';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,7 +1960,7 @@
 <h1>_volatility_state_space<a class="headerlink" href="#volatility-state-space" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._emitters._volatility_state_space">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._emitters.</span></span><span class="sig-name descname"><span class="pre">_volatility_state_space</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_emitters.py#L93-L197"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._emitters._volatility_state_space" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._emitters.</span></span><span class="sig-name descname"><span class="pre">_volatility_state_space</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_emitters.py#L173-L309"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._emitters._volatility_state_space" title="Link to this definition">#</a></dt>
 <dd><p>The stochastic-volatility model on the nonlinear substrate.</p>
 <p>The state is the log variance <span class="math notranslate nohighlight">\(h_t\)</span> with a linear-Gaussian
 transition; the measurement <span class="math notranslate nohighlight">\(y_t = c + \exp(h_t / 2)\, \varepsilon_t\)</span> is
@@ -1971,13 +1971,13 @@ it, and the particle filter is the reader. The <code class="docutils literal not
 returns the observation mean <code class="docutils literal notranslate"><span class="pre">c</span></code> so the shape contract is honored;
 <code class="docutils literal notranslate"><span class="pre">obs_cov</span></code> is a placeholder the particle filter ignores.</p>
 <p>Heavy tails replace the Gaussian measurement density by the Student-t
-one. Leverage enters through <code class="docutils literal notranslate"><span class="pre">observed_transition</span></code>: given the
-return, <span class="math notranslate nohighlight">\(h_{t+1} = \mu + \phi (h_t - \mu) + \sigma \rho\, \varepsilon_t\)</span> with
-residual noise variance <span class="math notranslate nohighlight">\(\sigma^2 (1 - \rho^2)\)</span>, which keeps the
-transition density intact for the particle smoother. The two
-departures are not combined: with heavy tails the correlated
-innovation is the Gaussian kernel <span class="math notranslate nohighlight">\(z_t\)</span> rather than <span class="math notranslate nohighlight">\(\varepsilon_t\)</span>, and
-recovering it from the return needs the mixture variable in the
+one. Leverage enters through <code class="docutils literal notranslate"><span class="pre">observed_transition</span></code>: given the return,
+<span class="math notranslate nohighlight">\(h_{t+1} = \mu + \phi (h_t - \mu) + \sigma \rho\, \varepsilon_t\)</span>
+with residual noise variance <span class="math notranslate nohighlight">\(\sigma^2 (1 - \rho^2)\)</span>, which keeps
+the transition density intact for the particle smoother. The two
+departures are not combined: with heavy tails the correlated innovation
+is the Gaussian kernel <span class="math notranslate nohighlight">\(z_t\)</span> rather than <span class="math notranslate nohighlight">\(\varepsilon_t\)</span>,
+and recovering it from the return needs the mixture variable in the
 state, which this emitter does not carry.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1993,8 +1993,43 @@ state, which this emitter does not carry.</p>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If both <code class="docutils literal notranslate"><span class="pre">nu</span></code> and <code class="docutils literal notranslate"><span class="pre">rho</span></code> are set.</p>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._emitters._quasi_volatility_state_space.html#cultivars_engine._internals._emitters._quasi_volatility_state_space" title="cultivars_engine._internals._emitters._quasi_volatility_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_quasi_volatility_state_space()</span></code></a>
+– the linearization of the same model.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StochasticVolatilityParameters</span></code></a>
+– the record read.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._simulators._simulate_stochastic_volatility.html#cultivars_engine._internals._simulators._simulate_stochastic_volatility" title="cultivars_engine._internals._simulators._simulate_stochastic_volatility"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_stochastic_volatility()</span></code></a>
+– paths from the same law.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace.particle_filter" title="cultivars_engine._internals._substrates._NonlinearStateSpace.particle_filter"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_NonlinearStateSpace.particle_filter()</span></code></a> – the reader.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters.html#module-cultivars_engine._internals._parameters"><span class="nn">cultivars_engine._internals._parameters</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">_StochasticVolatilityParameters</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">params</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">_StochasticVolatilityParameters</span></a><span class="p">(</span><span class="n">mu</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">mean</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">_volatility_state_space</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="o">.</span><span class="n">k_states</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">k_endog</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">is_additive_gaussian</span>
+<span class="go">(1, 1, False)</span>
+</pre></div>
+</div>
+<p>The filters of the additive form refuse it, and the particle filter
+reads it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="o">.</span><span class="n">unscented_filter</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">the unscented filter is defined only ...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">particle_filter</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">n_particles</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">loglikelihood</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2224,7 +2259,7 @@ state, which this emitter does not carry.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

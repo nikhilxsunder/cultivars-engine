@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>cultivars_engine._internals._tests &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._tests.b87da877-1fdb-44d5-b174-1240f3567be6.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._tests.5c2b0094-9315-488f-8aae-94062e6fa81e.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._tests';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,32 +1958,52 @@
   <section id="module-cultivars_engine._internals._tests">
 <span id="cultivars-engine-internals-tests"></span><h1>cultivars_engine._internals._tests<a class="headerlink" href="#module-cultivars_engine._internals._tests" title="Link to this heading">#</a></h1>
 <p>Test records: hypothesis-test verdicts and the convergence report.</p>
-<p>Every test in the package returns a frozen record from this module and not
-a bare statistic. A record carries the statistic, what it was referred to,
-the p-value where one exists, and enough of its construction to render
-itself as a table and to say what was tested.</p>
-<p>The records and how they relate:</p>
+<p>Every test in the package returns a frozen record from this module
+and not a bare statistic. A record carries the statistic, what it
+was referred to, the p-value where one exists, and enough of its
+construction to render itself as a table and to say what was tested.
+The decision every record with a p-value makes is the same one,</p>
+<div class="math notranslate nohighlight">
+\[\text{reject } H_0 \text{ at level } \alpha
+\iff p &lt; \alpha ,\]</div>
+<p>and a record without a p-value compares its statistic with the
+tabulated critical value of that level.</p>
+<p>Two commitments shape the module. First, a verdict travels with its
+evidence: no test returns a boolean, and the level is an argument of
+<code class="docutils literal notranslate"><span class="pre">reject</span></code> and not a property of the record, so one record answers
+at any level. Second, the hierarchy follows how a statistic is read
+and not which model produced it, so a study that collects verdicts
+handles one base type.</p>
+<p>Layout. The records and how they relate:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine._internals._tests._HypothesisTest.html#cultivars_engine._internals._tests._HypothesisTest" title="cultivars_engine._internals._tests._HypothesisTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_HypothesisTest</span></code></a> is the base: a scalar statistic, an optional
-p-value, <code class="docutils literal notranslate"><span class="pre">reject(alpha)</span></code>, and the renderers. A study that collects
-verdicts handles this one type.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._tests._HypothesisTest.html#cultivars_engine._internals._tests._HypothesisTest" title="cultivars_engine._internals._tests._HypothesisTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_HypothesisTest</span></code></a> is the base: a scalar statistic, an
+optional p-value, <code class="docutils literal notranslate"><span class="pre">reject(alpha)</span></code>, and the renderers.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine._internals._tests._ChiSquaredTest.html#cultivars_engine._internals._tests._ChiSquaredTest" title="cultivars_engine._internals._tests._ChiSquaredTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ChiSquaredTest</span></code></a> is a test referred to a chi-squared law.
-<a class="reference internal" href="cultivars_engine._internals._tests._LikelihoodRatioTest.html#cultivars_engine._internals._tests._LikelihoodRatioTest" title="cultivars_engine._internals._tests._LikelihoodRatioTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LikelihoodRatioTest</span></code></a> and <a class="reference internal" href="cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WaldTest</span></code></a> are siblings under
-it: the first is named by its construction, the second by the null it
-was aimed at.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._tests._ForecastComparisonTest.html#cultivars_engine._internals._tests._ForecastComparisonTest" title="cultivars_engine._internals._tests._ForecastComparisonTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ForecastComparisonTest</span></code></a> is a test on aligned forecast errors
-from a rolling evaluation, with the header those tests share.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._tests._TabulatedTest.html#cultivars_engine._internals._tests._TabulatedTest" title="cultivars_engine._internals._tests._TabulatedTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_TabulatedTest</span></code></a> is a test with a non-standard limit law, read
-against tabulated critical values, with or without a p-value.</p></li>
+<a class="reference internal" href="cultivars_engine._internals._tests._LikelihoodRatioTest.html#cultivars_engine._internals._tests._LikelihoodRatioTest" title="cultivars_engine._internals._tests._LikelihoodRatioTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LikelihoodRatioTest</span></code></a> and <a class="reference internal" href="cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WaldTest</span></code></a> are siblings
+under it: the first is named by its construction, the second by the
+null it was aimed at.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._tests._ForecastComparisonTest.html#cultivars_engine._internals._tests._ForecastComparisonTest" title="cultivars_engine._internals._tests._ForecastComparisonTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ForecastComparisonTest</span></code></a> is a test on aligned forecast
+errors from a rolling evaluation, with the header those tests
+share.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._tests._TabulatedTest.html#cultivars_engine._internals._tests._TabulatedTest" title="cultivars_engine._internals._tests._TabulatedTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_TabulatedTest</span></code></a> is a test with a non-standard limit law,
+read against tabulated critical values, with or without a p-value.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine._internals._tests._JohansenRankTest.html#cultivars_engine._internals._tests._JohansenRankTest" title="cultivars_engine._internals._tests._JohansenRankTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_JohansenRankTest</span></code></a> stands apart. It holds two sequences of
 statistics over candidate ranks, not one scalar, so it is not a
 <a class="reference internal" href="cultivars_engine._internals._tests._HypothesisTest.html#cultivars_engine._internals._tests._HypothesisTest" title="cultivars_engine._internals._tests._HypothesisTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_HypothesisTest</span></code></a>.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._tests._ConvergenceTest.html#cultivars_engine._internals._tests._ConvergenceTest" title="cultivars_engine._internals._tests._ConvergenceTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConvergenceTest</span></code></a> is not a hypothesis test at all: it is the
-per-quantity convergence report of a Markov chain Monte Carlo run, with
-a verdict against the thresholds it carries.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._tests._ConvergenceTest.html#cultivars_engine._internals._tests._ConvergenceTest" title="cultivars_engine._internals._tests._ConvergenceTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConvergenceTest</span></code></a> is not a hypothesis test at all: it is
+the per-quantity convergence report of a Markov chain Monte Carlo
+run, with a verdict against the thresholds it carries.</p></li>
 </ul>
-<p>The records are re-exported by the public modules under names without the
-leading underscore, and each <code class="docutils literal notranslate"><span class="pre">__repr__</span></code> prints a public name.</p>
+<p>The records are re-exported by the public modules under names
+without the leading underscore.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Each <code class="docutils literal notranslate"><span class="pre">__repr__</span></code> prints the public name, with one exception:
+<code class="docutils literal notranslate"><span class="pre">_ConvergenceTest</span></code> prints <code class="docutils literal notranslate"><span class="pre">ConvergenceReport</span></code>. The two bases
+that are not meant to be shown alone, <code class="docutils literal notranslate"><span class="pre">_HypothesisTest</span></code> and
+<code class="docutils literal notranslate"><span class="pre">_ForecastComparisonTest</span></code>, have no table and raise
+<code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> from <code class="docutils literal notranslate"><span class="pre">summary</span></code>.</p>
+</div>
 <p class="rubric">References</p>
 <p>Johansen, S. (1991). Estimation and hypothesis testing of cointegration
 vectors in Gaussian vector autoregressive models. <em>Econometrica</em>,
@@ -1991,6 +2012,19 @@ vectors in Gaussian vector autoregressive models. <em>Econometrica</em>,
 (2021). Rank-normalization, folding, and localization: An improved
 R-hat for assessing convergence of MCMC. <em>Bayesian Analysis</em>,
 16(2), 667-718.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>One record answers at any level, and a subclass is handled as
+the base:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._tests.html#module-cultivars_engine._internals._tests"><span class="nn">cultivars_engine._internals._tests</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._tests._HypothesisTest.html#cultivars_engine._internals._tests._HypothesisTest" title="cultivars_engine._internals._tests._HypothesisTest"><span class="n">_HypothesisTest</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><span class="n">_WaldTest</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><span class="n">test</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><span class="n">_WaldTest</span></a><span class="p">(</span><span class="n">statistic</span><span class="o">=</span><span class="mf">9.21</span><span class="p">,</span> <span class="n">pvalue</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">df</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">null</span><span class="o">=</span><span class="s2">"x does not cause y"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><span class="n">test</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._tests._HypothesisTest.html#cultivars_engine._internals._tests._HypothesisTest" title="cultivars_engine._internals._tests._HypothesisTest"><span class="n">_HypothesisTest</span></a><span class="p">),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._tests._HypothesisTest.html#cultivars_engine._internals._tests._HypothesisTest.reject" title="cultivars_engine._internals._tests._HypothesisTest.reject"><span class="n">test</span><span class="o">.</span><span class="n">reject</span></a><span class="p">(),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._tests._HypothesisTest.html#cultivars_engine._internals._tests._HypothesisTest.reject" title="cultivars_engine._internals._tests._HypothesisTest.reject"><span class="n">test</span><span class="o">.</span><span class="n">reject</span></a><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.005</span><span class="p">)</span>
+<span class="go">(True, True, False)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><span class="n">test</span></a>
+<span class="go">WaldTest(statistic=9.2100, df=2, pvalue=0.01, reject at 5%: 'x does not cause y')</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2252,7 +2286,7 @@ R-hat for assessing convergence of MCMC. <em>Bayesian Analysis</em>,
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

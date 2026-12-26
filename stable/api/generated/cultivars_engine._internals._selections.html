@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._selections.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Selection records: the verdicts that choose among models, with their evidence. Four records, each the outcome of asking which of several candidates the data prefer and each carrying the evidence along with the answer:_LagOrderSelection: information-criterion curves over lag orders, all scored on ..." />
+<meta property="og:description" content="Selection records: the verdicts that choose among models, with evidence. Four records, each the outcome of asking which of several candidates the data prefer and each carrying the evidence along with the answer:_LagOrderSelection: information-criterion curves over lag orders, all scored on one co..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Selection records: the verdicts that choose among models, with their evidence. Four records, each the outcome of asking which of several candidates the data prefer and each carrying the evidence along with the answer:_LagOrderSelection: information-criterion curves over lag orders, all scored on ..." />
+<meta name="description" content="Selection records: the verdicts that choose among models, with evidence. Four records, each the outcome of asking which of several candidates the data prefer and each carrying the evidence along with the answer:_LagOrderSelection: information-criterion curves over lag orders, all scored on one co..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>cultivars_engine._internals._selections &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._selections.31479514-5ebc-4573-9f53-8c1ce17cc604.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._selections.c06b59dc-122b-4d61-9074-2ede99afa026.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._selections';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,31 +1957,76 @@
                   
   <section id="module-cultivars_engine._internals._selections">
 <span id="cultivars-engine-internals-selections"></span><h1>cultivars_engine._internals._selections<a class="headerlink" href="#module-cultivars_engine._internals._selections" title="Link to this heading">#</a></h1>
-<p>Selection records: the verdicts that choose among models, with their evidence.</p>
-<p>Four records, each the outcome of asking which of several candidates the
-data prefer and each carrying the evidence along with the answer:</p>
+<p>Selection records: the verdicts that choose among models, with evidence.</p>
+<p>Four records, each the outcome of asking which of several candidates
+the data prefer and each carrying the evidence along with the
+answer:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="cultivars_engine._internals._selections._LagOrderSelection.html#cultivars_engine._internals._selections._LagOrderSelection" title="cultivars_engine._internals._selections._LagOrderSelection"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LagOrderSelection</span></code></a>: information-criterion curves over lag
 orders, all scored on one common sample.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MarginalLikelihoodSelection</span></code></a>: one model’s log marginal
-likelihood with how it was computed, comparable against others as Bayes
-factors and posterior model probabilities.</p></li>
+likelihood with how it was computed, comparable against others as
+Bayes factors and posterior model probabilities.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine._internals._selections._ModelCombinationSelection.html#cultivars_engine._internals._selections._ModelCombinationSelection" title="cultivars_engine._internals._selections._ModelCombinationSelection"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ModelCombinationSelection</span></code></a>: weights over models, from
-marginal likelihoods or from held-out predictive scores, and the mixture
-predictive those weights imply.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._selections._ModelConfidenceSetSelection.html#cultivars_engine._internals._selections._ModelConfidenceSetSelection" title="cultivars_engine._internals._selections._ModelConfidenceSetSelection"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ModelConfidenceSetSelection</span></code></a>: the set of forecasters that a
-sequence of equal-accuracy tests could not eliminate.</p></li>
+marginal likelihoods or from held-out predictive scores, and the
+mixture predictive those weights imply.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._selections._ModelConfidenceSetSelection.html#cultivars_engine._internals._selections._ModelConfidenceSetSelection" title="cultivars_engine._internals._selections._ModelConfidenceSetSelection"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ModelConfidenceSetSelection</span></code></a>: the set of forecasters that
+a sequence of equal-accuracy tests could not eliminate.</p></li>
 </ul>
-<p>None of them estimates anything. The procedures that fill them are on the
-model and result classes and in <a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.html#module-cultivars.forecast" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.forecast</span></code></a> and
-<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.html#module-cultivars.bayes" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.bayes</span></code></a>; these records hold the numbers, render them, and
-answer questions about them. They are re-exported under public names
-without the leading underscore, which is the name each <code class="docutils literal notranslate"><span class="pre">__repr__</span></code> prints.</p>
+<p>The Bayesian comparison rests on one identity. With log marginal
+likelihoods <span class="math notranslate nohighlight">\(\log m_j(y)\)</span> and prior model probabilities
+<span class="math notranslate nohighlight">\(\pi_j\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\log B_{jk} = \log m_j(y) - \log m_k(y), \qquad
+\Pr(M_j \mid y) = \frac{\pi_j\, m_j(y)}{\sum_k \pi_k\, m_k(y)} ,\]</div>
+<p>and a combination that uses those probabilities as weights is
+Bayesian model averaging.</p>
+<p>Two commitments shape the module. First, none of the records
+estimates anything. The procedures that fill them are on the model
+and result classes and in <a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.forecast.html#module-cultivars.forecast" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.forecast</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.html#module-cultivars.bayes" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.bayes</span></code></a>; these records hold the numbers, render them,
+and answer questions about them. Second, a verdict is never stored
+without what it was computed from: the criterion curves beside the
+chosen orders, the Monte Carlo error beside the marginal likelihood,
+the scores beside the weights, the p-values and the elimination
+order beside the set.</p>
+<p>Layout. The four records in the order above, each frozen and
+keyword-only. They are re-exported by <code class="docutils literal notranslate"><span class="pre">cultivars</span></code> under public
+names without the leading underscore.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Three of the four <code class="docutils literal notranslate"><span class="pre">__repr__</span></code> methods print the public name.
+<code class="docutils literal notranslate"><span class="pre">_MarginalLikelihoodSelection</span></code> prints <code class="docutils literal notranslate"><span class="pre">MarginalLikelihood</span></code>,
+which is not the name it is exported under.</p>
+</div>
 <p class="rubric">References</p>
 <p>Hansen, P. R., Lunde, A., &amp; Nason, J. M. (2011). The model confidence
 set. <em>Econometrica</em>, 79(2), 453-497.</p>
 <p>Kass, R. E., &amp; Raftery, A. E. (1995). Bayes factors. <em>Journal of the
 American Statistical Association</em>, 90(430), 773-795.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Two marginal likelihoods compared. The posterior probability of
+the better model under equal prior odds is the logistic function
+of the log Bayes factor:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections.html#module-cultivars_engine._internals._selections"><span class="nn">cultivars_engine._internals._selections</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection"><span class="n">_MarginalLikelihoodSelection</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">settings</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict"><span class="nb">dict</span></a><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"chib"</span><span class="p">,</span> <span class="n">n_draws</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">nobs</span><span class="o">=</span><span class="mi">118</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection"><span class="n">first</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection"><span class="n">_MarginalLikelihoodSelection</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">log_value</span><span class="o">=-</span><span class="mf">210.4</span><span class="p">,</span> <span class="n">mcse</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="s2">"VAR(1)"</span><span class="p">,</span> <span class="o">**</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">settings</span></a>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection"><span class="n">second</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection"><span class="n">_MarginalLikelihoodSelection</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">log_value</span><span class="o">=-</span><span class="mf">214.9</span><span class="p">,</span> <span class="n">mcse</span><span class="o">=</span><span class="mf">0.08</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="s2">"VAR(2)"</span><span class="p">,</span> <span class="o">**</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">settings</span></a>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">log_factor</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection.log_bayes_factor" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection.log_bayes_factor"><span class="n">first</span><span class="o">.</span><span class="n">log_bayes_factor</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection"><span class="n">second</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">log_factor</span></a><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection.bayes_factor_strength" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection.bayes_factor_strength"><span class="n">first</span><span class="o">.</span><span class="n">bayes_factor_strength</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection"><span class="n">second</span></a><span class="p">)</span>
+<span class="go">(4.5, 'strong')</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable" title="cultivars_engine.summary.SummaryTable"><span class="n">table</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection.compare" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection.compare"><span class="n">first</span><span class="o">.</span><span class="n">compare</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._selections._MarginalLikelihoodSelection.html#cultivars_engine._internals._selections._MarginalLikelihoodSelection" title="cultivars_engine._internals._selections._MarginalLikelihoodSelection"><span class="n">second</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable.rows" title="cultivars_engine.summary.SummaryTable.rows"><span class="n">table</span><span class="o">.</span><span class="n">rows</span></a><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable.rows" title="cultivars_engine.summary.SummaryTable.rows"><span class="n">table</span><span class="o">.</span><span class="n">rows</span></a><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">5</span><span class="p">],</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.exp.html#numpy.exp" title="numpy.exp"><span class="n">np</span><span class="o">.</span><span class="n">exp</span></a><span class="p">(</span><span class="o">-</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">log_factor</span></a><span class="p">))),</span> <span class="mi">3</span><span class="p">)</span>
+<span class="go">('VAR(1)', '0.989', 0.989)</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2230,7 +2276,7 @@ American Statistical Association</em>, 90(430), 773-795.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

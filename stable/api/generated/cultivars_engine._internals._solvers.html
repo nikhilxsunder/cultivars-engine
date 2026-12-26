@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._solvers.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Solvers: the routines that turn a stated problem into its solution. Eight routines of three kinds. Optimizers._solve() minimizes an objective from every starting point the objective supplies and keeps the best;_maximize_likelihood() is the same call with the sign flipped, for objectives that are ..." />
+<meta property="og:description" content="Solvers: the routines that turn a stated problem into its solution. Eight routines of three kinds, each taking a problem that is already fully stated – an objective, a set of fitted unit equations, a design and a prior, a spectral density, a system of equilibrium conditions – and returning the ob..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Solvers: the routines that turn a stated problem into its solution. Eight routines of three kinds. Optimizers._solve() minimizes an objective from every starting point the objective supplies and keeps the best;_maximize_likelihood() is the same call with the sign flipped, for objectives that are ..." />
+<meta name="description" content="Solvers: the routines that turn a stated problem into its solution. Eight routines of three kinds, each taking a problem that is already fully stated – an objective, a set of fitted unit equations, a design and a prior, a spectral density, a system of equilibrium conditions – and returning the ob..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>cultivars_engine._internals._solvers &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solvers.d00ad1bd-6cf9-42fd-b7fe-ba6cdcf39150.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solvers.1b2a54f9-bf8c-4188-9098-9dc981facf7a.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._solvers';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,24 +1957,66 @@
   <section id="module-cultivars_engine._internals._solvers">
 <span id="cultivars-engine-internals-solvers"></span><h1>cultivars_engine._internals._solvers<a class="headerlink" href="#module-cultivars_engine._internals._solvers" title="Link to this heading">#</a></h1>
 <p>Solvers: the routines that turn a stated problem into its solution.</p>
-<p>Eight routines of three kinds.</p>
-<p>Optimizers. <a class="reference internal" href="cultivars_engine._internals._solvers._solve.html#cultivars_engine._internals._solvers._solve" title="cultivars_engine._internals._solvers._solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve()</span></code></a> minimizes an objective from every starting point the
-objective supplies and keeps the best; <a class="reference internal" href="cultivars_engine._internals._solvers._maximize_likelihood.html#cultivars_engine._internals._solvers._maximize_likelihood" title="cultivars_engine._internals._solvers._maximize_likelihood"><code class="xref py py-func docutils literal notranslate"><span class="pre">_maximize_likelihood()</span></code></a> is the same
-call with the sign flipped, for objectives that are negative log
-likelihoods. The algorithm and its options belong to the objective, so
-these two contain no model-specific choices.</p>
-<p>Estimators. <a class="reference internal" href="cultivars_engine._internals._solvers._solve_global.html#cultivars_engine._internals._solvers._solve_global" title="cultivars_engine._internals._solvers._solve_global"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve_global()</span></code></a> stacks conditional unit models into one
-closed global autoregression. <a class="reference internal" href="cultivars_engine._internals._solvers._posterior_coefficients.html#cultivars_engine._internals._solvers._posterior_coefficients" title="cultivars_engine._internals._solvers._posterior_coefficients"><code class="xref py py-func docutils literal notranslate"><span class="pre">_posterior_coefficients()</span></code></a> computes the
+<p>Eight routines of three kinds, each taking a problem that is already
+fully stated – an objective, a set of fitted unit equations, a
+design and a prior, a spectral density, a system of equilibrium
+conditions – and returning the object that solves it.</p>
+<p>Two commitments shape the module. First, a solver holds no
+model-specific choice. The algorithm and the options of an
+optimization belong to the objective; the prior of a posterior
+belongs to the prior object; the equations of a model belong to its
+specification. Second, the closed forms are computed as closed
+forms: the conjugate update returns its exact marginal likelihood,
+the global stack is an algebraic rearrangement that reproduces every
+unit equation, and nothing here is simulated.</p>
+<p>Layout. Optimizers: <a class="reference internal" href="cultivars_engine._internals._solvers._solve.html#cultivars_engine._internals._solvers._solve" title="cultivars_engine._internals._solvers._solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve()</span></code></a> minimizes an objective from every
+starting point the objective supplies and keeps the best;
+<a class="reference internal" href="cultivars_engine._internals._solvers._maximize_likelihood.html#cultivars_engine._internals._solvers._maximize_likelihood" title="cultivars_engine._internals._solvers._maximize_likelihood"><code class="xref py py-func docutils literal notranslate"><span class="pre">_maximize_likelihood()</span></code></a> is the same call with the sign flipped,
+for objectives that are negative log likelihoods. Estimators:
+<a class="reference internal" href="cultivars_engine._internals._solvers._solve_global.html#cultivars_engine._internals._solvers._solve_global" title="cultivars_engine._internals._solvers._solve_global"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve_global()</span></code></a> stacks conditional unit models into one closed
+global autoregression; <a class="reference internal" href="cultivars_engine._internals._solvers._posterior_coefficients.html#cultivars_engine._internals._solvers._posterior_coefficients" title="cultivars_engine._internals._solvers._posterior_coefficients"><code class="xref py py-func docutils literal notranslate"><span class="pre">_posterior_coefficients()</span></code></a> computes the
 equation-by-equation posterior of a coefficient matrix under a
-moment-and-dummy prior. <a class="reference internal" href="cultivars_engine._internals._solvers._conjugate_posterior.html#cultivars_engine._internals._solvers._conjugate_posterior" title="cultivars_engine._internals._solvers._conjugate_posterior"><code class="xref py py-func docutils literal notranslate"><span class="pre">_conjugate_posterior()</span></code></a> is the
-Normal-inverse-Wishart update with its exact log marginal likelihood.
-<a class="reference internal" href="cultivars_engine._internals._solvers._fista_penalized.html#cultivars_engine._internals._solvers._fista_penalized" title="cultivars_engine._internals._solvers._fista_penalized"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fista_penalized()</span></code></a> solves a penalized least-squares problem by
-accelerated proximal gradient.</p>
-<p>Factorizations. <a class="reference internal" href="cultivars_engine._internals._solvers._spectral_factor.html#cultivars_engine._internals._solvers._spectral_factor" title="cultivars_engine._internals._solvers._spectral_factor"><code class="xref py py-func docutils literal notranslate"><span class="pre">_spectral_factor()</span></code></a> computes the canonical factor of a
-spectral density by Wilson’s algorithm, and <a class="reference internal" href="cultivars_engine._internals._solvers._solve_perturbation.html#cultivars_engine._internals._solvers._solve_perturbation" title="cultivars_engine._internals._solvers._solve_perturbation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve_perturbation()</span></code></a> solves
-a rational-expectations model to first or second order around its steady
-state. The background to the perturbation method is in the module
-docstring of <a class="reference internal" href="cultivars_engine._internals._specifications.html#module-cultivars_engine._internals._specifications" title="cultivars_engine._internals._specifications"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_specifications</span></code></a>.</p>
+moment-and-dummy prior; <a class="reference internal" href="cultivars_engine._internals._solvers._conjugate_posterior.html#cultivars_engine._internals._solvers._conjugate_posterior" title="cultivars_engine._internals._solvers._conjugate_posterior"><code class="xref py py-func docutils literal notranslate"><span class="pre">_conjugate_posterior()</span></code></a> is the
+Normal-inverse-Wishart update with its exact log marginal
+likelihood; <a class="reference internal" href="cultivars_engine._internals._solvers._fista_penalized.html#cultivars_engine._internals._solvers._fista_penalized" title="cultivars_engine._internals._solvers._fista_penalized"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fista_penalized()</span></code></a> solves a penalized
+least-squares problem by accelerated proximal gradient.
+Factorizations: <a class="reference internal" href="cultivars_engine._internals._solvers._spectral_factor.html#cultivars_engine._internals._solvers._spectral_factor" title="cultivars_engine._internals._solvers._spectral_factor"><code class="xref py py-func docutils literal notranslate"><span class="pre">_spectral_factor()</span></code></a> computes the canonical
+factor of a spectral density by Wilson’s algorithm, and
+<a class="reference internal" href="cultivars_engine._internals._solvers._solve_perturbation.html#cultivars_engine._internals._solvers._solve_perturbation" title="cultivars_engine._internals._solvers._solve_perturbation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve_perturbation()</span></code></a> solves a rational-expectations model to
+first or second order around its steady state. The background to the
+perturbation method is in the module docstring of
+<a class="reference internal" href="cultivars_engine._internals._specifications.html#module-cultivars_engine._internals._specifications" title="cultivars_engine._internals._specifications"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_specifications</span></code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The iterative routines differ in how they report a failure to
+converge. <a class="reference internal" href="cultivars_engine._internals._solvers._spectral_factor.html#cultivars_engine._internals._solvers._spectral_factor" title="cultivars_engine._internals._solvers._spectral_factor"><code class="xref py py-func docutils literal notranslate"><span class="pre">_spectral_factor()</span></code></a> raises. <a class="reference internal" href="cultivars_engine._internals._solvers._solve.html#cultivars_engine._internals._solvers._solve" title="cultivars_engine._internals._solvers._solve"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._solvers._fista_penalized.html#cultivars_engine._internals._solvers._fista_penalized" title="cultivars_engine._internals._solvers._fista_penalized"><code class="xref py py-func docutils literal notranslate"><span class="pre">_fista_penalized()</span></code></a> return the last iterate without a flag.</p>
+</div>
+<p class="rubric">References</p>
+<p>Beck, A., &amp; Teboulle, M. (2009). A fast iterative
+shrinkage-thresholding algorithm for linear inverse problems.
+<em>SIAM Journal on Imaging Sciences</em>, 2(1), 183-202.</p>
+<p>Schmitt-Grohe, S., &amp; Uribe, M. (2004). Solving dynamic general
+equilibrium models using a second-order approximation to the
+policy function. <em>Journal of Economic Dynamics and Control</em>,
+28(4), 755-775.</p>
+<p>Wilson, G. T. (1972). The factorization of matricial spectral
+densities. <em>SIAM Journal on Applied Mathematics</em>, 23(4), 420-426.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>With an identity Gram matrix the penalized problem has the
+soft-thresholding solution in closed form, and the solver
+returns it:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers.html#module-cultivars_engine._internals._solvers"><span class="nn">cultivars_engine._internals._solvers</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers._fista_penalized.html#cultivars_engine._internals._solvers._fista_penalized" title="cultivars_engine._internals._solvers._fista_penalized"><span class="n">_fista_penalized</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">moment</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">solution</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers._fista_penalized.html#cultivars_engine._internals._solvers._fista_penalized" title="cultivars_engine._internals._solvers._fista_penalized"><span class="n">_fista_penalized</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">moment</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">closed</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sign.html#numpy.sign" title="numpy.sign"><span class="n">np</span><span class="o">.</span><span class="n">sign</span></a><span class="p">(</span><span class="n">moment</span><span class="p">)</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.maximum.html#numpy.maximum" title="numpy.maximum"><span class="n">np</span><span class="o">.</span><span class="n">maximum</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">moment</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">solution</span><span class="p">,</span> <span class="n">closed</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2236,7 +2278,7 @@ docstring of <a class="reference internal" href="cultivars_engine._internals._sp
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

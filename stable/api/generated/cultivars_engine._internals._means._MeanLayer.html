@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_MeanLayer &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._means._MeanLayer.3ba108a3-3a47-4dcc-930e-4a3fcb6fa3c3.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._means._MeanLayer.7f4515bb-55ff-4a5e-a4a7-e3f1fb678ca4.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._means._MeanLayer';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,24 +1962,37 @@
 <h1>_MeanLayer<a class="headerlink" href="#meanlayer" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._MeanLayer">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._means.</span></span><span class="sig-name descname"><span class="pre">_MeanLayer</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L79-L171"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._means.</span></span><span class="sig-name descname"><span class="pre">_MeanLayer</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L114-L218"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/abc.html#abc.ABC" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></a></p>
 <p>The conditional-mean half of a conditional-variance likelihood.</p>
-<p>Concrete layers are frozen and hold whatever data their residual map needs,
-so an objective can ask for residuals with nothing but a parameter block.</p>
+<p>Concrete layers are frozen and hold whatever data their residual map
+needs, so an objective can ask for residuals with nothing but a
+parameter block. A layer answers five questions about a block
+<span class="math notranslate nohighlight">\(\psi\)</span> of the parameter vector: how wide it is
+(<code class="docutils literal notranslate"><span class="pre">n_parameters</span></code>), what it is evaluated on (<code class="docutils literal notranslate"><span class="pre">target</span></code>), the
+residuals <span class="math notranslate nohighlight">\(\varepsilon(\psi)\)</span> and the conditional means
+<span class="math notranslate nohighlight">\(y - \varepsilon(\psi)\)</span> it implies, where the search starts
+(<code class="docutils literal notranslate"><span class="pre">start</span></code>), and what it means on the natural scale (<code class="docutils literal notranslate"><span class="pre">unpack</span></code>).</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine._internals._models._ConditionalVarianceModel.html#cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer" title="cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_ConditionalVarianceModel._mean_layer()</span></code></a> – returns an
-instance.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">_FractionalVarianceModel._mean_layer()</span></code> – returns an instance.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">_ShortMemoryVarianceModel._mean_layer()</span></code> – returns an
-instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._means._LinearMean.html#cultivars_engine._internals._means._LinearMean" title="cultivars_engine._internals._means._LinearMean"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearMean</span></code></a> and <a class="reference internal" href="cultivars_engine._internals._means._ARMAMean.html#cultivars_engine._internals._means._ARMAMean" title="cultivars_engine._internals._means._ARMAMean"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ARMAMean</span></code></a> – the two layers.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._ConditionalVarianceModel.html#cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer" title="cultivars_engine._internals._models._ConditionalVarianceModel._mean_layer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_ConditionalVarianceModel._mean_layer()</span></code></a> – builds the
+layer of a model, the linear one unless there are
+moving-average lags.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine._internals._objectives._VarianceObjective.html#cultivars_engine._internals._objectives._VarianceObjective.mean" title="cultivars_engine._internals._objectives._VarianceObjective.mean"><code class="xref py py-attr docutils literal notranslate"><span class="pre">_VarianceObjective.mean</span></code></a> – holds an instance.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A layer cannot be built without its five abstract members:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_MeanLayer</span><span class="p">()</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">TypeError</span>: <span class="n">Can't instantiate abstract class _MeanLayer ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1999,13 +2012,13 @@ instance.</p></li>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._means._MeanLayer.fitted" title="cultivars_engine._internals._means._MeanLayer.fitted"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fitted</span></code></a>(params)</p></td>
-<td><p>Conditional means implied by a draw, aligned with <code class="xref py py-attr docutils literal notranslate"><span class="pre">target</span></code>.</p></td>
+<td><p>Conditional means implied by a draw, aligned with the target.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._means._MeanLayer.initial_residuals" title="cultivars_engine._internals._means._MeanLayer.initial_residuals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">initial_residuals</span></code></a>()</p></td>
 <td><p>Residuals at the warm start, used to seed the variance backcast.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._means._MeanLayer.residuals" title="cultivars_engine._internals._means._MeanLayer.residuals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">residuals</span></code></a>(params)</p></td>
-<td><p>Residuals implied by a draw, aligned with <code class="xref py py-attr docutils literal notranslate"><span class="pre">target</span></code>.</p></td>
+<td><p>Residuals implied by a draw, aligned with the target.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._means._MeanLayer.start" title="cultivars_engine._internals._means._MeanLayer.start"><code class="xref py py-obj docutils literal notranslate"><span class="pre">start</span></code></a>()</p></td>
 <td><p>A warm start for this layer's block, in search coordinates.</p></td>
@@ -2021,7 +2034,7 @@ instance.</p></li>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._MeanLayer.n_parameters">
-<span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">n_parameters</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L105-L112"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.n_parameters" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">n_parameters</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L152-L159"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.n_parameters" title="Link to this definition">#</a></dt>
 <dd><p>Width of this layer’s slice of the parameter vector.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2029,10 +2042,9 @@ instance.</p></li>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._MeanLayer.target">
-<span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">target</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L96-L103"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.target" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">target</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L143-L150"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.target" title="Link to this definition">#</a></dt>
 <dd><p>The observations the variance recursion is evaluated over.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2040,11 +2052,10 @@ instance.</p></li>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._MeanLayer.fitted">
-<span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">fitted</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L146-L163"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.fitted" title="Link to this definition">#</a></dt>
-<dd><p>Conditional means implied by a draw, aligned with <a class="reference internal" href="#cultivars_engine._internals._means._MeanLayer.target" title="cultivars_engine._internals._means._MeanLayer.target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">target</span></code></a>.</p>
+<span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">fitted</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L193-L210"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.fitted" title="Link to this definition">#</a></dt>
+<dd><p>Conditional means implied by a draw, aligned with the target.</p>
 <p>Defaults to the difference against the residuals, which is the only
 thing a recursion can offer. A layer that computes the mean directly
 should override this rather than let the difference round-trip: for a
@@ -2064,10 +2075,9 @@ regression test fail for no reason anyone can find.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._MeanLayer.initial_residuals">
-<span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">initial_residuals</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L165-L171"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.initial_residuals" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">initial_residuals</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L212-L218"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.initial_residuals" title="Link to this definition">#</a></dt>
 <dd><p>Residuals at the warm start, used to seed the variance backcast.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2078,11 +2088,10 @@ regression test fail for no reason anyone can find.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._MeanLayer.residuals">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">residuals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L114-L124"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.residuals" title="Link to this definition">#</a></dt>
-<dd><p>Residuals implied by a draw, aligned with <a class="reference internal" href="#cultivars_engine._internals._means._MeanLayer.target" title="cultivars_engine._internals._means._MeanLayer.target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">target</span></code></a>.</p>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">residuals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L161-L171"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.residuals" title="Link to this definition">#</a></dt>
+<dd><p>Residuals implied by a draw, aligned with the target.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>params</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – This layer’s slice of the parameter vector, in whatever
@@ -2096,10 +2105,9 @@ coordinates the layer searches.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._MeanLayer.start">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L126-L132"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.start" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L173-L179"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.start" title="Link to this definition">#</a></dt>
 <dd><p>A warm start for this layer’s block, in search coordinates.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2110,10 +2118,9 @@ coordinates the layer searches.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._means._MeanLayer.unpack">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L134-L144"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.unpack" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_MeanLayer.</span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_means.py#L181-L191"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._means._MeanLayer.unpack" title="Link to this definition">#</a></dt>
 <dd><p>Interpret a draw as named coefficients for reporting.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2128,7 +2135,6 @@ their natural coordinates rather than the searched ones.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2371,7 +2377,7 @@ their natural coordinates rather than the searched ones.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

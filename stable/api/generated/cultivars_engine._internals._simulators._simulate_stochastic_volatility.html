@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_simulate_stochastic_volatility &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._simulators._simulate_stochastic_volatility.8d20417a-70c1-4ccc-91f0-91dd9dd8f62b.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._simulators._simulate_stochastic_volatility.09611008-f647-42a4-9c46-33d516b1fde8.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._simulators._simulate_stochastic_volatility';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,13 +1960,17 @@
 <h1>_simulate_stochastic_volatility<a class="headerlink" href="#simulate-stochastic-volatility" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._simulators._simulate_stochastic_volatility">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._simulators.</span></span><span class="sig-name descname"><span class="pre">_simulate_stochastic_volatility</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nu</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_simulators.py#L273-L331"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._simulators._simulate_stochastic_volatility" title="Link to this definition">#</a></dt>
-<dd><p>One path of the log-AR(1) stochastic-volatility model from its stationary start.</p>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._simulators.</span></span><span class="sig-name descname"><span class="pre">_simulate_stochastic_volatility</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nu</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_simulators.py#L454-L550"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._simulators._simulate_stochastic_volatility" title="Link to this definition">#</a></dt>
+<dd><p>One path of the log-AR(1) stochastic-volatility model.</p>
 <p><span class="math notranslate nohighlight">\(h_1\)</span> is drawn from the stationary distribution of the log variance,
-then <span class="math notranslate nohighlight">\(h_{t+1} = \mu + \phi (h_t - \mu) + \sigma \eta_t\)</span> and <code class="docutils literal notranslate"><span class="pre">y_t</span> <span class="pre">=</span> <span class="pre">mean</span> <span class="pre">+</span>
-<span class="pre">exp(h_t</span> <span class="pre">/</span> <span class="pre">2)</span> <span class="pre">eps_t</span></code>. Heavy tails make <span class="math notranslate nohighlight">\(\varepsilon_t\)</span> Student-t with <code class="docutils literal notranslate"><span class="pre">nu</span></code>
-degrees of freedom (unscaled, as the model states it); leverage
-correlates <span class="math notranslate nohighlight">\(\varepsilon_t\)</span> with the innovation that moves <span class="math notranslate nohighlight">\(h_{t+1}\)</span>.</p>
+then</p>
+<div class="math notranslate nohighlight">
+\[h_{t+1} = \mu + \phi (h_t - \mu) + \sigma \eta_t, \qquad
+y_t = c + \exp(h_t / 2)\, \varepsilon_t ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(c\)</span> the argument <code class="docutils literal notranslate"><span class="pre">mean</span></code>. Heavy tails make
+<span class="math notranslate nohighlight">\(\varepsilon_t\)</span> Student-t with <code class="docutils literal notranslate"><span class="pre">nu</span></code> degrees of freedom
+(unscaled, as the model states it); leverage correlates
+<span class="math notranslate nohighlight">\(\varepsilon_t\)</span> with the innovation that moves <span class="math notranslate nohighlight">\(h_{t+1}\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1988,12 +1992,48 @@ Gaussian.</p></li>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">h)</span></code>, each <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the parameters leave the stationary region
-    or combine heavy tails with leverage.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">phi</span></code> is not inside <code class="docutils literal notranslate"><span class="pre">(-1,</span> <span class="pre">1)</span></code>, <code class="docutils literal notranslate"><span class="pre">sigma2</span></code>
+    is not positive, <code class="docutils literal notranslate"><span class="pre">nu</span></code> is not positive, <code class="docutils literal notranslate"><span class="pre">rho</span></code> is not inside
+    <code class="docutils literal notranslate"><span class="pre">(-1,</span> <span class="pre">1)</span></code>, or heavy tails and leverage are both asked for.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">n</span></code> is not validated: <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">=</span> <span class="pre">0</span></code> raises a raw <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>. Under
+heavy tails the variance of <span class="math notranslate nohighlight">\(\varepsilon_t\)</span> is
+<span class="math notranslate nohighlight">\(\nu / (\nu - 2)\)</span>, not one.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._emitters._volatility_state_space.html#cultivars_engine._internals._emitters._volatility_state_space" title="cultivars_engine._internals._emitters._volatility_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_volatility_state_space()</span></code></a>
+– the same model as a state space.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StochasticVolatilityParameters</span></code></a>
+– the record the arguments are read from.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The log variance has its stationary mean and variance, and under
+leverage the return shock and the next variance shock have the
+stated correlation:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">mu</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="n">_simulate_stochastic_volatility</span><span class="p">(</span><span class="mi">100000</span><span class="p">,</span> <span class="n">rho</span><span class="o">=-</span><span class="mf">0.7</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">-</span> <span class="mf">0.04</span> <span class="o">/</span> <span class="mf">0.19</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.02</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shock</span> <span class="o">=</span> <span class="n">y</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">h</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">step</span> <span class="o">=</span> <span class="p">(</span><span class="n">h</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">+</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">0.9</span> <span class="o">*</span> <span class="p">(</span><span class="n">h</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">))</span> <span class="o">/</span> <span class="mf">0.2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">shock</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">step</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.7</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.02</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_simulate_stochastic_volatility</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">nu</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">rho</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">heavy tails and leverage are not ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2223,7 +2263,7 @@ Gaussian.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

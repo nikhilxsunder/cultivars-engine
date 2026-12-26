@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._emitters.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Emitters: parameter records to state-space systems on the nonlinear substrate. The linear substrate builds its own systems (_from_structural_system,_from_nelson_siegel_system) because a linear system is a set of matrices. A nonlinear system is a pair of maps plus the hooks that place it inside or..." />
+<meta property="og:description" content="Emitters: parameter records to state-space systems on the substrates. An emitter takes the parameter record of one model and returns the state space that model is filtered on. The general nonlinear form is\alpha_{t+1} = f(\alpha_t) + \eta_t, \qquad y_t = g(\alpha_t) + \varepsilon_t, \qquad \eta_t..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Emitters: parameter records to state-space systems on the nonlinear substrate. The linear substrate builds its own systems (_from_structural_system,_from_nelson_siegel_system) because a linear system is a set of matrices. A nonlinear system is a pair of maps plus the hooks that place it inside or..." />
+<meta name="description" content="Emitters: parameter records to state-space systems on the substrates. An emitter takes the parameter record of one model and returns the state space that model is filtered on. The general nonlinear form is\alpha_{t+1} = f(\alpha_t) + \eta_t, \qquad y_t = g(\alpha_t) + \varepsilon_t, \qquad \eta_t..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>cultivars_engine._internals._emitters &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._emitters.69cc5b5f-5f4a-4e9b-98fc-e162ab567122.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._emitters.b267d190-aef0-4ba9-8bb9-1cf62b7d9d17.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._emitters';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,14 +1957,69 @@
                   
   <section id="module-cultivars_engine._internals._emitters">
 <span id="cultivars-engine-internals-emitters"></span><h1>cultivars_engine._internals._emitters<a class="headerlink" href="#module-cultivars_engine._internals._emitters" title="Link to this heading">#</a></h1>
-<p>Emitters: parameter records to state-space systems on the nonlinear substrate.</p>
-<p>The linear substrate builds its own systems (<code class="docutils literal notranslate"><span class="pre">_from_structural_system</span></code>,
-<code class="docutils literal notranslate"><span class="pre">_from_nelson_siegel_system</span></code>) because a linear system <em>is</em> a set of
-matrices. A nonlinear system is a pair of maps plus the hooks that place it
-inside or outside the additive-Gaussian form, and which hooks a model needs
-is a modeling statement, so those builders live here, one per public
-model, each stating in its docstring which filters can read the system it
-emits and why.</p>
+<p>Emitters: parameter records to state-space systems on the substrates.</p>
+<p>An emitter takes the parameter record of one model and returns the
+state space that model is filtered on. The general nonlinear form is</p>
+<div class="math notranslate nohighlight">
+\[\alpha_{t+1} = f(\alpha_t) + \eta_t, \qquad
+y_t = g(\alpha_t) + \varepsilon_t, \qquad
+\eta_t \sim \mathcal{N}(0, Q), \quad
+\varepsilon_t \sim \mathcal{N}(0, R) ,\]</div>
+<p>the additive-Gaussian form, which the extended, the unscented and the
+particle filters all read. A model leaves that form by supplying a
+hook: its own measurement density, its own transition sampler, or a
+transition that conditions on the previous observation. A system
+with a hook is read by the particle filter alone.</p>
+<p>Two commitments shape the module. First, which hooks a model needs
+is a modeling statement, so each emitter is written for one model
+and states in its docstring which filters can read the system it
+emits and why. Second, an emitter builds and does not estimate: it
+is a deterministic function of the record, called once for every
+evaluation of a likelihood, and holds no data.</p>
+<p>Layout. On the nonlinear substrate: <a class="reference internal" href="cultivars_engine._internals._emitters._volatility_state_space.html#cultivars_engine._internals._emitters._volatility_state_space" title="cultivars_engine._internals._emitters._volatility_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_volatility_state_space()</span></code></a>
+(stochastic volatility, outside the additive form),
+<a class="reference internal" href="cultivars_engine._internals._emitters._trend_volatility_state_space.html#cultivars_engine._internals._emitters._trend_volatility_state_space" title="cultivars_engine._internals._emitters._trend_volatility_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_trend_volatility_state_space()</span></code></a> (unobserved components with
+stochastic volatility, outside it),
+<a class="reference internal" href="cultivars_engine._internals._emitters._decay_nelson_siegel_state_space.html#cultivars_engine._internals._emitters._decay_nelson_siegel_state_space" title="cultivars_engine._internals._emitters._decay_nelson_siegel_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_decay_nelson_siegel_state_space()</span></code></a> (Nelson-Siegel with a
+time-varying decay, inside it) and <a class="reference internal" href="cultivars_engine._internals._emitters._pruned_state_space.html#cultivars_engine._internals._emitters._pruned_state_space" title="cultivars_engine._internals._emitters._pruned_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_pruned_state_space()</span></code></a> (the
+second-order perturbation solution, inside it). On the
+linear-Gaussian substrate, for systems that are linear after a
+transformation or an approximation:
+<a class="reference internal" href="cultivars_engine._internals._emitters._quasi_volatility_state_space.html#cultivars_engine._internals._emitters._quasi_volatility_state_space" title="cultivars_engine._internals._emitters._quasi_volatility_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_quasi_volatility_state_space()</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._emitters._long_memory_quasi_state_space.html#cultivars_engine._internals._emitters._long_memory_quasi_state_space" title="cultivars_engine._internals._emitters._long_memory_quasi_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_long_memory_quasi_state_space()</span></code></a> (the log-squared
+linearizations) and <a class="reference internal" href="cultivars_engine._internals._emitters._linear_state_space.html#cultivars_engine._internals._emitters._linear_state_space" title="cultivars_engine._internals._emitters._linear_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_linear_state_space()</span></code></a> (the first-order
+perturbation solution). <a class="reference internal" href="cultivars_engine._internals._emitters._log_scale_mixture_moments.html#cultivars_engine._internals._emitters._log_scale_mixture_moments" title="cultivars_engine._internals._emitters._log_scale_mixture_moments"><code class="xref py py-func docutils literal notranslate"><span class="pre">_log_scale_mixture_moments()</span></code></a> supplies
+two constants of the heavy-tailed linearization. The linear
+substrate builds the structural and the Nelson-Siegel systems
+itself, in <code class="docutils literal notranslate"><span class="pre">_from_structural_system</span></code> and
+<code class="docutils literal notranslate"><span class="pre">_from_nelson_siegel_system</span></code>.</p>
+<p class="rubric">References</p>
+<p>Harvey, A., Ruiz, E., &amp; Shephard, N. (1994). Multivariate
+stochastic variance models. <em>Review of Economic Studies</em>, 61(2),
+247-264.</p>
+<p>Andreasen, M. M., Fernandez-Villaverde, J., &amp; Rubio-Ramirez, J. F.
+(2018). The pruned state-space system for non-linear DSGE
+models: Theory and empirical applications. <em>Review of Economic
+Studies</em>, 85(1), 1-49.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The same parameter record emits a system outside the additive
+form for the exact model and a linear-Gaussian one for its
+linearization:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._emitters.html#module-cultivars_engine._internals._emitters"><span class="nn">cultivars_engine._internals._emitters</span></a><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._emitters._quasi_volatility_state_space.html#cultivars_engine._internals._emitters._quasi_volatility_state_space" title="cultivars_engine._internals._emitters._quasi_volatility_state_space"><span class="n">_quasi_volatility_state_space</span></a><span class="p">,</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._emitters._volatility_state_space.html#cultivars_engine._internals._emitters._volatility_state_space" title="cultivars_engine._internals._emitters._volatility_state_space"><span class="n">_volatility_state_space</span></a><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters.html#module-cultivars_engine._internals._parameters"><span class="nn">cultivars_engine._internals._parameters</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">_StochasticVolatilityParameters</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">params</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">_StochasticVolatilityParameters</span></a><span class="p">(</span><span class="n">mu</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><span class="n">exact</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._emitters._volatility_state_space.html#cultivars_engine._internals._emitters._volatility_state_space" title="cultivars_engine._internals._emitters._volatility_state_space"><span class="n">_volatility_state_space</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">params</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#type"><span class="nb">type</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace" title="cultivars_engine._internals._substrates._NonlinearStateSpace"><span class="n">exact</span></a><span class="p">)</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/reference/datamodel.html#type.__name__" title="type.__name__"><span class="vm">__name__</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._NonlinearStateSpace.html#cultivars_engine._internals._substrates._NonlinearStateSpace.is_additive_gaussian" title="cultivars_engine._internals._substrates._NonlinearStateSpace.is_additive_gaussian"><span class="n">exact</span><span class="o">.</span><span class="n">is_additive_gaussian</span></a>
+<span class="go">('_NonlinearStateSpace', False)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#type"><span class="nb">type</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._emitters._quasi_volatility_state_space.html#cultivars_engine._internals._emitters._quasi_volatility_state_space" title="cultivars_engine._internals._emitters._quasi_volatility_state_space"><span class="n">_quasi_volatility_state_space</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">params</span></a><span class="p">))</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/reference/datamodel.html#type.__name__" title="type.__name__"><span class="vm">__name__</span></a>
+<span class="go">'_LinearGaussianStateSpace'</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2226,7 +2281,7 @@ emits and why.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

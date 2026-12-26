@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_spectral_factor &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solvers._spectral_factor.5100b9db-081c-4785-8413-049c6d0b0c7d.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solvers._spectral_factor.3e11fcbc-378d-4f8e-a270-d9a258080776.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._solvers._spectral_factor';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,25 +1960,27 @@
 <h1>_spectral_factor<a class="headerlink" href="#spectral-factor" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solvers._spectral_factor">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._solvers.</span></span><span class="sig-name descname"><span class="pre">_spectral_factor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">density</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solvers.py#L442-L518"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solvers._spectral_factor" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._solvers.</span></span><span class="sig-name descname"><span class="pre">_spectral_factor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">density</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solvers.py#L768-L880"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solvers._spectral_factor" title="Link to this definition">#</a></dt>
 <dd><p>Canonical spectral factorization by Wilson’s (1972) algorithm.</p>
 <p>Given a Hermitian positive-definite spectral density sampled on the
-<em>full</em> circle <span class="math notranslate nohighlight">\(\omega_m = 2 \pi m / M\)</span>, finds the minimum-phase factor
-<span class="math notranslate nohighlight">\(\psi\)</span> with <span class="math notranslate nohighlight">\(2 \pi S(\omega) = \psi(\omega)\, \psi(\omega)^{\ast}\)</span> and only
+<em>full</em> circle <span class="math notranslate nohighlight">\(\omega_m = 2 \pi m / M\)</span>, finds the minimum-phase
+factor <span class="math notranslate nohighlight">\(\psi\)</span> with
+<span class="math notranslate nohighlight">\(2 \pi S(\omega) = \psi(\omega)\, \psi(\omega)^{\ast}\)</span> and only
 non-negative-lag Fourier content, and reads off the innovation
 representation: transfer <span class="math notranslate nohighlight">\(H = \psi\, \psi_0^{-1}\)</span> and covariance
-<span class="math notranslate nohighlight">\(\Sigma = \psi_0 \psi_0^{\ast}\)</span>. This is what turns a <em>marginal</em> spectral
-density – a sub-block of a larger system’s, which is generally VARMA
-and matches no finite lag stack – back into the (transfer, covariance)
-pair Geweke’s causality formulas need, and it is the standard route
-(Dhamala-Rangarajan-Ding 2008). The constant-unitary ambiguity of the
-factorization cancels in <span class="math notranslate nohighlight">\(H\)</span> and <span class="math notranslate nohighlight">\(\Sigma\)</span>, so no triangularization
-of <span class="math notranslate nohighlight">\(\psi_0\)</span> is enforced.</p>
+<span class="math notranslate nohighlight">\(\Sigma = \psi_0 \psi_0^{\ast}\)</span>. This is what turns a <em>marginal</em>
+spectral density – a sub-block of a larger system’s, which is generally
+VARMA and matches no finite lag stack – back into the (transfer,
+covariance) pair Geweke’s causality formulas need, and it is the
+standard route (Dhamala-Rangarajan-Ding 2008). The constant-unitary
+ambiguity of the factorization cancels in <span class="math notranslate nohighlight">\(H\)</span> and <span class="math notranslate nohighlight">\(\Sigma\)</span>,
+so no triangularization of <span class="math notranslate nohighlight">\(\psi_0\)</span> is enforced.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>density</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.cdouble" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">cdouble</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">k,</span> <span class="pre">k)</span></code> spectral density on the full circle, with
-the <span class="math notranslate nohighlight">\(1 / (2 \pi)\)</span> normalization of <code class="xref py py-func docutils literal notranslate"><span class="pre">spectral_matrix()</span></code>.</p></li>
+the <span class="math notranslate nohighlight">\(1 / (2 \pi)\)</span> normalization of
+<a class="reference internal" href="cultivars_engine._core._spectra._spectral_matrix.html#cultivars_engine._core._spectra._spectral_matrix" title="cultivars_engine._core._spectra._spectral_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_spectral_matrix()</span></code></a>.</p></li>
 <li><p><strong>max_iter</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Iteration cap.</p></li>
 <li><p><strong>tol</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Relative factorization error below which iteration stops.</p></li>
 </ul>
@@ -1991,12 +1993,45 @@ the <span class="math notranslate nohighlight">\(1 / (2 \pi)\)</span> normalizat
 and the <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code> innovation covariance.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the iteration fails to converge, which for a
-    smooth stable-model density means the input is degenerate.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the mean of the density is not positive
+    definite, if the iteration fails to converge, or if it
+    converges to something that does not factor the density; for
+    a smooth stable-model density each means the input is
+    degenerate.</p>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._spectra._spectral_matrix.html#cultivars_engine._core._spectra._spectral_matrix" title="cultivars_engine._core._spectra._spectral_matrix"><code class="xref py py-func docutils literal notranslate"><span class="pre">_spectral_matrix()</span></code></a> – the
+density of a VAR, in the normalization read here.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Wilson, G. T. (1972). The factorization of matricial spectral
+densities. <em>SIAM Journal on Applied Mathematics</em>, 23(4), 420-426.</p>
+<p>Dhamala, M., Rangarajan, G., &amp; Ding, M. (2008). Estimating Granger
+causality from Fourier and wavelet transforms of time series data.
+<em>Physical Review Letters</em>, 100(1), 018701.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The density of a VAR(1) factors back into its transfer function and
+its innovation covariance:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lag</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sigma</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">grid</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="numpy.arange"><span class="n">np</span><span class="o">.</span><span class="n">arange</span></a><span class="p">(</span><span class="mi">256</span><span class="p">)</span> <span class="o">/</span> <span class="mi">256</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">transfer</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.inv.html#numpy.linalg.inv" title="numpy.linalg.inv"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">lag</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.exp.html#numpy.exp" title="numpy.exp"><span class="n">np</span><span class="o">.</span><span class="n">exp</span></a><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">w</span><span class="p">))</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">density</span> <span class="o">=</span> <span class="n">transfer</span> <span class="o">@</span> <span class="n">sigma</span> <span class="o">@</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.conj.html#numpy.conj" title="numpy.conj"><span class="n">np</span><span class="o">.</span><span class="n">conj</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.swapaxes.html#numpy.swapaxes" title="numpy.swapaxes"><span class="n">np</span><span class="o">.</span><span class="n">swapaxes</span></a><span class="p">(</span><span class="n">transfer</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.pi" title="numpy.pi"><span class="n">np</span><span class="o">.</span><span class="n">pi</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">factor</span><span class="p">,</span> <span class="n">covariance</span> <span class="o">=</span> <span class="n">_spectral_factor</span><span class="p">(</span><span class="n">density</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">covariance</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">factor</span><span class="p">,</span> <span class="n">transfer</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2226,7 +2261,7 @@ and the <code class="docutils literal notranslate"><span class="pre">(k,</span> 
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_conjugate_posterior &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solvers._conjugate_posterior.38337e73-e81d-439c-a63a-4693313fac46.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solvers._conjugate_posterior.2f0566de-1a8f-4364-8066-3b8d2b0dc6e0.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._solvers._conjugate_posterior';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,9 +1960,9 @@
 <h1>_conjugate_posterior<a class="headerlink" href="#conjugate-posterior" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solvers._conjugate_posterior">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._solvers.</span></span><span class="sig-name descname"><span class="pre">_conjugate_posterior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">design</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solvers.py#L283-L361"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solvers._conjugate_posterior" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._solvers.</span></span><span class="sig-name descname"><span class="pre">_conjugate_posterior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">design</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">df0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solvers.py#L495-L634"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solvers._conjugate_posterior" title="Link to this definition">#</a></dt>
 <dd><p>One exact Normal-inverse-Wishart update, with its marginal likelihood.</p>
-<p>The conjugate counterpart of <code class="xref py py-func docutils literal notranslate"><span class="pre">posterior_coefficients()</span></code>, and the two
+<p>The conjugate counterpart of <a class="reference internal" href="cultivars_engine._internals._solvers._posterior_coefficients.html#cultivars_engine._internals._solvers._posterior_coefficients" title="cultivars_engine._internals._solvers._posterior_coefficients"><code class="xref py py-func docutils literal notranslate"><span class="pre">_posterior_coefficients()</span></code></a>, and the two
 agree exactly at their overlap: with a Kronecker prior the per-equation
 solve and this joint update produce the same posterior mean, and the
 difference is what each can report – the per-equation path keeps
@@ -1975,6 +1975,23 @@ hierarchical shrinkage optimizes.</p>
 <span class="math notranslate nohighlight">\(\Sigma \otimes \operatorname{diag}(\omega)\)</span>; the update is the
 standard one, and the marginal likelihood is the matrix-variate-t
 normalizing-constant ratio, exact rather than simulated.</p>
+<p>With <span class="math notranslate nohighlight">\(\Omega = \operatorname{diag}(\omega)\)</span>, prior mean
+<span class="math notranslate nohighlight">\(M\)</span>, prior scale <span class="math notranslate nohighlight">\(S_0\)</span> and <span class="math notranslate nohighlight">\(\nu_0\)</span> degrees of
+freedom, the update on <span class="math notranslate nohighlight">\(n\)</span> rows is</p>
+<div class="math notranslate nohighlight">
+\[K = X^\top X + \Omega^{-1}, \qquad
+\bar B = K^{-1} \bigl( \Omega^{-1} M + X^\top Y \bigr), \qquad
+\bar\nu = \nu_0 + n,\]</div>
+<div class="math notranslate nohighlight">
+\[\bar S = S_0 + Y^\top Y + M^\top \Omega^{-1} M
+- \bar B^\top K \bar B ,\]</div>
+<p>and the log marginal likelihood is</p>
+<div class="math notranslate nohighlight">
+\[\log p(Y) = -\frac{n k}{2} \log \pi
+- \frac{k}{2} \bigl( \log \lvert K \rvert + \log \lvert \Omega \rvert
+\bigr) + \frac{\nu_0}{2} \log \lvert S_0 \rvert
+- \frac{\bar\nu}{2} \log \lvert \bar S \rvert
++ \log \frac{\Gamma_k(\bar\nu / 2)}{\Gamma_k(\nu_0 / 2)} .\]</div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1999,8 +2016,49 @@ finite.</p></li>
     which means the prior and the rows jointly degenerate.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">omega</span></code> is not checked: a zero or negative entry gives <code class="docutils literal notranslate"><span class="pre">nan</span></code> or a
+complex-free but meaningless value without an error.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._posteriors._ConjugatePosterior.html#cultivars_engine._internals._posteriors._ConjugatePosterior" title="cultivars_engine._internals._posteriors._ConjugatePosterior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConjugatePosterior</span></code></a>
+– the record returned.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._solvers._posterior_coefficients.html#cultivars_engine._internals._solvers._posterior_coefficients" title="cultivars_engine._internals._solvers._posterior_coefficients"><code class="xref py py-func docutils literal notranslate"><span class="pre">_posterior_coefficients()</span></code></a>
+– the per-equation solve that keeps a cross-equation weight.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>For one equation the marginal likelihood is a multivariate
+Student-t density, with which the closed form agrees; and with no
+rows the posterior is the prior:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.scipy.org/doc/scipy/index.html#module-scipy"><span class="nn">scipy</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="https://docs.scipy.org/doc/scipy/reference/stats.html#module-scipy.stats" title="scipy.stats"><span class="n">stats</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">design</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html#numpy.column_stack" title="numpy.column_stack"><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">10</span><span class="p">)])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">target</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">prior</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict"><span class="nb">dict</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">omega</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">mean</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.1</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">scale0</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.5</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">df0</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">posterior</span> <span class="o">=</span> <span class="n">_conjugate_posterior</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">design</span><span class="p">,</span> <span class="o">**</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">prior</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.5</span> <span class="o">/</span> <span class="mf">4.0</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">10</span><span class="p">)</span> <span class="o">+</span> <span class="n">design</span> <span class="o">@</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.diag.html#numpy.diag" title="numpy.diag"><span class="n">np</span><span class="o">.</span><span class="n">diag</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">prior</span></a><span class="p">[</span><span class="s2">"omega"</span><span class="p">])</span> <span class="o">@</span> <span class="n">design</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">location</span> <span class="o">=</span> <span class="p">(</span><span class="n">design</span> <span class="o">@</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">prior</span></a><span class="p">[</span><span class="s2">"mean"</span><span class="p">])</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">density</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.multivariate_t.html#scipy.stats.multivariate_t" title="scipy.stats.multivariate_t"><span class="n">stats</span><span class="o">.</span><span class="n">multivariate_t</span></a><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="n">location</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">df</span><span class="o">=</span><span class="mf">4.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">posterior</span><span class="o">.</span><span class="n">log_ml</span><span class="p">,</span> <span class="n">density</span><span class="o">.</span><span class="n">logpdf</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">ravel</span><span class="p">()))),</span> <span class="n">posterior</span><span class="o">.</span><span class="n">df</span>
+<span class="go">(True, 14.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">empty</span> <span class="o">=</span> <span class="n">_conjugate_posterior</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.empty.html#numpy.empty" title="numpy.empty"><span class="n">np</span><span class="o">.</span><span class="n">empty</span></a><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.empty.html#numpy.empty" title="numpy.empty"><span class="n">np</span><span class="o">.</span><span class="n">empty</span></a><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="o">**</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">prior</span></a><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">empty</span><span class="o">.</span><span class="n">log_ml</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">empty</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">prior</span></a><span class="p">[</span><span class="s2">"mean"</span><span class="p">]))</span>
+<span class="go">(0.0, True)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2230,7 +2288,7 @@ finite.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

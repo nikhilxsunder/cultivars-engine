@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>cultivars_engine._internals._means &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._means.30b42b93-ae99-4d68-ac9a-3cc3d500d547.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._means.c1115f96-10ac-4d0a-b4fa-4af5e8ecbb5c.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._means';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,37 +1958,71 @@
   <section id="module-cultivars_engine._internals._means">
 <span id="cultivars-engine-internals-means"></span><h1>cultivars_engine._internals._means<a class="headerlink" href="#module-cultivars_engine._internals._means" title="Link to this heading">#</a></h1>
 <p>Mean layers: how a conditional-variance model turns a draw into residuals.</p>
-<p>A conditional-variance likelihood needs exactly three things from the mean
-specification – how many parameters it consumes, what residuals a given draw
-implies, and where to start the search. Everything else about the variance
-families is indifferent to whether that mean is a regression on lags or a
-recursion with a moving-average block.</p>
-<p>Factoring those three out is what lets one variance objective serve both. Before
-this split, the objective held a design matrix and formed residuals as
-<code class="docutils literal notranslate"><span class="pre">target</span> <span class="pre">-</span> <span class="pre">design</span> <span class="pre">&#64;</span> <span class="pre">mean</span></code>, which silently assumed the mean was linear in
-observables – true for a constant and for pure autoregressive lags, false the
-moment a moving-average term appears, because a lagged <em>residual</em> is not a
-column you can build in advance. Adding an MA block by widening the design was
-never an option; it needed a different residual map, which is precisely what a
-layer is.</p>
-<p>Two layers cover the group:</p>
+<p>A conditional-variance likelihood needs exactly three things from the
+mean specification – how many parameters it consumes, what residuals
+a given draw implies, and where to start the search. Everything else
+about the variance families is indifferent to whether that mean is a
+regression on lags or a recursion with a moving-average block. The
+two cases are</p>
+<div class="math notranslate nohighlight">
+\[\varepsilon_t = y_t - x_t^\top b \qquad \text{and} \qquad
+\varepsilon_t = y_t - c - \sum_{i=1}^{p} \phi_i\, y_{t-i}
+- \sum_{j=1}^{q} \theta_j\, \varepsilon_{t-j} ,\]</div>
+<p>a matrix product and a recursion on its own output.</p>
+<p>Two commitments shape the module. First, the residual map is a layer
+and not a design matrix. Before this split, the objective held a
+design matrix and formed residuals as <code class="docutils literal notranslate"><span class="pre">target</span> <span class="pre">-</span> <span class="pre">design</span> <span class="pre">@</span> <span class="pre">mean</span></code>,
+which silently assumed the mean was linear in observables – true
+for a constant and for pure autoregressive lags, false the moment a
+moving-average term appears, because a lagged <em>residual</em> is not a
+column you can build in advance. Adding an MA block by widening the
+design was never an option; it needed a different residual map,
+which is precisely what a layer is. Second, the layer owns its
+target rather than receiving it. An autoregressive-moving-average
+residual recursion reads levels from <em>before</em> the first modelled
+observation, so it needs the untrimmed series; handing it only the
+trimmed target and asking for residuals would either lose those lags
+or require the caller to know the trim, and the caller is the one
+place that should not have to.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._internals._means._MeanLayer.html#cultivars_engine._internals._means._MeanLayer" title="cultivars_engine._internals._means._MeanLayer"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MeanLayer</span></code></a> is the abstract contract. Two layers
+cover the group:</p>
 <ol class="arabic simple">
-<li><p><a class="reference internal" href="cultivars_engine._internals._means._LinearMean.html#cultivars_engine._internals._means._LinearMean" title="cultivars_engine._internals._means._LinearMean"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearMean</span></code></a> is the regression case. Residuals come from one matrix
-product and the coefficients are unconstrained, since a mean that is
-estimated jointly with a variance does not need its autoregressive roots
-pinned inside the unit circle for the recursion to be evaluable.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._means._ARMAMean.html#cultivars_engine._internals._means._ARMAMean" title="cultivars_engine._internals._means._ARMAMean"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ARMAMean</span></code></a> is the recursion case. Residuals are produced one period
-at a time, so an explosive draw would feed itself and overflow – which is
-why this layer reparameterizes both blocks through the partial
-autocorrelations. Stationarity and invertibility then hold by construction
-and the optimizer searches an unconstrained space.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._means._LinearMean.html#cultivars_engine._internals._means._LinearMean" title="cultivars_engine._internals._means._LinearMean"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearMean</span></code></a> is the regression case. Residuals come from
+one matrix product and the coefficients are unconstrained, since a
+mean that is estimated jointly with a variance does not need its
+autoregressive roots pinned inside the unit circle for the
+recursion to be evaluable.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._means._ARMAMean.html#cultivars_engine._internals._means._ARMAMean" title="cultivars_engine._internals._means._ARMAMean"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ARMAMean</span></code></a> is the recursion case. Residuals are produced
+one period at a time, so an explosive draw would feed itself and
+overflow – which is why this layer reparameterizes both blocks
+through the partial autocorrelations, so that the optimizer
+searches an unconstrained space.</p></li>
 </ol>
-<p>The layer owns its target rather than receiving it. An autoregressive-moving-
-average residual recursion reads levels from <em>before</em> the first modelled
-observation, so it needs the untrimmed series; handing it only the trimmed
-target and asking for residuals would either lose those lags or require the
-caller to know the trim, and the caller is the one place that should not have
-to.</p>
+<p>Both report their coefficients as a
+<a class="reference internal" href="cultivars_engine._internals._coefficients._MeanCoefficients.html#cultivars_engine._internals._coefficients._MeanCoefficients" title="cultivars_engine._internals._coefficients._MeanCoefficients"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MeanCoefficients</span></code></a>.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The two layers agree on a pure autoregression: the regression
+layer at its coefficients and the recursion layer at the same
+coefficients, mapped to its search coordinates, give the same
+residuals.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._reparams.html#module-cultivars_engine._core._reparams"><span class="nn">cultivars_engine._core._reparams</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._reparams._pack_stationary.html#cultivars_engine._core._reparams._pack_stationary" title="cultivars_engine._core._reparams._pack_stationary"><span class="n">_pack_stationary</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._means.html#module-cultivars_engine._internals._means"><span class="nn">cultivars_engine._internals._means</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._means._ARMAMean.html#cultivars_engine._internals._means._ARMAMean" title="cultivars_engine._internals._means._ARMAMean"><span class="n">_ARMAMean</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._means._LinearMean.html#cultivars_engine._internals._means._LinearMean" title="cultivars_engine._internals._means._LinearMean"><span class="n">_LinearMean</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">200</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">y</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.3</span> <span class="o">+</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">design</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.column_stack.html#numpy.column_stack" title="numpy.column_stack"><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">199</span><span class="p">),</span> <span class="n">y</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._means._LinearMean.html#cultivars_engine._internals._means._LinearMean" title="cultivars_engine._internals._means._LinearMean"><span class="n">linear</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._means._LinearMean.html#cultivars_engine._internals._means._LinearMean" title="cultivars_engine._internals._means._LinearMean"><span class="n">_LinearMean</span></a><span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">design</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._means._ARMAMean.html#cultivars_engine._internals._means._ARMAMean" title="cultivars_engine._internals._means._ARMAMean"><span class="n">recursion</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._means._ARMAMean.html#cultivars_engine._internals._means._ARMAMean" title="cultivars_engine._internals._means._ARMAMean"><span class="n">_ARMAMean</span></a><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">searched</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.concatenate.html#numpy.concatenate" title="numpy.concatenate"><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span></a><span class="p">([[</span><span class="mf">0.3</span><span class="p">],</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._reparams._pack_stationary.html#cultivars_engine._core._reparams._pack_stationary" title="cultivars_engine._core._reparams._pack_stationary"><span class="n">_pack_stationary</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.6</span><span class="p">]))])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">left</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._means._LinearMean.html#cultivars_engine._internals._means._LinearMean.residuals" title="cultivars_engine._internals._means._LinearMean.residuals"><span class="n">linear</span><span class="o">.</span><span class="n">residuals</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">]))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">left</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._means._ARMAMean.html#cultivars_engine._internals._means._ARMAMean.residuals" title="cultivars_engine._internals._means._ARMAMean.residuals"><span class="n">recursion</span><span class="o">.</span><span class="n">residuals</span></a><span class="p">(</span><span class="n">searched</span><span class="p">)))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2234,7 +2269,7 @@ to.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

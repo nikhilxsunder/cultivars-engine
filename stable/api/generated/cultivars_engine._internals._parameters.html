@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._parameters.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Parameter records: a flat optimizer vector, named and on its natural scale. An optimizer or a sampler moves in a flat vector of unconstrained coordinates. A parameter record is what that vector means: the same numbers split into named blocks and mapped back to the scale the model is written in, v..." />
+<meta property="og:description" content="Parameter records: a flat optimizer vector, named and on its natural scale. An optimizer or a sampler moves in a flat vector\psi of unconstrained coordinates. A parameter record is what that vector means,\theta = T(\psi) , the same numbers split into named blocks and mapped back to the scale the ..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Parameter records: a flat optimizer vector, named and on its natural scale. An optimizer or a sampler moves in a flat vector of unconstrained coordinates. A parameter record is what that vector means: the same numbers split into named blocks and mapped back to the scale the model is written in, v..." />
+<meta name="description" content="Parameter records: a flat optimizer vector, named and on its natural scale. An optimizer or a sampler moves in a flat vector\psi of unconstrained coordinates. A parameter record is what that vector means,\theta = T(\psi) , the same numbers split into named blocks and mapped back to the scale the ..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>cultivars_engine._internals._parameters &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._parameters.d3d7a9fe-0185-4b6b-b9a9-250bd6918890.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._parameters.a4c2ef25-8b69-4b67-9d4e-a316d25af791.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._parameters';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,19 +1958,53 @@
   <section id="module-cultivars_engine._internals._parameters">
 <span id="cultivars-engine-internals-parameters"></span><h1>cultivars_engine._internals._parameters<a class="headerlink" href="#module-cultivars_engine._internals._parameters" title="Link to this heading">#</a></h1>
 <p>Parameter records: a flat optimizer vector, named and on its natural scale.</p>
-<p>An optimizer or a sampler moves in a flat vector of unconstrained
-coordinates. A parameter record is what that vector means: the same numbers
-split into named blocks and mapped back to the scale the model is written
-in, variances exponentiated, persistences squeezed into their admissible
-interval, autoregressive blocks unpacked from partial autocorrelations.
-Each objective builds its record from a draw, and every consumer downstream
-of the objective (the system builders, the emitters, the simulators, the
-fit and result records) reads the record and never the vector. That is
-what keeps a transform from being applied twice or not at all.</p>
-<p>The records are frozen, keyword-only dataclasses, one per model family.
-They carry values only: no data, no orders, no validation. A record built
-by hand with an inadmissible value is accepted here and fails wherever it
-is first used.</p>
+<p>An optimizer or a sampler moves in a flat vector <span class="math notranslate nohighlight">\(\psi\)</span> of
+unconstrained coordinates. A parameter record is what that vector
+means,</p>
+<div class="math notranslate nohighlight">
+\[\theta = T(\psi) ,\]</div>
+<p>the same numbers split into named blocks and mapped back to the scale
+the model is written in: variances exponentiated, persistences
+squeezed into their admissible interval, autoregressive blocks
+unpacked from partial autocorrelations.</p>
+<p>Two commitments shape the module. First, every consumer downstream
+of an objective reads the record and never the vector. Each
+objective builds its record from a draw, and the system builders,
+the emitters, the simulators and the fit and result records take it
+from there. That is what keeps a transform from being applied twice
+or not at all. Second, the records carry values only: no data, no
+orders, no validation. They are frozen, keyword-only dataclasses,
+and a record built by hand with an inadmissible value is accepted
+here and fails wherever it is first used.</p>
+<p>Layout. One record per model family. Mean models:
+<a class="reference internal" href="cultivars_engine._internals._parameters._AutoRegressionParameters.html#cultivars_engine._internals._parameters._AutoRegressionParameters" title="cultivars_engine._internals._parameters._AutoRegressionParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_AutoRegressionParameters</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._parameters._BoxJenkinsParameters.html#cultivars_engine._internals._parameters._BoxJenkinsParameters" title="cultivars_engine._internals._parameters._BoxJenkinsParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_BoxJenkinsParameters</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._parameters._FractionalIntegrationParameters.html#cultivars_engine._internals._parameters._FractionalIntegrationParameters" title="cultivars_engine._internals._parameters._FractionalIntegrationParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalIntegrationParameters</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._parameters._SmoothTransitionParameters.html#cultivars_engine._internals._parameters._SmoothTransitionParameters" title="cultivars_engine._internals._parameters._SmoothTransitionParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmoothTransitionParameters</span></code></a>. Conditional variance:
+<a class="reference internal" href="cultivars_engine._internals._parameters._VarianceParameters.html#cultivars_engine._internals._parameters._VarianceParameters" title="cultivars_engine._internals._parameters._VarianceParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VarianceParameters</span></code></a> and its two subclasses,
+<a class="reference internal" href="cultivars_engine._internals._parameters._ConditionalVarianceParameters.html#cultivars_engine._internals._parameters._ConditionalVarianceParameters" title="cultivars_engine._internals._parameters._ConditionalVarianceParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceParameters</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._parameters._FractionalVarianceParameters.html#cultivars_engine._internals._parameters._FractionalVarianceParameters" title="cultivars_engine._internals._parameters._FractionalVarianceParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalVarianceParameters</span></code></a>. State-space models:
+<a class="reference internal" href="cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StructuralParameters</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._parameters._NelsonSiegelParameters.html#cultivars_engine._internals._parameters._NelsonSiegelParameters" title="cultivars_engine._internals._parameters._NelsonSiegelParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NelsonSiegelParameters</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._parameters._DecayNelsonSiegelParameters.html#cultivars_engine._internals._parameters._DecayNelsonSiegelParameters" title="cultivars_engine._internals._parameters._DecayNelsonSiegelParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_DecayNelsonSiegelParameters</span></code></a>. Stochastic volatility:
+<a class="reference internal" href="cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StochasticVolatilityParameters</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._parameters._TrendVolatilityParameters.html#cultivars_engine._internals._parameters._TrendVolatilityParameters" title="cultivars_engine._internals._parameters._TrendVolatilityParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_TrendVolatilityParameters</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._parameters._LongMemoryVolatilityParameters.html#cultivars_engine._internals._parameters._LongMemoryVolatilityParameters" title="cultivars_engine._internals._parameters._LongMemoryVolatilityParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LongMemoryVolatilityParameters</span></code></a>. The maps <span class="math notranslate nohighlight">\(T\)</span> live
+with the objectives in <a class="reference internal" href="cultivars_engine._internals._objectives.html#module-cultivars_engine._internals._objectives" title="cultivars_engine._internals._objectives"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_objectives</span></code></a>.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A record is read by name and cannot be changed, and nothing
+stops an inadmissible value at construction:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters.html#module-cultivars_engine._internals._parameters"><span class="nn">cultivars_engine._internals._parameters</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">_StochasticVolatilityParameters</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">params</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">_StochasticVolatilityParameters</span></a><span class="p">(</span><span class="n">mu</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters.phi" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters.phi"><span class="n">params</span><span class="o">.</span><span class="n">phi</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters.heavy_tailed" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters.heavy_tailed"><span class="n">params</span><span class="o">.</span><span class="n">heavy_tailed</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters.stationary_variance" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters.stationary_variance"><span class="n">params</span><span class="o">.</span><span class="n">stationary_variance</span></a><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="go">(0.9, False, 0.2105)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters.phi" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters.phi"><span class="n">params</span><span class="o">.</span><span class="n">phi</span></a> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">dataclasses.FrozenInstanceError</span>: <span class="n">cannot assign to field 'phi'</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">_StochasticVolatilityParameters</span></a><span class="p">(</span><span class="n">mu</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters.phi" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters.phi"><span class="n">phi</span></a>
+<span class="go">1.5</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2246,7 +2281,7 @@ is first used.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

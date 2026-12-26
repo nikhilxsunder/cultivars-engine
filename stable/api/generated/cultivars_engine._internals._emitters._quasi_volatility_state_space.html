@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-13T03:10:47+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>_quasi_volatility_state_space &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._emitters._quasi_volatility_state_space.f0b82e7a-19a9-4c7d-85c9-8b42411238b5.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._emitters._quasi_volatility_state_space.ba51b92e-2b07-4c67-a47d-bf9c1f3f202b.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._emitters._quasi_volatility_state_space';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-13"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,17 +1960,25 @@
 <h1>_quasi_volatility_state_space<a class="headerlink" href="#quasi-volatility-state-space" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._emitters._quasi_volatility_state_space">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._emitters.</span></span><span class="sig-name descname"><span class="pre">_quasi_volatility_state_space</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_emitters.py#L200-L247"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._emitters._quasi_volatility_state_space" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._emitters.</span></span><span class="sig-name descname"><span class="pre">_quasi_volatility_state_space</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_emitters.py#L312-L411"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._emitters._quasi_volatility_state_space" title="Link to this definition">#</a></dt>
 <dd><p>The Harvey-Ruiz-Shephard linearization on the linear substrate.</p>
-<p>Squaring and taking logs, <span class="math notranslate nohighlight">\(\log (y_t - c)^2 = h_t + \log \varepsilon_t^2\)</span>,
-and <span class="math notranslate nohighlight">\(\log \varepsilon_t^2\)</span> is replaced by a Gaussian with its mean
+<p>Squaring and taking logs,
+<span class="math notranslate nohighlight">\(\log (y_t - c)^2 = h_t + \log \varepsilon_t^2\)</span>, and
+<span class="math notranslate nohighlight">\(\log \varepsilon_t^2\)</span> is replaced by a Gaussian with its mean
 <code class="docutils literal notranslate"><span class="pre">-1.2704</span></code> and variance <span class="math notranslate nohighlight">\(\pi^2 / 2\)</span>. The Kalman filter on this
-system yields the <em>quasi</em>-likelihood: consistent for the parameters,
-not the exact likelihood, and the estimator that seeds both the Gibbs
-sampler and the particle chain. Under Student-t noise the moments
-shift by those of <span class="math notranslate nohighlight">\(\log \lambda\)</span> (Ruiz 1994); the degrees of freedom
-are identified there only through the white part of the linearized
-noise variance, which the summary says.</p>
+system yields the <em>quasi</em>-likelihood: consistent for the parameters, not
+the exact likelihood, and the estimator that seeds both the Gibbs
+sampler and the particle chain. Under Student-t noise the moments shift
+by those of <span class="math notranslate nohighlight">\(\log \lambda\)</span> (Ruiz 1994); the degrees of freedom are
+identified there only through the white part of the linearized noise
+variance, which the summary says.</p>
+<p>The emitted system is</p>
+<div class="math notranslate nohighlight">
+\[\log (y_t - c)^2 = h_t + \bar\kappa + \xi_t, \qquad
+h_{t+1} = \mu (1 - \phi) + \phi h_t + \sigma \eta_t ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\bar\kappa\)</span> and <span class="math notranslate nohighlight">\(\operatorname{Var} \xi_t\)</span> the mean
+and variance of <span class="math notranslate nohighlight">\(\log \varepsilon_t^2\)</span>, started from the
+stationary law of <span class="math notranslate nohighlight">\(h_t\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>params</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StochasticVolatilityParameters</span></code></a></span>) – The parameter record.</p>
@@ -1987,8 +1995,52 @@ noise variance, which the summary says.</p>
     observation and is not offered here.</p>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._emitters._volatility_state_space.html#cultivars_engine._internals._emitters._volatility_state_space" title="cultivars_engine._internals._emitters._volatility_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_volatility_state_space()</span></code></a>
+– the exact model.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._emitters._log_scale_mixture_moments.html#cultivars_engine._internals._emitters._log_scale_mixture_moments" title="cultivars_engine._internals._emitters._log_scale_mixture_moments"><code class="xref py py-func docutils literal notranslate"><span class="pre">_log_scale_mixture_moments()</span></code></a>
+– the shift under heavy tails.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._defaults._LOG_CHI2_MEAN.html#cultivars_engine._core._defaults._LOG_CHI2_MEAN" title="cultivars_engine._core._defaults._LOG_CHI2_MEAN"><code class="xref py py-data docutils literal notranslate"><span class="pre">_LOG_CHI2_MEAN</span></code></a> – and
+<code class="docutils literal notranslate"><span class="pre">_LOG_CHI2_VAR</span></code>, the two Gaussian moments.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Harvey, A., Ruiz, E., &amp; Shephard, N. (1994). Multivariate stochastic
+variance models. <em>Review of Economic Studies</em>, 61(2), 247-264.</p>
+<p>Ruiz, E. (1994). Quasi-maximum likelihood estimation of stochastic
+volatility models. <em>Journal of Econometrics</em>, 63(1), 289-306.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters.html#module-cultivars_engine._internals._parameters"><span class="nn">cultivars_engine._internals._parameters</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">_StochasticVolatilityParameters</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">params</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StochasticVolatilityParameters.html#cultivars_engine._internals._parameters._StochasticVolatilityParameters" title="cultivars_engine._internals._parameters._StochasticVolatilityParameters"><span class="n">_StochasticVolatilityParameters</span></a><span class="p">(</span><span class="n">mu</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">mean</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">_quasi_volatility_state_space</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="o">.</span><span class="n">k_states</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">k_endog</span>
+<span class="go">(1, 1)</span>
+</pre></div>
+</div>
+<p>The quasi-likelihood is evaluated on the log of the squared,
+demeaned data:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">loglikelihood</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">((</span><span class="n">y</span> <span class="o">-</span> <span class="n">params</span><span class="o">.</span><span class="n">mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>A record with leverage is refused:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">leverage</span> <span class="o">=</span> <span class="n">_StochasticVolatilityParameters</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">mu</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">sigma2</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">mean</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">rho</span><span class="o">=-</span><span class="mf">0.5</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_quasi_volatility_state_space</span><span class="p">(</span><span class="n">leverage</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">the quasi-likelihood linearization ...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 </section>
 
 
@@ -2218,7 +2270,7 @@ noise variance, which the summary says.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-13 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

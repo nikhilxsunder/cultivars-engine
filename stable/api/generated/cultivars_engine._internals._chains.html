@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T10:39:25+00:00" />
     <title>cultivars_engine._internals._chains &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._chains.eb2b742e-470d-43eb-9770-f01927261196.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._chains.aa801a37-4a89-439a-93c2-e441c9f76d49.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._chains';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1974,9 +1974,13 @@ with a Gaussian random walk whose covariance adapts during burn-in
 (Haario, Saksman, and Tamminen, 2001) and whose global scale is tuned
 toward a target acceptance rate. Adaptation stops at the end of burn-in,
 so the kept draws come from a fixed-kernel chain.</p>
-<p>Admissibility is enforced by rejection rather than by exception. A proposal
-whose prior is not finite, whose system cannot be built, or whose particle
-cloud degenerates is given a log likelihood of <code class="docutils literal notranslate"><span class="pre">-inf</span></code> and rejected, so a
+<p>Two commitments shape the module. First, the likelihood estimate at the
+current point is carried from the iteration that accepted it and is never
+refreshed, which is the bookkeeping that keeps the chain exact for any
+number of particles. Second, admissibility is enforced by rejection rather
+than by exception. A proposal whose prior is not finite, whose system
+cannot be built, or whose particle cloud degenerates is given a log
+likelihood of <code class="docutils literal notranslate"><span class="pre">-inf</span></code> and rejected, so a
 long run is not lost to one bad draw and the chain never leaves the region
 where the model is defined. The cost is that a misconfigured filter is
 indistinguishable from an inadmissible point: it fails at the starting
@@ -2032,6 +2036,48 @@ Annals of Applied Probability</em>, 7(1), 110-120.</p>
 <p>Sherlock, C., Thiery, A. H., Roberts, G. O., &amp; Rosenthal, J. S. (2015).
 On the efficiency of pseudo-marginal random walk Metropolis
 algorithms. <em>The Annals of Statistics</em>, 43(1), 238-275.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A short run on a signal observed in noise keeps
+<code class="docutils literal notranslate"><span class="pre">ceil((n_draws</span> <span class="pre">-</span> <span class="pre">n_burn)</span> <span class="pre">/</span> <span class="pre">thin)</span></code> draws, and a start outside the
+support of the prior is refused:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cultivars_engine._internals._chains</span><span class="w"> </span><span class="kn">import</span> <span class="n">_ParticleMarginalChain</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cultivars_engine._internals._substrates</span><span class="w"> </span><span class="kn">import</span> <span class="n">_NonlinearStateSpace</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">signal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">40</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">signal</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.8</span> <span class="o">*</span> <span class="n">signal</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">phi</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">_NonlinearStateSpace</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">phi</span> <span class="o">*</span> <span class="n">a</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">a</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="n">state_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.25</span><span class="p">]],</span>
+<span class="gp">... </span>        <span class="n">obs_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">0.25</span><span class="p">]],</span>
+<span class="gp">... </span>        <span class="n">initial_state</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">],</span>
+<span class="gp">... </span>        <span class="n">initial_state_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">log_prior</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">theta</span> <span class="o">@</span> <span class="n">theta</span><span class="p">)</span> <span class="k">if</span> <span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.0</span> <span class="k">else</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">chain</span> <span class="o">=</span> <span class="n">_ParticleMarginalChain</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">data</span><span class="o">=</span><span class="n">signal</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">40</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">build</span><span class="o">=</span><span class="n">build</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">log_prior</span><span class="o">=</span><span class="n">log_prior</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">n_particles</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">n_draws</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">n_burn</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">thin</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">proposal_scale</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">adapt</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.5</span><span class="p">]),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">theta_draws</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(7, 1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">theta_draws</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">chain</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">0.5</span><span class="p">]),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">the chain cannot start from a point ...</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2272,7 +2318,7 @@ algorithms. <em>The Annals of Statistics</em>, 43(1), 238-275.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
