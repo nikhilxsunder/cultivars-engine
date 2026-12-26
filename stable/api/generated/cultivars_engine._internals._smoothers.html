@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._smoothers.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="The Kim smoother: full-sample regime probabilities from a Hamilton-filter pass. One function,_kim_smoother(), the backward recursion that turns filtered regime probabilities into smoothed ones. Along the way it produces the joint probabilities of consecutive regimes, which are what an EM update o..." />
+<meta property="og:description" content="The Kim smoother: full-sample regime probabilities of a Markov chain. One function,_kim_smoother(), the backward recursion that turns filtered regime probabilities into smoothed ones. In symbols, with\odot and\oslash the elementwise product and quotient, the backward step is\xi_{t \mid T} = \xi_{..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="The Kim smoother: full-sample regime probabilities from a Hamilton-filter pass. One function,_kim_smoother(), the backward recursion that turns filtered regime probabilities into smoothed ones. Along the way it produces the joint probabilities of consecutive regimes, which are what an EM update o..." />
+<meta name="description" content="The Kim smoother: full-sample regime probabilities of a Markov chain. One function,_kim_smoother(), the backward recursion that turns filtered regime probabilities into smoothed ones. In symbols, with\odot and\oslash the elementwise product and quotient, the backward step is\xi_{t \mid T} = \xi_{..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>cultivars_engine._internals._smoothers &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._smoothers.6410c81f-0343-4c3e-ba7c-fdd1f0055c2e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._smoothers.cfa6dd49-97b7-4089-b938-ef1d9c6ee80b.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._smoothers';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,25 +1957,51 @@
                   
   <section id="module-cultivars_engine._internals._smoothers">
 <span id="cultivars-engine-internals-smoothers"></span><h1>cultivars_engine._internals._smoothers<a class="headerlink" href="#module-cultivars_engine._internals._smoothers" title="Link to this heading">#</a></h1>
-<p>The Kim smoother: full-sample regime probabilities from a Hamilton-filter pass.</p>
-<p>One function, <a class="reference internal" href="cultivars_engine._internals._smoothers._kim_smoother.html#cultivars_engine._internals._smoothers._kim_smoother" title="cultivars_engine._internals._smoothers._kim_smoother"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kim_smoother()</span></code></a>, the backward recursion that turns
-filtered regime probabilities into smoothed ones. Along the way it produces
-the joint probabilities of consecutive regimes, which are what an EM update
-of the transition matrix is computed from. Like the filter it reads
-probabilities and a transition matrix and nothing else, so it serves every
-model with a discrete regime chain.</p>
-<p>In symbols, with <span class="math notranslate nohighlight">\(\odot\)</span> and <span class="math notranslate nohighlight">\(\oslash\)</span> the elementwise product and
+<p>The Kim smoother: full-sample regime probabilities of a Markov chain.</p>
+<p>One function, <a class="reference internal" href="cultivars_engine._internals._smoothers._kim_smoother.html#cultivars_engine._internals._smoothers._kim_smoother" title="cultivars_engine._internals._smoothers._kim_smoother"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kim_smoother()</span></code></a>, the backward recursion that
+turns filtered regime probabilities into smoothed ones. In symbols,
+with <span class="math notranslate nohighlight">\(\odot\)</span> and <span class="math notranslate nohighlight">\(\oslash\)</span> the elementwise product and
 quotient, the backward step is</p>
 <div class="math notranslate nohighlight">
 \[\xi_{t \mid T} = \xi_{t \mid t} \odot
-\Bigl[ P \bigl( \xi_{t+1 \mid T} \oslash \xi_{t+1 \mid t} \bigr) \Bigr],
-\qquad t = T - 1, \ldots, 1,\]</div>
-<p>started from the last filtered vector <span class="math notranslate nohighlight">\(\xi_{T \mid T}\)</span>. The marginal and
-pairwise probabilities are returned as a
+\Bigl[ P \bigl( \xi_{t+1 \mid T} \oslash \xi_{t+1 \mid t} \bigr)
+\Bigr], \qquad t = T - 1, \ldots, 1,\]</div>
+<p>started from the last filtered vector <span class="math notranslate nohighlight">\(\xi_{T \mid T}\)</span>.</p>
+<p>Two commitments shape the module. First, like the filter it reads
+probabilities and a transition matrix and nothing else, so it serves
+every model with a discrete regime chain. Second, it returns the
+joint probabilities of consecutive regimes along with the marginals,
+because the joint terms are what an EM update of the transition
+matrix is computed from, and they fall out of the recursion at no
+further cost.</p>
+<p>The forward pass is
+<a class="reference internal" href="cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hamilton_filter()</span></code></a>, and
+the marginal and pairwise probabilities are returned as a
 <a class="reference internal" href="cultivars_engine._internals._results._KimSmootherResult.html#cultivars_engine._internals._results._KimSmootherResult" title="cultivars_engine._internals._results._KimSmootherResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_KimSmootherResult</span></code></a>.</p>
 <p class="rubric">References</p>
 <p>Kim, C.-J. (1994). Dynamic linear models with Markov-switching.
 <em>Journal of Econometrics</em>, 60(1-2), 1-22.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Summing the joint probabilities over the second regime gives the
+smoothed marginal of the first period of each pair, and summing
+over the first gives that of the second:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters.html#module-cultivars_engine._internals._filters"><span class="nn">cultivars_engine._internals._filters</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><span class="n">_hamilton_filter</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._smoothers.html#module-cultivars_engine._internals._smoothers"><span class="nn">cultivars_engine._internals._smoothers</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._smoothers._kim_smoother.html#cultivars_engine._internals._smoothers._kim_smoother" title="cultivars_engine._internals._smoothers._kim_smoother"><span class="n">_kim_smoother</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">transition</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.90</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">density</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._KimSmootherResult.html#cultivars_engine._internals._results._KimSmootherResult" title="cultivars_engine._internals._results._KimSmootherResult"><span class="n">smoothed</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._smoothers._kim_smoother.html#cultivars_engine._internals._smoothers._kim_smoother" title="cultivars_engine._internals._smoothers._kim_smoother"><span class="n">_kim_smoother</span></a><span class="p">(</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><span class="n">_hamilton_filter</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="n">density</span><span class="p">),</span> <span class="n">transition</span><span class="p">),</span> <span class="n">transition</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">joint</span> <span class="o">=</span> <span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_joint_prob</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">joint</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_prob</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">joint</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_prob</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2216,7 +2242,7 @@ pairwise probabilities are returned as a
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

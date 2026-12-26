@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._states.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="EM state records: what one run of a Markov-switching EM leaves behind. Two records, one for the switching autoregression and one for the switching VAR. Each holds the parameters at the last iteration, the three sets of regime probabilities from the final E-step, the log likelihood, and whether th..." />
+<meta property="og:description" content="End points of an expectation-maximization run for a switching model. Two records, one for the switching autoregression and one for the switching VAR. Each holds the parameters at the last iteration, the three sets of regime probabilities from the final E-step, the log likelihood, and whether the ..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="EM state records: what one run of a Markov-switching EM leaves behind. Two records, one for the switching autoregression and one for the switching VAR. Each holds the parameters at the last iteration, the three sets of regime probabilities from the final E-step, the log likelihood, and whether th..." />
+<meta name="description" content="End points of an expectation-maximization run for a switching model. Two records, one for the switching autoregression and one for the switching VAR. Each holds the parameters at the last iteration, the three sets of regime probabilities from the final E-step, the log likelihood, and whether the ..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>cultivars_engine._internals._states &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._states.933e3e4e-a42f-47ce-99a0-160e0cb4dec5.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._states.44f5353d-1309-430b-abfa-a1cb0d5d8408.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._states';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,21 +1957,62 @@
                   
   <section id="module-cultivars_engine._internals._states">
 <span id="cultivars-engine-internals-states"></span><h1>cultivars_engine._internals._states<a class="headerlink" href="#module-cultivars_engine._internals._states" title="Link to this heading">#</a></h1>
-<p>EM state records: what one run of a Markov-switching EM leaves behind.</p>
-<p>Two records, one for the switching autoregression and one for the switching
-VAR. Each holds the parameters at the last iteration, the three sets of
-regime probabilities from the final E-step, the log likelihood, and whether
-the run converged. The estimation engines run several starts and compare
-these records to choose among them.</p>
+<p>End points of an expectation-maximization run for a switching model.</p>
+<p>Two records, one for the switching autoregression and one for the
+switching VAR. Each holds the parameters at the last iteration, the
+three sets of regime probabilities from the final E-step, the log
+likelihood, and whether the run converged. The three probabilities
+are, for the regime <span class="math notranslate nohighlight">\(S_t\)</span> and a sample of <span class="math notranslate nohighlight">\(T\)</span> periods,</p>
+<div class="math notranslate nohighlight">
+\[\Pr(S_t \mid y_{1:t-1}), \qquad \Pr(S_t \mid y_{1:t}), \qquad
+\Pr(S_t \mid y_{1:T}) ,\]</div>
+<p>the predicted, the filtered and the smoothed.</p>
+<p>Two commitments shape the module. First, a record is the whole
+outcome of one start and nothing else: the likelihood of a
+Markov-switching model has local maxima, so the models screen
+several starts with a short run each, compare these records by
+<code class="docutils literal notranslate"><span class="pre">llf</span></code>, and continue the best to convergence; that comparison needs
+every start in the same shape. Second, the records
+are internal. They are what the EM loop returns to the model, which
+packs the winner into a fit record; nothing here is shown to a user.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._internals._states._ExpectationMaximizationState.html#cultivars_engine._internals._states._ExpectationMaximizationState" title="cultivars_engine._internals._states._ExpectationMaximizationState"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ExpectationMaximizationState</span></code></a> for the univariate
+model, <a class="reference internal" href="cultivars_engine._internals._states._VectorExpectationMaximizationState.html#cultivars_engine._internals._states._VectorExpectationMaximizationState" title="cultivars_engine._internals._states._VectorExpectationMaximizationState"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorExpectationMaximizationState</span></code></a> for the vector
+one. The fields that differ are the parameters; the probabilities,
+the likelihood and the two bookkeeping fields are the same.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Two starts are compared by their likelihood:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._states.html#module-cultivars_engine._internals._states"><span class="nn">cultivars_engine._internals._states</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._states._ExpectationMaximizationState.html#cultivars_engine._internals._states._ExpectationMaximizationState" title="cultivars_engine._internals._states._ExpectationMaximizationState"><span class="n">_ExpectationMaximizationState</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">llf</span><span class="p">,</span> <span class="n">converged</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">half</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">return</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._states._ExpectationMaximizationState.html#cultivars_engine._internals._states._ExpectationMaximizationState" title="cultivars_engine._internals._states._ExpectationMaximizationState"><span class="n">_ExpectationMaximizationState</span></a><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">transition</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">),</span>
+<span class="gp">... </span>        <span class="n">intercepts</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="gp">... </span>        <span class="n">ar_params</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span>
+<span class="gp">... </span>        <span class="n">sigma2</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="gp">... </span>        <span class="n">filtered_prob</span><span class="o">=</span><span class="n">half</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="n">predicted_prob</span><span class="o">=</span><span class="n">half</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="n">smoothed_prob</span><span class="o">=</span><span class="n">half</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="n">llf</span><span class="o">=</span><span class="n">llf</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="n">n_iter</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="n">converged</span><span class="o">=</span><span class="n">converged</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">best</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#max"><span class="nb">max</span></a><span class="p">([</span><span class="n">run</span><span class="p">(</span><span class="o">-</span><span class="mf">120.0</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="n">run</span><span class="p">(</span><span class="o">-</span><span class="mf">118.5</span><span class="p">,</span> <span class="kc">True</span><span class="p">)],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">state</span><span class="p">:</span> <span class="n">state</span><span class="o">.</span><span class="n">llf</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">best</span><span class="o">.</span><span class="n">llf</span><span class="p">,</span> <span class="n">best</span><span class="o">.</span><span class="n">converged</span>
+<span class="go">(-118.5, True)</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._internals._states._ExpectationMaximizationState.html#cultivars_engine._internals._states._ExpectationMaximizationState" title="cultivars_engine._internals._states._ExpectationMaximizationState"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ExpectationMaximizationState</span></code></a></p></td>
-<td><p>Internal state carried between EM restarts.</p></td>
+<td><p>The end point of one EM run for a Markov-switching autoregression.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._internals._states._VectorExpectationMaximizationState.html#cultivars_engine._internals._states._VectorExpectationMaximizationState" title="cultivars_engine._internals._states._VectorExpectationMaximizationState"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_VectorExpectationMaximizationState</span></code></a></p></td>
-<td><p>Internal state carried between EM restarts of a switching VAR.</p></td>
+<td><p>The end point of one EM run for a Markov-switching VAR.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2205,7 +2247,7 @@ these records to choose among them.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

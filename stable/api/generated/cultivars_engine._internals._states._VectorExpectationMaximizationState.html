@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>_VectorExpectationMaximizationState &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._states._VectorExpectationMaximizationState.8efbacf6-7d57-4a40-b6d1-e1fdaf21a19f.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._states._VectorExpectationMaximizationState.feefb80f-5967-44e7-89cc-65a8fa1c3231.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._states._VectorExpectationMaximizationState';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,21 +1962,71 @@
 <h1>_VectorExpectationMaximizationState<a class="headerlink" href="#vectorexpectationmaximizationstate" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._states._VectorExpectationMaximizationState">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._states.</span></span><span class="sig-name descname"><span class="pre">_VectorExpectationMaximizationState</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coefficients</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigmas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filtered_prob</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predicted_prob</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_prob</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">llf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_iter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">converged</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_states.py#L77-L105"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._states.</span></span><span class="sig-name descname"><span class="pre">_VectorExpectationMaximizationState</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coefficients</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigmas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filtered_prob</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predicted_prob</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smoothed_prob</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">llf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_iter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">converged</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_states.py#L201-L278"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Internal state carried between EM restarts of a switching VAR.</p>
-<p>The end point of one EM run with <span class="math notranslate nohighlight">\(M\)</span> regimes and <span class="math notranslate nohighlight">\(k\)</span> variables.</p>
+<p>The end point of one EM run for a Markov-switching VAR.</p>
+<p>For <span class="math notranslate nohighlight">\(M\)</span> regimes and <span class="math notranslate nohighlight">\(k\)</span> variables, the model is</p>
+<div class="math notranslate nohighlight">
+\[y_t = B_{S_t}^\top x_t + u_t, \qquad
+u_t \mid S_t \sim \mathcal{N}(0, \Sigma_{S_t}), \qquad
+\Pr(S_t = j \mid S_{t-1} = i) = P_{ij} ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(x_t\)</span> the deterministic terms and the lags, and the record
+holds <span class="math notranslate nohighlight">\(P\)</span>, the regime coefficient matrices and covariances, and
+the regime probabilities at the last completed iteration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>transition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <span class="math notranslate nohighlight">\(P\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">M)</span></code>, rows summing to one.</p></li>
+<li><p><strong>coefficients</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Regime coefficient matrices, regimes on the leading
+axis.</p></li>
+<li><p><strong>sigmas</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <span class="math notranslate nohighlight">\(\Sigma\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">k,</span> <span class="pre">k)</span></code>.</p></li>
+<li><p><strong>filtered_prob</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <span class="math notranslate nohighlight">\(\Pr(S_t \mid y_{1:t})\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p></li>
+<li><p><strong>predicted_prob</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <span class="math notranslate nohighlight">\(\Pr(S_t \mid y_{1:t-1})\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p></li>
+<li><p><strong>smoothed_prob</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <span class="math notranslate nohighlight">\(\Pr(S_t \mid y_{1:T})\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p></li>
+<li><p><strong>llf</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Log likelihood at the last completed iteration.</p></li>
+<li><p><strong>n_iter</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – EM iterations run.</p></li>
+<li><p><strong>converged</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether the tolerance was met before the cap.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Unlike the univariate record this one is keyword-only. The
+fields are not validated, and the remark on a run that stops at
+the iteration cap in <a class="reference internal" href="cultivars_engine._internals._states._ExpectationMaximizationState.html#cultivars_engine._internals._states._ExpectationMaximizationState" title="cultivars_engine._internals._states._ExpectationMaximizationState"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ExpectationMaximizationState</span></code></a>
+applies here too.</p>
+</div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine._internals._models._MarkovSwitchingVectorAutoRegressionModel.html#cultivars_engine._internals._models._MarkovSwitchingVectorAutoRegressionModel._run_em" title="cultivars_engine._internals._models._MarkovSwitchingVectorAutoRegressionModel._run_em"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_MarkovSwitchingVectorAutoRegressionModel._run_em()</span></code></a> – returns
-an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._MarkovSwitchingVectorAutoRegressionModel.html#cultivars_engine._internals._models._MarkovSwitchingVectorAutoRegressionModel._run_em" title="cultivars_engine._internals._models._MarkovSwitchingVectorAutoRegressionModel._run_em"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_MarkovSwitchingVectorAutoRegressionModel._run_em()</span></code></a>
+– which returns one for each start.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._states._ExpectationMaximizationState.html#cultivars_engine._internals._states._ExpectationMaximizationState" title="cultivars_engine._internals._states._ExpectationMaximizationState"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ExpectationMaximizationState</span></code></a> – the univariate
+record.</p></li>
 </ul>
 </div>
-<dl class="field-list simple">
-</dl>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Two regimes and two variables over three periods:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">half</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">state</span> <span class="o">=</span> <span class="n">_VectorExpectationMaximizationState</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">transition</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">coefficients</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">sigmas</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.stack.html#numpy.stack" title="numpy.stack"><span class="n">np</span><span class="o">.</span><span class="n">stack</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="mf">2.0</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)]),</span>
+<span class="gp">... </span>    <span class="n">filtered_prob</span><span class="o">=</span><span class="n">half</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">predicted_prob</span><span class="o">=</span><span class="n">half</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">smoothed_prob</span><span class="o">=</span><span class="n">half</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">llf</span><span class="o">=-</span><span class="mf">10.5</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">n_iter</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">converged</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">state</span><span class="o">.</span><span class="n">sigmas</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">state</span><span class="o">.</span><span class="n">converged</span>
+<span class="go">((2, 2, 2), False)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1991,13 +2041,13 @@ an instance.</p></li>
 <td><p>Regime innovation covariances, <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">k,</span> <span class="pre">k)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.filtered_prob" title="cultivars_engine._internals._states._VectorExpectationMaximizationState.filtered_prob"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filtered_prob</span></code></a></p></td>
-<td><p>Filtered regime probabilities, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p></td>
+<td><p>Filtered regime probabilities <span class="math notranslate nohighlight">\(\Pr(S_t \mid y_{1:t})\)</span>, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.predicted_prob" title="cultivars_engine._internals._states._VectorExpectationMaximizationState.predicted_prob"><code class="xref py py-obj docutils literal notranslate"><span class="pre">predicted_prob</span></code></a></p></td>
-<td><p>One-step-predicted regime probabilities, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p></td>
+<td><p>Predicted regime probabilities <span class="math notranslate nohighlight">\(\Pr(S_t \mid y_{1:t-1})\)</span>, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.smoothed_prob" title="cultivars_engine._internals._states._VectorExpectationMaximizationState.smoothed_prob"><code class="xref py py-obj docutils literal notranslate"><span class="pre">smoothed_prob</span></code></a></p></td>
-<td><p>Smoothed regime probabilities, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p></td>
+<td><p>Smoothed regime probabilities <span class="math notranslate nohighlight">\(\Pr(S_t \mid y_{1:T})\)</span>, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.llf" title="cultivars_engine._internals._states._VectorExpectationMaximizationState.llf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">llf</span></code></a></p></td>
 <td><p>Log likelihood at the last completed iteration.</p></td>
@@ -2019,55 +2069,46 @@ an instance.</p></li>
 <span class="sig-prename descclassname"><span class="pre">_VectorExpectationMaximizationState.</span></span><span class="sig-name descname"><span class="pre">transition</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.transition" title="Link to this definition">#</a></dt>
 <dd><p>Row-stochastic transition matrix, <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">M)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._states._VectorExpectationMaximizationState.coefficients">
 <span class="sig-prename descclassname"><span class="pre">_VectorExpectationMaximizationState.</span></span><span class="sig-name descname"><span class="pre">coefficients</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.coefficients" title="Link to this definition">#</a></dt>
 <dd><p>Regime coefficient matrices, regimes on the leading axis.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._states._VectorExpectationMaximizationState.sigmas">
 <span class="sig-prename descclassname"><span class="pre">_VectorExpectationMaximizationState.</span></span><span class="sig-name descname"><span class="pre">sigmas</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.sigmas" title="Link to this definition">#</a></dt>
 <dd><p>Regime innovation covariances, <code class="docutils literal notranslate"><span class="pre">(M,</span> <span class="pre">k,</span> <span class="pre">k)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._states._VectorExpectationMaximizationState.filtered_prob">
 <span class="sig-prename descclassname"><span class="pre">_VectorExpectationMaximizationState.</span></span><span class="sig-name descname"><span class="pre">filtered_prob</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.filtered_prob" title="Link to this definition">#</a></dt>
-<dd><p>Filtered regime probabilities, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p>
+<dd><p>Filtered regime probabilities <span class="math notranslate nohighlight">\(\Pr(S_t \mid y_{1:t})\)</span>, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._states._VectorExpectationMaximizationState.predicted_prob">
 <span class="sig-prename descclassname"><span class="pre">_VectorExpectationMaximizationState.</span></span><span class="sig-name descname"><span class="pre">predicted_prob</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.predicted_prob" title="Link to this definition">#</a></dt>
-<dd><p>One-step-predicted regime probabilities, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p>
+<dd><p>Predicted regime probabilities <span class="math notranslate nohighlight">\(\Pr(S_t \mid y_{1:t-1})\)</span>, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._states._VectorExpectationMaximizationState.smoothed_prob">
 <span class="sig-prename descclassname"><span class="pre">_VectorExpectationMaximizationState.</span></span><span class="sig-name descname"><span class="pre">smoothed_prob</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.smoothed_prob" title="Link to this definition">#</a></dt>
-<dd><p>Smoothed regime probabilities, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p>
+<dd><p>Smoothed regime probabilities <span class="math notranslate nohighlight">\(\Pr(S_t \mid y_{1:T})\)</span>, <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">M)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._states._VectorExpectationMaximizationState.llf">
 <span class="sig-prename descclassname"><span class="pre">_VectorExpectationMaximizationState.</span></span><span class="sig-name descname"><span class="pre">llf</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.llf" title="Link to this definition">#</a></dt>
 <dd><p>Log likelihood at the last completed iteration.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._states._VectorExpectationMaximizationState.n_iter">
 <span class="sig-prename descclassname"><span class="pre">_VectorExpectationMaximizationState.</span></span><span class="sig-name descname"><span class="pre">n_iter</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.n_iter" title="Link to this definition">#</a></dt>
 <dd><p>EM iterations run.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._states._VectorExpectationMaximizationState.converged">
 <span class="sig-prename descclassname"><span class="pre">_VectorExpectationMaximizationState.</span></span><span class="sig-name descname"><span class="pre">converged</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cultivars_engine._internals._states._VectorExpectationMaximizationState.converged" title="Link to this definition">#</a></dt>
 <dd><p>Whether the run met its convergence tolerance before the iteration cap.</p>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2311,7 +2352,7 @@ an instance.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

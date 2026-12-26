@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._specifications.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Model specifications: what a user-written model must supply to the engine. One protocol,_PerturbationModelSpecification, the contract a rational-expectations model satisfies to be solved by perturbation and estimated. The user writes the equilibrium conditions, the steady state, the shock loading..." />
+<meta property="og:description" content="Model specifications: what a user-written model supplies to the engine. One protocol,_PerturbationModelSpecification, the contract a rational-expectations model satisfies to be solved by perturbation and estimated. With x_t the predetermined states (exogenous driving processes included), y_t the ..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Model specifications: what a user-written model must supply to the engine. One protocol,_PerturbationModelSpecification, the contract a rational-expectations model satisfies to be solved by perturbation and estimated. The user writes the equilibrium conditions, the steady state, the shock loading..." />
+<meta name="description" content="Model specifications: what a user-written model supplies to the engine. One protocol,_PerturbationModelSpecification, the contract a rational-expectations model satisfies to be solved by perturbation and estimated. With x_t the predetermined states (exogenous driving processes included), y_t the ..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>cultivars_engine._internals._specifications &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._specifications.e9e86c9b-baba-443a-9ce8-ed1b1cbec5ba.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._specifications.ea9bf0d8-c785-4226-bf9c-03d554fb2a37.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._specifications';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,42 +1957,59 @@
                   
   <section id="module-cultivars_engine._internals._specifications">
 <span id="cultivars-engine-internals-specifications"></span><h1>cultivars_engine._internals._specifications<a class="headerlink" href="#module-cultivars_engine._internals._specifications" title="Link to this heading">#</a></h1>
-<p>Model specifications: what a user-written model must supply to the engine.</p>
-<p>One protocol, <a class="reference internal" href="cultivars_engine._internals._specifications._PerturbationModelSpecification.html#cultivars_engine._internals._specifications._PerturbationModelSpecification" title="cultivars_engine._internals._specifications._PerturbationModelSpecification"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PerturbationModelSpecification</span></code></a>, the contract a
-rational-expectations model satisfies to be solved by perturbation and
-estimated. The user writes the equilibrium conditions, the steady state,
-the shock loading, the measurement equation, and the prior as plain methods
-on a class; the engine differentiates, solves, filters, and samples. The
-protocol is structural, so the class inherits from nothing.</p>
-<p>The solver that consumes a specification is
-<a class="reference internal" href="cultivars_engine._internals._solvers._solve_perturbation.html#cultivars_engine._internals._solvers._solve_perturbation" title="cultivars_engine._internals._solvers._solve_perturbation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve_perturbation()</span></code></a> in
-<a class="reference internal" href="cultivars_engine._internals._solvers.html#module-cultivars_engine._internals._solvers" title="cultivars_engine._internals._solvers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_solvers</span></code></a>, the estimation engine is
-<a class="reference internal" href="cultivars_engine._internals._models._PerturbationModel.html#cultivars_engine._internals._models._PerturbationModel" title="cultivars_engine._internals._models._PerturbationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PerturbationModel</span></code></a> in
-<a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_models</span></code></a>, and the public front is
+<p>Model specifications: what a user-written model supplies to the engine.</p>
+<p>One protocol, <a class="reference internal" href="cultivars_engine._internals._specifications._PerturbationModelSpecification.html#cultivars_engine._internals._specifications._PerturbationModelSpecification" title="cultivars_engine._internals._specifications._PerturbationModelSpecification"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PerturbationModelSpecification</span></code></a>, the contract
+a rational-expectations model satisfies to be solved by perturbation
+and estimated. With <span class="math notranslate nohighlight">\(x_t\)</span> the predetermined states (exogenous
+driving processes included), <span class="math notranslate nohighlight">\(y_t\)</span> the controls and
+<span class="math notranslate nohighlight">\(z_t\)</span> the observables, a model is</p>
+<div class="math notranslate nohighlight">
+\[\mathbb{E}_t\, f(y_{t+1}, y_t, x_{t+1}, x_t; \theta) = 0, \qquad
+x_{t+1} = h(x_t, \sigma) + \sigma\, \eta(\theta)\, \varepsilon_{t+1},
+\qquad y_t = g(x_t, \sigma),\]</div>
+<div class="math notranslate nohighlight">
+\[\begin{split}z_t = D(\theta) \begin{pmatrix} x_t \\ y_t \end{pmatrix}
++ d(\theta) + e_t, \qquad e_t \sim \mathcal{N}(0, R(\theta)) ,\end{split}\]</div>
+<p>and the specification supplies <span class="math notranslate nohighlight">\(f\)</span>, the steady state it is
+expanded around, <span class="math notranslate nohighlight">\(\eta\)</span>, the measurement blocks
+<span class="math notranslate nohighlight">\((D, d, R)\)</span> and a prior on <span class="math notranslate nohighlight">\(\theta\)</span>. The policy functions
+<span class="math notranslate nohighlight">\(g\)</span> and <span class="math notranslate nohighlight">\(h\)</span> are what the engine solves for.</p>
+<p>Two commitments shape the module. First, the model is written as
+plain methods on a class: the user writes the equilibrium
+conditions, the steady state, the shock loading, the measurement
+equation and the prior; the engine differentiates, solves, filters
+and samples. Second, the protocol is structural, so the class
+inherits from nothing and a model written without this package
+installed still satisfies it.</p>
+<p>Layout. The solver that consumes a specification is
+<a class="reference internal" href="cultivars_engine._internals._solvers._solve_perturbation.html#cultivars_engine._internals._solvers._solve_perturbation" title="cultivars_engine._internals._solvers._solve_perturbation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve_perturbation()</span></code></a>,
+the estimation engine is
+<a class="reference internal" href="cultivars_engine._internals._models._PerturbationModel.html#cultivars_engine._internals._models._PerturbationModel" title="cultivars_engine._internals._models._PerturbationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PerturbationModel</span></code></a>,
+and the public front is
 <a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.perturbation.PerturbationDSGE.html#cultivars.multivariate.structural.perturbation.PerturbationDSGE" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">cultivars.multivariate.structural.perturbation.PerturbationDSGE</span></code></a>.</p>
-<p>Background: perturbation solution of rational-expectations models, to
-second order.</p>
-<p>A model is a system of equilibrium conditions <code class="docutils literal notranslate"><span class="pre">E_t</span> <span class="pre">f(y',</span> <span class="pre">y,</span> <span class="pre">x',</span> <span class="pre">x)</span> <span class="pre">=</span> <span class="pre">0</span></code>
-with <span class="math notranslate nohighlight">\(x\)</span> the predetermined states (including any exogenous driving
-processes) and <code class="docutils literal notranslate"><span class="pre">y</span></code> the controls, closed by <code class="docutils literal notranslate"><span class="pre">x'</span> <span class="pre">=</span> <span class="pre">h(x,</span> <span class="pre">sigma)</span> <span class="pre">+</span> <span class="pre">sigma</span>
-<span class="pre">eta</span> <span class="pre">eps'</span></code>. Schmitt-Grohe and Uribe (2004) showed that the Taylor
-coefficients of the policy functions <span class="math notranslate nohighlight">\(g\)</span> and <span class="math notranslate nohighlight">\(h\)</span> around the
-deterministic steady state solve a sequence of <em>linear</em> problems once the
-first-order coefficients are known: the first order is the Blanchard-Kahn
-/ Klein generalized-Schur problem, the second order in <span class="math notranslate nohighlight">\(x\)</span> is one linear
-system in <code class="docutils literal notranslate"><span class="pre">(g_xx,</span> <span class="pre">h_xx)</span></code>, and the risk correction is one linear system in
-<code class="docutils literal notranslate"><span class="pre">(g_ss,</span> <span class="pre">h_ss)</span></code> – with the cross terms <code class="docutils literal notranslate"><span class="pre">g_xs</span></code>, <code class="docutils literal notranslate"><span class="pre">h_xs</span></code> identically
+<p>Background: perturbation solution of rational-expectations models,
+to second order. Schmitt-Grohe and Uribe (2004) showed that the
+Taylor coefficients of the policy functions <span class="math notranslate nohighlight">\(g\)</span> and <span class="math notranslate nohighlight">\(h\)</span>
+around the deterministic steady state solve a sequence of <em>linear</em>
+problems once the first-order coefficients are known: the first
+order is the Blanchard-Kahn / Klein generalized-Schur problem, the
+second order in <span class="math notranslate nohighlight">\(x\)</span> is one linear system in
+<span class="math notranslate nohighlight">\((g_{xx}, h_{xx})\)</span>, and the risk correction is one linear
+system in <span class="math notranslate nohighlight">\((g_{\sigma\sigma}, h_{\sigma\sigma})\)</span> – with the
+cross terms <span class="math notranslate nohighlight">\(g_{x\sigma}\)</span> and <span class="math notranslate nohighlight">\(h_{x\sigma}\)</span> identically
 zero.</p>
-<p>Derivatives of <span class="math notranslate nohighlight">\(f\)</span> are taken numerically (central differences), so the
-model is supplied as a plain callable and no symbolic layer is needed;
-the cost is a step-size floor on accuracy of order <code class="docutils literal notranslate"><span class="pre">1e-8</span></code> in the second
-derivatives, immaterial next to the perturbation error itself.</p>
-<p>The second-order solution is carried as the <em>pruned</em> state space of Kim,
-Kim, Schaumburg, and Sims (2008) in the form of Andreasen,
-Fernandez-Villaverde, and Rubio-Ramirez (2018): a first-order state and a
-second-order state evolve side by side, the quadratic term is fed only by
-the first-order state, and the system cannot explode. That is what makes
-it a well-posed customer of the nonlinear filters.</p>
+<p>Derivatives of <span class="math notranslate nohighlight">\(f\)</span> are taken numerically (central
+differences), so the model is supplied as a plain callable and no
+symbolic layer is needed; the cost is a step-size floor on accuracy
+of order <code class="docutils literal notranslate"><span class="pre">1e-8</span></code> in the second derivatives, immaterial next to the
+perturbation error itself.</p>
+<p>The second-order solution is carried as the <em>pruned</em> state space of
+Kim, Kim, Schaumburg, and Sims (2008) in the form of Andreasen,
+Fernandez-Villaverde, and Rubio-Ramirez (2018): a first-order state
+and a second-order state evolve side by side, the quadratic term is
+fed only by the first-order state, and the system cannot explode.
+That is what makes it a well-posed customer of the nonlinear
+filters.</p>
 <p class="rubric">References</p>
 <p>Schmitt-Grohe, S., &amp; Uribe, M. (2004). Solving dynamic general
 equilibrium models using a second-order approximation to the
@@ -2012,6 +2029,46 @@ Studies</em>, 85(1), 1-49.</p>
 <p>Fernandez-Villaverde, J., &amp; Rubio-Ramirez, J. F. (2007). Estimating
 macroeconomic models: A likelihood approach. <em>Review of Economic
 Studies</em>, 74(4), 1059-1087.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A latent AR(1) written as a specification, and its first-order
+solution: the control equals the state, and the state decays at
+<code class="docutils literal notranslate"><span class="pre">rho</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers.html#module-cultivars_engine._internals._solvers"><span class="nn">cultivars_engine._internals._solvers</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers._solve_perturbation.html#cultivars_engine._internals._solvers._solve_perturbation" title="cultivars_engine._internals._solvers._solve_perturbation"><span class="n">_solve_perturbation</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Latent</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">parameter_names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"rho"</span><span class="p">,</span> <span class="s2">"sigma"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">bounds</span> <span class="o">=</span> <span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="n">n_states</span><span class="p">,</span> <span class="n">n_controls</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">equations</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">y_next</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">x_next</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">x_next</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">steady_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">shock_loading</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="n">theta</span><span class="p">[</span><span class="mi">1</span><span class="p">]]])</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">observation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]]),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1e-4</span><span class="p">]])</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">log_prior</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="mf">0.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="p">,</span> <span class="n">theta</span> <span class="o">=</span> <span class="n">Latent</span><span class="p">(),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x_ss</span><span class="p">,</span> <span class="n">y_ss</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">steady_state</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solutions._PerturbationSolution.html#cultivars_engine._internals._solutions._PerturbationSolution" title="cultivars_engine._internals._solutions._PerturbationSolution"><span class="n">solution</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers._solve_perturbation.html#cultivars_engine._internals._solvers._solve_perturbation" title="cultivars_engine._internals._solvers._solve_perturbation"><span class="n">_solve_perturbation</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="k">lambda</span> <span class="n">y_next</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">x_next</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">model</span><span class="o">.</span><span class="n">equations</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">y_next</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">x_next</span><span class="p">,</span> <span class="n">x</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">x_ss</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">y_ss</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">model</span><span class="o">.</span><span class="n">shock_loading</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">solution</span><span class="o">.</span><span class="n">h_x</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">solution</span><span class="o">.</span><span class="n">g_x</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">([[0.8]], [[1.0]])</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2252,7 +2309,7 @@ Studies</em>, 74(4), 1059-1087.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

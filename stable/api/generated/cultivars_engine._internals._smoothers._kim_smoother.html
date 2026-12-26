@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>_kim_smoother &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._smoothers._kim_smoother.6186b2b5-6dbf-47d8-ae92-68f8b316f001.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._smoothers._kim_smoother.1ee9cc7c-c3f1-467f-a69a-0aa9860f3c90.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._smoothers._kim_smoother';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,19 +1960,28 @@
 <h1>_kim_smoother<a class="headerlink" href="#kim-smoother" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._smoothers._kim_smoother">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._smoothers.</span></span><span class="sig-name descname"><span class="pre">_kim_smoother</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filter_result</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_smoothers.py#L66-L124"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._smoothers._kim_smoother" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._smoothers.</span></span><span class="sig-name descname"><span class="pre">_kim_smoother</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filter_result</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_smoothers.py#L91-L220"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._smoothers._kim_smoother" title="Link to this definition">#</a></dt>
 <dd><p>Run the Kim backward smoother given a Hamilton-filter pass.</p>
-<p>Implements Kim’s (1994) exact smoother for a discrete chain:</p>
-<p><code class="docutils literal notranslate"><span class="pre">Pr(S_t</span> <span class="pre">=</span> <span class="pre">i</span> <span class="pre">|</span> <span class="pre">y_{1..T})</span> <span class="pre">=</span> <span class="pre">Pr(S_t</span> <span class="pre">=</span> <span class="pre">i</span> <span class="pre">|</span> <span class="pre">y_{1..t})</span>
-<span class="pre">*</span> <span class="pre">sum_j</span> <span class="pre">[</span> <span class="pre">P_ij</span> <span class="pre">*</span> <span class="pre">Pr(S_{t+1}</span> <span class="pre">=</span> <span class="pre">j</span> <span class="pre">|</span> <span class="pre">y_{1..T})</span> <span class="pre">/</span> <span class="pre">Pr(S_{t+1}</span> <span class="pre">=</span> <span class="pre">j</span> <span class="pre">|</span> <span class="pre">y_{1..t})</span> <span class="pre">]</span></code>.</p>
+<p>Implements Kim’s (1994) smoother for a discrete chain. Working
+backward from the last period, where the smoothed and the filtered
+probabilities coincide,</p>
+<div class="math notranslate nohighlight">
+\[\Pr(S_t = i, S_{t+1} = j \mid y_{1:T})
+= \xi_{t \mid t}(i)\, P_{ij}\,
+\frac{\xi_{t+1 \mid T}(j)}{\xi_{t+1 \mid t}(j)}, \qquad
+\xi_{t \mid T}(i) = \sum_{j}
+\Pr(S_t = i, S_{t+1} = j \mid y_{1:T}) .\]</div>
+<p>For a chain observed only through densities that depend on the
+current regime, the recursion is exact: the marginals it returns are
+the ones full enumeration of the regime paths gives.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>filter_result</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._results._HamiltonFilterResult.html#cultivars_engine._internals._results._HamiltonFilterResult" title="cultivars_engine._internals._results._HamiltonFilterResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_HamiltonFilterResult</span></code></a></span>) – The output of
-<a class="reference internal" href="cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hamilton_filter()</span></code></a> on
-the same data.</p></li>
-<li><p><strong>transition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The same row-stochastic <code class="docutils literal notranslate"><span class="pre">(K,</span> <span class="pre">K)</span></code> transition matrix used
-for filtering.</p></li>
+<a class="reference internal" href="cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hamilton_filter()</span></code></a>
+on the same data.</p></li>
+<li><p><strong>transition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – The same row-stochastic <code class="docutils literal notranslate"><span class="pre">(K,</span> <span class="pre">K)</span></code> transition matrix
+used for filtering.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -1980,26 +1989,89 @@ for filtering.</p></li>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>A <a class="reference internal" href="cultivars_engine._internals._results._KimSmootherResult.html#cultivars_engine._internals._results._KimSmootherResult" title="cultivars_engine._internals._results._KimSmootherResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_KimSmootherResult</span></code></a>
-with smoothed marginal and consecutive-pair regime probabilities. The
-pair array has <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">-</span> <span class="pre">1</span></code> entries, entry <span class="math notranslate nohighlight">\(t\)</span> joining period
-<span class="math notranslate nohighlight">\(t\)</span> with period <span class="math notranslate nohighlight">\(t + 1\)</span>. The last period’s smoothed
-probabilities are its filtered ones.</p>
+with smoothed marginal and consecutive-pair regime probabilities.
+The pair array has <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">-</span> <span class="pre">1</span></code> entries, entry <span class="math notranslate nohighlight">\(t\)</span> joining
+period <span class="math notranslate nohighlight">\(t\)</span> with period <span class="math notranslate nohighlight">\(t + 1\)</span>. The last period’s
+smoothed probabilities are its filtered ones.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">transition</span></code> is not conformable with the filter.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#IndexError" title="(in Python v3.15)"><strong>IndexError</strong></a> – If the filter pass covers no periods.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">transition</span></code> is not <code class="docutils literal notranslate"><span class="pre">(K,</span> <span class="pre">K)</span></code> for the
+    <span class="math notranslate nohighlight">\(K\)</span> of the filter pass.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">transition</span></code> is not row-stochastic.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Nothing checks that <code class="docutils literal notranslate"><span class="pre">transition</span></code> is the matrix the filter was
+run with. If it is not, the marginals are still rescaled to sum
+to one and look like probabilities, while the joint array is left
+as computed and no longer sums to one at each period. The last
+example pins this.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A filter pass that covers no periods raises a raw <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>.
+A predicted probability of zero is floored at
+<a class="reference internal" href="cultivars_engine._core._defaults._TINY.html#cultivars_engine._core._defaults._TINY" title="cultivars_engine._core._defaults._TINY"><code class="xref py py-data docutils literal notranslate"><span class="pre">_TINY</span></code></a> before the
+division.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hamilton_filter()</span></code></a> –
+the forward pass this reads.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.html#cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.smooth_densities" title="cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.smooth_densities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_MarkovSwitchingStateSpace.smooth_densities()</span></code></a>
+– the substrate method that calls this.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._states._ExpectationMaximizationState.html#cultivars_engine._internals._states._ExpectationMaximizationState" title="cultivars_engine._internals._states._ExpectationMaximizationState"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ExpectationMaximizationState</span></code></a>
+– where an EM run keeps the smoothed probabilities.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Kim, C.-J. (1994). Dynamic linear models with Markov-switching.
+<em>Journal of Econometrics</em>, 60(1-2), 1-22.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters.html#module-cultivars_engine._internals._filters"><span class="nn">cultivars_engine._internals._filters</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><span class="n">_hamilton_filter</span></a>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.90</span><span class="p">]])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">logd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">]]))</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">sm</span> <span class="o">=</span> <span class="n">_kim_smoother</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><span class="n">_hamilton_filter</span></a><span class="p">(</span><span class="n">logd</span><span class="p">,</span> <span class="n">p</span><span class="p">),</span> <span class="n">p</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">sm</span><span class="o">.</span><span class="n">smoothed_prob</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">))</span>
+<p>The smoothed probabilities agree with enumeration of the eight
+regime paths of a three-period, two-regime chain:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/itertools.html#module-itertools"><span class="nn">itertools</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters.html#module-cultivars_engine._internals._filters"><span class="nn">cultivars_engine._internals._filters</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><span class="n">_hamilton_filter</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">transition</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.90</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">density</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">start</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span> <span class="o">/</span> <span class="mf">3.0</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._HamiltonFilterResult.html#cultivars_engine._internals._results._HamiltonFilterResult" title="cultivars_engine._internals._results._HamiltonFilterResult"><span class="n">result</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><span class="n">_hamilton_filter</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="n">density</span><span class="p">),</span> <span class="n">transition</span><span class="p">,</span> <span class="n">initial_prob</span><span class="o">=</span><span class="n">start</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">smoothed</span> <span class="o">=</span> <span class="n">_kim_smoother</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._HamiltonFilterResult.html#cultivars_engine._internals._results._HamiltonFilterResult" title="cultivars_engine._internals._results._HamiltonFilterResult"><span class="n">result</span></a><span class="p">,</span> <span class="n">transition</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">exact</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/itertools.html#itertools.product"><span class="n">itertools</span><span class="o">.</span><span class="n">product</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">weight</span> <span class="o">=</span> <span class="n">start</span><span class="p">[</span><span class="n">path</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">*</span> <span class="n">density</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">path</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="n">weight</span> <span class="o">*=</span> <span class="n">transition</span><span class="p">[</span><span class="n">path</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">path</span><span class="p">[</span><span class="n">t</span><span class="p">]]</span> <span class="o">*</span> <span class="n">density</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="n">path</span><span class="p">[</span><span class="n">t</span><span class="p">]]</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="n">exact</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="n">path</span><span class="p">[</span><span class="n">t</span><span class="p">]]</span> <span class="o">+=</span> <span class="n">weight</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">exact</span> <span class="o">/=</span> <span class="n">exact</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_prob</span><span class="p">,</span> <span class="n">exact</span><span class="p">))</span>
 <span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_prob</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">result</span><span class="o">.</span><span class="n">filtered_prob</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>The joint probabilities of each pair of periods sum to one:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_joint_prob</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(2, 2, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">smoothed</span><span class="o">.</span><span class="n">smoothed_joint_prob</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="mf">1.0</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>The defect stated above. Smoothing with a matrix other than the
+filter’s gives marginals that sum to one and joints that do not:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">other</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">wrong</span> <span class="o">=</span> <span class="n">_kim_smoother</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">wrong</span><span class="o">.</span><span class="n">smoothed_prob</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">wrong</span><span class="o">.</span><span class="n">smoothed_joint_prob</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="mf">1.0</span><span class="p">))</span>
+<span class="go">False</span>
 </pre></div>
 </div>
 </div>
@@ -2233,7 +2305,7 @@ probabilities are its filtered ones.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

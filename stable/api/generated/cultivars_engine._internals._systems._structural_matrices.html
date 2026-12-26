@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>_structural_matrices &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._systems._structural_matrices.d4fd4771-3da5-4c0c-a20f-a6679a9b41ab.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._systems._structural_matrices.ceaf07ec-a5f1-436f-8f47-b4b2d786ec3e.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._systems._structural_matrices';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -99,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1959,26 +1960,40 @@
 <h1>_structural_matrices<a class="headerlink" href="#structural-matrices" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._systems._structural_matrices">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._systems.</span></span><span class="sig-name descname"><span class="pre">_structural_matrices</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cycle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seasonal</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_systems.py#L58-L220"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._systems._structural_matrices" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._systems.</span></span><span class="sig-name descname"><span class="pre">_structural_matrices</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">trend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cycle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seasonal</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_systems.py#L107-L355"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._systems._structural_matrices" title="Link to this definition">#</a></dt>
 <dd><p>System matrices and state layout of a structural time-series model.</p>
 <p>Assembles Harvey’s components: a level (with or without its own
 noise, and with or without a stochastic slope), a damped stochastic
-cycle, and a stochastic trigonometric seasonal. The trend and
-seasonal blocks carry unit roots, so their initial covariance is a
-large approximate-diffuse block; the cycle block is stationary and
-initialized at its stationary covariance.</p>
+cycle, and a stochastic trigonometric seasonal. The trend is</p>
+<div class="math notranslate nohighlight">
+\[\mu_{t+1} = \mu_t + \beta_t + \eta_t, \qquad
+\beta_{t+1} = \beta_t + \zeta_t ,\]</div>
+<p>with the slope <span class="math notranslate nohighlight">\(\beta_t\)</span> absent under <code class="docutils literal notranslate"><span class="pre">"level"</span></code> and the
+level noise <span class="math notranslate nohighlight">\(\eta_t\)</span> absent under <code class="docutils literal notranslate"><span class="pre">"smooth"</span></code>. The cycle, with
+damping <span class="math notranslate nohighlight">\(\rho\)</span> and frequency <span class="math notranslate nohighlight">\(\lambda\)</span>, and each seasonal
+harmonic <span class="math notranslate nohighlight">\(j\)</span>, at frequency <span class="math notranslate nohighlight">\(\lambda_j = 2\pi j / s\)</span> and
+without damping, are rotations driven by two noises of one variance:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{pmatrix} \psi_{t+1} \\ \psi^*_{t+1} \end{pmatrix}
+= \rho \begin{pmatrix} \cos\lambda &amp; \sin\lambda \\
+-\sin\lambda &amp; \cos\lambda \end{pmatrix}
+\begin{pmatrix} \psi_t \\ \psi^*_t \end{pmatrix}
++ \begin{pmatrix} \kappa_t \\ \kappa^*_t \end{pmatrix} .\end{split}\]</div>
+<p>The trend and seasonal blocks carry unit roots, so their initial
+covariance is a large approximate-diffuse block; the cycle block is
+stationary and initialized at its stationary variance
+<span class="math notranslate nohighlight">\(\sigma^2_\kappa / (1 - \rho^2)\)</span>.</p>
 <p>The state is ordered level, slope (unless the trend is <code class="docutils literal notranslate"><span class="pre">"level"</span></code>),
 the two cycle states, then the seasonal harmonics: two states per
-harmonic, and one for the Nyquist harmonic of an even period, which is
-<code class="docutils literal notranslate"><span class="pre">seasonal</span> <span class="pre">-</span> <span class="pre">1</span></code> states in all. The observation loads on the level, on
-the first cycle state, and on the first state of each harmonic.</p>
-<p><code class="docutils literal notranslate"><span class="pre">trend</span></code> is not validated here. Any value other than <code class="docutils literal notranslate"><span class="pre">"level"</span></code>
-builds the two-state trend, and of those only <code class="docutils literal notranslate"><span class="pre">"lltrend"</span></code> gives the
-level its own noise.</p>
+harmonic, and one for the Nyquist harmonic of an even period, which
+is <code class="docutils literal notranslate"><span class="pre">seasonal</span> <span class="pre">-</span> <span class="pre">1</span></code> states in all. The observation loads on the
+level, on the first cycle state, and on the first state of each
+harmonic.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>params</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StructuralParameters</span></code></a></span>) – The parameter record; fields must match the specification.</p></li>
+<li><p><strong>params</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StructuralParameters</span></code></a></span>) – The parameter record; fields must match the
+specification.</p></li>
 <li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">"level"</span></code> (local level), <code class="docutils literal notranslate"><span class="pre">"lltrend"</span></code> (local linear
 trend), or <code class="docutils literal notranslate"><span class="pre">"smooth"</span></code> (integrated random walk).</p></li>
 <li><p><strong>cycle</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether the damped stochastic cycle is present.</p></li>
@@ -1989,35 +2004,105 @@ trend), or <code class="docutils literal notranslate"><span class="pre">"smooth"
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#slice" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">slice</span></code></a>]]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(Z,</span> <span class="pre">T,</span> <span class="pre">R,</span> <span class="pre">Q,</span> <span class="pre">H,</span> <span class="pre">P1,</span> <span class="pre">slices)</span></code> where <code class="docutils literal notranslate"><span class="pre">slices</span></code> maps component
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(Z,</span> <span class="pre">T,</span> <span class="pre">R,</span> <span class="pre">Q,</span> <span class="pre">H,</span> <span class="pre">P1,</span> <span class="pre">slices)</span></code>. With <span class="math notranslate nohighlight">\(m\)</span> states and
+<span class="math notranslate nohighlight">\(r\)</span> state noises, <code class="docutils literal notranslate"><span class="pre">Z</span></code> is <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">m)</span></code>, <code class="docutils literal notranslate"><span class="pre">T</span></code> is <code class="docutils literal notranslate"><span class="pre">(m,</span> <span class="pre">m)</span></code>
+and block-diagonal, <code class="docutils literal notranslate"><span class="pre">R</span></code> is <code class="docutils literal notranslate"><span class="pre">(m,</span> <span class="pre">r)</span></code> with a single one in each
+column, <code class="docutils literal notranslate"><span class="pre">Q</span></code> is <code class="docutils literal notranslate"><span class="pre">(r,</span> <span class="pre">r)</span></code> and diagonal, <code class="docutils literal notranslate"><span class="pre">H</span></code> is <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">1)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">P1</span></code> is <code class="docutils literal notranslate"><span class="pre">(m,</span> <span class="pre">m)</span></code> and diagonal. <code class="docutils literal notranslate"><span class="pre">slices</span></code> maps component
 names (<code class="docutils literal notranslate"><span class="pre">"level"</span></code>, <code class="docutils literal notranslate"><span class="pre">"slope"</span></code>, <code class="docutils literal notranslate"><span class="pre">"cycle"</span></code>, <code class="docutils literal notranslate"><span class="pre">"seasonal"</span></code>) to
-their state index ranges and <code class="docutils literal notranslate"><span class="pre">P1</span></code> is the initial covariance.</p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><strong>AssertionError</strong></a> – If a field of <code class="docutils literal notranslate"><span class="pre">params</span></code> that the requested
-    components need is <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+their state index ranges.</p>
 </dd>
 </dl>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The approximate-diffuse variance is the constant <code class="docutils literal notranslate"><span class="pre">1e6</span></code> whatever
+the scale of the data, and the initial state mean used with it is
+zero. For a series whose level is large against <code class="docutils literal notranslate"><span class="pre">1e3</span></code> the start
+is therefore informative, not diffuse: the first observation
+alone costs about <span class="math notranslate nohighlight">\(y_1^2 / (2 \times 10^6)\)</span> in log
+likelihood, and for a large enough level the estimated variances
+are distorted. The last example shows the constant.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Nothing is validated here; the model that calls the builder
+checks <code class="docutils literal notranslate"><span class="pre">trend</span></code> and the period. Any <code class="docutils literal notranslate"><span class="pre">trend</span></code> other than
+<code class="docutils literal notranslate"><span class="pre">"level"</span></code> builds the two-state trend, and of those only
+<code class="docutils literal notranslate"><span class="pre">"lltrend"</span></code> gives the level its own noise. A field of
+<code class="docutils literal notranslate"><span class="pre">params</span></code> that the requested components need and that is
+<code class="docutils literal notranslate"><span class="pre">None</span></code> fails an <code class="docutils literal notranslate"><span class="pre">assert</span></code>, so the check is absent under
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-O</span></code>. A <code class="docutils literal notranslate"><span class="pre">seasonal</span></code> of <code class="docutils literal notranslate"><span class="pre">0</span></code> or <code class="docutils literal notranslate"><span class="pre">1</span></code> adds an empty
+seasonal block. A <code class="docutils literal notranslate"><span class="pre">cycle_rho</span></code> of one or more is not refused:
+the denominator of the stationary variance is floored at
+<code class="docutils literal notranslate"><span class="pre">1e-10</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StructuralParameters</span></code></a>
+– the record read.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearGaussianStateSpace</span></code></a>
+– whose <code class="docutils literal notranslate"><span class="pre">_from_structural_system</span></code> constructor calls this.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._objectives._StructuralObjective.html#cultivars_engine._internals._objectives._StructuralObjective" title="cultivars_engine._internals._objectives._StructuralObjective"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StructuralObjective</span></code></a>
+– the likelihood evaluated on the system.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.unobserved_components.UnobservedComponents.html#cultivars.univariate.unobserved_components.UnobservedComponents" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnobservedComponents</span></code></a>
+– the public model.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Harvey, A. C. (1989). <em>Forecasting, Structural Time Series Models
+and the Kalman Filter</em>. Cambridge University Press.</p>
+<p>Durbin, J., &amp; Koopman, S. J. (2012). <em>Time Series Analysis by
+State Space Methods</em> (2nd ed.). Oxford University Press.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<p>A local linear trend with a quarterly seasonal has five states:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters.html#module-cultivars_engine._internals._parameters"><span class="nn">cultivars_engine._internals._parameters</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><span class="n">_StructuralParameters</span></a>
+<p>A local linear trend, a cycle and a quarterly seasonal make seven
+states, laid out in that order:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters.html#module-cultivars_engine._internals._parameters"><span class="nn">cultivars_engine._internals._parameters</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><span class="n">_StructuralParameters</span></a>
 <span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><span class="n">params</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><span class="n">_StructuralParameters</span></a><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">sigma2_irregular</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
 <span class="gp">... </span>    <span class="n">sigma2_level</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
 <span class="gp">... </span>    <span class="n">sigma2_slope</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">cycle_rho</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">cycle_freq</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">sigma2_cycle</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">cycle_rho</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">cycle_freq</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma2_cycle</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
 <span class="gp">... </span>    <span class="n">sigma2_seasonal</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
 <span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">Z</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">Q</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">P1</span><span class="p">,</span> <span class="n">slices</span> <span class="o">=</span> <span class="n">_structural_matrices</span><span class="p">(</span>
-<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><span class="n">params</span></a><span class="p">,</span> <span class="n">trend</span><span class="o">=</span><span class="s2">"lltrend"</span><span class="p">,</span> <span class="n">cycle</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">seasonal</span><span class="o">=</span><span class="mi">4</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><span class="n">params</span></a><span class="p">,</span> <span class="n">trend</span><span class="o">=</span><span class="s2">"lltrend"</span><span class="p">,</span> <span class="n">cycle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">seasonal</span><span class="o">=</span><span class="mi">4</span>
 <span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">Z</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">T</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">R</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">Q</span><span class="o">.</span><span class="n">shape</span>
-<span class="go">((1, 5), (5, 5), (5, 5), (5, 5))</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">slices</span><span class="p">[</span><span class="s2">"seasonal"</span><span class="p">]</span>
-<span class="go">slice(2, 5, None)</span>
+<span class="go">((1, 7), (7, 7), (7, 7), (7, 7))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">slices</span><span class="p">[</span><span class="s2">"cycle"</span><span class="p">],</span> <span class="n">slices</span><span class="p">[</span><span class="s2">"seasonal"</span><span class="p">]</span>
+<span class="go">(slice(2, 4, None), slice(4, 7, None))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Z</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0]</span>
+</pre></div>
+</div>
+<p>The seasonal block returns to itself after one year, the cycle
+block has both eigenvalues of modulus <code class="docutils literal notranslate"><span class="pre">cycle_rho</span></code>, and the
+cycle starts at its stationary variance:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">block</span> <span class="o">=</span> <span class="n">T</span><span class="p">[</span><span class="n">slices</span><span class="p">[</span><span class="s2">"seasonal"</span><span class="p">],</span> <span class="n">slices</span><span class="p">[</span><span class="s2">"seasonal"</span><span class="p">]]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">matrix_power</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvals</span><span class="p">(</span><span class="n">T</span><span class="p">[</span><span class="n">slices</span><span class="p">[</span><span class="s2">"cycle"</span><span class="p">],</span> <span class="n">slices</span><span class="p">[</span><span class="s2">"cycle"</span><span class="p">]]))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="go">array([0.9, 0.9])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">P1</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]),</span> <span class="mi">4</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="mf">0.2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="mf">0.9</span><span class="o">**</span><span class="mi">2</span><span class="p">),</span> <span class="mi">4</span><span class="p">)</span>
+<span class="go">(1.0526, 1.0526)</span>
+</pre></div>
+</div>
+<p>The smooth trend drops the level noise, so there is one noise
+fewer than states:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">smooth</span> <span class="o">=</span> <span class="n">_structural_matrices</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">trend</span><span class="o">=</span><span class="s2">"smooth"</span><span class="p">,</span> <span class="n">cycle</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">seasonal</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">smooth</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">smooth</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">([[0.0], [1.0]], [[0.01]])</span>
+</pre></div>
+</div>
+<p>The nonstationary states start at the fixed variance of the
+warning above:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">P1</span><span class="p">)[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">]]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[1000000.0, 1000000.0, 1000000.0]</span>
 </pre></div>
 </div>
 </div>
@@ -2251,7 +2336,7 @@ their state index ranges and <code class="docutils literal notranslate"><span cl
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

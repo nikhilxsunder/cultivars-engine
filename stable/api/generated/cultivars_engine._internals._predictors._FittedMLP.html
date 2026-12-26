@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>_FittedMLP &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._predictors._FittedMLP.1b42d9b9-7a0f-4d65-ad86-afd9770cefef.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._predictors._FittedMLP.1af5c61b-8aaa-4cf6-bb79-e34699b12e15.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._predictors._FittedMLP';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,22 +1962,24 @@
 <h1>_FittedMLP<a class="headerlink" href="#fittedmlp" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors._FittedMLP">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._predictors.</span></span><span class="sig-name descname"><span class="pre">_FittedMLP</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">w1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">activation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_n_parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L151-L341"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._predictors.</span></span><span class="sig-name descname"><span class="pre">_FittedMLP</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">w1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">activation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_n_parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L187-L427"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>A fitted single-hidden-layer perceptron; a concrete <a class="reference internal" href="cultivars_engine._internals._predictors.MeanPredictor.html#cultivars_engine._internals._predictors.MeanPredictor" title="cultivars_engine._internals._predictors.MeanPredictor"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeanPredictor</span></code></a>.</p>
-<p>Carries its own standardization constants so <a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.predict" title="cultivars_engine._internals._predictors._FittedMLP.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a> reproduces
-training-time scaling exactly on new data.</p>
-<p>With <span class="math notranslate nohighlight">\(k\)</span> features and <span class="math notranslate nohighlight">\(h\)</span> hidden units the map is:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">x_mean</span><span class="p">)</span> <span class="o">/</span> <span class="n">x_scale</span>
-<span class="n">m</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">=</span> <span class="n">y_mean</span> <span class="o">+</span> <span class="n">y_scale</span> <span class="o">*</span> <span class="p">(</span><span class="n">act</span><span class="p">(</span><span class="n">z</span> <span class="o">@</span> <span class="n">w1</span> <span class="o">+</span> <span class="n">b1</span><span class="p">)</span> <span class="o">@</span> <span class="n">w2</span> <span class="o">+</span> <span class="n">b2</span><span class="p">)</span>
-</pre></div>
-</div>
+<p>Carries its own standardization constants so <a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.predict" title="cultivars_engine._internals._predictors._FittedMLP.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a>
+reproduces training-time scaling exactly on new data.</p>
+<p>With <span class="math notranslate nohighlight">\(k\)</span> features and <span class="math notranslate nohighlight">\(h\)</span> hidden units the map is</p>
+<div class="math notranslate nohighlight">
+\[m(x) = \bar y + s_y \Bigl( a\bigl( z^\top W_1 + b_1 \bigr)\, w_2
++ b_2 \Bigr), \qquad z = (x - \bar x) \oslash s_x ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(W_1\)</span> is <code class="docutils literal notranslate"><span class="pre">w1</span></code>, <span class="math notranslate nohighlight">\(\bar x\)</span> and <span class="math notranslate nohighlight">\(s_x\)</span> are
+<code class="docutils literal notranslate"><span class="pre">x_mean</span></code> and <code class="docutils literal notranslate"><span class="pre">x_scale</span></code>, and <span class="math notranslate nohighlight">\(a\)</span> is the hyperbolic tangent
+or the rectifier <span class="math notranslate nohighlight">\(\max(\cdot, 0)\)</span>.</p>
 <p>The record is what
-<a class="reference internal" href="cultivars_engine._internals._engines.NumpyMLPEngine.html#cultivars_engine._internals._engines.NumpyMLPEngine.fit" title="cultivars_engine._internals._engines.NumpyMLPEngine.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a> returns
-and is not meant to be built by hand. Construction validates nothing:
-the shapes are not checked against one another, <code class="docutils literal notranslate"><span class="pre">activation</span></code> is not
-checked against the two supported names, and the parameter count is
-taken as given.</p>
+<a class="reference internal" href="cultivars_engine._internals._engines.NumpyMLPEngine.html#cultivars_engine._internals._engines.NumpyMLPEngine.fit" title="cultivars_engine._internals._engines.NumpyMLPEngine.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>
+returns and is not meant to be built by hand. Construction validates
+nothing: the shapes are not checked against one another,
+<code class="docutils literal notranslate"><span class="pre">activation</span></code> is not checked against the two supported names, and
+the parameter count is taken as given.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1995,20 +1997,24 @@ taken as given.</p>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The dataclass is frozen, but its array fields are ordinary writeable
-arrays. As with every frozen record that holds arrays, <code class="docutils literal notranslate"><span class="pre">==</span></code> between
-two instances raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> and <code class="docutils literal notranslate"><span class="pre">hash</span></code> raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p>
+<p>The dataclass is frozen, but its array fields are ordinary
+writeable arrays. As with every frozen record that holds arrays,
+<code class="docutils literal notranslate"><span class="pre">==</span></code> between two instances raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> and <code class="docutils literal notranslate"><span class="pre">hash</span></code>
+raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine._internals._engines.NumpyMLPEngine.html#cultivars_engine._internals._engines.NumpyMLPEngine.fit" title="cultivars_engine._internals._engines.NumpyMLPEngine.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">NumpyMLPEngine.fit()</span></code></a> – returns an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._engines.NumpyMLPEngine.html#cultivars_engine._internals._engines.NumpyMLPEngine.fit" title="cultivars_engine._internals._engines.NumpyMLPEngine.fit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fit()</span></code></a>
+– returns an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._predictors.MeanPredictor.html#cultivars_engine._internals._predictors.MeanPredictor" title="cultivars_engine._internals._predictors.MeanPredictor"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeanPredictor</span></code></a> – the contract it satisfies.</p></li>
 </ul>
 </div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<p>A two-feature, two-unit network written out by hand. The first row
-sits at the training means, so only the hidden biases contribute:</p>
+<p>A two-feature, two-unit network written out by hand. The first
+row sits at the training means, so only the hidden biases
+contribute:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">mlp</span> <span class="o">=</span> <span class="n">_FittedMLP</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">w1</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]]),</span>
@@ -2037,13 +2043,13 @@ sits at the training means, so only the hidden biases contribute:</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP._n_parameters" title="cultivars_engine._internals._predictors._FittedMLP._n_parameters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_n_parameters</span></code></a></p></td>
-<td><p>Parameter count reported by <code class="xref py py-attr docutils literal notranslate"><span class="pre">n_parameters</span></code>; kept out of the repr.</p></td>
+<td><p>Parameter count reported by <code class="docutils literal notranslate"><span class="pre">n_parameters</span></code>; kept out of the repr.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.n_parameters" title="cultivars_engine._internals._predictors._FittedMLP.n_parameters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">n_parameters</span></code></a></p></td>
 <td><p>Total weight and bias count.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.w1" title="cultivars_engine._internals._predictors._FittedMLP.w1"><code class="xref py py-obj docutils literal notranslate"><span class="pre">w1</span></code></a></p></td>
-<td><p>one row per feature, one column per hidden unit.</p></td>
+<td><p>Input-to-hidden weights, <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">h)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.b1" title="cultivars_engine._internals._predictors._FittedMLP.b1"><code class="xref py py-obj docutils literal notranslate"><span class="pre">b1</span></code></a></p></td>
 <td><p>Hidden-layer biases, <code class="docutils literal notranslate"><span class="pre">(h,)</span></code>.</p></td>
@@ -2064,7 +2070,7 @@ sits at the training means, so only the hidden biases contribute:</p>
 <td><p>Mean of the training target, added back to every prediction.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.y_scale" title="cultivars_engine._internals._predictors._FittedMLP.y_scale"><code class="xref py py-obj docutils literal notranslate"><span class="pre">y_scale</span></code></a></p></td>
-<td><p>Standard deviation of the training target; <code class="docutils literal notranslate"><span class="pre">1.0</span></code> when the target was constant.</p></td>
+<td><p>Standard deviation of the training target.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.activation" title="cultivars_engine._internals._predictors._FittedMLP.activation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">activation</span></code></a></p></td>
 <td><p>Hidden activation, <code class="docutils literal notranslate"><span class="pre">"tanh"</span></code> or <code class="docutils literal notranslate"><span class="pre">"relu"</span></code>.</p></td>
@@ -2081,7 +2087,7 @@ sits at the training means, so only the hidden biases contribute:</p>
 <td><p>Hidden-layer activation.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP._activation_grad" title="cultivars_engine._internals._predictors._FittedMLP._activation_grad"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_activation_grad</span></code></a>(z, kind)</p></td>
-<td><p>Derivative of <code class="xref py py-meth docutils literal notranslate"><span class="pre">_activation()</span></code>.</p></td>
+<td><p>Derivative of the hidden-layer activation.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.predict" title="cultivars_engine._internals._predictors._FittedMLP.predict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">predict</span></code></a>(features)</p></td>
 <td><p>Conditional means for <code class="docutils literal notranslate"><span class="pre">features</span></code> of shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code>.</p></td>
@@ -2095,13 +2101,13 @@ sits at the training means, so only the hidden biases contribute:</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors._FittedMLP._n_parameters">
 <span class="sig-prename descclassname"><span class="pre">_FittedMLP.</span></span><span class="sig-name descname"><span class="pre">_n_parameters</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP._n_parameters" title="Link to this definition">#</a></dt>
-<dd><p>Parameter count reported by <a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.n_parameters" title="cultivars_engine._internals._predictors._FittedMLP.n_parameters"><code class="xref py py-attr docutils literal notranslate"><span class="pre">n_parameters</span></code></a>; kept out of the repr.</p>
+<dd><p>Parameter count reported by <code class="docutils literal notranslate"><span class="pre">n_parameters</span></code>; kept out of the repr.</p>
 <p>Supplied by the engine as <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">*</span> <span class="pre">h</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">h</span> <span class="pre">+</span> <span class="pre">1</span></code>. It is not derived from
 the arrays, so a record built without it reports zero parameters.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors._FittedMLP.n_parameters">
-<span class="sig-prename descclassname"><span class="pre">_FittedMLP.</span></span><span class="sig-name descname"><span class="pre">n_parameters</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L252-L264"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP.n_parameters" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FittedMLP.</span></span><span class="sig-name descname"><span class="pre">n_parameters</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L302-L314"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP.n_parameters" title="Link to this definition">#</a></dt>
 <dd><p>Total weight and bias count.</p>
 <p>For <span class="math notranslate nohighlight">\(k\)</span> features and <span class="math notranslate nohighlight">\(h\)</span> hidden units this is
 <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">*</span> <span class="pre">h</span> <span class="pre">+</span> <span class="pre">h</span> <span class="pre">+</span> <span class="pre">h</span> <span class="pre">+</span> <span class="pre">1</span></code>: both weight blocks, the hidden biases, and
@@ -2116,14 +2122,10 @@ value is the one stored at construction, not a count of the arrays.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors._FittedMLP.w1">
 <span class="sig-prename descclassname"><span class="pre">_FittedMLP.</span></span><span class="sig-name descname"><span class="pre">w1</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP.w1" title="Link to this definition">#</a></dt>
-<dd><p>one row per feature, one column per hidden unit.</p>
-<p>Applied to the standardized features as <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">@</span> <span class="pre">w1</span></code>. Its first dimension
-is the feature width that <a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.predict" title="cultivars_engine._internals._predictors._FittedMLP.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a> checks new data against.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Input-to-hidden weights, <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">h)</span></code></p>
-</dd>
-</dl>
+<dd><p>Input-to-hidden weights, <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">h)</span></code>.</p>
+<p>One row per feature, one column per hidden unit. Applied to the
+standardized features as <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">@</span> <span class="pre">w1</span></code>. Its first dimension is the
+feature width that <a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.predict" title="cultivars_engine._internals._predictors._FittedMLP.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a> checks new data against.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors._FittedMLP.b1">
@@ -2161,7 +2163,8 @@ entry divides by zero.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors._FittedMLP.y_scale">
 <span class="sig-prename descclassname"><span class="pre">_FittedMLP.</span></span><span class="sig-name descname"><span class="pre">y_scale</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP.y_scale" title="Link to this definition">#</a></dt>
-<dd><p>Standard deviation of the training target; <code class="docutils literal notranslate"><span class="pre">1.0</span></code> when the target was constant.</p>
+<dd><p>Standard deviation of the training target.</p>
+<p><code class="docutils literal notranslate"><span class="pre">1.0</span></code> when the target was constant.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors._FittedMLP.activation">
@@ -2172,7 +2175,7 @@ evaluated as ReLU.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors._FittedMLP._activation">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_FittedMLP.</span></span><span class="sig-name descname"><span class="pre">_activation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L266-L289"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP._activation" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_FittedMLP.</span></span><span class="sig-name descname"><span class="pre">_activation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L316-L339"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP._activation" title="Link to this definition">#</a></dt>
 <dd><p>Hidden-layer activation.</p>
 <p>Shared by <a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.predict" title="cultivars_engine._internals._predictors._FittedMLP.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a> and by the reference engine’s objective,
 so the function trained is the function evaluated.</p>
@@ -2203,10 +2206,11 @@ so the function trained is the function evaluated.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors._FittedMLP._activation_grad">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_FittedMLP.</span></span><span class="sig-name descname"><span class="pre">_activation_grad</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L291-L314"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP._activation_grad" title="Link to this definition">#</a></dt>
-<dd><p>Derivative of <a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP._activation" title="cultivars_engine._internals._predictors._FittedMLP._activation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_activation()</span></code></a>.</p>
-<p>Used by the reference engine’s analytic gradient; <a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.predict" title="cultivars_engine._internals._predictors._FittedMLP.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a>
-does not call it.</p>
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_FittedMLP.</span></span><span class="sig-name descname"><span class="pre">_activation_grad</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L341-L375"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP._activation_grad" title="Link to this definition">#</a></dt>
+<dd><p>Derivative of the hidden-layer activation.</p>
+<p>The derivative of <a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP._activation" title="cultivars_engine._internals._predictors._FittedMLP._activation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_activation()</span></code></a>, in the same two cases. Used
+by the reference engine’s analytic gradient; <a class="reference internal" href="#cultivars_engine._internals._predictors._FittedMLP.predict" title="cultivars_engine._internals._predictors._FittedMLP.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a> does
+not call it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2225,7 +2229,16 @@ gives the rectifier’s derivative, the indicator of
 </dl>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
+<p>The derivative agrees with a central difference of the
+activation:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">z</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">step</span> <span class="o">=</span> <span class="mf">1e-6</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">up</span> <span class="o">=</span> <span class="n">_FittedMLP</span><span class="o">.</span><span class="n">_activation</span><span class="p">(</span><span class="n">z</span> <span class="o">+</span> <span class="n">step</span><span class="p">,</span> <span class="s2">"tanh"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">down</span> <span class="o">=</span> <span class="n">_FittedMLP</span><span class="o">.</span><span class="n">_activation</span><span class="p">(</span><span class="n">z</span> <span class="o">-</span> <span class="n">step</span><span class="p">,</span> <span class="s2">"tanh"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">exact</span> <span class="o">=</span> <span class="n">_FittedMLP</span><span class="o">.</span><span class="n">_activation_grad</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="s2">"tanh"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">exact</span><span class="p">,</span> <span class="p">(</span><span class="n">up</span> <span class="o">-</span> <span class="n">down</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">step</span><span class="p">)))</span>
+<span class="go">True</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">_FittedMLP</span><span class="o">.</span><span class="n">_activation_grad</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]),</span> <span class="s2">"relu"</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 <span class="go">[0.0, 0.0, 1.0]</span>
 </pre></div>
@@ -2234,7 +2247,7 @@ gives the rectifier’s derivative, the indicator of
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors._FittedMLP.predict">
-<span class="sig-prename descclassname"><span class="pre">_FittedMLP.</span></span><span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">features</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L316-L341"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP.predict" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_FittedMLP.</span></span><span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">features</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L377-L427"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors._FittedMLP.predict" title="Link to this definition">#</a></dt>
 <dd><p>Conditional means for <code class="docutils literal notranslate"><span class="pre">features</span></code> of shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code>.</p>
 <p>Standardizes the features with the training constants, runs the
 forward pass, and maps the output back to the scale of the target.
@@ -2256,6 +2269,33 @@ width, columns in training order. <span class="math notranslate nohighlight">\(n
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If the feature width does not match training.</p>
 </dd>
 </dl>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A network with one unit on one feature. A batch of any length is
+accepted, an empty one included, and a width other than the
+training one is refused:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mlp</span> <span class="o">=</span> <span class="n">_FittedMLP</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">w1</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">b1</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.0</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">w2</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">b2</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">x_mean</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.0</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">x_scale</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">y_mean</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">y_scale</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mlp</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="o">-</span><span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">]])</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.0, 0.5, 3.0]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mlp</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.empty.html#numpy.empty" title="numpy.empty"><span class="n">np</span><span class="o">.</span><span class="n">empty</span></a><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)))</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(0,)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mlp</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.DimensionError</span>: <span class="n">features must be (n, 1); got shape (2, 3).</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
 </section>
 </section>
@@ -2506,7 +2546,7 @@ width, columns in training order. <span class="math notranslate nohighlight">\(n
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

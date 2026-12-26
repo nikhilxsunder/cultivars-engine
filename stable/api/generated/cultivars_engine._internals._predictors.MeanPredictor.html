@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>MeanPredictor &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._predictors.MeanPredictor.4ca1cf7b-19e3-4303-8b30-f00a6e5e26a3.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._predictors.MeanPredictor.ec5a7edc-1a84-44a6-917d-af1c13c31a52.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._predictors.MeanPredictor';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,24 +1961,26 @@
 <h1>MeanPredictor<a class="headerlink" href="#meanpredictor" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors.MeanPredictor">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._predictors.</span></span><span class="sig-name descname"><span class="pre">MeanPredictor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L81-L148"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors.MeanPredictor" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._predictors.</span></span><span class="sig-name descname"><span class="pre">MeanPredictor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L109-L184"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors.MeanPredictor" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Protocol" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Protocol</span></code></a></p>
 <p>A fitted, callable conditional-mean map produced by an engine.</p>
-<p>The contract is intentionally minimal: predict a conditional mean for a
-design matrix of lagged features, and report the number of free
-parameters so the consuming model can form information criteria.</p>
-<p>Nothing else is assumed of an implementation. It need not be a neural
-network, need not be differentiable, and need not subclass this
-protocol: any object with the two members below is a <code class="docutils literal notranslate"><span class="pre">MeanPredictor</span></code>.
-It should be immutable once returned, since results hold it and call it
-for as long as they live, and <code class="docutils literal notranslate"><span class="pre">predict</span></code> should be a pure function of
-its argument, since the particle filter calls it repeatedly on different
-batches and assumes the same map each time.</p>
+<p>The contract is intentionally minimal: predict a conditional mean
+for a design matrix of lagged features, and report the number of
+free parameters so the consuming model can form information
+criteria.</p>
+<p>Nothing else is assumed of an implementation. It need not be a
+neural network, need not be differentiable, and need not subclass
+this protocol: any object with the two members below is a
+<code class="docutils literal notranslate"><span class="pre">MeanPredictor</span></code>. It should be immutable once returned, since
+results hold it and call it for as long as they live, and
+<code class="docutils literal notranslate"><span class="pre">predict</span></code> should be a pure function of its argument, since the
+particle filter calls it repeatedly on different batches and assumes
+the same map each time.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p><code class="docutils literal notranslate"><span class="pre">isinstance(obj,</span> <span class="pre">MeanPredictor)</span></code> is a presence check on the two
-attribute names. It passes for an object whose <code class="docutils literal notranslate"><span class="pre">predict</span></code> takes the
-wrong arguments or whose <code class="docutils literal notranslate"><span class="pre">n_parameters</span></code> is not an integer.</p>
+attribute names. It passes for an object whose <code class="docutils literal notranslate"><span class="pre">predict</span></code> takes
+the wrong arguments or whose <code class="docutils literal notranslate"><span class="pre">n_parameters</span></code> is not an integer.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -1986,6 +1988,12 @@ wrong arguments or whose <code class="docutils literal notranslate"><span class=
 <li><p><a class="reference internal" href="cultivars_engine._internals._engines.MeanFunctionEngine.html#cultivars_engine._internals._engines.MeanFunctionEngine" title="cultivars_engine._internals._engines.MeanFunctionEngine"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeanFunctionEngine</span></code></a>
 – the training contract whose <code class="docutils literal notranslate"><span class="pre">fit</span></code> returns one of these.</p></li>
 <li><p><a class="reference internal" href="cultivars_engine._internals._predictors._FittedMLP.html#cultivars_engine._internals._predictors._FittedMLP" title="cultivars_engine._internals._predictors._FittedMLP"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FittedMLP</span></code></a> – the reference implementation.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._fits._NeuralAutoRegressionFit.html#cultivars_engine._internals._fits._NeuralAutoRegressionFit" title="cultivars_engine._internals._fits._NeuralAutoRegressionFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NeuralAutoRegressionFit</span></code></a>
+and
+<a class="reference internal" href="cultivars_engine._internals._fits._NeuralThresholdFit.html#cultivars_engine._internals._fits._NeuralThresholdFit" title="cultivars_engine._internals._fits._NeuralThresholdFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NeuralThresholdFit</span></code></a>
+– the fit records that carry one, and two.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.mean_function.ARNNResult.html#cultivars.univariate.mean_function.ARNNResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ARNNResult</span></code></a> – the
+public result that exposes it as <code class="docutils literal notranslate"><span class="pre">predictor</span></code>.</p></li>
 </ul>
 </div>
 <div class="admonition-example admonition">
@@ -2031,7 +2039,7 @@ wrong arguments or whose <code class="docutils literal notranslate"><span class=
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors.MeanPredictor.n_parameters">
-<span class="sig-prename descclassname"><span class="pre">MeanPredictor.</span></span><span class="sig-name descname"><span class="pre">n_parameters</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L122-L133"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors.MeanPredictor.n_parameters" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">MeanPredictor.</span></span><span class="sig-name descname"><span class="pre">n_parameters</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L158-L169"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors.MeanPredictor.n_parameters" title="Link to this definition">#</a></dt>
 <dd><p>Number of free parameters, used for AIC/BIC in the consuming model.</p>
 <p>Counts the learner’s own parameters only. The consuming model adds
 the innovation variance itself, so a predictor that included it
@@ -2044,7 +2052,7 @@ would be charged for it twice.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._predictors.MeanPredictor.predict">
-<span class="sig-prename descclassname"><span class="pre">MeanPredictor.</span></span><span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">features</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L135-L148"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors.MeanPredictor.predict" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">MeanPredictor.</span></span><span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">features</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_predictors.py#L171-L184"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._predictors.MeanPredictor.predict" title="Link to this definition">#</a></dt>
 <dd><p>Conditional means for an <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code> feature matrix, shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2299,7 +2307,7 @@ of the training target.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

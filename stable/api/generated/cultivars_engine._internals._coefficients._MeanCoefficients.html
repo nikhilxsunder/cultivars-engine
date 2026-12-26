@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>_MeanCoefficients &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._coefficients._MeanCoefficients.1592e52a-7d61-4069-9b21-9c51e8a276e0.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._coefficients._MeanCoefficients.131766a3-4e92-400f-9a5c-5914ef9a8890.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._coefficients._MeanCoefficients';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,28 +1962,45 @@
 <h1>_MeanCoefficients<a class="headerlink" href="#meancoefficients" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._coefficients._MeanCoefficients">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._coefficients.</span></span><span class="sig-name descname"><span class="pre">_MeanCoefficients</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">const</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_coefficients.py#L43-L77"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._coefficients._MeanCoefficients" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._coefficients.</span></span><span class="sig-name descname"><span class="pre">_MeanCoefficients</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">const</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_coefficients.py#L69-L132"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._coefficients._MeanCoefficients" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>A conditional-mean draw, reported on its natural scale.</p>
 <p>What a mean layer hands back for display, as opposed to the search
-coordinates it optimizes in. The moving-average block is present and empty
-rather than absent for a pure autoregression, so consumers index it without
-branching.</p>
+coordinates it optimizes in:</p>
+<div class="math notranslate nohighlight">
+\[y_t = c + \sum_{i=1}^{p} \phi_i\, y_{t-i} + \varepsilon_t
++ \sum_{j=1}^{q} \theta_j\, \varepsilon_{t-j} .\]</div>
+<p>The moving-average block is present and empty rather than absent for
+a pure autoregression, so consumers index it without branching.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>const</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Intercept, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no intercept is estimated.</p></li>
-<li><p><strong>ar</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Autoregressive coefficients; empty when the order is zero.</p></li>
-<li><p><strong>ma</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Moving-average coefficients; empty when the order is zero.</p></li>
+<li><p><strong>const</strong> – Intercept <span class="math notranslate nohighlight">\(c\)</span>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no intercept is
+estimated.</p></li>
+<li><p><strong>ar</strong> – Autoregressive coefficients <span class="math notranslate nohighlight">\(\phi\)</span>; empty when the
+order is zero.</p></li>
+<li><p><strong>ma</strong> – Moving-average coefficients <span class="math notranslate nohighlight">\(\theta\)</span>; empty when the
+order is zero.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The record is frozen and keyword-only, and it validates nothing:
+the arrays are stored as passed, are not copied, and are not
+checked to be one-dimensional. The intercept is <span class="math notranslate nohighlight">\(c\)</span> of the
+equation above, not the unconditional mean
+<span class="math notranslate nohighlight">\(c / (1 - \sum_i \phi_i)\)</span>.</p>
+</div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine._internals._means._ARMAMean.html#cultivars_engine._internals._means._ARMAMean.unpack" title="cultivars_engine._internals._means._ARMAMean.unpack"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_ARMAMean.unpack()</span></code></a> – returns an instance.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._means._LinearMean.html#cultivars_engine._internals._means._LinearMean.unpack" title="cultivars_engine._internals._means._LinearMean.unpack"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_LinearMean.unpack()</span></code></a> – returns an instance.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._means._MeanLayer.html#cultivars_engine._internals._means._MeanLayer.unpack" title="cultivars_engine._internals._means._MeanLayer.unpack"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_MeanLayer.unpack()</span></code></a> – returns an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._means._MeanLayer.html#cultivars_engine._internals._means._MeanLayer.unpack" title="cultivars_engine._internals._means._MeanLayer.unpack"><code class="xref py py-meth docutils literal notranslate"><span class="pre">unpack()</span></code></a> –
+the method of every mean layer that returns one.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._means._LinearMean.html#cultivars_engine._internals._means._LinearMean" title="cultivars_engine._internals._means._LinearMean"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearMean</span></code></a> – whose
+records always have an empty <code class="docutils literal notranslate"><span class="pre">ma</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._means._ARMAMean.html#cultivars_engine._internals._means._ARMAMean" title="cultivars_engine._internals._means._ARMAMean"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ARMAMean</span></code></a> – whose
+records carry both blocks.</p></li>
 </ul>
 </div>
 <div class="admonition-example admonition">
@@ -1991,6 +2009,9 @@ branching.</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">mean</span> <span class="o">=</span> <span class="n">_MeanCoefficients</span><span class="p">(</span><span class="n">const</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">ar</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">]),</span> <span class="n">ma</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.empty.html#numpy.empty" title="numpy.empty"><span class="n">np</span><span class="o">.</span><span class="n">empty</span></a><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">mean</span><span class="o">.</span><span class="n">ar</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">mean</span><span class="o">.</span><span class="n">ma</span><span class="o">.</span><span class="n">size</span>
 <span class="go">(1, 0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mean</span><span class="o">.</span><span class="n">const</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">dataclasses.FrozenInstanceError</span>: <span class="n">cannot assign to field 'const'</span>
 </pre></div>
 </div>
 </div>
@@ -2018,17 +2039,20 @@ branching.</p>
 <dt class="sig sig-object py" id="cultivars_engine._internals._coefficients._MeanCoefficients.const">
 <span class="sig-prename descclassname"><span class="pre">_MeanCoefficients.</span></span><span class="sig-name descname"><span class="pre">const</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cultivars_engine._internals._coefficients._MeanCoefficients.const" title="Link to this definition">#</a></dt>
 <dd><p>Intercept of the mean equation, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when none is estimated.</p>
+<p>The constant term of the equation, not the unconditional mean.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._coefficients._MeanCoefficients.ar">
 <span class="sig-prename descclassname"><span class="pre">_MeanCoefficients.</span></span><span class="sig-name descname"><span class="pre">ar</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._coefficients._MeanCoefficients.ar" title="Link to this definition">#</a></dt>
 <dd><p>Autoregressive coefficients, shape <code class="docutils literal notranslate"><span class="pre">(p,)</span></code>; empty when <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">==</span> <span class="pre">0</span></code>.</p>
+<p>In order of lag, as they multiply the lagged values.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._coefficients._MeanCoefficients.ma">
 <span class="sig-prename descclassname"><span class="pre">_MeanCoefficients.</span></span><span class="sig-name descname"><span class="pre">ma</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._coefficients._MeanCoefficients.ma" title="Link to this definition">#</a></dt>
 <dd><p>Moving-average coefficients, shape <code class="docutils literal notranslate"><span class="pre">(q,)</span></code>; empty when <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">==</span> <span class="pre">0</span></code>.</p>
-<p>Present and empty for a pure autoregression, never <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p>In order of lag, as they multiply the lagged innovations. Present
+and empty for a pure autoregression, never <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
 </section>
 </section>
@@ -2267,7 +2291,7 @@ branching.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

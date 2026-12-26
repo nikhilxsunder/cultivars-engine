@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>_hamilton_filter &#8212; cultivars-engine</title>
   
   
@@ -78,7 +78,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._filters._hamilton_filter.9c28712c-b70c-4037-80fa-7571f57cc7ce.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._filters._hamilton_filter.2f665ad4-ca64-4202-855a-89e5623a8ba2.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._filters._hamilton_filter';</script>
     <script>
@@ -100,7 +100,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,51 +1960,137 @@
 <h1>_hamilton_filter<a class="headerlink" href="#hamilton-filter" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="cultivars_engine._internals._filters._hamilton_filter">
-<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._filters.</span></span><span class="sig-name descname"><span class="pre">_hamilton_filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_conditional_density</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_prob</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_filters.py#L75-L162"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._filters._hamilton_filter" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._filters.</span></span><span class="sig-name descname"><span class="pre">_hamilton_filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_conditional_density</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_prob</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_filters.py#L100-L273"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._filters._hamilton_filter" title="Link to this definition">#</a></dt>
 <dd><p>Run the Hamilton forward filter over a discrete regime chain.</p>
-<p>At each period the filter predicts the regime distribution one step forward
-through <code class="docutils literal notranslate"><span class="pre">transition</span></code>, weights it by the per-regime conditional densities,
-and renormalizes; the normalizing constant is the period’s likelihood
-contribution. Densities are supplied in logarithms and combined with a
-log-sum-exp for numerical stability.</p>
+<p>At each period the filter predicts the regime distribution one step
+forward through <code class="docutils literal notranslate"><span class="pre">transition</span></code>, weights it by the per-regime
+conditional densities, and renormalizes; the normalizing constant is
+the period’s likelihood contribution:</p>
+<div class="math notranslate nohighlight">
+\[\xi_{t \mid t-1} = P^\top \xi_{t-1 \mid t-1}, \qquad
+\xi_{t \mid t}(j) = \frac{\xi_{t \mid t-1}(j)\, f_j(y_t)}
+{\sum_{k} \xi_{t \mid t-1}(k)\, f_k(y_t)}, \qquad
+\log L = \sum_t \log \sum_{k} \xi_{t \mid t-1}(k)\, f_k(y_t) .\]</div>
+<p>Densities are supplied in logarithms and combined with a log-sum-exp
+for numerical stability. The first prediction is <code class="docutils literal notranslate"><span class="pre">initial_prob</span></code>
+itself, so that vector is the distribution of the regime at the
+first period and not at the period before it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>log_conditional_density</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – Log conditional densities
-<span class="math notranslate nohighlight">\(\log \Pr(y_t \mid S_t = j, \text{past})\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">K)</span></code>. <code class="docutils literal notranslate"><span class="pre">-inf</span></code> entries
-(a regime that assigns zero density) are permitted as long as some
-regime is finite at every period. <code class="docutils literal notranslate"><span class="pre">+inf</span></code> is not: it is
-reported with the same error as a period in which every density
-vanished.</p></li>
-<li><p><strong>transition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – Row-stochastic <code class="docutils literal notranslate"><span class="pre">(K,</span> <span class="pre">K)</span></code> transition matrix.</p></li>
-<li><p><strong>initial_prob</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Optional initial regime distribution <span class="math notranslate nohighlight">\(\Pr(S_1 = j)\)</span>,
-length <span class="math notranslate nohighlight">\(K\)</span>. Defaults to the ergodic distribution of <code class="docutils literal notranslate"><span class="pre">transition</span></code>.</p></li>
+<span class="math notranslate nohighlight">\(\log f_j(y_t)\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">K)</span></code>. <code class="docutils literal notranslate"><span class="pre">-inf</span></code> entries
+(a regime that assigns zero density) are permitted as long as
+some regime is finite at every period. <code class="docutils literal notranslate"><span class="pre">+inf</span></code> is not: it is
+reported with the same error as a period in which every
+density vanished.</p></li>
+<li><p><strong>transition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a></span>) – Row-stochastic <code class="docutils literal notranslate"><span class="pre">(K,</span> <span class="pre">K)</span></code> transition matrix, entry
+<code class="docutils literal notranslate"><span class="pre">[i,</span> <span class="pre">j]</span></code> the probability of moving from regime <code class="docutils literal notranslate"><span class="pre">i</span></code> to
+regime <code class="docutils literal notranslate"><span class="pre">j</span></code>.</p></li>
+<li><p><strong>initial_prob</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ArrayLike</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Optional initial regime distribution
+<span class="math notranslate nohighlight">\(\Pr(S_1 = j)\)</span>, length <span class="math notranslate nohighlight">\(K\)</span>. Defaults to the
+ergodic distribution of <code class="docutils literal notranslate"><span class="pre">transition</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._results._HamiltonFilterResult.html#cultivars_engine._internals._results._HamiltonFilterResult" title="cultivars_engine._internals._results._HamiltonFilterResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_HamiltonFilterResult</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A <a class="reference internal" href="cultivars_engine._internals._results._HamiltonFilterResult.html#cultivars_engine._internals._results._HamiltonFilterResult" title="cultivars_engine._internals._results._HamiltonFilterResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_HamiltonFilterResult</span></code></a>.</p>
+<dd class="field-odd"><p>A <a class="reference internal" href="cultivars_engine._internals._results._HamiltonFilterResult.html#cultivars_engine._internals._results._HamiltonFilterResult" title="cultivars_engine._internals._results._HamiltonFilterResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_HamiltonFilterResult</span></code></a>
+holding the filtered and the predicted probabilities, each
+<code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">K)</span></code>, the log likelihood, and its <code class="docutils literal notranslate"><span class="pre">T</span></code> per-period
+contributions.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If shapes are inconsistent.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">initial_prob</span></code> is not a length-<span class="math notranslate nohighlight">\(K\)</span> distribution.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If every regime density vanishes at some period, or a
-    non-finite (NaN) density is supplied.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.DimensionError.html#cultivars_engine.exceptions.DimensionError" title="cultivars_engine.exceptions.DimensionError"><strong>DimensionError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">log_conditional_density</span></code> is not
+    two-dimensional or <code class="docutils literal notranslate"><span class="pre">transition</span></code> is not <code class="docutils literal notranslate"><span class="pre">(K,</span> <span class="pre">K)</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">initial_prob</span></code> is not a length-<span class="math notranslate nohighlight">\(K\)</span>
+    probability vector, or <code class="docutils literal notranslate"><span class="pre">transition</span></code> is not row-stochastic.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If a density is NaN, or if at some period no
+    regime has a finite log density.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>A regime whose predicted probability is exactly zero is not
+excluded. The predicted vector is floored at
+<a class="reference internal" href="cultivars_engine._core._defaults._TINY.html#cultivars_engine._core._defaults._TINY" title="cultivars_engine._core._defaults._TINY"><code class="xref py py-data docutils literal notranslate"><span class="pre">_TINY</span></code></a> before its
+logarithm is taken, so when every regime the chain can be in
+assigns zero density to an observation, the filter moves all the
+mass to a regime the chain cannot reach and charges about
+<span class="math notranslate nohighlight">\(\log 10^{-300} \approx -691\)</span> to the log likelihood, where
+the model in fact cannot explain the observation. The last
+example pins this.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>An empty <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">K)</span></code> array is accepted and returns empty paths and
+a log likelihood of zero. The loop is over periods in Python, at
+a cost of <span class="math notranslate nohighlight">\(O(T K^2)\)</span>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._smoothers._kim_smoother.html#cultivars_engine._internals._smoothers._kim_smoother" title="cultivars_engine._internals._smoothers._kim_smoother"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kim_smoother()</span></code></a> –
+the backward pass over the result.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._ergodic_distribution.html#cultivars_engine._core._estimators._ergodic_distribution" title="cultivars_engine._core._estimators._ergodic_distribution"><code class="xref py py-func docutils literal notranslate"><span class="pre">_ergodic_distribution()</span></code></a>
+– the default initial distribution.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._validators._validate_transition.html#cultivars_engine._core._validators._validate_transition" title="cultivars_engine._core._validators._validate_transition"><code class="xref py py-func docutils literal notranslate"><span class="pre">_validate_transition()</span></code></a>
+– the check applied to <code class="docutils literal notranslate"><span class="pre">transition</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.html#cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.filter_densities" title="cultivars_engine._internals._substrates._MarkovSwitchingStateSpace.filter_densities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_MarkovSwitchingStateSpace.filter_densities()</span></code></a>
+– the substrate method that calls this.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Hamilton, J. D. (1989). A new approach to the economic analysis
+of nonstationary time series and the business cycle.
+<em>Econometrica</em>, 57(2), 357-384.</p>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.90</span><span class="p">]])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">logd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">]]))</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">_hamilton_filter</span><span class="p">(</span><span class="n">logd</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span><span class="o">.</span><span class="n">filtered_prob</span><span class="o">.</span><span class="n">shape</span>
-<span class="go">(3, 2)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">filtered_prob</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">))</span>
+<p>Each filtered vector is the predicted one reweighted by the
+densities:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">transition</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.90</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">density</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">_hamilton_filter</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="n">density</span><span class="p">),</span> <span class="n">transition</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">weighted</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">predicted_prob</span> <span class="o">*</span> <span class="n">density</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">updated</span> <span class="o">=</span> <span class="n">weighted</span> <span class="o">/</span> <span class="n">weighted</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">filtered_prob</span><span class="p">,</span> <span class="n">updated</span><span class="p">))</span>
 <span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">contributions</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="n">weighted</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">loglikelihood_contributions</span><span class="p">,</span> <span class="n">contributions</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>Each predicted vector after the first is the last filtered one
+passed through the chain:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">stepped</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">filtered_prob</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">@</span> <span class="n">transition</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">predicted_prob</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">stepped</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>A period that no regime can explain is refused:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">impossible</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_hamilton_filter</span><span class="p">(</span><span class="n">impossible</span><span class="p">,</span> <span class="n">transition</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.NumericalError</span>: <span class="n">all regime densities vanished at period 0; ...</span>
+</pre></div>
+</div>
+<p>The defect stated above. The chain starts in regime 0 and cannot
+leave it, regime 0 gives the second observation zero density, and
+the filter reports regime 1 with certainty:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">half</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stuck</span> <span class="o">=</span> <span class="n">_hamilton_filter</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">half</span><span class="p">,</span> <span class="n">half</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">half</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">initial_prob</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stuck</span><span class="o">.</span><span class="n">filtered_prob</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="go">array([0., 1.])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">stuck</span><span class="o">.</span><span class="n">loglikelihood</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="go">-692.16</span>
 </pre></div>
 </div>
 </div>
@@ -2238,7 +2324,7 @@ length <span class="math notranslate nohighlight">\(K\)</span>. Defaults to the 
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

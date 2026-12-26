@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._predictors.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Predictors: the fitted conditional-mean maps that training engines hand back. A nonlinear mean-function model (a neural autoregression, or its threshold variant) splits into two roles. An engine owns training: it takes a design matrix of lagged values and a target and fits some learner. A predict..." />
+<meta property="og:description" content="Predictors: the fitted conditional-mean maps that engines hand back. A nonlinear mean-function model (a neural autoregression, or its threshold variant) splits into two roles. An engine owns training: it takes a design matrix of lagged values and a target and fits some learner. A predictor is wha..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Predictors: the fitted conditional-mean maps that training engines hand back. A nonlinear mean-function model (a neural autoregression, or its threshold variant) splits into two roles. An engine owns training: it takes a design matrix of lagged values and a target and fits some learner. A predict..." />
+<meta name="description" content="Predictors: the fitted conditional-mean maps that engines hand back. A nonlinear mean-function model (a neural autoregression, or its threshold variant) splits into two roles. An engine owns training: it takes a design matrix of lagged values and a target and fits some learner. A predictor is wha..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>cultivars_engine._internals._predictors &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._predictors.c0adf8e2-17f7-4f68-983a-b04ace3aa9a8.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._predictors.10b6f752-587e-4b8d-ab3c-c2ac312850b7.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._predictors';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,43 +1957,70 @@
                   
   <section id="module-cultivars_engine._internals._predictors">
 <span id="cultivars-engine-internals-predictors"></span><h1>cultivars_engine._internals._predictors<a class="headerlink" href="#module-cultivars_engine._internals._predictors" title="Link to this heading">#</a></h1>
-<p>Predictors: the fitted conditional-mean maps that training engines hand back.</p>
-<p>A nonlinear mean-function model (a neural autoregression, or its threshold
-variant) splits into two roles. An <em>engine</em> owns training: it takes a design
-matrix of lagged values and a target and fits some learner. A <em>predictor</em>
-is what training leaves behind, a frozen map from features to conditional
-means that the model then treats as given. The model evaluates it for the
-fitted values, counts its parameters for the information criteria, and
-wraps it in a nonlinear state space, where it is called on whole batches of
-particle states. This module defines the second role.</p>
-<p><a class="reference internal" href="cultivars_engine._internals._predictors.MeanPredictor.html#cultivars_engine._internals._predictors.MeanPredictor" title="cultivars_engine._internals._predictors.MeanPredictor"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeanPredictor</span></code></a> is the contract, held to the two members the
-consuming models use, so that a learner written against torch, jax, or
-scikit-learn can satisfy it without inheriting from anything here. The
-contract is structural and shallow: it is a <code class="docutils literal notranslate"><span class="pre">runtime_checkable</span></code> protocol,
-so <code class="docutils literal notranslate"><span class="pre">isinstance</span></code> asks only whether an object has attributes named
-<code class="docutils literal notranslate"><span class="pre">n_parameters</span></code> and <code class="docutils literal notranslate"><span class="pre">predict</span></code>. Signatures, shapes, and return types are
-not checked, and the models that consume a predictor do not run even that
-check on what an engine returns.</p>
-<p><a class="reference internal" href="cultivars_engine._internals._predictors._FittedMLP.html#cultivars_engine._internals._predictors._FittedMLP" title="cultivars_engine._internals._predictors._FittedMLP"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FittedMLP</span></code></a> is the one predictor the package ships, the output of
-the reference NumPy engine. It is a single-hidden-layer perceptron with a
-linear output, evaluated on standardized inputs and mapped back to the
-scale of the target:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">x_mean</span><span class="p">)</span> <span class="o">/</span> <span class="n">x_scale</span>
-<span class="n">m</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">=</span> <span class="n">y_mean</span> <span class="o">+</span> <span class="n">y_scale</span> <span class="o">*</span> <span class="p">(</span><span class="n">act</span><span class="p">(</span><span class="n">z</span> <span class="o">@</span> <span class="n">w1</span> <span class="o">+</span> <span class="n">b1</span><span class="p">)</span> <span class="o">@</span> <span class="n">w2</span> <span class="o">+</span> <span class="n">b2</span><span class="p">)</span>
+<p>Predictors: the fitted conditional-mean maps that engines hand back.</p>
+<p>A nonlinear mean-function model (a neural autoregression, or its
+threshold variant) splits into two roles. An <em>engine</em> owns training:
+it takes a design matrix of lagged values and a target and fits some
+learner. A <em>predictor</em> is what training leaves behind, a frozen map
+from features to conditional means that the model then treats as
+given. The model evaluates it for the fitted values, counts its
+parameters for the information criteria, and wraps it in a nonlinear
+state space, where it is called on whole batches of particle states.
+This module defines the second role.</p>
+<p><a class="reference internal" href="cultivars_engine._internals._predictors.MeanPredictor.html#cultivars_engine._internals._predictors.MeanPredictor" title="cultivars_engine._internals._predictors.MeanPredictor"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeanPredictor</span></code></a> is the contract. <a class="reference internal" href="cultivars_engine._internals._predictors._FittedMLP.html#cultivars_engine._internals._predictors._FittedMLP" title="cultivars_engine._internals._predictors._FittedMLP"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FittedMLP</span></code></a> is the
+one predictor the package ships, the output of the reference NumPy
+engine: a single-hidden-layer perceptron with a linear output,
+evaluated on standardized inputs and mapped back to the scale of the
+target,</p>
+<div class="math notranslate nohighlight">
+\[m(x) = \bar y + s_y \Bigl( a\bigl( z^\top W_1 + b_1 \bigr)\, w_2
++ b_2 \Bigr), \qquad z = (x - \bar x) \oslash s_x ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(a\)</span> the activation and <span class="math notranslate nohighlight">\(\oslash\)</span> the elementwise
+quotient.</p>
+<p>Two commitments shape the module. First, the contract is held to the
+two members the consuming models use, <code class="docutils literal notranslate"><span class="pre">predict</span></code> and
+<code class="docutils literal notranslate"><span class="pre">n_parameters</span></code>, so that a learner written against torch, jax, or
+scikit-learn can satisfy it without inheriting from anything here.
+It is structural and shallow: a <code class="docutils literal notranslate"><span class="pre">runtime_checkable</span></code> protocol, so
+<code class="docutils literal notranslate"><span class="pre">isinstance</span></code> asks only whether an object has attributes of those
+two names. Signatures, shapes, and return types are not checked, and
+the models that consume a predictor do not run even that check on
+what an engine returns. Second, the standardization constants of the
+training sample travel with the record, which is what makes a
+prediction on new data use exactly the scaling the weights were
+trained under; and the activation and its derivative are static
+methods on the record, not helpers of the engine, because the
+engine’s analytic gradient must differentiate the same function the
+forward pass evaluates.</p>
+<p>Layout. Engines,
+<a class="reference internal" href="cultivars_engine._internals._engines.NumpyMLPEngine.html#cultivars_engine._internals._engines.NumpyMLPEngine" title="cultivars_engine._internals._engines.NumpyMLPEngine"><code class="xref py py-class docutils literal notranslate"><span class="pre">NumpyMLPEngine</span></code></a> among
+them, live in <a class="reference internal" href="cultivars_engine._internals._engines.html#module-cultivars_engine._internals._engines" title="cultivars_engine._internals._engines"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_engines</span></code></a> and return
+predictors; the fit records in
+<a class="reference internal" href="cultivars_engine._internals._fits.html#module-cultivars_engine._internals._fits" title="cultivars_engine._internals._fits"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_fits</span></code></a> carry them; the
+mean-function models in <a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_models</span></code></a>
+consume them. <a class="reference internal" href="cultivars_engine._internals._predictors.MeanPredictor.html#cultivars_engine._internals._predictors.MeanPredictor" title="cultivars_engine._internals._predictors.MeanPredictor"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeanPredictor</span></code></a> has no leading underscore
+because it annotates fields of the public results of
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.mean_function.html#module-cultivars.univariate.mean_function" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.univariate.mean_function</span></code></a>.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The reference engine returns a predictor, and the predictor is
+the map written above:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._engines.html#module-cultivars_engine._internals._engines"><span class="nn">cultivars_engine._internals._engines</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._engines.NumpyMLPEngine.html#cultivars_engine._internals._engines.NumpyMLPEngine" title="cultivars_engine._internals._engines.NumpyMLPEngine"><span class="n">NumpyMLPEngine</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._predictors.html#module-cultivars_engine._internals._predictors"><span class="nn">cultivars_engine._internals._predictors</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._predictors.MeanPredictor.html#cultivars_engine._internals._predictors.MeanPredictor" title="cultivars_engine._internals._predictors.MeanPredictor"><span class="n">MeanPredictor</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">60</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.tanh.html#numpy.tanh" title="numpy.tanh"><span class="n">np</span><span class="o">.</span><span class="n">tanh</span></a><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">60</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._predictors._FittedMLP.html#cultivars_engine._internals._predictors._FittedMLP" title="cultivars_engine._internals._predictors._FittedMLP"><span class="n">mlp</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._engines.NumpyMLPEngine.html#cultivars_engine._internals._engines.NumpyMLPEngine" title="cultivars_engine._internals._engines.NumpyMLPEngine"><span class="n">NumpyMLPEngine</span></a><span class="p">(</span><span class="n">hidden_units</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._engines.NumpyMLPEngine.html#cultivars_engine._internals._engines.NumpyMLPEngine.fit" title="cultivars_engine._internals._engines.NumpyMLPEngine.fit"><span class="n">fit</span></a><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._predictors._FittedMLP.html#cultivars_engine._internals._predictors._FittedMLP" title="cultivars_engine._internals._predictors._FittedMLP"><span class="n">mlp</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._predictors.MeanPredictor.html#cultivars_engine._internals._predictors.MeanPredictor" title="cultivars_engine._internals._predictors.MeanPredictor"><span class="n">MeanPredictor</span></a><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">mlp</span><span class="o">.</span><span class="n">x_mean</span><span class="p">)</span> <span class="o">/</span> <span class="n">mlp</span><span class="o">.</span><span class="n">x_scale</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">by_hand</span> <span class="o">=</span> <span class="n">mlp</span><span class="o">.</span><span class="n">y_mean</span> <span class="o">+</span> <span class="n">mlp</span><span class="o">.</span><span class="n">y_scale</span> <span class="o">*</span> <span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.tanh.html#numpy.tanh" title="numpy.tanh"><span class="n">np</span><span class="o">.</span><span class="n">tanh</span></a><span class="p">(</span><span class="n">z</span> <span class="o">@</span> <span class="n">mlp</span><span class="o">.</span><span class="n">w1</span> <span class="o">+</span> <span class="n">mlp</span><span class="o">.</span><span class="n">b1</span><span class="p">)</span> <span class="o">@</span> <span class="n">mlp</span><span class="o">.</span><span class="n">w2</span> <span class="o">+</span> <span class="n">mlp</span><span class="o">.</span><span class="n">b2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._predictors._FittedMLP.html#cultivars_engine._internals._predictors._FittedMLP.predict" title="cultivars_engine._internals._predictors._FittedMLP.predict"><span class="n">mlp</span><span class="o">.</span><span class="n">predict</span></a><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">by_hand</span><span class="p">))</span>
+<span class="go">True</span>
 </pre></div>
 </div>
-<p>The standardization constants are those of the training sample and travel
-with the record, which is what makes a prediction on new data use exactly
-the scaling the weights were trained under. The activation and its
-derivative are static methods on the record, not helpers of the engine,
-because the engine’s analytic gradient must differentiate the same function
-the forward pass evaluates.</p>
-<p>Layout. Engines, <a class="reference internal" href="cultivars_engine._internals._engines.NumpyMLPEngine.html#cultivars_engine._internals._engines.NumpyMLPEngine" title="cultivars_engine._internals._engines.NumpyMLPEngine"><code class="xref py py-class docutils literal notranslate"><span class="pre">NumpyMLPEngine</span></code></a>
-among them, live in <a class="reference internal" href="cultivars_engine._internals._engines.html#module-cultivars_engine._internals._engines" title="cultivars_engine._internals._engines"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_engines</span></code></a> and return
-predictors; the fit records in <a class="reference internal" href="cultivars_engine._internals._fits.html#module-cultivars_engine._internals._fits" title="cultivars_engine._internals._fits"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_fits</span></code></a> carry
-them; the mean-function models in <a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_models</span></code></a>
-consume them. <a class="reference internal" href="cultivars_engine._internals._predictors.MeanPredictor.html#cultivars_engine._internals._predictors.MeanPredictor" title="cultivars_engine._internals._predictors.MeanPredictor"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeanPredictor</span></code></a> has a public name because it appears in
-the signatures of <a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.mean_function.html#module-cultivars.univariate.mean_function" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.univariate.mean_function</span></code></a>.</p>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2236,7 +2264,7 @@ the signatures of <a class="reference external" href="https://nikhilxsunder.gith
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

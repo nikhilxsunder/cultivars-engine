@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>_PerturbationModelSpecification &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._specifications._PerturbationModelSpecification.672aab5f-98b7-4e82-8578-b70fe6a56446.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._specifications._PerturbationModelSpecification.1633af6e-2a47-4cc5-929b-fe49944b1c87.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._specifications._PerturbationModelSpecification';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1962,7 @@
 <h1>_PerturbationModelSpecification<a class="headerlink" href="#perturbationmodelspecification" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._specifications._PerturbationModelSpecification">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._specifications.</span></span><span class="sig-name descname"><span class="pre">_PerturbationModelSpecification</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L104-L222"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._specifications.</span></span><span class="sig-name descname"><span class="pre">_PerturbationModelSpecification</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L164-L376"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Protocol" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Protocol</span></code></a></p>
 <p>What a perturbation model must supply to be solved and estimated.</p>
 <p>Every method takes the structural parameter vector <code class="docutils literal notranslate"><span class="pre">theta</span></code> in its
@@ -1969,6 +1970,17 @@ natural (constrained) space. The engine differentiates <code class="docutils lit
 numerically, so it must be smooth in its arguments near the steady
 state and must be written in the variables the approximation should
 be taken in – write it in logs for a log-linear approximation.</p>
+<p>The five methods are the five objects of the model</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathbb{E}_t\, f(y_{t+1}, y_t, x_{t+1}, x_t; \theta) = 0, \qquad
+x_{t+1} = h(x_t, \sigma) + \sigma\, \eta\, \varepsilon_{t+1},
+\qquad
+z_t = D \begin{pmatrix} x_t \\ y_t \end{pmatrix} + d + e_t ,\end{split}\]</div>
+<p><code class="docutils literal notranslate"><span class="pre">equations</span></code> for <span class="math notranslate nohighlight">\(f\)</span>, <code class="docutils literal notranslate"><span class="pre">steady_state</span></code> for the point
+<span class="math notranslate nohighlight">\((\bar x, \bar y)\)</span> with <span class="math notranslate nohighlight">\(f(\bar y, \bar y, \bar x, \bar x)
+= 0\)</span>, <code class="docutils literal notranslate"><span class="pre">shock_loading</span></code> for <span class="math notranslate nohighlight">\(\eta\)</span>, <code class="docutils literal notranslate"><span class="pre">observation</span></code> for
+<span class="math notranslate nohighlight">\((D, d, \operatorname{Var} e_t)\)</span>, and <code class="docutils literal notranslate"><span class="pre">log_prior</span></code> for the
+density of <span class="math notranslate nohighlight">\(\theta\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1985,17 +1997,65 @@ be taken in – write it in logs for a log-linear approximation.</p>
 <p>The protocol is not <code class="docutils literal notranslate"><span class="pre">runtime_checkable</span></code>, and nothing here checks
 an implementation against it. A method with the wrong signature or
 a return of the wrong shape surfaces where the engine first uses
-it.</p>
+it, and a missing member as a raw <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>. What the
+model does check on construction is that <code class="docutils literal notranslate"><span class="pre">bounds</span></code> is <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">2)</span></code>
+with each lower bound below its upper one and that there is one
+name per bound; what the solver checks is that <code class="docutils literal notranslate"><span class="pre">equations</span></code>
+returns <code class="docutils literal notranslate"><span class="pre">n_states</span> <span class="pre">+</span> <span class="pre">n_controls</span></code> residuals and that they vanish
+at the steady state.</p>
+<p><code class="docutils literal notranslate"><span class="pre">n_states</span></code> and <code class="docutils literal notranslate"><span class="pre">n_controls</span></code> are declared here and read by
+nothing in the engine: the counts are taken from the lengths of
+the two arrays <code class="docutils literal notranslate"><span class="pre">steady_state</span></code> returns. A specification that
+states them wrongly, or omits them, is solved all the same.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.perturbation.PerturbationModelSpecification.html#cultivars.multivariate.structural.perturbation.PerturbationModelSpecification" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PerturbationModelSpecification</span></code></a>
 – the public name of this class.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._PerturbationModel.html#cultivars_engine._internals._models._PerturbationModel" title="cultivars_engine._internals._models._PerturbationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PerturbationModel</span></code></a>
+– the engine that reads a specification.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._solvers._solve_perturbation.html#cultivars_engine._internals._solvers._solve_perturbation" title="cultivars_engine._internals._solvers._solve_perturbation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve_perturbation()</span></code></a>
+– the solver the equations, steady state and loading go to.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._solutions._PerturbationSolution.html#cultivars_engine._internals._solutions._PerturbationSolution" title="cultivars_engine._internals._solutions._PerturbationSolution"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PerturbationSolution</span></code></a>
+– the solved policy functions.</p></li>
 </ul>
 </div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A class with the members is a specification; there is nothing to
+inherit. Its residuals vanish at its steady state:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Latent</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">parameter_names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"rho"</span><span class="p">,</span> <span class="s2">"sigma"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">bounds</span> <span class="o">=</span> <span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="n">n_states</span><span class="p">,</span> <span class="n">n_controls</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">equations</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">y_next</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">x_next</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">x_next</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">steady_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">shock_loading</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="n">theta</span><span class="p">[</span><span class="mi">1</span><span class="p">]]])</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">observation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]]),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1e-4</span><span class="p">]])</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">log_prior</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="mf">0.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="p">,</span> <span class="n">theta</span> <span class="o">=</span> <span class="n">Latent</span><span class="p">(),</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">x_ss</span><span class="p">,</span> <span class="n">y_ss</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">steady_state</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span><span class="o">.</span><span class="n">equations</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">y_ss</span><span class="p">,</span> <span class="n">y_ss</span><span class="p">,</span> <span class="n">x_ss</span><span class="p">,</span> <span class="n">x_ss</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.0, 0.0]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">design</span><span class="p">,</span> <span class="n">intercept</span><span class="p">,</span> <span class="n">obs_cov</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">observation</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">design</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">n_states</span> <span class="o">+</span> <span class="n">model</span><span class="o">.</span><span class="n">n_controls</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2004,7 +2064,7 @@ it.</p>
 <td><p>One label per structural parameter, in the order of <code class="docutils literal notranslate"><span class="pre">theta</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.bounds" title="cultivars_engine._internals._specifications._PerturbationModelSpecification.bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bounds</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(lower,</span> <span class="pre">upper)</span></code> per parameter; <code class="docutils literal notranslate"><span class="pre">-inf</span></code> or <code class="docutils literal notranslate"><span class="pre">inf</span></code> for an unbounded side.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(lower,</span> <span class="pre">upper)</span></code> per parameter; <code class="docutils literal notranslate"><span class="pre">-inf</span></code> or <code class="docutils literal notranslate"><span class="pre">inf</span></code> for an open side.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.n_states" title="cultivars_engine._internals._specifications._PerturbationModelSpecification.n_states"><code class="xref py py-obj docutils literal notranslate"><span class="pre">n_states</span></code></a></p></td>
 <td><p>Number of predetermined variables <code class="docutils literal notranslate"><span class="pre">n_x</span></code>, exogenous processes included.</p></td>
@@ -2021,19 +2081,19 @@ it.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.equations" title="cultivars_engine._internals._specifications._PerturbationModelSpecification.equations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">equations</span></code></a>(theta, y_next, y, x_next, x)</p></td>
-<td><p>Residuals of <code class="docutils literal notranslate"><span class="pre">E_t</span> <span class="pre">f(y',</span> <span class="pre">y,</span> <span class="pre">x',</span> <span class="pre">x)</span> <span class="pre">=</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">n_states</span> <span class="pre">+</span> <span class="pre">n_controls</span></code> of them.</p></td>
+<td><p>Residuals of the equilibrium conditions at one point.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.log_prior" title="cultivars_engine._internals._specifications._PerturbationModelSpecification.log_prior"><code class="xref py py-obj docutils literal notranslate"><span class="pre">log_prior</span></code></a>(theta)</p></td>
-<td><p>Log prior density in the constrained space; <code class="docutils literal notranslate"><span class="pre">-inf</span></code> outside support.</p></td>
+<td><p>Log prior density of the structural parameters.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.observation" title="cultivars_engine._internals._specifications._PerturbationModelSpecification.observation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">observation</span></code></a>(theta)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(design,</span> <span class="pre">intercept,</span> <span class="pre">obs_cov)</span></code>: observables <code class="docutils literal notranslate"><span class="pre">=</span> <span class="pre">design</span> <span class="pre">&#64;</span> <span class="pre">[x;</span> <span class="pre">y]</span> <span class="pre">+</span> <span class="pre">intercept</span> <span class="pre">+</span> <span class="pre">e</span></code>.</p></td>
+<td><p>The measurement equation of the observables.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.shock_loading" title="cultivars_engine._internals._specifications._PerturbationModelSpecification.shock_loading"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shock_loading</span></code></a>(theta)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(n_states,</span> <span class="pre">n_shocks)</span></code> loading of standard-normal shocks on the states.</p></td>
+<td><p>Loading of the standard-normal shocks on the states.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.steady_state" title="cultivars_engine._internals._specifications._PerturbationModelSpecification.steady_state"><code class="xref py py-obj docutils literal notranslate"><span class="pre">steady_state</span></code></a>(theta)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(x_ss,</span> <span class="pre">y_ss)</span></code> solving the equations with expectations removed.</p></td>
+<td><p>The point the solution is expanded around.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2045,35 +2105,38 @@ it.</p>
 <dt class="sig sig-object py" id="cultivars_engine._internals._specifications._PerturbationModelSpecification.parameter_names">
 <span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">parameter_names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.parameter_names" title="Link to this definition">#</a></dt>
 <dd><p>One label per structural parameter, in the order of <code class="docutils literal notranslate"><span class="pre">theta</span></code>.</p>
+<p>Used in summaries and in the messages that report a parameter out
+of bounds.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._specifications._PerturbationModelSpecification.bounds">
 <span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">bounds</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.bounds" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(lower,</span> <span class="pre">upper)</span></code> per parameter; <code class="docutils literal notranslate"><span class="pre">-inf</span></code> or <code class="docutils literal notranslate"><span class="pre">inf</span></code> for an unbounded side.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(lower,</span> <span class="pre">upper)</span></code> per parameter; <code class="docutils literal notranslate"><span class="pre">-inf</span></code> or <code class="docutils literal notranslate"><span class="pre">inf</span></code> for an open side.</p>
 <p>The engine maps each bounded parameter to an unconstrained coordinate,
 so the bounds define the space the optimizer and the chain move in.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._specifications._PerturbationModelSpecification.n_states">
 <span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">n_states</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.n_states" title="Link to this definition">#</a></dt>
 <dd><p>Number of predetermined variables <code class="docutils literal notranslate"><span class="pre">n_x</span></code>, exogenous processes included.</p>
+<p>Not read by the engine, which takes the count from <code class="docutils literal notranslate"><span class="pre">steady_state</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._specifications._PerturbationModelSpecification.n_controls">
 <span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">n_controls</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.n_controls" title="Link to this definition">#</a></dt>
 <dd><p>Number of non-predetermined variables <code class="docutils literal notranslate"><span class="pre">n_y</span></code>.</p>
+<p>Not read by the engine, which takes the count from <code class="docutils literal notranslate"><span class="pre">steady_state</span></code>.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._specifications._PerturbationModelSpecification.equations">
-<span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">equations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_next</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_next</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L144-L169"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.equations" title="Link to this definition">#</a></dt>
-<dd><p>Residuals of <code class="docutils literal notranslate"><span class="pre">E_t</span> <span class="pre">f(y',</span> <span class="pre">y,</span> <span class="pre">x',</span> <span class="pre">x)</span> <span class="pre">=</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">n_states</span> <span class="pre">+</span> <span class="pre">n_controls</span></code> of them.</p>
-<p>Called many times with perturbed arguments to build numerical
-derivatives, so it must be smooth near the steady state and free
-of side effects.</p>
+<span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">equations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_next</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_next</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L277-L307"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.equations" title="Link to this definition">#</a></dt>
+<dd><p>Residuals of the equilibrium conditions at one point.</p>
+<div class="math notranslate nohighlight">
+\[f(y_{t+1}, y_t, x_{t+1}, x_t; \theta) ,\]</div>
+<p>the function whose conditional expectation the model sets to zero,
+<code class="docutils literal notranslate"><span class="pre">n_states</span> <span class="pre">+</span> <span class="pre">n_controls</span></code> residuals in all. Called many times with
+perturbed arguments to build numerical derivatives, so it must be
+smooth near the steady state and free of side effects.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2093,11 +2156,11 @@ steady state.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._specifications._PerturbationModelSpecification.log_prior">
-<span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">log_prior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L212-L222"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.log_prior" title="Link to this definition">#</a></dt>
-<dd><p>Log prior density in the constrained space; <code class="docutils literal notranslate"><span class="pre">-inf</span></code> outside support.</p>
+<span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">log_prior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L364-L376"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.log_prior" title="Link to this definition">#</a></dt>
+<dd><p>Log prior density of the structural parameters.</p>
+<p>Evaluated in the constrained space; <code class="docutils literal notranslate"><span class="pre">-inf</span></code> outside the support.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>theta</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Structural parameters in the constrained space.</p>
@@ -2111,11 +2174,15 @@ the log-Jacobian of its own reparameterization.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._specifications._PerturbationModelSpecification.observation">
-<span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">observation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L197-L210"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.observation" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(design,</span> <span class="pre">intercept,</span> <span class="pre">obs_cov)</span></code>: observables <code class="docutils literal notranslate"><span class="pre">=</span> <span class="pre">design</span> <span class="pre">&#64;</span> <span class="pre">[x;</span> <span class="pre">y]</span> <span class="pre">+</span> <span class="pre">intercept</span> <span class="pre">+</span> <span class="pre">e</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">observation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L340-L362"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.observation" title="Link to this definition">#</a></dt>
+<dd><p>The measurement equation of the observables.</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}z_t = D \begin{pmatrix} x_t \\ y_t \end{pmatrix} + d + e_t,
+\qquad e_t \sim \mathcal{N}(0, R) ,\end{split}\]</div>
+<p>with the states and controls in levels, not in deviations from the
+steady state.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>theta</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Structural parameters in the constrained space.</p>
@@ -2124,17 +2191,17 @@ the log-Jacobian of its own reparameterization.</p>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>], <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">n_states</span> <span class="pre">+</span> <span class="pre">n_controls)</span></code> design over the stacked
-states and controls, the <code class="docutils literal notranslate"><span class="pre">(p,)</span></code> intercept, and the <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">p)</span></code>
-covariance of the measurement error <code class="docutils literal notranslate"><span class="pre">e</span></code>.</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">(design,</span> <span class="pre">intercept,</span> <span class="pre">obs_cov)</span></code> – the <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">n_states</span> <span class="pre">+</span>
+<span class="pre">n_controls)</span></code> design <span class="math notranslate nohighlight">\(D\)</span> over the stacked states and
+controls, the <code class="docutils literal notranslate"><span class="pre">(p,)</span></code> intercept <span class="math notranslate nohighlight">\(d\)</span>, and the <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">p)</span></code>
+covariance <span class="math notranslate nohighlight">\(R\)</span> of the measurement error.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._specifications._PerturbationModelSpecification.shock_loading">
-<span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">shock_loading</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L185-L195"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.shock_loading" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(n_states,</span> <span class="pre">n_shocks)</span></code> loading of standard-normal shocks on the states.</p>
+<span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">shock_loading</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L328-L338"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.shock_loading" title="Link to this definition">#</a></dt>
+<dd><p>Loading of the standard-normal shocks on the states.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>theta</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Structural parameters in the constrained space.</p>
@@ -2143,16 +2210,18 @@ covariance of the measurement error <code class="docutils literal notranslate"><
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The loading matrix <code class="docutils literal notranslate"><span class="pre">eta</span></code>. A row of zeros marks a state no
-shock hits directly.</p>
+<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">(n_states,</span> <span class="pre">n_shocks)</span></code> matrix <span class="math notranslate nohighlight">\(\eta\)</span>. A row of zeros
+marks a state no shock hits directly.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._specifications._PerturbationModelSpecification.steady_state">
-<span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">steady_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L171-L183"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.steady_state" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(x_ss,</span> <span class="pre">y_ss)</span></code> solving the equations with expectations removed.</p>
+<span class="sig-prename descclassname"><span class="pre">_PerturbationModelSpecification.</span></span><span class="sig-name descname"><span class="pre">steady_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_specifications.py#L309-L326"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._specifications._PerturbationModelSpecification.steady_state" title="Link to this definition">#</a></dt>
+<dd><p>The point the solution is expanded around.</p>
+<p>The pair <span class="math notranslate nohighlight">\((\bar x, \bar y)\)</span> solving the equations with
+expectations removed, <span class="math notranslate nohighlight">\(f(\bar y, \bar y, \bar x, \bar x) = 0\)</span>.
+The solver refuses a point whose largest residual exceeds <code class="docutils literal notranslate"><span class="pre">1e-6</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>theta</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Structural parameters in the constrained space.</p>
@@ -2162,11 +2231,11 @@ shock hits directly.</p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The steady-state states, <code class="docutils literal notranslate"><span class="pre">(n_states,)</span></code>, and controls,
-<code class="docutils literal notranslate"><span class="pre">(n_controls,)</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">(n_controls,)</span></code>. Their lengths are what the engine takes as
+the two counts.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2411,7 +2480,7 @@ shock hits directly.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

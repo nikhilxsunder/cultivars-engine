@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>_PerturbationSolution &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solutions._PerturbationSolution.f48de55e-7ac9-402f-b81d-4b6c3019e429.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._solutions._PerturbationSolution.d2554e50-09c8-408c-9287-bd405dd79a6d.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._solutions._PerturbationSolution';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,43 +1962,92 @@
 <h1>_PerturbationSolution<a class="headerlink" href="#perturbationsolution" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._solutions.</span></span><span class="sig-name descname"><span class="pre">_PerturbationSolution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g_x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_xx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g_xx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_ss</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g_ss</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_ss</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_ss</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solutions.py#L49-L139"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._solutions.</span></span><span class="sig-name descname"><span class="pre">_PerturbationSolution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g_x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_xx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g_xx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_ss</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g_ss</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_ss</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_ss</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solutions.py#L94-L272"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>A second-order perturbation solution in Schmitt-Grohe-Uribe form.</p>
-<p>With <span class="math notranslate nohighlight">\(x\)</span> the predetermined states (deviations from steady state) and
-<code class="docutils literal notranslate"><span class="pre">y</span></code> the controls:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">y</span> <span class="o">=</span> <span class="n">g_x</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="o">/</span><span class="mi">2</span> <span class="n">g_xx</span> <span class="p">(</span><span class="n">x</span> <span class="n">kron</span> <span class="n">x</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="o">/</span><span class="mi">2</span> <span class="n">g_ss</span> <span class="n">sigma</span><span class="o">^</span><span class="mi">2</span>
-<span class="n">x</span><span class="s1">' = h_x x + 1/2 h_xx (x kron x) + 1/2 h_ss sigma^2 + eta eps'</span>
-</pre></div>
-</div>
+<p>With <span class="math notranslate nohighlight">\(x\)</span> the predetermined states and <span class="math notranslate nohighlight">\(y\)</span> the controls,
+in deviations from the steady state,</p>
+<div class="math notranslate nohighlight">
+\[y_t = g_x x_t + \tfrac{1}{2} g_{xx} (x_t \otimes x_t)
++ \tfrac{1}{2} g_{\sigma\sigma} \sigma^2,\]</div>
+<div class="math notranslate nohighlight">
+\[x_{t+1} = h_x x_t + \tfrac{1}{2} h_{xx} (x_t \otimes x_t)
++ \tfrac{1}{2} h_{\sigma\sigma} \sigma^2
++ \sigma\, \eta\, \varepsilon_{t+1} .\]</div>
+<p>The first-order blocks are the linear solution. The second-order
+blocks act on the Kronecker square of the state, and the constants
+<span class="math notranslate nohighlight">\(h_{\sigma\sigma}\)</span> and <span class="math notranslate nohighlight">\(g_{\sigma\sigma}\)</span> are the risk
+corrections: the shift of the mean of the variables that uncertainty
+causes, which a linear solution sets to zero.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>h_x</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n_x,</span> <span class="pre">n_x)</span></code> first-order state transition.</p></li>
 <li><p><strong>g_x</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n_y,</span> <span class="pre">n_x)</span></code> first-order policy.</p></li>
-<li><p><strong>h_xx</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n_x,</span> <span class="pre">n_x</span> <span class="pre">*</span> <span class="pre">n_x)</span></code> second-order state coefficients, acting on
-<code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">kron</span> <span class="pre">x</span></code>.</p></li>
+<li><p><strong>h_xx</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n_x,</span> <span class="pre">n_x</span> <span class="pre">*</span> <span class="pre">n_x)</span></code> second-order state coefficients, acting
+on <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">kron</span> <span class="pre">x</span></code>.</p></li>
 <li><p><strong>g_xx</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n_y,</span> <span class="pre">n_x</span> <span class="pre">*</span> <span class="pre">n_x)</span></code> second-order policy coefficients.</p></li>
 <li><p><strong>h_ss</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n_x,)</span></code> risk correction of the states.</p></li>
 <li><p><strong>g_ss</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n_y,)</span></code> risk correction of the controls.</p></li>
 <li><p><strong>eta</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n_x,</span> <span class="pre">n_eps)</span></code> shock loading.</p></li>
 <li><p><strong>x_ss</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n_x,)</span></code> steady-state states.</p></li>
 <li><p><strong>y_ss</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(n_y,)</span></code> steady-state controls.</p></li>
-<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code>; at order one every second-order block is zero.</p></li>
+<li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code>; at order one every second-order block is
+zero.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The record is frozen and keyword-only and validates nothing: the
+shapes are taken on trust from the solver, and <code class="docutils literal notranslate"><span class="pre">order</span></code> is not
+checked against the blocks. The public name is
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.perturbation.PerturbationDSGESolution.html#cultivars.multivariate.structural.perturbation.PerturbationDSGESolution" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PerturbationDSGESolution</span></code></a>.</p>
+</div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.perturbation.PerturbationDSGESolution.html#cultivars.multivariate.structural.perturbation.PerturbationDSGESolution" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PerturbationDSGESolution</span></code></a>
-– the public name of this class.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">PerturbationDSGE.solve()</span></code> – returns an instance.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._models._PerturbationModel.html#cultivars_engine._internals._models._PerturbationModel._solve" title="cultivars_engine._internals._models._PerturbationModel._solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_PerturbationModel._solve()</span></code></a> – returns an instance.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._models._PerturbationModel.html#cultivars_engine._internals._models._PerturbationModel.solve" title="cultivars_engine._internals._models._PerturbationModel.solve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_PerturbationModel.solve()</span></code></a> – returns an instance.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._solvers._solve_perturbation.html#cultivars_engine._internals._solvers._solve_perturbation" title="cultivars_engine._internals._solvers._solve_perturbation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve_perturbation()</span></code></a> – returns an instance.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._fits._PerturbationFit.html#cultivars_engine._internals._fits._PerturbationFit.solution" title="cultivars_engine._internals._fits._PerturbationFit.solution"><code class="xref py py-attr docutils literal notranslate"><span class="pre">_PerturbationFit.solution</span></code></a> – holds an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._solvers._solve_perturbation.html#cultivars_engine._internals._solvers._solve_perturbation" title="cultivars_engine._internals._solvers._solve_perturbation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_solve_perturbation()</span></code></a>
+– which computes one from the equilibrium conditions.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._matrices._second_order.html#cultivars_engine._core._matrices._second_order" title="cultivars_engine._core._matrices._second_order"><code class="xref py py-func docutils literal notranslate"><span class="pre">_second_order()</span></code></a> – the
+solve for the second-order blocks.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._emitters._linear_state_space.html#cultivars_engine._internals._emitters._linear_state_space" title="cultivars_engine._internals._emitters._linear_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_linear_state_space()</span></code></a>
+and
+<a class="reference internal" href="cultivars_engine._internals._emitters._pruned_state_space.html#cultivars_engine._internals._emitters._pruned_state_space" title="cultivars_engine._internals._emitters._pruned_state_space"><code class="xref py py-func docutils literal notranslate"><span class="pre">_pruned_state_space()</span></code></a>
+– which turn it into a state space.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._simulators._simulate_perturbation.html#cultivars_engine._internals._simulators._simulate_perturbation" title="cultivars_engine._internals._simulators._simulate_perturbation"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_perturbation()</span></code></a>
+and
+<a class="reference internal" href="cultivars_engine._internals._simulators._simulate_pruned.html#cultivars_engine._internals._simulators._simulate_pruned" title="cultivars_engine._internals._simulators._simulate_pruned"><code class="xref py py-func docutils literal notranslate"><span class="pre">_simulate_pruned()</span></code></a>
+– which iterate it.</p></li>
 </ul>
+</div>
+<p class="rubric">References</p>
+<p>Schmitt-Grohe, S., &amp; Uribe, M. (2004). Solving dynamic general
+equilibrium models using a second-order approximation to the
+policy function. <em>Journal of Economic Dynamics and Control</em>,
+28(4), 755-775.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Two states, one control and one shock, at first order:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">solution</span> <span class="o">=</span> <span class="n">_PerturbationSolution</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">h_x</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">g_x</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">h_xx</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">g_xx</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">h_ss</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">g_ss</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">eta</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">x_ss</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">y_ss</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">solution</span><span class="o">.</span><span class="n">n_states</span><span class="p">,</span> <span class="n">solution</span><span class="o">.</span><span class="n">n_controls</span><span class="p">,</span> <span class="n">solution</span><span class="o">.</span><span class="n">n_shocks</span>
+<span class="go">(2, 1, 1)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">solution</span><span class="o">.</span><span class="n">is_stable</span>
+<span class="go">True</span>
+</pre></div>
+</div>
 </div>
 </dd></dl>
 <section id="attributes">
@@ -2012,16 +2061,16 @@
 <td><p>First-order control policy, <code class="docutils literal notranslate"><span class="pre">(n_y,</span> <span class="pre">n_x)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._solutions._PerturbationSolution.h_xx" title="cultivars_engine._internals._solutions._PerturbationSolution.h_xx"><code class="xref py py-obj docutils literal notranslate"><span class="pre">h_xx</span></code></a></p></td>
-<td><p>Second-order state coefficients, <code class="docutils literal notranslate"><span class="pre">(n_x,</span> <span class="pre">n_x</span> <span class="pre">*</span> <span class="pre">n_x)</span></code>, acting on <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">kron</span> <span class="pre">x</span></code>.</p></td>
+<td><p>Second-order state coefficients, <code class="docutils literal notranslate"><span class="pre">(n_x,</span> <span class="pre">n_x</span> <span class="pre">*</span> <span class="pre">n_x)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._solutions._PerturbationSolution.g_xx" title="cultivars_engine._internals._solutions._PerturbationSolution.g_xx"><code class="xref py py-obj docutils literal notranslate"><span class="pre">g_xx</span></code></a></p></td>
-<td><p>Second-order control coefficients, <code class="docutils literal notranslate"><span class="pre">(n_y,</span> <span class="pre">n_x</span> <span class="pre">*</span> <span class="pre">n_x)</span></code>, acting on <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">kron</span> <span class="pre">x</span></code>.</p></td>
+<td><p>Second-order control coefficients, <code class="docutils literal notranslate"><span class="pre">(n_y,</span> <span class="pre">n_x</span> <span class="pre">*</span> <span class="pre">n_x)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._solutions._PerturbationSolution.h_ss" title="cultivars_engine._internals._solutions._PerturbationSolution.h_ss"><code class="xref py py-obj docutils literal notranslate"><span class="pre">h_ss</span></code></a></p></td>
-<td><p>Risk correction of the states, <code class="docutils literal notranslate"><span class="pre">(n_x,)</span></code>.</p></td>
+<td><p>Risk correction of the states, <code class="docutils literal notranslate"><span class="pre">(n_x,)</span></code>; zero at order one.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._solutions._PerturbationSolution.g_ss" title="cultivars_engine._internals._solutions._PerturbationSolution.g_ss"><code class="xref py py-obj docutils literal notranslate"><span class="pre">g_ss</span></code></a></p></td>
-<td><p>Risk correction of the controls, <code class="docutils literal notranslate"><span class="pre">(n_y,)</span></code>.</p></td>
+<td><p>Risk correction of the controls, <code class="docutils literal notranslate"><span class="pre">(n_y,)</span></code>; zero at order one.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._solutions._PerturbationSolution.eta" title="cultivars_engine._internals._solutions._PerturbationSolution.eta"><code class="xref py py-obj docutils literal notranslate"><span class="pre">eta</span></code></a></p></td>
 <td><p>Shock loading on the states, <code class="docutils literal notranslate"><span class="pre">(n_x,</span> <span class="pre">n_eps)</span></code>.</p></td>
@@ -2033,7 +2082,7 @@
 <td><p>Steady-state values of the controls, <code class="docutils literal notranslate"><span class="pre">(n_y,)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._solutions._PerturbationSolution.order" title="cultivars_engine._internals._solutions._PerturbationSolution.order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">order</span></code></a></p></td>
-<td><p>Approximation order, <code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code>; at order one every second-order block is zero.</p></td>
+<td><p>Approximation order, <code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._solutions._PerturbationSolution.is_stable" title="cultivars_engine._internals._solutions._PerturbationSolution.is_stable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_stable</span></code></a></p></td>
 <td><p>Whether the first-order state transition is a contraction.</p></td>
@@ -2057,6 +2106,7 @@
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.h_x">
 <span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">h_x</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.h_x" title="Link to this definition">#</a></dt>
 <dd><p>First-order state transition, <code class="docutils literal notranslate"><span class="pre">(n_x,</span> <span class="pre">n_x)</span></code>.</p>
+<p>Its eigenvalues decide the stability of the solution.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.g_x">
@@ -2066,22 +2116,24 @@
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.h_xx">
 <span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">h_xx</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.h_xx" title="Link to this definition">#</a></dt>
-<dd><p>Second-order state coefficients, <code class="docutils literal notranslate"><span class="pre">(n_x,</span> <span class="pre">n_x</span> <span class="pre">*</span> <span class="pre">n_x)</span></code>, acting on <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">kron</span> <span class="pre">x</span></code>.</p>
+<dd><p>Second-order state coefficients, <code class="docutils literal notranslate"><span class="pre">(n_x,</span> <span class="pre">n_x</span> <span class="pre">*</span> <span class="pre">n_x)</span></code>.</p>
+<p>Acting on <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">kron</span> <span class="pre">x</span></code>; zero at order one.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.g_xx">
 <span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">g_xx</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.g_xx" title="Link to this definition">#</a></dt>
-<dd><p>Second-order control coefficients, <code class="docutils literal notranslate"><span class="pre">(n_y,</span> <span class="pre">n_x</span> <span class="pre">*</span> <span class="pre">n_x)</span></code>, acting on <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">kron</span> <span class="pre">x</span></code>.</p>
+<dd><p>Second-order control coefficients, <code class="docutils literal notranslate"><span class="pre">(n_y,</span> <span class="pre">n_x</span> <span class="pre">*</span> <span class="pre">n_x)</span></code>.</p>
+<p>Acting on <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">kron</span> <span class="pre">x</span></code>; zero at order one.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.h_ss">
 <span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">h_ss</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.h_ss" title="Link to this definition">#</a></dt>
-<dd><p>Risk correction of the states, <code class="docutils literal notranslate"><span class="pre">(n_x,)</span></code>.</p>
+<dd><p>Risk correction of the states, <code class="docutils literal notranslate"><span class="pre">(n_x,)</span></code>; zero at order one.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.g_ss">
 <span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">g_ss</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.g_ss" title="Link to this definition">#</a></dt>
-<dd><p>Risk correction of the controls, <code class="docutils literal notranslate"><span class="pre">(n_y,)</span></code>.</p>
+<dd><p>Risk correction of the controls, <code class="docutils literal notranslate"><span class="pre">(n_y,)</span></code>; zero at order one.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.eta">
@@ -2092,6 +2144,7 @@
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.x_ss">
 <span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">x_ss</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.x_ss" title="Link to this definition">#</a></dt>
 <dd><p>Steady-state values of the states, <code class="docutils literal notranslate"><span class="pre">(n_x,)</span></code>.</p>
+<p>The point the state deviations are measured from.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.y_ss">
@@ -2101,23 +2154,46 @@
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.order">
 <span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">order</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.order" title="Link to this definition">#</a></dt>
-<dd><p>Approximation order, <code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code>; at order one every second-order block is zero.</p>
+<dd><p>Approximation order, <code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code>.</p>
+<p>At order one every second-order block is zero.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.is_stable">
-<span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">is_stable</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solutions.py#L130-L139"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.is_stable" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">is_stable</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solutions.py#L243-L272"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.is_stable" title="Link to this definition">#</a></dt>
 <dd><p>Whether the first-order state transition is a contraction.</p>
+<div class="math notranslate nohighlight">
+\[\max_i \lvert \lambda_i(h_x) \rvert &lt; 1 .\]</div>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> when every eigenvalue of <code class="docutils literal notranslate"><span class="pre">h_x</span></code> has modulus strictly
-below one. No tolerance is applied, so a unit root reads as
-unstable. Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a model with no states.</p>
+below one.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>No tolerance is applied, so a unit root reads as unstable, unlike
+the stability assessment of the reduced-form models, which takes
+one. A model with no states raises a raw <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">blocks</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict"><span class="nb">dict</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">g_x</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">h_xx</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">g_xx</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">h_ss</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">g_ss</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">eta</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">x_ss</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">y_ss</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_PerturbationSolution</span><span class="p">(</span><span class="n">h_x</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.99</span><span class="p">]]),</span> <span class="o">**</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">blocks</span></a><span class="p">)</span><span class="o">.</span><span class="n">is_stable</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_PerturbationSolution</span><span class="p">(</span><span class="n">h_x</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">]]),</span> <span class="o">**</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="dict"><span class="n">blocks</span></a><span class="p">)</span><span class="o">.</span><span class="n">is_stable</span>
+<span class="go">False</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.n_controls">
-<span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">n_controls</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solutions.py#L112-L119"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.n_controls" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">n_controls</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solutions.py#L225-L232"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.n_controls" title="Link to this definition">#</a></dt>
 <dd><p>Non-predetermined variables.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2127,7 +2203,7 @@ unstable. Raises <code class="docutils literal notranslate"><span class="pre">Va
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.n_shocks">
-<span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">n_shocks</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solutions.py#L121-L128"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.n_shocks" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">n_shocks</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solutions.py#L234-L241"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.n_shocks" title="Link to this definition">#</a></dt>
 <dd><p>Structural shocks.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2137,7 +2213,7 @@ unstable. Raises <code class="docutils literal notranslate"><span class="pre">Va
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._solutions._PerturbationSolution.n_states">
-<span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">n_states</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solutions.py#L103-L110"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.n_states" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_PerturbationSolution.</span></span><span class="sig-name descname"><span class="pre">n_states</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_solutions.py#L216-L223"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._solutions._PerturbationSolution.n_states" title="Link to this definition">#</a></dt>
 <dd><p>Predetermined states.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2393,7 +2469,7 @@ unstable. Raises <code class="docutils literal notranslate"><span class="pre">Va
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>_CointegrationMoments &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._moments._CointegrationMoments.e8181470-20e7-4823-acb9-95af7f1c0736.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._moments._CointegrationMoments.d09220e1-f27e-4c71-902f-7743582f3474.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._moments._CointegrationMoments';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,64 +1962,112 @@
 <h1>_CointegrationMoments<a class="headerlink" href="#cointegrationmoments" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._moments._CointegrationMoments">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._moments.</span></span><span class="sig-name descname"><span class="pre">_CointegrationMoments</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">eigenvalues</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eigenvectors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">differences</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">short_run</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s00</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_moments.py#L99-L143"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._moments._CointegrationMoments" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._moments.</span></span><span class="sig-name descname"><span class="pre">_CointegrationMoments</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">eigenvalues</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eigenvectors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">differences</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">short_run</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s00</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_moments.py#L212-L321"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._moments._CointegrationMoments" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>The reduced-rank problem’s solution, before a rank is chosen.</p>
 <p>Holds what the eigenvalue problem produces plus the three blocks the
-short-run regression is built from. Separated from the fit because none of
-it depends on the rank: every candidate rank reads the same eigenvectors,
-which is what makes a rank test cheap once the decomposition is done.</p>
+short-run regression is built from. Separated from the fit because
+none of it depends on the rank: every candidate rank reads the same
+eigenvectors, which is what makes a rank test cheap once the
+decomposition is done.</p>
+<p>With <span class="math notranslate nohighlight">\(R_0\)</span> and <span class="math notranslate nohighlight">\(R_1\)</span> the residuals of the differences
+and of the lagged levels after both are regressed on the short-run
+terms, and <span class="math notranslate nohighlight">\(S_{ij} = R_i^\top R_j / T\)</span>, the eigenvalues solve</p>
+<div class="math notranslate nohighlight">
+\[\bigl\lvert \lambda S_{11} - S_{10} S_{00}^{-1} S_{01} \bigr\rvert
+= 0, \qquad 1 &gt; \lambda_1 \ge \lambda_2 \ge \cdots \ge 0 ,\]</div>
+<p>and the eigenvectors are scaled so that
+<span class="math notranslate nohighlight">\(\beta^\top S_{11} \beta = I\)</span>. A cointegrating rank <span class="math notranslate nohighlight">\(r\)</span>
+takes the first <span class="math notranslate nohighlight">\(r\)</span> columns, and the trace statistic for that
+rank is <span class="math notranslate nohighlight">\(-T \sum_{i &gt; r} \log(1 - \lambda_i)\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>eigenvalues</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Squared canonical correlations, descending.</p></li>
 <li><p><strong>eigenvectors</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Candidate cointegrating vectors, normalized so that
-<span class="math notranslate nohighlight">\(\beta^\top S_{11} \beta\)</span> is the identity. Columns match
-<a class="reference internal" href="#cultivars_engine._internals._moments._CointegrationMoments.eigenvalues" title="cultivars_engine._internals._moments._CointegrationMoments.eigenvalues"><code class="xref py py-attr docutils literal notranslate"><span class="pre">eigenvalues</span></code></a>.</p></li>
+<span class="math notranslate nohighlight">\(\beta^\top S_{11} \beta\)</span> is the identity. The leading
+columns match <a class="reference internal" href="#cultivars_engine._internals._moments._CointegrationMoments.eigenvalues" title="cultivars_engine._internals._moments._CointegrationMoments.eigenvalues"><code class="xref py py-attr docutils literal notranslate"><span class="pre">eigenvalues</span></code></a>.</p></li>
 <li><p><strong>levels</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The lagged levels block, with any restricted deterministic
 column appended.</p></li>
 <li><p><strong>differences</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – The contemporaneous differences being explained.</p></li>
-<li><p><strong>short_run</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Unrestricted deterministic terms and lagged differences.</p></li>
+<li><p><strong>short_run</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Unrestricted deterministic terms and lagged
+differences.</p></li>
 <li><p><strong>s00</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Residual second moment of the differences.</p></li>
 <li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Effective sample.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>There are <span class="math notranslate nohighlight">\(k\)</span> eigenvalues, one for each modelled variable,
+but <code class="docutils literal notranslate"><span class="pre">eigenvectors</span></code> is square in the width of <code class="docutils literal notranslate"><span class="pre">levels</span></code>, which
+is wider than <span class="math notranslate nohighlight">\(k\)</span> when a restricted constant or trend, or
+foreign levels, are in the cointegrating space. The columns past
+the first <span class="math notranslate nohighlight">\(k\)</span> belong to zero eigenvalues and are not
+candidates. The eigenvalues are clipped into
+<span class="math notranslate nohighlight">\([0, 1 - 10^{-15}]\)</span>, so the logarithm in the statistics is
+always finite.</p>
+</div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">_ExogenousVectorErrorCorrectionModel._cointegration_moments()</span></code>
-– returns an instance.</p></li>
-<li><p><a class="reference internal" href="cultivars_engine._internals._models._VectorErrorCorrectionModel.html#cultivars_engine._internals._models._VectorErrorCorrectionModel._cointegration_moments" title="cultivars_engine._internals._models._VectorErrorCorrectionModel._cointegration_moments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_VectorErrorCorrectionModel._cointegration_moments()</span></code></a> –
-returns an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._VectorErrorCorrectionModel.html#cultivars_engine._internals._models._VectorErrorCorrectionModel._cointegration_moments" title="cultivars_engine._internals._models._VectorErrorCorrectionModel._cointegration_moments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_VectorErrorCorrectionModel._cointegration_moments()</span></code></a>
+– which computes one.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._VectorErrorCorrectionModel.html#cultivars_engine._internals._models._VectorErrorCorrectionModel.rank_test" title="cultivars_engine._internals._models._VectorErrorCorrectionModel.rank_test"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rank_test()</span></code></a>
+– which reads the eigenvalues for every candidate rank.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._moments._VectorMoments.html#cultivars_engine._internals._moments._VectorMoments" title="cultivars_engine._internals._moments._VectorMoments"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorMoments</span></code></a> – the record of the unrestricted
+regression.</p></li>
 </ul>
 </div>
+<p class="rubric">References</p>
+<p>Johansen, S. (1991). Estimation and hypothesis testing of
+cointegration vectors in Gaussian vector autoregressive models.
+<em>Econometrica</em>, 59(6), 1551-1580.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The trace statistics of every rank come from the eigenvalues
+alone:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">moments</span> <span class="o">=</span> <span class="n">_CointegrationMoments</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">eigenvalues</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">eigenvectors</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">levels</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">differences</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">short_run</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">s00</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">nobs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tail</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">moments</span><span class="o">.</span><span class="n">eigenvalues</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="o">-</span><span class="n">moments</span><span class="o">.</span><span class="n">nobs</span> <span class="o">*</span> <span class="n">tail</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="go">array([40.8 ,  5.13])</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._moments._CointegrationMoments.eigenvalues" title="cultivars_engine._internals._moments._CointegrationMoments.eigenvalues"><code class="xref py py-obj docutils literal notranslate"><span class="pre">eigenvalues</span></code></a></p></td>
-<td><p>Squared canonical correlations between differences and lagged levels, descending.</p></td>
+<td><p>Squared canonical correlations, descending, one per modelled variable.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._moments._CointegrationMoments.eigenvectors" title="cultivars_engine._internals._moments._CointegrationMoments.eigenvectors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">eigenvectors</span></code></a></p></td>
-<td><p>Candidate cointegrating vectors, one per column, in the order of <code class="docutils literal notranslate"><span class="pre">eigenvalues</span></code>.</p></td>
+<td><p>Candidate cointegrating vectors, one per column.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._moments._CointegrationMoments.levels" title="cultivars_engine._internals._moments._CointegrationMoments.levels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">levels</span></code></a></p></td>
-<td><p>The lagged-levels block, with any restricted deterministic column appended.</p></td>
+<td><p>The lagged-levels block, one row per effective observation.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._moments._CointegrationMoments.differences" title="cultivars_engine._internals._moments._CointegrationMoments.differences"><code class="xref py py-obj docutils literal notranslate"><span class="pre">differences</span></code></a></p></td>
-<td><p>The contemporaneous differences being explained.</p></td>
+<td><p>The contemporaneous differences being explained, <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._moments._CointegrationMoments.short_run" title="cultivars_engine._internals._moments._CointegrationMoments.short_run"><code class="xref py py-obj docutils literal notranslate"><span class="pre">short_run</span></code></a></p></td>
 <td><p>Unrestricted deterministic terms and lagged differences.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._moments._CointegrationMoments.s00" title="cultivars_engine._internals._moments._CointegrationMoments.s00"><code class="xref py py-obj docutils literal notranslate"><span class="pre">s00</span></code></a></p></td>
-<td><p>Residual second-moment matrix of the differences.</p></td>
+<td><p>Residual second-moment matrix of the differences, <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._moments._CointegrationMoments.nobs" title="cultivars_engine._internals._moments._CointegrationMoments.nobs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nobs</span></code></a></p></td>
-<td><p>Effective sample size.</p></td>
+<td><p>Effective sample size, the rows of <code class="docutils literal notranslate"><span class="pre">levels</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2030,46 +2078,45 @@ returns an instance.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._moments._CointegrationMoments.eigenvalues">
 <span class="sig-prename descclassname"><span class="pre">_CointegrationMoments.</span></span><span class="sig-name descname"><span class="pre">eigenvalues</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._moments._CointegrationMoments.eigenvalues" title="Link to this definition">#</a></dt>
-<dd><p>Squared canonical correlations between differences and lagged levels, descending.</p>
+<dd><p>Squared canonical correlations, descending, one per modelled variable.</p>
+<p>Between the differences and the lagged levels, after the short-run
+terms are removed from both.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._moments._CointegrationMoments.eigenvectors">
 <span class="sig-prename descclassname"><span class="pre">_CointegrationMoments.</span></span><span class="sig-name descname"><span class="pre">eigenvectors</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._moments._CointegrationMoments.eigenvectors" title="Link to this definition">#</a></dt>
-<dd><p>Candidate cointegrating vectors, one per column, in the order of <code class="docutils literal notranslate"><span class="pre">eigenvalues</span></code>.</p>
-<p>Normalized so that <span class="math notranslate nohighlight">\(\beta^\top S_{11} \beta\)</span> is the identity.</p>
+<dd><p>Candidate cointegrating vectors, one per column.</p>
+<p>The leading columns are in the order of <code class="docutils literal notranslate"><span class="pre">eigenvalues</span></code>. Normalized
+so that <span class="math notranslate nohighlight">\(\beta^\top S_{11} \beta\)</span> is the identity.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._moments._CointegrationMoments.levels">
 <span class="sig-prename descclassname"><span class="pre">_CointegrationMoments.</span></span><span class="sig-name descname"><span class="pre">levels</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._moments._CointegrationMoments.levels" title="Link to this definition">#</a></dt>
-<dd><p>The lagged-levels block, with any restricted deterministic column appended.</p>
+<dd><p>The lagged-levels block, one row per effective observation.</p>
+<p>Any restricted deterministic column is appended on the right.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._moments._CointegrationMoments.differences">
 <span class="sig-prename descclassname"><span class="pre">_CointegrationMoments.</span></span><span class="sig-name descname"><span class="pre">differences</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._moments._CointegrationMoments.differences" title="Link to this definition">#</a></dt>
-<dd><p>The contemporaneous differences being explained.</p>
+<dd><p>The contemporaneous differences being explained, <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._moments._CointegrationMoments.short_run">
 <span class="sig-prename descclassname"><span class="pre">_CointegrationMoments.</span></span><span class="sig-name descname"><span class="pre">short_run</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._moments._CointegrationMoments.short_run" title="Link to this definition">#</a></dt>
 <dd><p>Unrestricted deterministic terms and lagged differences.</p>
+<p>Zero columns wide when the model has neither.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._moments._CointegrationMoments.s00">
 <span class="sig-prename descclassname"><span class="pre">_CointegrationMoments.</span></span><span class="sig-name descname"><span class="pre">s00</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._moments._CointegrationMoments.s00" title="Link to this definition">#</a></dt>
-<dd><p>Residual second-moment matrix of the differences.</p>
+<dd><p>Residual second-moment matrix of the differences, <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code>.</p>
+<p>Taken after the short-run terms are removed and divided by <code class="docutils literal notranslate"><span class="pre">nobs</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._moments._CointegrationMoments.nobs">
 <span class="sig-prename descclassname"><span class="pre">_CointegrationMoments.</span></span><span class="sig-name descname"><span class="pre">nobs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._moments._CointegrationMoments.nobs" title="Link to this definition">#</a></dt>
-<dd><p>Effective sample size.</p>
+<dd><p>Effective sample size, the rows of <code class="docutils literal notranslate"><span class="pre">levels</span></code>.</p>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2311,7 +2358,7 @@ returns an instance.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

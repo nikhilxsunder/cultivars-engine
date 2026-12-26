@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>_ParameterLayout &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._layouts._ParameterLayout.fa834bf9-48c4-4787-9c1a-ad32aa920f7a.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._layouts._ParameterLayout.872beb57-9cca-4d9b-9ffe-749f98012b1e.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._layouts._ParameterLayout';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,26 +1962,46 @@
 <h1>_ParameterLayout<a class="headerlink" href="#parameterlayout" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._layouts._ParameterLayout">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._layouts.</span></span><span class="sig-name descname"><span class="pre">_ParameterLayout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_regimes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">switching_mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">switching_ar</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L41-L135"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._layouts.</span></span><span class="sig-name descname"><span class="pre">_ParameterLayout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_regimes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">switching_mean</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">switching_ar</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L70-L208"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Column bookkeeping for the responsibility-weighted regression.</p>
-<p>Switching and non-switching blocks share one design matrix; this object
-is the single source of truth for which column belongs to which regime,
-so the M-step never has to recompute offsets inline.</p>
+<p>Switching and non-switching blocks share one design matrix; this
+object is the single source of truth for which column belongs to
+which regime, so the M-step never has to recompute offsets inline.</p>
 <p>The intercept block comes first and the autoregressive block second.
 A switching block is regime-major: all of regime zero’s columns, then
-all of regime one’s.</p>
+all of regime one’s. Regime <span class="math notranslate nohighlight">\(j\)</span> therefore reads its intercept
+from column <span class="math notranslate nohighlight">\(j\)</span> or column 0, and its <span class="math notranslate nohighlight">\(p\)</span> autoregressive
+coefficients from the columns</p>
+<div class="math notranslate nohighlight">
+\[n_c + j p, \ \dots, \ n_c + (j + 1) p - 1
+\qquad \text{or} \qquad n_c, \ \dots, \ n_c + p - 1 ,\]</div>
+<p>according to whether the block switches.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_regimes</strong> – Number of regimes <span class="math notranslate nohighlight">\(K\)</span>.</p></li>
+<li><p><strong>order</strong> – Autoregressive order <span class="math notranslate nohighlight">\(p\)</span>.</p></li>
+<li><p><strong>switching_mean</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether each regime has its own intercept.</p></li>
+<li><p><strong>switching_ar</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether each regime has its own coefficients.</p></li>
+</ul>
+</dd>
+</dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Nothing is validated. A <code class="docutils literal notranslate"><span class="pre">regime</span></code> outside <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">..</span> <span class="pre">n_regimes</span> <span class="pre">-</span> <span class="pre">1</span></code>
 passed to <a class="reference internal" href="#cultivars_engine._internals._layouts._ParameterLayout.intercept_col" title="cultivars_engine._internals._layouts._ParameterLayout.intercept_col"><code class="xref py py-meth docutils literal notranslate"><span class="pre">intercept_col()</span></code></a> or <a class="reference internal" href="#cultivars_engine._internals._layouts._ParameterLayout.ar_slice" title="cultivars_engine._internals._layouts._ParameterLayout.ar_slice"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ar_slice()</span></code></a> returns an
-index beyond the design.</p>
+index beyond the design. The innovation variances are not in the
+regression and have no columns.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="cultivars_engine._internals._models._MarkovSwitchingModel.html#cultivars_engine._internals._models._MarkovSwitchingModel._parameter_layout" title="cultivars_engine._internals._models._MarkovSwitchingModel._parameter_layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_MarkovSwitchingModel._parameter_layout()</span></code></a> – returns an
-instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._MarkovSwitchingModel.html#cultivars_engine._internals._models._MarkovSwitchingModel._parameter_layout" title="cultivars_engine._internals._models._MarkovSwitchingModel._parameter_layout"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_parameter_layout()</span></code></a>
+– which builds the layout of a model.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._states._ExpectationMaximizationState.html#cultivars_engine._internals._states._ExpectationMaximizationState" title="cultivars_engine._internals._states._ExpectationMaximizationState"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ExpectationMaximizationState</span></code></a>
+– where the coefficients read back through the layout are
+stored.</p></li>
 </ul>
 </div>
 <div class="admonition-example admonition">
@@ -1996,9 +2016,14 @@ instance.</p></li>
 <span class="go">(1, slice(2, 5, None))</span>
 </pre></div>
 </div>
+<p>When both blocks switch, the slices of the regimes tile the
+design after the intercepts:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">layout</span> <span class="o">=</span> <span class="n">_ParameterLayout</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">layout</span><span class="o">.</span><span class="n">ar_slice</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">layout</span><span class="o">.</span><span class="n">ar_slice</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">layout</span><span class="o">.</span><span class="n">width</span>
+<span class="go">(slice(2, 5, None), slice(5, 8, None), 8)</span>
+</pre></div>
 </div>
-<dl class="field-list simple">
-</dl>
+</div>
 </dd></dl>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
@@ -2008,13 +2033,13 @@ instance.</p></li>
 <td><p>Number of regimes <span class="math notranslate nohighlight">\(K\)</span>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._layouts._ParameterLayout.order" title="cultivars_engine._internals._layouts._ParameterLayout.order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">order</span></code></a></p></td>
-<td><p>Autoregressive order <code class="docutils literal notranslate"><span class="pre">p</span></code>.</p></td>
+<td><p>Autoregressive order <span class="math notranslate nohighlight">\(p\)</span>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._layouts._ParameterLayout.switching_mean" title="cultivars_engine._internals._layouts._ParameterLayout.switching_mean"><code class="xref py py-obj docutils literal notranslate"><span class="pre">switching_mean</span></code></a></p></td>
-<td><p>Whether each regime has its own intercept column; otherwise one column is shared.</p></td>
+<td><p>Whether each regime has its own intercept column.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._layouts._ParameterLayout.switching_ar" title="cultivars_engine._internals._layouts._ParameterLayout.switching_ar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">switching_ar</span></code></a></p></td>
-<td><p>Whether each regime has its own block of <code class="docutils literal notranslate"><span class="pre">order</span></code> AR columns; otherwise one is shared.</p></td>
+<td><p>Whether each regime has its own block of <code class="docutils literal notranslate"><span class="pre">order</span></code> AR columns.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._layouts._ParameterLayout.n_ar" title="cultivars_engine._internals._layouts._ParameterLayout.n_ar"><code class="xref py py-obj docutils literal notranslate"><span class="pre">n_ar</span></code></a></p></td>
 <td><p>Number of autoregressive columns.</p></td>
@@ -2053,21 +2078,23 @@ instance.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._layouts._ParameterLayout.order">
 <span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">order</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.order" title="Link to this definition">#</a></dt>
-<dd><p>Autoregressive order <code class="docutils literal notranslate"><span class="pre">p</span></code>.</p>
+<dd><p>Autoregressive order <span class="math notranslate nohighlight">\(p\)</span>.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._layouts._ParameterLayout.switching_mean">
 <span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">switching_mean</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.switching_mean" title="Link to this definition">#</a></dt>
-<dd><p>Whether each regime has its own intercept column; otherwise one column is shared.</p>
+<dd><p>Whether each regime has its own intercept column.</p>
+<p>Otherwise one column is shared by all regimes.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._layouts._ParameterLayout.switching_ar">
 <span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">switching_ar</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.switching_ar" title="Link to this definition">#</a></dt>
-<dd><p>Whether each regime has its own block of <code class="docutils literal notranslate"><span class="pre">order</span></code> AR columns; otherwise one is shared.</p>
+<dd><p>Whether each regime has its own block of <code class="docutils literal notranslate"><span class="pre">order</span></code> AR columns.</p>
+<p>Otherwise one block is shared by all regimes.</p>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._layouts._ParameterLayout.n_ar">
-<span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">n_ar</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L92-L100"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.n_ar" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">n_ar</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L153-L161"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.n_ar" title="Link to this definition">#</a></dt>
 <dd><p>Number of autoregressive columns.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2078,7 +2105,7 @@ instance.</p></li>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._layouts._ParameterLayout.n_intercept">
-<span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">n_intercept</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L83-L90"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.n_intercept" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">n_intercept</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L144-L151"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.n_intercept" title="Link to this definition">#</a></dt>
 <dd><p>Number of intercept columns.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2088,7 +2115,7 @@ instance.</p></li>
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._layouts._ParameterLayout.width">
-<span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">width</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L102-L109"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.width" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">width</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L163-L170"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.width" title="Link to this definition">#</a></dt>
 <dd><p>Total design width.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2098,7 +2125,7 @@ instance.</p></li>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._layouts._ParameterLayout.ar_slice">
-<span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">ar_slice</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">regime</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L122-L135"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.ar_slice" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">ar_slice</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">regime</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L189-L208"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.ar_slice" title="Link to this definition">#</a></dt>
 <dd><p>Column slice of the AR block serving <code class="docutils literal notranslate"><span class="pre">regime</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2108,14 +2135,23 @@ instance.</p></li>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#slice" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">slice</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A slice of <code class="docutils literal notranslate"><span class="pre">order</span></code> columns – the regime’s own block when the
-AR coefficients switch, otherwise the shared block.</p>
+<dd class="field-odd"><p>A slice of <code class="docutils literal notranslate"><span class="pre">order</span></code> columns – the regime’s own block when the AR
+coefficients switch, otherwise the shared block.</p>
 </dd>
 </dl>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_ParameterLayout</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">ar_slice</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="go">slice(5, 7, None)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_ParameterLayout</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">ar_slice</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="go">slice(1, 3, None)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._layouts._ParameterLayout.intercept_col">
-<span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">intercept_col</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">regime</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L111-L120"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.intercept_col" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ParameterLayout.</span></span><span class="sig-name descname"><span class="pre">intercept_col</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">regime</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_layouts.py#L172-L187"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._layouts._ParameterLayout.intercept_col" title="Link to this definition">#</a></dt>
 <dd><p>Index of the intercept column serving <code class="docutils literal notranslate"><span class="pre">regime</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2128,6 +2164,15 @@ AR coefficients switch, otherwise the shared block.</p>
 <dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">regime</span></code> when the mean switches, otherwise <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p>
 </dd>
 </dl>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">_ParameterLayout</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">intercept_col</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="go">2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_ParameterLayout</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">intercept_col</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="go">0</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
 </section>
 </section>
@@ -2373,7 +2418,7 @@ AR coefficients switch, otherwise the shared block.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

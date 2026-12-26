@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._inferences.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="The inference protocol: what a result asks of its coefficient uncertainty. One protocol,_CoefficientInference. A multivariate result reports standard errors, intervals, and Wald tests without knowing whether the numbers behind them come from a sampling distribution or from a posterior. It holds a..." />
+<meta property="og:description" content="The inference protocol: what a result asks of its coefficient moments. One protocol,_CoefficientInference. A multivariate result reports standard errors, intervals and Wald tests without knowing whether the numbers behind them come from a sampling distribution or from a posterior. It holds an obj..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="The inference protocol: what a result asks of its coefficient uncertainty. One protocol,_CoefficientInference. A multivariate result reports standard errors, intervals, and Wald tests without knowing whether the numbers behind them come from a sampling distribution or from a posterior. It holds a..." />
+<meta name="description" content="The inference protocol: what a result asks of its coefficient moments. One protocol,_CoefficientInference. A multivariate result reports standard errors, intervals and Wald tests without knowing whether the numbers behind them come from a sampling distribution or from a posterior. It holds an obj..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>cultivars_engine._internals._inferences &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._inferences.e098d921-5e7b-40fd-96b4-d42bbd32ebf5.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._inferences.a205364b-b86e-4edb-8780-25fa6d5347b1.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._inferences';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,12 +1957,62 @@
                   
   <section id="module-cultivars_engine._internals._inferences">
 <span id="cultivars-engine-internals-inferences"></span><h1>cultivars_engine._internals._inferences<a class="headerlink" href="#module-cultivars_engine._internals._inferences" title="Link to this heading">#</a></h1>
-<p>The inference protocol: what a result asks of its coefficient uncertainty.</p>
-<p>One protocol, <a class="reference internal" href="cultivars_engine._internals._inferences._CoefficientInference.html#cultivars_engine._internals._inferences._CoefficientInference" title="cultivars_engine._internals._inferences._CoefficientInference"><code class="xref py py-class docutils literal notranslate"><span class="pre">_CoefficientInference</span></code></a>. A multivariate result reports
-standard errors, intervals, and Wald tests without knowing whether the
-numbers behind them come from a sampling distribution or from a posterior.
-It holds an object that satisfies this protocol and asks. The two
-implementations are in <a class="reference internal" href="cultivars_engine._internals._covariances.html#module-cultivars_engine._internals._covariances" title="cultivars_engine._internals._covariances"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_covariances</span></code></a>.</p>
+<p>The inference protocol: what a result asks of its coefficient moments.</p>
+<p>One protocol, <a class="reference internal" href="cultivars_engine._internals._inferences._CoefficientInference.html#cultivars_engine._internals._inferences._CoefficientInference" title="cultivars_engine._internals._inferences._CoefficientInference"><code class="xref py py-class docutils literal notranslate"><span class="pre">_CoefficientInference</span></code></a>. A multivariate result
+reports standard errors, intervals and Wald tests without knowing
+whether the numbers behind them come from a sampling distribution or
+from a posterior. It holds an object that satisfies this protocol and
+asks. For an estimate <span class="math notranslate nohighlight">\(\hat B\)</span> of shape <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code> with
+covariance <span class="math notranslate nohighlight">\(V\)</span> over <span class="math notranslate nohighlight">\(\operatorname{vec}(\hat B)\)</span>, the
+questions are</p>
+<div class="math notranslate nohighlight">
+\[s_{ji} = \sqrt{V_{(ji),(ji)}}, \qquad
+z_{ji} = \frac{\hat B_{ji}}{s_{ji}}, \qquad
+\hat B_{ji} \pm \Phi^{-1}(1 - \alpha / 2)\, s_{ji},\]</div>
+<div class="math notranslate nohighlight">
+\[W = (R \operatorname{vec} \hat B)^\top (R V R^\top)^{-1}
+(R \operatorname{vec} \hat B) \sim \chi^2_q ,\]</div>
+<p>for a restriction matrix <span class="math notranslate nohighlight">\(R\)</span> with <span class="math notranslate nohighlight">\(q\)</span> rows.</p>
+<p>Two commitments shape the module. First, the interface is named and
+the union is not: the mixin that builds the coefficient table reads
+these members and never tests which implementation it holds. Second,
+the one fact a reader of a table must not be misled about, whether
+the moments are posterior ones, is a member of the protocol itself
+(<code class="docutils literal notranslate"><span class="pre">_IS_POSTERIOR</span></code>), so the headings can be chosen without a type
+check.</p>
+<p>Layout. The two implementations are in
+<a class="reference internal" href="cultivars_engine._internals._covariances.html#module-cultivars_engine._internals._covariances" title="cultivars_engine._internals._covariances"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_covariances</span></code></a>:
+<a class="reference internal" href="cultivars_engine._internals._covariances._CoefficientCovariance.html#cultivars_engine._internals._covariances._CoefficientCovariance" title="cultivars_engine._internals._covariances._CoefficientCovariance"><code class="xref py py-class docutils literal notranslate"><span class="pre">_CoefficientCovariance</span></code></a>
+holds the Kronecker factors of the least-squares covariance, and
+<a class="reference internal" href="cultivars_engine._internals._covariances._PosteriorCovariance.html#cultivars_engine._internals._covariances._PosteriorCovariance" title="cultivars_engine._internals._covariances._PosteriorCovariance"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PosteriorCovariance</span></code></a>
+holds one block per equation. The consumer is
+<a class="reference internal" href="cultivars_engine._internals._mixins._VectorInferenceMixin.html#cultivars_engine._internals._mixins._VectorInferenceMixin" title="cultivars_engine._internals._mixins._VectorInferenceMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorInferenceMixin</span></code></a>.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>Both implementations satisfy the protocol and differ in the one
+flag:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._covariances.html#module-cultivars_engine._internals._covariances"><span class="nn">cultivars_engine._internals._covariances</span></a><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._covariances._CoefficientCovariance.html#cultivars_engine._internals._covariances._CoefficientCovariance" title="cultivars_engine._internals._covariances._CoefficientCovariance"><span class="n">_CoefficientCovariance</span></a><span class="p">,</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._covariances._PosteriorCovariance.html#cultivars_engine._internals._covariances._PosteriorCovariance" title="cultivars_engine._internals._covariances._PosteriorCovariance"><span class="n">_PosteriorCovariance</span></a><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._inferences.html#module-cultivars_engine._internals._inferences"><span class="nn">cultivars_engine._internals._inferences</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._inferences._CoefficientInference.html#cultivars_engine._internals._inferences._CoefficientInference" title="cultivars_engine._internals._inferences._CoefficientInference"><span class="n">_CoefficientInference</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">coefficients</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._covariances._CoefficientCovariance.html#cultivars_engine._internals._covariances._CoefficientCovariance" title="cultivars_engine._internals._covariances._CoefficientCovariance"><span class="n">sampling</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._covariances._CoefficientCovariance.html#cultivars_engine._internals._covariances._CoefficientCovariance" title="cultivars_engine._internals._covariances._CoefficientCovariance"><span class="n">_CoefficientCovariance</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">coefficients</span><span class="o">=</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">sigma_u</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">xtx_inv</span><span class="o">=</span><span class="mf">0.25</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._covariances._PosteriorCovariance.html#cultivars_engine._internals._covariances._PosteriorCovariance" title="cultivars_engine._internals._covariances._PosteriorCovariance"><span class="n">shrunk</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._covariances._PosteriorCovariance.html#cultivars_engine._internals._covariances._PosteriorCovariance" title="cultivars_engine._internals._covariances._PosteriorCovariance"><span class="n">_PosteriorCovariance</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">coefficients</span><span class="o">=</span><span class="n">coefficients</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">blocks</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.stack.html#numpy.stack" title="numpy.stack"><span class="n">np</span><span class="o">.</span><span class="n">stack</span></a><span class="p">([</span><span class="mf">0.25</span> <span class="o">*</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">effective_parameters</span><span class="o">=</span><span class="mf">3.2</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">moments</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._inferences._CoefficientInference.html#cultivars_engine._internals._inferences._CoefficientInference" title="cultivars_engine._internals._inferences._CoefficientInference"><span class="n">_CoefficientInference</span></a><span class="p">)</span> <span class="k">for</span> <span class="n">moments</span> <span class="ow">in</span> <span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._covariances._CoefficientCovariance.html#cultivars_engine._internals._covariances._CoefficientCovariance" title="cultivars_engine._internals._covariances._CoefficientCovariance"><span class="n">sampling</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._covariances._PosteriorCovariance.html#cultivars_engine._internals._covariances._PosteriorCovariance" title="cultivars_engine._internals._covariances._PosteriorCovariance"><span class="n">shrunk</span></a><span class="p">)]</span>
+<span class="go">[True, True]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">moments</span><span class="o">.</span><span class="n">_IS_POSTERIOR</span> <span class="k">for</span> <span class="n">moments</span> <span class="ow">in</span> <span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._covariances._CoefficientCovariance.html#cultivars_engine._internals._covariances._CoefficientCovariance" title="cultivars_engine._internals._covariances._CoefficientCovariance"><span class="n">sampling</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._covariances._PosteriorCovariance.html#cultivars_engine._internals._covariances._PosteriorCovariance" title="cultivars_engine._internals._covariances._PosteriorCovariance"><span class="n">shrunk</span></a><span class="p">)]</span>
+<span class="go">[False, True]</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2202,7 +2253,7 @@ implementations are in <a class="reference internal" href="cultivars_engine._int
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._systems.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Parametric state-space system builders: Harvey’s structural components. Assembles one parametric family, Harvey’s structural time-series components, into the system matrices of the linear-Gaussian substrate. It sits one layer above_substrates, which stays a leaf: the substrate knows how to filter..." />
+<meta property="og:description" content="System matrices of Harvey’s structural time-series components. One function,_structural_matrices(). A structural model writes a series as a sum of unobserved components, y_t = \mu_t + \psi_t + \gamma_t + \varepsilon_t, \qquad \varepsilon_t \sim \mathcal{N}(0, \sigma^2_\varepsilon) , a trend\mu_t,..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Parametric state-space system builders: Harvey’s structural components. Assembles one parametric family, Harvey’s structural time-series components, into the system matrices of the linear-Gaussian substrate. It sits one layer above_substrates, which stays a leaf: the substrate knows how to filter..." />
+<meta name="description" content="System matrices of Harvey’s structural time-series components. One function,_structural_matrices(). A structural model writes a series as a sum of unobserved components, y_t = \mu_t + \psi_t + \gamma_t + \varepsilon_t, \qquad \varepsilon_t \sim \mathcal{N}(0, \sigma^2_\varepsilon) , a trend\mu_t,..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>cultivars_engine._internals._systems &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._systems.61315357-6f87-46c3-b197-2395e658ec54.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._systems.82016127-07b5-4f91-8325-73559b776187.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._systems';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,23 +1957,67 @@
                   
   <section id="module-cultivars_engine._internals._systems">
 <span id="cultivars-engine-internals-systems"></span><h1>cultivars_engine._internals._systems<a class="headerlink" href="#module-cultivars_engine._internals._systems" title="Link to this heading">#</a></h1>
-<p>Parametric state-space system builders: Harvey’s structural components.</p>
-<p>Assembles one parametric family, Harvey’s structural time-series
-components, into the system matrices of the linear-Gaussian substrate. It
-sits one layer above <a class="reference internal" href="cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates" title="cultivars_engine._internals._substrates"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_substrates</span></code></a>, which
-stays a leaf: the substrate knows how to filter and smooth any linear-Gaussian
-system, and this module knows how to construct the particular system a
-structural model needs. The parameter record it reads is the single meeting
-point between an objective’s flat optimization vector and the system matrices,
-so the objectives, the fits, and the public results all speak in that record
-and not in raw arrays.</p>
-<p>The dynamic Nelson-Siegel counterpart is built by the substrate’s own
-<code class="docutils literal notranslate"><span class="pre">_from_nelson_siegel_system</span></code> constructor.</p>
+<p>System matrices of Harvey’s structural time-series components.</p>
+<p>One function, <a class="reference internal" href="cultivars_engine._internals._systems._structural_matrices.html#cultivars_engine._internals._systems._structural_matrices" title="cultivars_engine._internals._systems._structural_matrices"><code class="xref py py-func docutils literal notranslate"><span class="pre">_structural_matrices()</span></code></a>. A structural model
+writes a series as a sum of unobserved components,</p>
+<div class="math notranslate nohighlight">
+\[y_t = \mu_t + \psi_t + \gamma_t + \varepsilon_t, \qquad
+\varepsilon_t \sim \mathcal{N}(0, \sigma^2_\varepsilon) ,\]</div>
+<p>a trend <span class="math notranslate nohighlight">\(\mu_t\)</span>, a cycle <span class="math notranslate nohighlight">\(\psi_t\)</span> and a seasonal
+<span class="math notranslate nohighlight">\(\gamma_t\)</span>, each with its own law of motion. The function
+assembles those laws into the matrices of the linear-Gaussian form</p>
+<div class="math notranslate nohighlight">
+\[y_t = Z \alpha_t + \varepsilon_t, \qquad
+\alpha_{t+1} = T \alpha_t + R \eta_t, \qquad
+\eta_t \sim \mathcal{N}(0, Q), \qquad
+\alpha_1 \sim \mathcal{N}(0, P_1) ,\]</div>
+<p>and reports where each component sits in the state vector.</p>
+<p>Two commitments shape the module. First, the builder is the only
+place that knows the layout of the state: everything that needs a
+component back out of a filtered or smoothed state reads the slices
+it returns and never recomputes an offset. Second, it reads one
+parameter record,
+<a class="reference internal" href="cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StructuralParameters</span></code></a>,
+which is the single meeting point between an objective’s flat
+optimization vector and the system matrices, so the objectives, the
+fits and the public results all speak in that record and not in raw
+arrays.</p>
+<p>Layout. The module imports the parameter record and nothing else of
+the package. The linear-Gaussian substrate in
+<a class="reference internal" href="cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates" title="cultivars_engine._internals._substrates"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_substrates</span></code></a> calls the builder
+from its <code class="docutils literal notranslate"><span class="pre">_from_structural_system</span></code> constructor, and filters and
+smooths what it returns. The dynamic Nelson-Siegel counterpart is
+built by the substrate’s own <code class="docutils literal notranslate"><span class="pre">_from_nelson_siegel_system</span></code>
+constructor.</p>
 <p class="rubric">References</p>
-<p>Harvey, A. C. (1989). <em>Forecasting, Structural Time Series Models and
-the Kalman Filter</em>. Cambridge University Press.</p>
-<p>Durbin, J., &amp; Koopman, S. J. (2012). <em>Time Series Analysis by State
-Space Methods</em> (2nd ed.). Oxford University Press.</p>
+<p>Harvey, A. C. (1989). <em>Forecasting, Structural Time Series Models
+and the Kalman Filter</em>. Cambridge University Press.</p>
+<p>Durbin, J., &amp; Koopman, S. J. (2012). <em>Time Series Analysis by
+State Space Methods</em> (2nd ed.). Oxford University Press.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A local level is one state observed with noise:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters.html#module-cultivars_engine._internals._parameters"><span class="nn">cultivars_engine._internals._parameters</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><span class="n">_StructuralParameters</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._systems.html#module-cultivars_engine._internals._systems"><span class="nn">cultivars_engine._internals._systems</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._systems._structural_matrices.html#cultivars_engine._internals._systems._structural_matrices" title="cultivars_engine._internals._systems._structural_matrices"><span class="n">_structural_matrices</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><span class="n">params</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><span class="n">_StructuralParameters</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">sigma2_irregular</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma2_level</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma2_slope</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">cycle_rho</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">cycle_freq</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma2_cycle</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sigma2_seasonal</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Z</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">Q</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">P1</span><span class="p">,</span> <span class="n">slices</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._systems._structural_matrices.html#cultivars_engine._internals._systems._structural_matrices" title="cultivars_engine._internals._systems._structural_matrices"><span class="n">_structural_matrices</span></a><span class="p">(</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._parameters._StructuralParameters.html#cultivars_engine._internals._parameters._StructuralParameters" title="cultivars_engine._internals._parameters._StructuralParameters"><span class="n">params</span></a><span class="p">,</span> <span class="n">trend</span><span class="o">=</span><span class="s2">"level"</span><span class="p">,</span> <span class="n">cycle</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">seasonal</span><span class="o">=</span><span class="kc">None</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Z</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">T</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">Q</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">H</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">([[1.0]], [[1.0]], [[0.1]], [[1.0]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">slices</span>
+<span class="go">{'level': slice(0, 1, None)}</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2213,7 +2258,7 @@ Space Methods</em> (2nd ed.). Oxford University Press.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

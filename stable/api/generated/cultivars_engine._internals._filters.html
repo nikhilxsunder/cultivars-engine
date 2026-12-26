@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._filters.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="The Hamilton filter: forward regime probabilities for a discrete Markov chain. One function,_hamilton_filter(). It takes the per-regime log conditional densities of the observations as a(T, K) array, with the transition matrix, and returns the filtered and one-step-predicted regime probabilities ..." />
+<meta property="og:description" content="The Hamilton filter: forward regime probabilities of a Markov chain. One function,_hamilton_filter(). It takes the per-regime log conditional densities of the observations as a(T, K) array, with the transition matrix, and returns the filtered and one-step-predicted regime probabilities and the lo..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="The Hamilton filter: forward regime probabilities for a discrete Markov chain. One function,_hamilton_filter(). It takes the per-regime log conditional densities of the observations as a(T, K) array, with the transition matrix, and returns the filtered and one-step-predicted regime probabilities ..." />
+<meta name="description" content="The Hamilton filter: forward regime probabilities of a Markov chain. One function,_hamilton_filter(). It takes the per-regime log conditional densities of the observations as a(T, K) array, with the transition matrix, and returns the filtered and one-step-predicted regime probabilities and the lo..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T09:42:27+00:00" />
     <title>cultivars_engine._internals._filters &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._filters.a7bbdfad-f684-417b-ac87-b5a23932179e.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._filters.dc194e30-761d-4520-9c56-2e638857948e.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._filters';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,30 +1957,55 @@
                   
   <section id="module-cultivars_engine._internals._filters">
 <span id="cultivars-engine-internals-filters"></span><h1>cultivars_engine._internals._filters<a class="headerlink" href="#module-cultivars_engine._internals._filters" title="Link to this heading">#</a></h1>
-<p>The Hamilton filter: forward regime probabilities for a discrete Markov chain.</p>
+<p>The Hamilton filter: forward regime probabilities of a Markov chain.</p>
 <p>One function, <a class="reference internal" href="cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><code class="xref py py-func docutils literal notranslate"><span class="pre">_hamilton_filter()</span></code></a>. It takes the per-regime log
-conditional densities of the observations as a <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">K)</span></code> array, with the
-transition matrix, and returns the filtered and one-step-predicted regime
-probabilities and the log likelihood. It knows nothing about what produced
-the densities. A switching autoregression and a switching VAR both reduce
-to that array, which is why the filter is written once here and not inside
-either model. The backward pass is
-<a class="reference internal" href="cultivars_engine._internals._smoothers._kim_smoother.html#cultivars_engine._internals._smoothers._kim_smoother" title="cultivars_engine._internals._smoothers._kim_smoother"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kim_smoother()</span></code></a>.</p>
-<p>In symbols, with <span class="math notranslate nohighlight">\(P_{ij} = \Pr(S_t = j \mid S_{t-1} = i)\)</span>, the vector
-<span class="math notranslate nohighlight">\(f(y_t)\)</span> of regime-conditional densities and <span class="math notranslate nohighlight">\(\odot\)</span> the
-elementwise product, one step of the recursion and the likelihood it
-accumulates are</p>
+conditional densities of the observations as a <code class="docutils literal notranslate"><span class="pre">(T,</span> <span class="pre">K)</span></code> array, with
+the transition matrix, and returns the filtered and
+one-step-predicted regime probabilities and the log likelihood. In
+symbols, with <span class="math notranslate nohighlight">\(P_{ij} = \Pr(S_t = j \mid S_{t-1} = i)\)</span>, the
+vector <span class="math notranslate nohighlight">\(f(y_t)\)</span> of regime-conditional densities and
+<span class="math notranslate nohighlight">\(\odot\)</span> the elementwise product, one step of the recursion and
+the likelihood it accumulates are</p>
 <div class="math notranslate nohighlight">
 \[\xi_{t \mid t-1} = P^\top \xi_{t-1 \mid t-1}, \qquad
 \xi_{t \mid t} = \frac{\xi_{t \mid t-1} \odot f(y_t)}
-{\mathbf{1}^\top \bigl( \xi_{t \mid t-1} \odot f(y_t) \bigr)}, \qquad
-\log L = \sum_{t} \log \mathbf{1}^\top \bigl( \xi_{t \mid t-1} \odot f(y_t) \bigr).\]</div>
-<p>The two probability paths are returned as a
+{\mathbf{1}^\top \bigl( \xi_{t \mid t-1} \odot f(y_t) \bigr)},\]</div>
+<div class="math notranslate nohighlight">
+\[\log L = \sum_{t} \log \mathbf{1}^\top
+\bigl( \xi_{t \mid t-1} \odot f(y_t) \bigr) .\]</div>
+<p>Two commitments shape the module. First, the filter knows nothing
+about what produced the densities. A switching autoregression, a
+switching VAR and a switching state space all reduce to that array,
+which is why the filter is written once here and not inside any of
+them. Second, it works in logarithms: the densities arrive as logs
+and are combined by a log-sum-exp, so a period whose densities are
+all far in a tail contributes a finite, correct term and does not
+underflow to zero.</p>
+<p>The backward pass is
+<a class="reference internal" href="cultivars_engine._internals._smoothers._kim_smoother.html#cultivars_engine._internals._smoothers._kim_smoother" title="cultivars_engine._internals._smoothers._kim_smoother"><code class="xref py py-func docutils literal notranslate"><span class="pre">_kim_smoother()</span></code></a>, and
+the two probability paths are returned as a
 <a class="reference internal" href="cultivars_engine._internals._results._HamiltonFilterResult.html#cultivars_engine._internals._results._HamiltonFilterResult" title="cultivars_engine._internals._results._HamiltonFilterResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_HamiltonFilterResult</span></code></a>.</p>
 <p class="rubric">References</p>
-<p>Hamilton, J. D. (1989). A new approach to the economic analysis of
-nonstationary time series and the business cycle. <em>Econometrica</em>,
-57(2), 357-384.</p>
+<p>Hamilton, J. D. (1989). A new approach to the economic analysis
+of nonstationary time series and the business cycle.
+<em>Econometrica</em>, 57(2), 357-384.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The per-period contributions sum to the log likelihood, and the
+first predicted vector is the ergodic distribution of the chain:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters.html#module-cultivars_engine._internals._filters"><span class="nn">cultivars_engine._internals._filters</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><span class="n">_hamilton_filter</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">transition</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.90</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">density</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._HamiltonFilterResult.html#cultivars_engine._internals._results._HamiltonFilterResult" title="cultivars_engine._internals._results._HamiltonFilterResult"><span class="n">result</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._filters._hamilton_filter.html#cultivars_engine._internals._filters._hamilton_filter" title="cultivars_engine._internals._filters._hamilton_filter"><span class="n">_hamilton_filter</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.log.html#numpy.log" title="numpy.log"><span class="n">np</span><span class="o">.</span><span class="n">log</span></a><span class="p">(</span><span class="n">density</span><span class="p">),</span> <span class="n">transition</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">total</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">loglikelihood_contributions</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">total</span></a><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">loglikelihood</span><span class="p">))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span><span class="o">.</span><span class="n">predicted_prob</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="go">array([0.6667, 0.3333])</span>
+</pre></div>
+</div>
+</div>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2221,7 +2246,7 @@ nonstationary time series and the business cycle. <em>Econometrica</em>,
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
