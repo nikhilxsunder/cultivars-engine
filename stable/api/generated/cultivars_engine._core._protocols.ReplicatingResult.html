@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:52:39+00:00" />
     <title>ReplicatingResult &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.ReplicatingResult.d8c81b04-a811-4454-9f86-5bb5685184cc.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.ReplicatingResult.9f254fb7-58a0-4ed7-b33a-1add3a21c4b3.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._protocols.ReplicatingResult';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,23 +1962,61 @@
 <h1>ReplicatingResult<a class="headerlink" href="#replicatingresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.ReplicatingResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._protocols.</span></span><span class="sig-name descname"><span class="pre">ReplicatingResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L160-L177"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ReplicatingResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._protocols.</span></span><span class="sig-name descname"><span class="pre">ReplicatingResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L544-L609"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ReplicatingResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Protocol" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Protocol</span></code></a></p>
 <p>What a posterior predictive check reads from a fitted Bayesian result.</p>
-<p>A result that can replicate its own sample – simulate, from each of a
-set of retained draws, a data set of the same shape as the one it was
-fitted to – is a result whose fit can be checked against the features
-of the data it claims to explain. <code class="docutils literal notranslate"><span class="pre">observed</span></code> is the panel the
-replications are shaped like, which for a conditional model is the
-effective sample after the presample it conditions on.</p>
+<p>A result that can replicate its own sample, that is simulate from
+each of a set of retained draws a data set of the same shape as the
+one it was fitted to, is a result whose fit can be checked against
+the features of the data it claims to explain. The check computes a
+statistic on the observed sample and on each replication and reports
+where the observed value falls,</p>
+<div class="math notranslate nohighlight">
+\[p = \Pr\bigl(T(y^{\mathrm{rep}}) \ge T(y) \mid y\bigr) .\]</div>
+<p><code class="docutils literal notranslate"><span class="pre">observed</span></code> is the panel the replications are shaped like, which for
+a conditional model is the effective sample after the presample it
+conditions on.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">isinstance</span></code> checks for the two names. That the replications
+have the shape of <code class="docutils literal notranslate"><span class="pre">observed</span></code> is the reader’s assumption.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._ReplicationMixin.html#cultivars_engine._internals._mixins._ReplicationMixin" title="cultivars_engine._internals._mixins._ReplicationMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ReplicationMixin</span></code></a>
+– the implementation the package’s sampled results inherit.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._estimators._predictive_pvalues.html#cultivars_engine._core._estimators._predictive_pvalues" title="cultivars_engine._core._estimators._predictive_pvalues"><code class="xref py py-func docutils literal notranslate"><span class="pre">_predictive_pvalues()</span></code></a>
+– the comparison of observed and replicated statistics.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.checks.posterior_predictive_check.html#cultivars.bayes.checks.posterior_predictive_check" title="(in cultivars v1.0)"><code class="xref py py-func docutils literal notranslate"><span class="pre">posterior_predictive_check()</span></code></a> –
+the public check.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._protocols.ReplicatingModel.html#cultivars_engine._core._protocols.ReplicatingModel" title="cultivars_engine._core._protocols.ReplicatingModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReplicatingModel</span></code></a> – the counterpart for the prior.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Sampled</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">observed</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">50</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">posterior_replications</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_replications</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="n">n_replications</span><span class="p">,</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">observed</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">Sampled</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">ReplicatingResult</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">ReplicatingModel</span><span class="p">)</span>
+<span class="go">(True, False)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span><span class="o">.</span><span class="n">posterior_replications</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(10, 50, 2)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.ReplicatingResult.observed" title="cultivars_engine._core._protocols.ReplicatingResult.observed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">observed</span></code></a></p></td>
-<td><p></p></td>
+<td><p>The sample the replications are shaped like, <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1988,7 +2027,7 @@ effective sample after the presample it conditions on.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.ReplicatingResult.posterior_replications" title="cultivars_engine._core._protocols.ReplicatingResult.posterior_replications"><code class="xref py py-obj docutils literal notranslate"><span class="pre">posterior_replications</span></code></a>([n_replications, seed])</p></td>
-<td><p></p></td>
+<td><p>Replicated samples, each simulated from one posterior draw.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1998,19 +2037,29 @@ effective sample after the presample it conditions on.</p>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.ReplicatingResult.observed">
-<span class="sig-prename descclassname"><span class="pre">ReplicatingResult.</span></span><span class="sig-name descname"><span class="pre">observed</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L172-L173"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ReplicatingResult.observed" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">ReplicatingResult.</span></span><span class="sig-name descname"><span class="pre">observed</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L591-L594"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ReplicatingResult.observed" title="Link to this definition">#</a></dt>
+<dd><p>The sample the replications are shaped like, <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code>.</p>
+</dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.ReplicatingResult.posterior_replications">
-<span class="sig-prename descclassname"><span class="pre">ReplicatingResult.</span></span><span class="sig-name descname"><span class="pre">posterior_replications</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_replications</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">...</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">...</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L175-L177"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ReplicatingResult.posterior_replications" title="Link to this definition">#</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+<span class="sig-prename descclassname"><span class="pre">ReplicatingResult.</span></span><span class="sig-name descname"><span class="pre">posterior_replications</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_replications</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">...</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">...</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L596-L609"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ReplicatingResult.posterior_replications" title="Link to this definition">#</a></dt>
+<dd><p>Replicated samples, each simulated from one posterior draw.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_replications</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of replicated data sets.</p></li>
+<li><p><strong>seed</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generator</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Seed or generator for the innovations.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>An array of shape <code class="docutils literal notranslate"><span class="pre">(n_replications,</span> <span class="pre">nobs,</span> <span class="pre">k)</span></code> aligned with
+<a class="reference internal" href="#cultivars_engine._core._protocols.ReplicatingResult.observed" title="cultivars_engine._core._protocols.ReplicatingResult.observed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">observed</span></code></a>.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2248,7 +2297,7 @@ effective sample after the presample it conditions on.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

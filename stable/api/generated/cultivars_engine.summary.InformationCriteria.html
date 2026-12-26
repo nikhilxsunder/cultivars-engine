@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:52:39+00:00" />
     <title>InformationCriteria &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.summary.InformationCriteria.98703985-9016-4489-b99e-e8187bacf751.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine.summary.InformationCriteria.430f6643-1876-4e0a-ad3d-5d15a28e9d13.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine.summary.InformationCriteria';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1960,16 +1961,72 @@
 <dt class="sig sig-object py" id="cultivars_engine.summary.InformationCriteria">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine.summary.</span></span><span class="sig-name descname"><span class="pre">InformationCriteria</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">aic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hqic</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cultivars_engine.summary.InformationCriteria" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.NamedTuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">NamedTuple</span></code></a></p>
-<p>Model-selection criteria computed from a fitted log-likelihood.</p>
+<p>The Akaike, Schwarz and Hannan-Quinn criteria of one fit.</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{AIC} = -2\ell + 2k, \qquad
+\mathrm{BIC} = -2\ell + k \log n, \qquad
+\mathrm{HQIC} = -2\ell + 2k \log\log n ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\ell\)</span> the maximized log-likelihood, <span class="math notranslate nohighlight">\(k\)</span> the number
+of free parameters and <span class="math notranslate nohighlight">\(n\)</span> the number of observations. Each
+trades fit against size and the smaller value is preferred. The three
+differ only in the price of a parameter: 2 for Akaike, <span class="math notranslate nohighlight">\(\log n\)</span>
+for Schwarz and <span class="math notranslate nohighlight">\(2 \log\log n\)</span> for Hannan-Quinn, so that in any
+sample of 16 observations or more the Akaike criterion is the most
+permissive and the Schwarz criterion the strictest. The Schwarz and
+Hannan-Quinn criteria select the true order consistently when it is
+among the candidates; the Akaike criterion does not, and is the one
+aimed at forecast accuracy.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>aic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Akaike information criterion, <code class="docutils literal notranslate"><span class="pre">-2</span> <span class="pre">*</span> <span class="pre">llf</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">k</span></code>.</p></li>
-<li><p><strong>bic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Bayesian (Schwarz) criterion, <code class="docutils literal notranslate"><span class="pre">-2</span> <span class="pre">*</span> <span class="pre">llf</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">*</span> <span class="pre">log(n)</span></code>.</p></li>
-<li><p><strong>hqic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Hannan-Quinn criterion, <code class="docutils literal notranslate"><span class="pre">-2</span> <span class="pre">*</span> <span class="pre">llf</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">k</span> <span class="pre">*</span> <span class="pre">log(log(n))</span></code>.</p></li>
+<li><p><strong>aic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Akaike information criterion.</p></li>
+<li><p><strong>bic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Schwarz (Bayesian) information criterion.</p></li>
+<li><p><strong>hqic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Hannan-Quinn information criterion.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The values are on the scale of <span class="math notranslate nohighlight">\(-2\ell\)</span> for the whole
+sample, not per observation. They compare fits to the same
+observations of the same variable; a difference between fits on
+different samples or different transformations of the data means
+nothing. The record is a tuple and can be built directly from
+three numbers, which checks nothing.</p>
+<p>The public name is
+<a class="reference internal" href="#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><code class="xref py py-class docutils literal notranslate"><span class="pre">cultivars_engine.summary.InformationCriteria</span></code></a>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#cultivars_engine.summary.InformationCriteria.from_likelihood" title="cultivars_engine.summary.InformationCriteria.from_likelihood"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_likelihood()</span></code></a> – the constructor the results use.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._ComparisonMixin.html#cultivars_engine._internals._mixins._ComparisonMixin.information_criteria" title="cultivars_engine._internals._mixins._ComparisonMixin.information_criteria"><code class="xref py py-attr docutils literal notranslate"><span class="pre">information_criteria</span></code></a>
+– where a fitted result builds its record.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._ComparisonMixin.html#cultivars_engine._internals._mixins._ComparisonMixin.compare" title="cultivars_engine._internals._mixins._ComparisonMixin.compare"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compare()</span></code></a>
+– which ranks results by one of the three.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Akaike, H. (1974). A new look at the statistical model
+identification. <em>IEEE Transactions on Automatic Control</em>, 19(6),
+716-723.</p>
+<p>Schwarz, G. (1978). Estimating the dimension of a model. <em>Annals
+of Statistics</em>, 6(2), 461-464.</p>
+<p>Hannan, E. J., &amp; Quinn, B. G. (1979). The determination of the
+order of an autoregression. <em>Journal of the Royal Statistical
+Society: Series B</em>, 41(2), 190-195.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.html#module-cultivars_engine.summary"><span class="nn">cultivars_engine.summary</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><span class="n">InformationCriteria</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><span class="n">ic</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.from_likelihood" title="cultivars_engine.summary.InformationCriteria.from_likelihood"><span class="n">InformationCriteria</span><span class="o">.</span><span class="n">from_likelihood</span></a><span class="p">(</span><span class="o">-</span><span class="mf">100.0</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.aic" title="cultivars_engine.summary.InformationCriteria.aic"><span class="n">ic</span><span class="o">.</span><span class="n">aic</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.bic" title="cultivars_engine.summary.InformationCriteria.bic"><span class="n">ic</span><span class="o">.</span><span class="n">bic</span></a><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.hqic" title="cultivars_engine.summary.InformationCriteria.hqic"><span class="n">ic</span><span class="o">.</span><span class="n">hqic</span></a><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="go">(206.0, 215.89, 210.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">aic</span><span class="p">,</span> <span class="n">bic</span><span class="p">,</span> <span class="n">hqic</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><span class="n">ic</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><span class="n">aic</span> <span class="o">&lt;</span> <span class="n">hqic</span> <span class="o">&lt;</span> <span class="n">bic</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
@@ -2008,7 +2065,7 @@
 <td><p>Return a new _InformationCriteria object replacing specified fields with new values</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine.summary.InformationCriteria.from_likelihood" title="cultivars_engine.summary.InformationCriteria.from_likelihood"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_likelihood</span></code></a>(llf, nobs, n_params)</p></td>
-<td><p>Compute all three information criteria from a fit summary.</p></td>
+<td><p>Compute the three criteria from a log-likelihood and two counts.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2056,34 +2113,49 @@
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine.summary.InformationCriteria.from_likelihood">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">InformationCriteria.</span></span><span class="sig-name descname"><span class="pre">from_likelihood</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">llf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_containers.py#L285-L317"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine.summary.InformationCriteria.from_likelihood" title="Link to this definition">#</a></dt>
-<dd><p>Compute all three information criteria from a fit summary.</p>
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">InformationCriteria.</span></span><span class="sig-name descname"><span class="pre">from_likelihood</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">llf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_containers.py#L604-L650"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine.summary.InformationCriteria.from_likelihood" title="Link to this definition">#</a></dt>
+<dd><p>Compute the three criteria from a log-likelihood and two counts.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>llf</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Maximized log-likelihood.</p></li>
-<li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of observations the likelihood was evaluated on.</p></li>
-<li><p><strong>n_params</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Number of free parameters, including the innovation
-variance. Fractional under shrinkage, which charges the
-effective rather than the nominal freedom.</p></li>
+<li><p><strong>llf</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Maximized log-likelihood <span class="math notranslate nohighlight">\(\ell\)</span>.</p></li>
+<li><p><strong>nobs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of observations <span class="math notranslate nohighlight">\(n\)</span> the likelihood was
+evaluated on.</p></li>
+<li><p><strong>n_params</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Number of free parameters <span class="math notranslate nohighlight">\(k\)</span>, the innovation
+variance included. It may be fractional: under shrinkage the
+results charge the effective number of parameters, not the
+nominal one.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><code class="xref py py-class docutils literal notranslate"><span class="pre">InformationCriteria</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The populated <code class="xref py py-class docutils literal notranslate"><span class="pre">_InformationCriteria</span></code>.</p>
+<dd class="field-odd"><p>The record of the three criteria.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">nobs</span> <span class="pre">&lt;</span> <span class="pre">3</span></code> (<code class="docutils literal notranslate"><span class="pre">log(log(n))</span></code> is undefined or
-    negative below that) or <code class="docutils literal notranslate"><span class="pre">n_params</span></code> is negative.</p>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">nobs</span></code> is below three, where
+    <span class="math notranslate nohighlight">\(\log\log n\)</span> is negative or undefined, or <code class="docutils literal notranslate"><span class="pre">n_params</span></code>
+    is negative.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">nan</span></code> log-likelihood is not refused and gives three <code class="docutils literal notranslate"><span class="pre">nan</span></code>
+values. Below 16 observations the Hannan-Quinn penalty is smaller
+than the Akaike one, and below eight so is the Schwarz penalty.</p>
+</div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ic</span> <span class="o">=</span> <span class="n">_InformationCriteria</span><span class="o">.</span><span class="n">from_likelihood</span><span class="p">(</span><span class="o">-</span><span class="mf">100.0</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">ic</span><span class="o">.</span><span class="n">aic</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cultivars_engine.summary</span><span class="w"> </span><span class="kn">import</span> <span class="n">InformationCriteria</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ic</span> <span class="o">=</span> <span class="n">InformationCriteria</span><span class="o">.</span><span class="n">from_likelihood</span><span class="p">(</span><span class="o">-</span><span class="mf">100.0</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">ic</span><span class="o">.</span><span class="n">aic</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="go">206.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">InformationCriteria</span><span class="o">.</span><span class="n">from_likelihood</span><span class="p">(</span><span class="o">-</span><span class="mf">100.0</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">)</span><span class="o">.</span><span class="n">aic</span>
+<span class="go">205.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">InformationCriteria</span><span class="o">.</span><span class="n">from_likelihood</span><span class="p">(</span><span class="o">-</span><span class="mf">100.0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">nobs must be &gt;= 3 to form criteria; ...</span>
 </pre></div>
 </div>
 </div>
@@ -2332,7 +2404,7 @@ effective rather than the nominal freedom.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

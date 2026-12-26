@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:52:39+00:00" />
     <title>VolatilityResult &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.VolatilityResult.f61cedbb-46ca-48f7-aa04-4f10a0aff900.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.VolatilityResult.8bbbc627-d885-4494-9608-8a548ada001a.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._protocols.VolatilityResult';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,26 +1962,62 @@
 <h1>VolatilityResult<a class="headerlink" href="#volatilityresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.VolatilityResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._protocols.</span></span><span class="sig-name descname"><span class="pre">VolatilityResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L75-L82"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.VolatilityResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._protocols.</span></span><span class="sig-name descname"><span class="pre">VolatilityResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L195-L238"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.VolatilityResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._core._protocols.FittedResult.html#cultivars_engine._core._protocols.FittedResult" title="cultivars_engine._core._protocols.FittedResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FittedResult</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Protocol" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Protocol</span></code></a></p>
-<p>A fitted model carrying a time-varying conditional-variance path.</p>
+<p>A fitted result that carries a conditional-variance path.</p>
+<p>Extends <a class="reference internal" href="cultivars_engine._core._protocols.FittedResult.html#cultivars_engine._core._protocols.FittedResult" title="cultivars_engine._core._protocols.FittedResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FittedResult</span></code></a> with the fitted variance
+<span class="math notranslate nohighlight">\(\sigma_t^2\)</span> of a GARCH-type model and its square root.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The contract inherits the six members of <a class="reference internal" href="cultivars_engine._core._protocols.FittedResult.html#cultivars_engine._core._protocols.FittedResult" title="cultivars_engine._core._protocols.FittedResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FittedResult</span></code></a>
+and with them its gap: a fitted GARCH result has the two variance
+members, through
+<a class="reference internal" href="cultivars_engine._internals._mixins._ConditionalVarianceMixin.html#cultivars_engine._internals._mixins._ConditionalVarianceMixin" title="cultivars_engine._internals._mixins._ConditionalVarianceMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceMixin</span></code></a>,
+and still fails the check for want of <code class="docutils literal notranslate"><span class="pre">aic</span></code>, <code class="docutils literal notranslate"><span class="pre">bic</span></code> and
+<code class="docutils literal notranslate"><span class="pre">hqic</span></code>. Nothing in either distribution reads the contract.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._core._protocols.FittedResult.html#cultivars_engine._core._protocols.FittedResult" title="cultivars_engine._core._protocols.FittedResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FittedResult</span></code></a> – the contract extended.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._recursions._linear_variance_recursion.html#cultivars_engine._core._recursions._linear_variance_recursion" title="cultivars_engine._core._recursions._linear_variance_recursion"><code class="xref py py-func docutils literal notranslate"><span class="pre">_linear_variance_recursion()</span></code></a>
+– one of the recursions that produces such a path.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The variance members alone are not enough; the inherited ones are
+required too:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Variance</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">conditional_variance</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">])</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#property" title="property"><span class="nd">@property</span></a>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">conditional_volatility</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.sqrt.html#numpy.sqrt" title="numpy.sqrt"><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span></a><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">conditional_variance</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">Variance</span><span class="p">(),</span> <span class="n">VolatilityResult</span><span class="p">)</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Variance</span><span class="p">()</span><span class="o">.</span><span class="n">conditional_volatility</span>
+<span class="go">array([1., 2.])</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.VolatilityResult.conditional_volatility" title="cultivars_engine._core._protocols.VolatilityResult.conditional_volatility"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conditional_volatility</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Conditional standard deviation <span class="math notranslate nohighlight">\(\sigma_t\)</span>, the root of the variance.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.VolatilityResult.conditional_variance" title="cultivars_engine._core._protocols.VolatilityResult.conditional_variance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conditional_variance</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Fitted conditional variance <span class="math notranslate nohighlight">\(\sigma_t^2\)</span>, one value per observation.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.VolatilityResult.llf" title="cultivars_engine._core._protocols.VolatilityResult.llf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">llf</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Maximized log-likelihood of the fit.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.VolatilityResult.nobs" title="cultivars_engine._core._protocols.VolatilityResult.nobs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nobs</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Number of observations the likelihood was evaluated on.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1990,24 +2027,24 @@
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.VolatilityResult.conditional_volatility">
-<span class="sig-prename descclassname"><span class="pre">VolatilityResult.</span></span><span class="sig-name descname"><span class="pre">conditional_volatility</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L81-L82"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.VolatilityResult.conditional_volatility" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">VolatilityResult.</span></span><span class="sig-name descname"><span class="pre">conditional_volatility</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L235-L238"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.VolatilityResult.conditional_volatility" title="Link to this definition">#</a></dt>
+<dd><p>Conditional standard deviation <span class="math notranslate nohighlight">\(\sigma_t\)</span>, the root of the variance.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.VolatilityResult.conditional_variance">
 <span class="sig-prename descclassname"><span class="pre">VolatilityResult.</span></span><span class="sig-name descname"><span class="pre">conditional_variance</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._core._protocols.VolatilityResult.conditional_variance" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<dd><p>Fitted conditional variance <span class="math notranslate nohighlight">\(\sigma_t^2\)</span>, one value per observation.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.VolatilityResult.llf">
 <span class="sig-prename descclassname"><span class="pre">VolatilityResult.</span></span><span class="sig-name descname"><span class="pre">llf</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._core._protocols.VolatilityResult.llf" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<dd><p>Maximized log-likelihood of the fit.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.VolatilityResult.nobs">
 <span class="sig-prename descclassname"><span class="pre">VolatilityResult.</span></span><span class="sig-name descname"><span class="pre">nobs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._core._protocols.VolatilityResult.nobs" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<dd><p>Number of observations the likelihood was evaluated on.</p>
+</dd></dl>
 </section>
 </section>
 
@@ -2246,7 +2283,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

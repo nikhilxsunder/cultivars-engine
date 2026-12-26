@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._containers.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Reusable value objects shared by internal mechanisms and public results. Classes:" />
+<meta property="og:description" content="Value records shared by the engine’s mechanisms and its public results. Five small types that carry numbers between layers and compute almost nothing: a standardized array with what undoes it, a lag polynomial, the three information criteria, the output of one Kalman forward pass, and the structu..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Reusable value objects shared by internal mechanisms and public results. Classes:" />
+<meta name="description" content="Value records shared by the engine’s mechanisms and its public results. Five small types that carry numbers between layers and compute almost nothing: a standardized array with what undoes it, a lag polynomial, the three information criteria, the output of one Kalman forward pass, and the structu..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:52:39+00:00" />
     <title>cultivars_engine._core._containers &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._containers.6148e301-04b4-4a84-a188-35ad1bbfbd7a.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._containers.24a1cd59-a01a-464b-89bd-5bead6af4b62.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._containers';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,22 +1956,79 @@
                   
   <section id="module-cultivars_engine._core._containers">
 <span id="cultivars-engine-core-containers"></span><h1>cultivars_engine._core._containers<a class="headerlink" href="#module-cultivars_engine._core._containers" title="Link to this heading">#</a></h1>
-<p>Reusable value objects shared by internal mechanisms and public results.</p>
+<p>Value records shared by the engine’s mechanisms and its public results.</p>
+<p>Five small types that carry numbers between layers and compute almost
+nothing: a standardized array with what undoes it, a lag polynomial,
+the three information criteria, the output of one Kalman forward
+pass, and the structure of an estimation summary.</p>
+<p>Two commitments shape the module. First, a record is a value: three
+are named tuples, the summary is a frozen dataclass with slots, and
+the polynomial keeps its coefficients in a read-only array, so a
+record can be shared between a model, its result and a caller without
+any of them being able to change what the others see. Second, nothing
+is rendered or imported before it is asked for. The summary stores a
+title, pairs, rows and notes as strings and formats them only inside
+a renderer, and pandas and polars are imported inside the two methods
+that return a frame, so the engine works without either.</p>
+<p>Two of the records are public. <a class="reference internal" href="cultivars_engine._core._containers._InformationCriteria.html#cultivars_engine._core._containers._InformationCriteria" title="cultivars_engine._core._containers._InformationCriteria"><code class="xref py py-class docutils literal notranslate"><span class="pre">_InformationCriteria</span></code></a> and
+<a class="reference internal" href="cultivars_engine._core._containers._SummaryTable.html#cultivars_engine._core._containers._SummaryTable" title="cultivars_engine._core._containers._SummaryTable"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SummaryTable</span></code></a> are re-exported by
+<a class="reference internal" href="cultivars_engine.summary.html#module-cultivars_engine.summary" title="cultivars_engine.summary"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine.summary</span></code></a> as <code class="docutils literal notranslate"><span class="pre">InformationCriteria</span></code> and
+<code class="docutils literal notranslate"><span class="pre">SummaryTable</span></code>, and that module rebinds their <code class="docutils literal notranslate"><span class="pre">__module__</span></code> and
+<code class="docutils literal notranslate"><span class="pre">__name__</span></code> to the public spelling. Their <code class="docutils literal notranslate"><span class="pre">repr</span></code>, their pickles and
+their pages in the reference therefore carry the public name, and
+their docstrings are written to be read under it.</p>
+<p>Layout. <a class="reference internal" href="cultivars_engine._core._containers._Standardized.html#cultivars_engine._core._containers._Standardized" title="cultivars_engine._core._containers._Standardized"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Standardized</span></code></a> is what
+<a class="reference internal" href="cultivars_engine._core._transforms._standardize.html#cultivars_engine._core._transforms._standardize" title="cultivars_engine._core._transforms._standardize"><code class="xref py py-func docutils literal notranslate"><span class="pre">_standardize()</span></code></a> returns.
+<a class="reference internal" href="cultivars_engine._core._containers._LagPolynomial.html#cultivars_engine._core._containers._LagPolynomial" title="cultivars_engine._core._containers._LagPolynomial"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LagPolynomial</span></code></a> is a scalar or matrix polynomial in the lag
+operator. <a class="reference internal" href="cultivars_engine._core._containers._InformationCriteria.html#cultivars_engine._core._containers._InformationCriteria" title="cultivars_engine._core._containers._InformationCriteria"><code class="xref py py-class docutils literal notranslate"><span class="pre">_InformationCriteria</span></code></a> is built by every result that
+has a likelihood. <a class="reference internal" href="cultivars_engine._core._containers._ForwardPass.html#cultivars_engine._core._containers._ForwardPass" title="cultivars_engine._core._containers._ForwardPass"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ForwardPass</span></code></a> is what the linear-Gaussian
+state space of <a class="reference internal" href="cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates" title="cultivars_engine._internals._substrates"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals._substrates</span></code></a> hands
+from its forward recursion to its filter, likelihood and smoother.
+<a class="reference internal" href="cultivars_engine._core._containers._SummaryTable.html#cultivars_engine._core._containers._SummaryTable" title="cultivars_engine._core._containers._SummaryTable"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SummaryTable</span></code></a> is what every <code class="docutils literal notranslate"><span class="pre">summary()</span></code> returns.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Because of the rebinding, <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">--doctest-modules</span></code> collects
+the class docstrings of the two public records under
+<a class="reference internal" href="cultivars_engine.summary.html#module-cultivars_engine.summary" title="cultivars_engine.summary"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine.summary</span></code></a> and does not collect the examples
+in their methods at all: the classes no longer belong to this
+module by name, and their methods do not belong to that one by
+their globals. Those examples import the public names, and
+nothing in the test suite runs them.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The criteria of a fit, and a summary built around them:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.html#module-cultivars_engine.summary"><span class="nn">cultivars_engine.summary</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><span class="n">InformationCriteria</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable" title="cultivars_engine.summary.SummaryTable"><span class="n">SummaryTable</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><span class="n">ic</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.from_likelihood" title="cultivars_engine.summary.InformationCriteria.from_likelihood"><span class="n">InformationCriteria</span><span class="o">.</span><span class="n">from_likelihood</span></a><span class="p">(</span><span class="o">-</span><span class="mf">281.4</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.aic" title="cultivars_engine.summary.InformationCriteria.aic"><span class="n">ic</span><span class="o">.</span><span class="n">aic</span></a><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.aic" title="cultivars_engine.summary.InformationCriteria.aic"><span class="n">ic</span><span class="o">.</span><span class="n">aic</span></a> <span class="o">&lt;</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.hqic" title="cultivars_engine.summary.InformationCriteria.hqic"><span class="n">ic</span><span class="o">.</span><span class="n">hqic</span></a> <span class="o">&lt;</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.bic" title="cultivars_engine.summary.InformationCriteria.bic"><span class="n">ic</span><span class="o">.</span><span class="n">bic</span></a><span class="p">)</span>
+<span class="go">(568.8, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable" title="cultivars_engine.summary.SummaryTable"><span class="n">table</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable" title="cultivars_engine.summary.SummaryTable"><span class="n">SummaryTable</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">title</span><span class="o">=</span><span class="s2">"AR(1)"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">metadata</span><span class="o">=</span><span class="p">((</span><span class="s2">"No. Observations"</span><span class="p">,</span> <span class="s2">"200"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"AIC"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.aic" title="cultivars_engine.summary.InformationCriteria.aic"><span class="n">ic</span><span class="o">.</span><span class="n">aic</span></a><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">columns</span><span class="o">=</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"coef"</span><span class="p">,</span> <span class="s2">"std err"</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">rows</span><span class="o">=</span><span class="p">((</span><span class="s2">"const"</span><span class="p">,</span> <span class="s2">"0.012"</span><span class="p">,</span> <span class="s2">"0.071"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"ar.L1"</span><span class="p">,</span> <span class="s2">"0.512"</span><span class="p">,</span> <span class="s2">"0.061"</span><span class="p">)),</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">text</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable.to_text" title="cultivars_engine.summary.SummaryTable.to_text"><span class="n">table</span><span class="o">.</span><span class="n">to_text</span></a><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#str.splitlines" title="str.splitlines"><span class="n">text</span><span class="o">.</span><span class="n">splitlines</span></a><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#str.splitlines" title="str.splitlines"><span class="n">text</span><span class="o">.</span><span class="n">splitlines</span></a><span class="p">()[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span>
+<span class="go">('AR(1)', 'ar.L1     0.512     0.061')</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._containers._ForwardPass.html#cultivars_engine._core._containers._ForwardPass" title="cultivars_engine._core._containers._ForwardPass"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ForwardPass</span></code></a></p></td>
-<td><p>Everything one Kalman forward pass produces, before result assembly.</p></td>
+<td><p>Everything one Kalman forward pass produces, before a result is assembled.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._containers._InformationCriteria.html#cultivars_engine._core._containers._InformationCriteria" title="cultivars_engine._core._containers._InformationCriteria"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_InformationCriteria</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._containers._LagPolynomial.html#cultivars_engine._core._containers._LagPolynomial" title="cultivars_engine._core._containers._LagPolynomial"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_LagPolynomial</span></code></a></p></td>
-<td><p>A scalar or matrix lag polynomial <a href="#id1"><span class="problematic" id="id2">``</span></a>c_0 + c_1 L + .</p></td>
+<td><p>A scalar or matrix polynomial in the lag operator.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._containers._Standardized.html#cultivars_engine._core._containers._Standardized" title="cultivars_engine._core._containers._Standardized"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_Standardized</span></code></a></p></td>
-<td><p>A standardized series together with the parameters needed to invert it.</p></td>
+<td><p>A standardized array together with the location and scale that undo it.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._containers._SummaryTable.html#cultivars_engine._core._containers._SummaryTable" title="cultivars_engine._core._containers._SummaryTable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_SummaryTable</span></code></a></p></td>
 <td><p></p></td>
@@ -2209,7 +2266,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

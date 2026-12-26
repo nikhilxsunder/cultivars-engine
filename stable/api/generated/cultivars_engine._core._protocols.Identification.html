@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:52:39+00:00" />
     <title>Identification &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.Identification.4e10bbb0-c34f-4034-94ba-46564690add5.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.Identification.d071765c-c634-4e79-ab0e-c38374202010.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._protocols.Identification';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,23 +1961,78 @@
 <h1>Identification<a class="headerlink" href="#identification" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.Identification">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._protocols.</span></span><span class="sig-name descname"><span class="pre">Identification</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L113-L124"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.Identification" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._protocols.</span></span><span class="sig-name descname"><span class="pre">Identification</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">R</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L349-L418"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.Identification" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Protocol" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Protocol</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">R</span></code>]</p>
-<p>An identification scheme: reduced-form innovations in, a structural view out.</p>
-<p>The strategy-object contract behind <code class="docutils literal notranslate"><span class="pre">result.identify(strategy)</span></code>. A scheme
-is a declaration – which restrictions turn correlated innovations into
-economic shocks – and this protocol is what lets that declaration be
-passed to any closed reduced-form result rather than being welded to one
-model family. Point-identified schemes return a single structural result;
-set-identified schemes return the accepted set.</p>
+<p>An identification scheme: a reduced form in, a structural view out.</p>
+<p>The strategy-object contract behind <code class="docutils literal notranslate"><span class="pre">result.identify(strategy)</span></code>. A
+scheme is a declaration, which restrictions turn correlated
+innovations into economic shocks, and this protocol is what lets
+that declaration be passed to any closed reduced-form result instead
+of being tied to one model family. The type parameter <code class="docutils literal notranslate"><span class="pre">R</span></code> is what
+the scheme returns: a single structural result for a
+point-identified scheme, the accepted set for a set-identified one.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The schemes shipped in <code class="docutils literal notranslate"><span class="pre">cultivars.multivariate.structural</span></code> do
+not satisfy this contract. They follow the base class
+<a class="reference internal" href="cultivars_engine._internals._models._IdentificationModel.html#cultivars_engine._internals._models._IdentificationModel" title="cultivars_engine._internals._models._IdentificationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">_IdentificationModel</span></code></a>,
+which takes the result in its constructor and defines
+<code class="docutils literal notranslate"><span class="pre">identify()</span></code> with no argument, as in
+<code class="docutils literal notranslate"><span class="pre">RecursiveSVAR(result).identify()</span></code>. Passing such a scheme to
+<code class="docutils literal notranslate"><span class="pre">result.identify</span></code> calls <code class="docutils literal notranslate"><span class="pre">scheme.identify(result)</span></code> and raises a
+<code class="docutils literal notranslate"><span class="pre">TypeError</span></code>. Only a scheme written to the signature below works
+with <code class="docutils literal notranslate"><span class="pre">result.identify</span></code>. The second example pins the mismatch.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The protocol is generic and is not decorated with
+<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.runtime_checkable" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">typing.runtime_checkable()</span></code></a>, so <code class="docutils literal notranslate"><span class="pre">isinstance</span></code> raises a
+<code class="docutils literal notranslate"><span class="pre">TypeError</span></code> on it; it is a contract for a type checker. It is
+public as <a class="reference internal" href="cultivars_engine.typing.Identification.html#cultivars_engine.typing.Identification" title="cultivars_engine.typing.Identification"><code class="xref py py-class docutils literal notranslate"><span class="pre">cultivars_engine.typing.Identification</span></code></a>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._VectorPropagationMixin.html#cultivars_engine._internals._mixins._VectorPropagationMixin.identify" title="cultivars_engine._internals._mixins._VectorPropagationMixin.identify"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identify()</span></code></a>
+– the method of a closed result that takes a scheme.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._protocols.ClosedSystemResult.html#cultivars_engine._core._protocols.ClosedSystemResult" title="cultivars_engine._core._protocols.ClosedSystemResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClosedSystemResult</span></code></a>
+– what the scheme is handed.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._protocols.StructuralResult.html#cultivars_engine._core._protocols.StructuralResult" title="cultivars_engine._core._protocols.StructuralResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">StructuralResult</span></code></a> –
+what a point-identified scheme returns.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A scheme written to the contract, here the lower-triangular
+factor of the innovation covariance:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Triangular</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">identify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">result</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.cholesky.html#numpy.linalg.cholesky" title="numpy.linalg.cholesky"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cholesky</span></a><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">sigma_u</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">System</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">sigma_u</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">4.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Triangular</span><span class="p">()</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="n">System</span><span class="p">())</span>
+<span class="go">array([[2., 0.],</span>
+<span class="go">       [1., 1.]])</span>
+</pre></div>
+</div>
+<p>The base class of the shipped schemes has the other signature:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/inspect.html#module-inspect"><span class="nn">inspect</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models.html#module-cultivars_engine._internals._models"><span class="nn">cultivars_engine._internals._models</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._IdentificationModel.html#cultivars_engine._internals._models._IdentificationModel" title="cultivars_engine._internals._models._IdentificationModel"><span class="n">_IdentificationModel</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#list"><span class="nb">list</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/inspect.html#inspect.signature"><span class="n">inspect</span><span class="o">.</span><span class="n">signature</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._IdentificationModel.html#cultivars_engine._internals._models._IdentificationModel.identify" title="cultivars_engine._internals._models._IdentificationModel.identify"><span class="n">_IdentificationModel</span><span class="o">.</span><span class="n">identify</span></a><span class="p">)</span><span class="o">.</span><span class="n">parameters</span><span class="p">)</span>
+<span class="go">['self']</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#list"><span class="nb">list</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/inspect.html#inspect.signature"><span class="n">inspect</span><span class="o">.</span><span class="n">signature</span></a><span class="p">(</span><span class="n">Identification</span><span class="o">.</span><span class="n">identify</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span><span class="p">)</span>
+<span class="go">['self', 'result']</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="methods">
 <h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.Identification.identify" title="cultivars_engine._core._protocols.Identification.identify"><code class="xref py py-obj docutils literal notranslate"><span class="pre">identify</span></code></a>(result)</p></td>
-<td><p></p></td>
+<td><p>Apply the scheme to a fitted reduced form.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1987,14 +2042,20 @@ set-identified schemes return the accepted set.</p>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.Identification.identify">
-<span class="sig-prename descclassname"><span class="pre">Identification.</span></span><span class="sig-name descname"><span class="pre">identify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L124-L124"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.Identification.identify" title="Link to this definition">#</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="docutils literal notranslate"><span class="pre">R</span></code></span></p>
+<span class="sig-prename descclassname"><span class="pre">Identification.</span></span><span class="sig-name descname"><span class="pre">identify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L409-L418"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.Identification.identify" title="Link to this definition">#</a></dt>
+<dd><p>Apply the scheme to a fitted reduced form.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>result</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._core._protocols.ClosedSystemResult.html#cultivars_engine._core._protocols.ClosedSystemResult" title="cultivars_engine._core._protocols.ClosedSystemResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClosedSystemResult</span></code></a></span>) – The closed reduced-form result to identify.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="docutils literal notranslate"><span class="pre">R</span></code></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The structural view the scheme constructs, of type <code class="docutils literal notranslate"><span class="pre">R</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2230,7 +2291,7 @@ set-identified schemes return the accepted set.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

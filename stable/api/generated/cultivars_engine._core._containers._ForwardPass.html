@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:52:39+00:00" />
     <title>_ForwardPass &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._containers._ForwardPass.bb78f0f9-c7f3-4100-80b7-5ca68c27efd3.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._containers._ForwardPass.5fa56c78-c4e6-43f5-a443-1ab4fc6b4dad.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._containers._ForwardPass';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,13 +1962,85 @@
 <h1>_ForwardPass<a class="headerlink" href="#forwardpass" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._containers.</span></span><span class="sig-name descname"><span class="pre">_ForwardPass</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">predicted_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predicted_state_cov</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filtered_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filtered_state_cov</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loglik_contrib</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">innovation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">innovation_precision</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs_design</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_containers.py#L320-L331"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._containers.</span></span><span class="sig-name descname"><span class="pre">_ForwardPass</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">predicted_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predicted_state_cov</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filtered_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filtered_state_cov</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loglik_contrib</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">innovation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">innovation_precision</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obs_design</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_containers.py#L653-L770"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.NamedTuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">NamedTuple</span></code></a></p>
-<p>Everything one Kalman forward pass produces, before result assembly.</p>
+<p>Everything one Kalman forward pass produces, before a result is assembled.</p>
+<p>For the state space <span class="math notranslate nohighlight">\(y_t = Z_t \alpha_t + d_t + \varepsilon_t\)</span>,
+<span class="math notranslate nohighlight">\(\alpha_{t+1} = T_t \alpha_t + c_t + R_t \eta_t\)</span>, one pass over
+<span class="math notranslate nohighlight">\(t = 1, \dots, n\)</span> gives the predicted and the filtered moments
+of the state,</p>
+<div class="math notranslate nohighlight">
+\[a_{t|t-1},\; P_{t|t-1}, \qquad a_{t|t},\; P_{t|t},\]</div>
+<p>and for the series observed at <span class="math notranslate nohighlight">\(t\)</span> the innovation, its
+precision and the rows of the design that produced it,</p>
+<div class="math notranslate nohighlight">
+\[v_t = y_t - Z_t a_{t|t-1} - d_t, \qquad
+F_t^{-1} = \bigl(Z_t P_{t|t-1} Z_t^\top + H_t\bigr)^{-1},\]</div>
+<p>together with the contribution to the Gaussian log-likelihood</p>
+<div class="math notranslate nohighlight">
+\[\ell_t = -\tfrac{1}{2} \bigl( p_t \log 2\pi + \log\lvert F_t \rvert
++ v_t^\top F_t^{-1} v_t \bigr) ,\]</div>
+<p>where <span class="math notranslate nohighlight">\(p_t\)</span> is the number of series observed. The filter reads
+the moments, the likelihood sums <span class="math notranslate nohighlight">\(\ell_t\)</span>, and the smoother
+runs backward over the innovations, so the pass is computed once and
+shared.</p>
 <dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>predicted_state</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <span class="math notranslate nohighlight">\(a_{t|t-1}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p></li>
+<li><p><strong>predicted_state_cov</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <span class="math notranslate nohighlight">\(P_{t|t-1}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></li>
+<li><p><strong>filtered_state</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <span class="math notranslate nohighlight">\(a_{t|t}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p></li>
+<li><p><strong>filtered_state_cov</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <span class="math notranslate nohighlight">\(P_{t|t}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></li>
+<li><p><strong>loglik_contrib</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – <span class="math notranslate nohighlight">\(\ell_t\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>.</p></li>
+<li><p><strong>obs_index</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.int_" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int_</span></code></a>]]</span>) – Per period, the indices of the series observed.</p></li>
+<li><p><strong>innovation</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span>) – Per period, <span class="math notranslate nohighlight">\(v_t\)</span> over the observed series.</p></li>
+<li><p><strong>innovation_precision</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span>) – Per period, <span class="math notranslate nohighlight">\(F_t^{-1}\)</span>.</p></li>
+<li><p><strong>obs_design</strong> – Per period, the observed rows of <span class="math notranslate nohighlight">\(Z_t\)</span>.</p></li>
+</ul>
+</dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The last four fields are lists of arrays and not arrays, because
+missing values make the number of observed series vary by period.
+A period with nothing observed holds empty arrays, contributes
+zero to the likelihood, and has its filtered moments equal to its
+predicted ones. The record is produced and read in
+<a class="reference internal" href="cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates" title="cultivars_engine._internals._substrates"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals._substrates</span></code></a> only.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LinearGaussianStateSpace</span></code></a>
+– whose forward recursion returns the record and whose
+<code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">loglikelihood</span></code> and <code class="docutils literal notranslate"><span class="pre">smooth</span></code> read it.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A local level observed in the first and third of three periods:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates.html#module-cultivars_engine._internals._substrates"><span class="nn">cultivars_engine._internals._substrates</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">_LinearGaussianStateSpace</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">model</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace"><span class="n">_LinearGaussianStateSpace</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span> <span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span>
+<span class="gp">... </span>    <span class="n">initial_state</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">],</span> <span class="n">initial_state_cov</span><span class="o">=</span><span class="p">[[</span><span class="mf">1.0</span><span class="p">]],</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/constants.html#numpy.nan" title="numpy.nan"><span class="n">np</span><span class="o">.</span><span class="n">nan</span></a><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._containers._ForwardPass.html#cultivars_engine._core._containers._ForwardPass" title="cultivars_engine._core._containers._ForwardPass"><span class="n">fwd</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace._forward" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace._forward"><span class="n">model</span><span class="o">.</span><span class="n">_forward</span></a><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._containers._ForwardPass.html#cultivars_engine._core._containers._ForwardPass" title="cultivars_engine._core._containers._ForwardPass"><span class="n">fwd</span></a><span class="p">,</span> <span class="n">_ForwardPass</span><span class="p">),</span> <span class="n">fwd</span><span class="o">.</span><span class="n">predicted_state_cov</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(True, (3, 1, 1))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">index</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._containers._ForwardPass.html#cultivars_engine._core._containers._ForwardPass.obs_index" title="cultivars_engine._core._containers._ForwardPass.obs_index"><span class="n">fwd</span><span class="o">.</span><span class="n">obs_index</span></a><span class="p">]</span>
+<span class="go">[[0], [], [0]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">v</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._core._containers._ForwardPass.html#cultivars_engine._core._containers._ForwardPass.innovation" title="cultivars_engine._core._containers._ForwardPass.innovation"><span class="n">fwd</span><span class="o">.</span><span class="n">innovation</span></a><span class="p">]</span>
+<span class="go">[[1.0], [], [1.5]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fwd</span><span class="o">.</span><span class="n">filtered_state</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.5, 0.5, 1.5714]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.isclose.html#numpy.isclose" title="numpy.isclose"><span class="n">np</span><span class="o">.</span><span class="n">isclose</span></a><span class="p">(</span><span class="n">fwd</span><span class="o">.</span><span class="n">loglik_contrib</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._substrates._LinearGaussianStateSpace.html#cultivars_engine._internals._substrates._LinearGaussianStateSpace.loglikelihood" title="cultivars_engine._internals._substrates._LinearGaussianStateSpace.loglikelihood"><span class="n">model</span><span class="o">.</span><span class="n">loglikelihood</span></a><span class="p">(</span><span class="n">y</span><span class="p">)))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1979,31 +2052,31 @@
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._containers._ForwardPass.filtered_state" title="cultivars_engine._core._containers._ForwardPass.filtered_state"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filtered_state</span></code></a></p></td>
-<td><p>Alias for field number 2</p></td>
+<td><p>Filtered state mean <span class="math notranslate nohighlight">\(a_{t|t}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._containers._ForwardPass.filtered_state_cov" title="cultivars_engine._core._containers._ForwardPass.filtered_state_cov"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filtered_state_cov</span></code></a></p></td>
-<td><p>Alias for field number 3</p></td>
+<td><p>Filtered state covariance <span class="math notranslate nohighlight">\(P_{t|t}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._containers._ForwardPass.innovation" title="cultivars_engine._core._containers._ForwardPass.innovation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">innovation</span></code></a></p></td>
-<td><p>Alias for field number 6</p></td>
+<td><p>Per period, the innovation <span class="math notranslate nohighlight">\(v_t\)</span> over the observed series.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._containers._ForwardPass.innovation_precision" title="cultivars_engine._core._containers._ForwardPass.innovation_precision"><code class="xref py py-obj docutils literal notranslate"><span class="pre">innovation_precision</span></code></a></p></td>
-<td><p>Alias for field number 7</p></td>
+<td><p>Per period, the inverse innovation covariance <span class="math notranslate nohighlight">\(F_t^{-1}\)</span>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._containers._ForwardPass.loglik_contrib" title="cultivars_engine._core._containers._ForwardPass.loglik_contrib"><code class="xref py py-obj docutils literal notranslate"><span class="pre">loglik_contrib</span></code></a></p></td>
-<td><p>Alias for field number 4</p></td>
+<td><p>Log-likelihood contribution <span class="math notranslate nohighlight">\(\ell_t\)</span> of each period, shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._containers._ForwardPass.obs_design" title="cultivars_engine._core._containers._ForwardPass.obs_design"><code class="xref py py-obj docutils literal notranslate"><span class="pre">obs_design</span></code></a></p></td>
-<td><p>Alias for field number 8</p></td>
+<td><p>Per period, the rows of <span class="math notranslate nohighlight">\(Z_t\)</span> for the observed series.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._containers._ForwardPass.obs_index" title="cultivars_engine._core._containers._ForwardPass.obs_index"><code class="xref py py-obj docutils literal notranslate"><span class="pre">obs_index</span></code></a></p></td>
-<td><p>Alias for field number 5</p></td>
+<td><p>Per period, the indices of the series with a finite observation.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._containers._ForwardPass.predicted_state" title="cultivars_engine._core._containers._ForwardPass.predicted_state"><code class="xref py py-obj docutils literal notranslate"><span class="pre">predicted_state</span></code></a></p></td>
-<td><p>Alias for field number 0</p></td>
+<td><p>One-step-ahead state mean <span class="math notranslate nohighlight">\(a_{t|t-1}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._containers._ForwardPass.predicted_state_cov" title="cultivars_engine._core._containers._ForwardPass.predicted_state_cov"><code class="xref py py-obj docutils literal notranslate"><span class="pre">predicted_state_cov</span></code></a></p></td>
-<td><p>Alias for field number 1</p></td>
+<td><p>One-step-ahead state covariance <span class="math notranslate nohighlight">\(P_{t|t-1}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2032,84 +2105,77 @@
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass._field_defaults">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">_field_defaults</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{}</span></span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass._field_defaults" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass._fields">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">_fields</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('predicted_state',</span> <span class="pre">'predicted_state_cov',</span> <span class="pre">'filtered_state',</span> <span class="pre">'filtered_state_cov',</span> <span class="pre">'loglik_contrib',</span> <span class="pre">'obs_index',</span> <span class="pre">'innovation',</span> <span class="pre">'innovation_precision',</span> <span class="pre">'obs_design')</span></span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass._fields" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass.filtered_state">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">filtered_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass.filtered_state" title="Link to this definition">#</a></dt>
-<dd><p>Alias for field number 2</p>
+<dd><p>Filtered state mean <span class="math notranslate nohighlight">\(a_{t|t}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p>
+<p>Equal to the predicted mean in a period with nothing observed.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass.filtered_state_cov">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">filtered_state_cov</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass.filtered_state_cov" title="Link to this definition">#</a></dt>
-<dd><p>Alias for field number 3</p>
+<dd><p>Filtered state covariance <span class="math notranslate nohighlight">\(P_{t|t}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass.innovation">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">innovation</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass.innovation" title="Link to this definition">#</a></dt>
-<dd><p>Alias for field number 6</p>
+<dd><p>Per period, the innovation <span class="math notranslate nohighlight">\(v_t\)</span> over the observed series.</p>
+<p>An empty array in a period with nothing observed.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass.innovation_precision">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">innovation_precision</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass.innovation_precision" title="Link to this definition">#</a></dt>
-<dd><p>Alias for field number 7</p>
+<dd><p>Per period, the inverse innovation covariance <span class="math notranslate nohighlight">\(F_t^{-1}\)</span>.</p>
+<p>Shape <code class="docutils literal notranslate"><span class="pre">(p_t,</span> <span class="pre">p_t)</span></code> for the <span class="math notranslate nohighlight">\(p_t\)</span> series observed.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass.loglik_contrib">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">loglik_contrib</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass.loglik_contrib" title="Link to this definition">#</a></dt>
-<dd><p>Alias for field number 4</p>
+<dd><p>Log-likelihood contribution <span class="math notranslate nohighlight">\(\ell_t\)</span> of each period, shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code>.</p>
+<p>Zero in a period with nothing observed; the sum is the log-likelihood.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass.obs_design">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">obs_design</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass.obs_design" title="Link to this definition">#</a></dt>
-<dd><p>Alias for field number 8</p>
+<dd><p>Per period, the rows of <span class="math notranslate nohighlight">\(Z_t\)</span> for the observed series.</p>
+<p>Shape <code class="docutils literal notranslate"><span class="pre">(p_t,</span> <span class="pre">m)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass.obs_index">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">obs_index</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">int64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass.obs_index" title="Link to this definition">#</a></dt>
-<dd><p>Alias for field number 5</p>
+<dd><p>Per period, the indices of the series with a finite observation.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass.predicted_state">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">predicted_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass.predicted_state" title="Link to this definition">#</a></dt>
-<dd><p>Alias for field number 0</p>
+<dd><p>One-step-ahead state mean <span class="math notranslate nohighlight">\(a_{t|t-1}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m)</span></code>.</p>
+<p>Row <code class="docutils literal notranslate"><span class="pre">0</span></code> is the initial state mean.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass.predicted_state_cov">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">predicted_state_cov</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass.predicted_state_cov" title="Link to this definition">#</a></dt>
-<dd><p>Alias for field number 1</p>
+<dd><p>One-step-ahead state covariance <span class="math notranslate nohighlight">\(P_{t|t-1}\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">m,</span> <span class="pre">m)</span></code>.</p>
+<p>Row <code class="docutils literal notranslate"><span class="pre">0</span></code> is the initial state covariance.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass._asdict">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">_asdict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass._asdict" title="Link to this definition">#</a></dt>
 <dd><p>Return a new dict which maps field names to their values.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass._make">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">_make</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterable</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass._make" title="Link to this definition">#</a></dt>
 <dd><p>Make a new _ForwardPass object from a sequence or iterable</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._core._containers._ForwardPass._replace">
 <span class="sig-prename descclassname"><span class="pre">_ForwardPass.</span></span><span class="sig-name descname"><span class="pre">_replace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwds</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cultivars_engine._core._containers._ForwardPass._replace" title="Link to this definition">#</a></dt>
 <dd><p>Return a new _ForwardPass object replacing specified fields with new values</p>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2359,7 +2425,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

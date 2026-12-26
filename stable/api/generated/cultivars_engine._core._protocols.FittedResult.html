@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:52:39+00:00" />
     <title>FittedResult &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.FittedResult.88e5eb9d-4a74-4f07-9da5-c1846df19937.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.FittedResult.58e74fb8-2605-4363-a6d9-d615baeb847a.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._protocols.FittedResult';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,32 +1961,87 @@
 <h1>FittedResult<a class="headerlink" href="#fittedresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.FittedResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._protocols.</span></span><span class="sig-name descname"><span class="pre">FittedResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L58-L72"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._protocols.</span></span><span class="sig-name descname"><span class="pre">FittedResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L114-L192"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Protocol" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Protocol</span></code></a></p>
-<p>The universal contract of any fitted model result.</p>
+<p>A fitted result that has a likelihood and the criteria built on it.</p>
+<p>The members are what a comparison of fitted models reads: the
+maximized log-likelihood, the number of observations behind it, and
+the three information criteria, both as one record and one at a time.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>No result in the package satisfies this contract. Every result
+with a likelihood exposes <code class="docutils literal notranslate"><span class="pre">llf</span></code>, <code class="docutils literal notranslate"><span class="pre">nobs</span></code> and
+<code class="docutils literal notranslate"><span class="pre">information_criteria</span></code>, through
+<a class="reference internal" href="cultivars_engine._internals._mixins._ComparisonMixin.html#cultivars_engine._internals._mixins._ComparisonMixin" title="cultivars_engine._internals._mixins._ComparisonMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ComparisonMixin</span></code></a>,
+and none exposes <code class="docutils literal notranslate"><span class="pre">aic</span></code>, <code class="docutils literal notranslate"><span class="pre">bic</span></code> or <code class="docutils literal notranslate"><span class="pre">hqic</span></code> as members of its
+own; the three values are read from the record. Nothing in either
+distribution reads the contract either. The second example pins
+this.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">isinstance</span></code> checks that the six names are present and nothing
+else.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><code class="xref py py-class docutils literal notranslate"><span class="pre">InformationCriteria</span></code></a> – the
+record behind <code class="docutils literal notranslate"><span class="pre">information_criteria</span></code>.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._protocols.VolatilityResult.html#cultivars_engine._core._protocols.VolatilityResult" title="cultivars_engine._core._protocols.VolatilityResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VolatilityResult</span></code></a> – the extension for a result with a
+variance path.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A class with the six members satisfies the contract:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.html#module-cultivars_engine.summary"><span class="nn">cultivars_engine.summary</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria" title="cultivars_engine.summary.InformationCriteria"><span class="n">InformationCriteria</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Fit</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">llf</span><span class="p">,</span> <span class="n">nobs</span> <span class="o">=</span> <span class="o">-</span><span class="mf">100.0</span><span class="p">,</span> <span class="mi">200</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#property" title="property"><span class="nd">@property</span></a>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">information_criteria</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine.summary.InformationCriteria.html#cultivars_engine.summary.InformationCriteria.from_likelihood" title="cultivars_engine.summary.InformationCriteria.from_likelihood"><span class="n">InformationCriteria</span><span class="o">.</span><span class="n">from_likelihood</span></a><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">llf</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nobs</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#property" title="property"><span class="n">aic</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#property"><span class="nb">property</span></a><span class="p">(</span><span class="k">lambda</span> <span class="bp">self</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">information_criteria</span><span class="o">.</span><span class="n">aic</span><span class="p">)</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#property" title="property"><span class="n">bic</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#property"><span class="nb">property</span></a><span class="p">(</span><span class="k">lambda</span> <span class="bp">self</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">information_criteria</span><span class="o">.</span><span class="n">bic</span><span class="p">)</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#property" title="property"><span class="n">hqic</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#property"><span class="nb">property</span></a><span class="p">(</span><span class="k">lambda</span> <span class="bp">self</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">information_criteria</span><span class="o">.</span><span class="n">hqic</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">Fit</span><span class="p">(),</span> <span class="n">FittedResult</span><span class="p">),</span> <span class="n">Fit</span><span class="p">()</span><span class="o">.</span><span class="n">aic</span>
+<span class="go">(True, 206.0)</span>
+</pre></div>
+</div>
+<p>The mixin behind the package’s own results has the record and not
+the three shortcuts:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins.html#module-cultivars_engine._internals._mixins"><span class="nn">cultivars_engine._internals._mixins</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._ComparisonMixin.html#cultivars_engine._internals._mixins._ComparisonMixin" title="cultivars_engine._internals._mixins._ComparisonMixin"><span class="n">_ComparisonMixin</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#hasattr"><span class="nb">hasattr</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._ComparisonMixin.html#cultivars_engine._internals._mixins._ComparisonMixin" title="cultivars_engine._internals._mixins._ComparisonMixin"><span class="n">_ComparisonMixin</span></a><span class="p">,</span> <span class="s2">"information_criteria"</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"aic"</span><span class="p">,</span> <span class="s2">"bic"</span><span class="p">,</span> <span class="s2">"hqic"</span><span class="p">)</span> <span class="k">if</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#hasattr"><span class="nb">hasattr</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._ComparisonMixin.html#cultivars_engine._internals._mixins._ComparisonMixin" title="cultivars_engine._internals._mixins._ComparisonMixin"><span class="n">_ComparisonMixin</span></a><span class="p">,</span> <span class="n">name</span><span class="p">)]</span>
+<span class="go">[]</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.FittedResult.aic" title="cultivars_engine._core._protocols.FittedResult.aic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">aic</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Akaike information criterion; smaller is better.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.FittedResult.bic" title="cultivars_engine._core._protocols.FittedResult.bic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bic</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Schwarz (Bayesian) information criterion; smaller is better.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.FittedResult.hqic" title="cultivars_engine._core._protocols.FittedResult.hqic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hqic</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Hannan-Quinn information criterion; smaller is better.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.FittedResult.information_criteria" title="cultivars_engine._core._protocols.FittedResult.information_criteria"><code class="xref py py-obj docutils literal notranslate"><span class="pre">information_criteria</span></code></a></p></td>
-<td><p></p></td>
+<td><p>The Akaike, Schwarz and Hannan-Quinn criteria of the fit, as one record.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.FittedResult.llf" title="cultivars_engine._core._protocols.FittedResult.llf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">llf</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Maximized log-likelihood of the fit.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.FittedResult.nobs" title="cultivars_engine._core._protocols.FittedResult.nobs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nobs</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Number of observations the likelihood was evaluated on.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1996,34 +2051,34 @@
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.FittedResult.aic">
-<span class="sig-prename descclassname"><span class="pre">FittedResult.</span></span><span class="sig-name descname"><span class="pre">aic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L67-L68"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult.aic" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">FittedResult.</span></span><span class="sig-name descname"><span class="pre">aic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L179-L182"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult.aic" title="Link to this definition">#</a></dt>
+<dd><p>Akaike information criterion; smaller is better.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.FittedResult.bic">
-<span class="sig-prename descclassname"><span class="pre">FittedResult.</span></span><span class="sig-name descname"><span class="pre">bic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L69-L70"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult.bic" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">FittedResult.</span></span><span class="sig-name descname"><span class="pre">bic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L184-L187"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult.bic" title="Link to this definition">#</a></dt>
+<dd><p>Schwarz (Bayesian) information criterion; smaller is better.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.FittedResult.hqic">
-<span class="sig-prename descclassname"><span class="pre">FittedResult.</span></span><span class="sig-name descname"><span class="pre">hqic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L71-L72"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult.hqic" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">FittedResult.</span></span><span class="sig-name descname"><span class="pre">hqic</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L189-L192"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult.hqic" title="Link to this definition">#</a></dt>
+<dd><p>Hannan-Quinn information criterion; smaller is better.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.FittedResult.information_criteria">
-<span class="sig-prename descclassname"><span class="pre">FittedResult.</span></span><span class="sig-name descname"><span class="pre">information_criteria</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L65-L66"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult.information_criteria" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">FittedResult.</span></span><span class="sig-name descname"><span class="pre">information_criteria</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L174-L177"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult.information_criteria" title="Link to this definition">#</a></dt>
+<dd><p>The Akaike, Schwarz and Hannan-Quinn criteria of the fit, as one record.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.FittedResult.llf">
 <span class="sig-prename descclassname"><span class="pre">FittedResult.</span></span><span class="sig-name descname"><span class="pre">llf</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult.llf" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<dd><p>Maximized log-likelihood of the fit.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.FittedResult.nobs">
 <span class="sig-prename descclassname"><span class="pre">FittedResult.</span></span><span class="sig-name descname"><span class="pre">nobs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._core._protocols.FittedResult.nobs" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<dd><p>Number of observations the likelihood was evaluated on.</p>
+</dd></dl>
 </section>
 </section>
 
@@ -2264,7 +2319,7 @@
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

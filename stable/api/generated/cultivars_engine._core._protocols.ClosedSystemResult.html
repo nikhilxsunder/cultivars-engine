@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:52:39+00:00" />
     <title>ClosedSystemResult &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.ClosedSystemResult.fac6bb93-7af8-4fe5-8c59-a190877dfe68.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.ClosedSystemResult.2f124bd5-2ce9-47b2-9086-e0dd6f00a2cd.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._protocols.ClosedSystemResult';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,39 +1962,93 @@
 <h1>ClosedSystemResult<a class="headerlink" href="#closedsystemresult" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.ClosedSystemResult">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._protocols.</span></span><span class="sig-name descname"><span class="pre">ClosedSystemResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L85-L110"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._core._protocols.</span></span><span class="sig-name descname"><span class="pre">ClosedSystemResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L241-L346"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Protocol" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Protocol</span></code></a></p>
-<p>What an identification strategy reads from a fitted reduced-form result.</p>
-<p>Deliberately the <em>propagation</em> subset rather than the full result surface:
-identification turns reduced-form innovations into structural shocks, and
-everything that requires is the innovation covariance, the residuals, the
-autoregressive representation, and the labels. Any closed result in the
-package satisfies this – a VAR, a VARMA, a panel, an error-correction
-model through its levels form, a mixed-frequency filter – and so does any
-user-defined result that exposes the same members.</p>
+<p>What an identification scheme or a spectral tool reads from a reduced form.</p>
+<p>Deliberately the <em>propagation</em> subset rather than the full result
+surface. For a system with the moving-average representation</p>
+<div class="math notranslate nohighlight">
+\[y_t = \sum_{h=0}^{\infty} \Psi_h\, u_{t-h},
+\qquad \operatorname{Var}(u_t) = \Sigma_u ,\]</div>
+<p>identification turns the innovations <span class="math notranslate nohighlight">\(u_t\)</span> into structural
+shocks, and a spectral density or a causality measure is a function
+of <span class="math notranslate nohighlight">\(\Psi_h\)</span> and <span class="math notranslate nohighlight">\(\Sigma_u\)</span>. Everything either needs is
+the innovation covariance, the residuals, the autoregressive
+coefficients, the moving-average matrices and the labels. A system is
+closed when every variable that drives it is modelled in it, which is
+what makes <span class="math notranslate nohighlight">\(\Psi_h\)</span> well defined. Any closed result in the
+package satisfies the contract, a VAR, a VARMA, a panel, an
+error-correction model through its levels form, a mixed-frequency
+filter, and so does any user-defined result that exposes the same
+members.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">isinstance</span></code> checks that the seven names are present. The
+shapes in the member docstrings are what the readers assume and
+are not checked by the contract. <code class="docutils literal notranslate"><span class="pre">nobs</span></code> is annotated <code class="docutils literal notranslate"><span class="pre">float</span></code>
+here and <code class="docutils literal notranslate"><span class="pre">int</span></code> on <a class="reference internal" href="cultivars_engine._core._protocols.FittedResult.html#cultivars_engine._core._protocols.FittedResult" title="cultivars_engine._core._protocols.FittedResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FittedResult</span></code></a>; the package’s own
+results return an integer.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._VectorPropagationMixin.html#cultivars_engine._internals._mixins._VectorPropagationMixin" title="cultivars_engine._internals._mixins._VectorPropagationMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorPropagationMixin</span></code></a>
+– the implementation the package’s closed results inherit.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._protocols.Identification.html#cultivars_engine._core._protocols.Identification" title="cultivars_engine._core._protocols.Identification"><code class="xref py py-class docutils literal notranslate"><span class="pre">Identification</span></code></a> and <a class="reference internal" href="cultivars_engine._core._protocols.StructuralResult.html#cultivars_engine._core._protocols.StructuralResult" title="cultivars_engine._core._protocols.StructuralResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">StructuralResult</span></code></a> – the
+scheme that reads the contract and what it returns.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.causality.SpectralCausality.html#cultivars.spectral.causality.SpectralCausality" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpectralCausality</span></code></a> and
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.spectral.density.SpectralDensity.html#cultivars.spectral.density.SpectralDensity" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SpectralDensity</span></code></a> – readers
+that test for it with <code class="docutils literal notranslate"><span class="pre">isinstance</span></code>.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A hand-written first-order system satisfies the contract:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">System</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">nobs</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="gp">... </span>    <span class="n">k_endog</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="gp">... </span>    <span class="n">sigma_u</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">resid</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="n">coefficients</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]]])</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">ma_representation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">20</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.stack.html#numpy.stack" title="numpy.stack"><span class="n">np</span><span class="o">.</span><span class="n">stack</span></a><span class="p">([</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.matrix_power.html#numpy.linalg.matrix_power" title="numpy.linalg.matrix_power"><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">matrix_power</span></a><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="n">horizon</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">system</span> <span class="o">=</span> <span class="n">System</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">ClosedSystemResult</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">psi</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">ma_representation</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">psi</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><span class="n">psi</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.eye.html#numpy.eye" title="numpy.eye"><span class="n">np</span><span class="o">.</span><span class="n">eye</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)))</span>
+<span class="go">((3, 2, 2), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#object"><span class="nb">object</span></a><span class="p">(),</span> <span class="n">ClosedSystemResult</span><span class="p">)</span>
+<span class="go">False</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.ClosedSystemResult.coefficients" title="cultivars_engine._core._protocols.ClosedSystemResult.coefficients"><code class="xref py py-obj docutils literal notranslate"><span class="pre">coefficients</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Autoregressive matrices <span class="math notranslate nohighlight">\(A_1, \dots, A_p\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">k,</span> <span class="pre">k)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.ClosedSystemResult.k_endog" title="cultivars_engine._core._protocols.ClosedSystemResult.k_endog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">k_endog</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Number of variables <span class="math notranslate nohighlight">\(k\)</span> in the system.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.ClosedSystemResult.names" title="cultivars_engine._core._protocols.ClosedSystemResult.names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">names</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Labels of the <span class="math notranslate nohighlight">\(k\)</span> variables, in column order.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.ClosedSystemResult.nobs" title="cultivars_engine._core._protocols.ClosedSystemResult.nobs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nobs</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Number of observations behind the estimates.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.ClosedSystemResult.resid" title="cultivars_engine._core._protocols.ClosedSystemResult.resid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resid</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Reduced-form residuals <span class="math notranslate nohighlight">\(\hat u_t\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.ClosedSystemResult.sigma_u" title="cultivars_engine._core._protocols.ClosedSystemResult.sigma_u"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sigma_u</span></code></a></p></td>
-<td><p></p></td>
+<td><p>Innovation covariance <span class="math notranslate nohighlight">\(\Sigma_u\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2004,7 +2059,7 @@ user-defined result that exposes the same members.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._core._protocols.ClosedSystemResult.ma_representation" title="cultivars_engine._core._protocols.ClosedSystemResult.ma_representation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ma_representation</span></code></a>([horizon])</p></td>
-<td><p></p></td>
+<td><p>Moving-average matrices <span class="math notranslate nohighlight">\(\Psi_0, \dots, \Psi_H\)</span> of the system.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2014,44 +2069,51 @@ user-defined result that exposes the same members.</p>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.ClosedSystemResult.coefficients">
-<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">coefficients</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L106-L107"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.coefficients" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">coefficients</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L326-L329"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.coefficients" title="Link to this definition">#</a></dt>
+<dd><p>Autoregressive matrices <span class="math notranslate nohighlight">\(A_1, \dots, A_p\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">k,</span> <span class="pre">k)</span></code>.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.ClosedSystemResult.k_endog">
-<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L108-L109"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.k_endog" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L331-L334"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.k_endog" title="Link to this definition">#</a></dt>
+<dd><p>Number of variables <span class="math notranslate nohighlight">\(k\)</span> in the system.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.ClosedSystemResult.names">
-<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">names</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L98-L99"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.names" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">names</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L306-L309"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.names" title="Link to this definition">#</a></dt>
+<dd><p>Labels of the <span class="math notranslate nohighlight">\(k\)</span> variables, in column order.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.ClosedSystemResult.nobs">
-<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">nobs</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L100-L101"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.nobs" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">nobs</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L311-L314"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.nobs" title="Link to this definition">#</a></dt>
+<dd><p>Number of observations behind the estimates.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.ClosedSystemResult.resid">
-<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">resid</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L104-L105"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.resid" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">resid</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L321-L324"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.resid" title="Link to this definition">#</a></dt>
+<dd><p>Reduced-form residuals <span class="math notranslate nohighlight">\(\hat u_t\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code>.</p>
+</dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.ClosedSystemResult.sigma_u">
-<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">sigma_u</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L102-L103"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.sigma_u" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">sigma_u</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L316-L319"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.sigma_u" title="Link to this definition">#</a></dt>
+<dd><p>Innovation covariance <span class="math notranslate nohighlight">\(\Sigma_u\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">k)</span></code>.</p>
+</dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._core._protocols.ClosedSystemResult.ma_representation">
-<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">ma_representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">...</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L110-L110"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.ma_representation" title="Link to this definition">#</a></dt>
-<dd><dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+<span class="sig-prename descclassname"><span class="pre">ClosedSystemResult.</span></span><span class="sig-name descname"><span class="pre">ma_representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">...</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_core/_protocols.py#L336-L346"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._core._protocols.ClosedSystemResult.ma_representation" title="Link to this definition">#</a></dt>
+<dd><p>Moving-average matrices <span class="math notranslate nohighlight">\(\Psi_0, \dots, \Psi_H\)</span> of the system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>horizon</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Largest lead <span class="math notranslate nohighlight">\(H\)</span> to return.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>An array of shape <code class="docutils literal notranslate"><span class="pre">(horizon</span> <span class="pre">+</span> <span class="pre">1,</span> <span class="pre">k,</span> <span class="pre">k)</span></code> with
+<span class="math notranslate nohighlight">\(\Psi_0 = I\)</span>.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2294,7 +2356,7 @@ user-defined result that exposes the same members.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

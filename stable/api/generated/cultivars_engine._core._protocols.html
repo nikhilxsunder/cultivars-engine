@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._core._protocols.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Structural contracts satisfied by fitted results and model specifications. These are the duck-typed interfaces the toolkit subpackages (diagnostics, forecast, spectral) program against. They are deliberately structural rather than nominal: a user-defined result that happens to expose llf, nobs an..." />
+<meta property="og:description" content="Structural contracts between fitted results and the tools that read them. Each class here is a typing.Protocol: a list of members that a diagnostic, a forecast evaluation or an identification scheme needs from the object it is handed, and nothing more. The contracts are structural, not nominal. A..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Structural contracts satisfied by fitted results and model specifications. These are the duck-typed interfaces the toolkit subpackages (diagnostics, forecast, spectral) program against. They are deliberately structural rather than nominal: a user-defined result that happens to expose llf, nobs an..." />
+<meta name="description" content="Structural contracts between fitted results and the tools that read them. Each class here is a typing.Protocol: a list of members that a diagnostic, a forecast evaluation or an identification scheme needs from the object it is handed, and nothing more. The contracts are structural, not nominal. A..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T02:52:39+00:00" />
     <title>cultivars_engine._core._protocols &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.003b01ca-6897-41e2-928c-03879da49d1c.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._core._protocols.2b00f268-e002-489b-86ea-43bd946fdb76.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._core._protocols';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1956,30 +1956,89 @@
                   
   <section id="module-cultivars_engine._core._protocols">
 <span id="cultivars-engine-core-protocols"></span><h1>cultivars_engine._core._protocols<a class="headerlink" href="#module-cultivars_engine._core._protocols" title="Link to this heading">#</a></h1>
-<p>Structural contracts satisfied by fitted results and model specifications.</p>
-<p>These are the duck-typed interfaces the toolkit subpackages (diagnostics,
-forecast, spectral) program against. They are deliberately <em>structural</em>
-rather than nominal: a user-defined result that happens to expose <code class="docutils literal notranslate"><span class="pre">llf</span></code>,
-<code class="docutils literal notranslate"><span class="pre">nobs</span></code> and the criteria surface is accepted by every diagnostic without
-subclassing anything from this package.</p>
-<p>The nominal counterparts – the base classes that concrete results actually
-inherit – live in <a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals._models</span></code></a> and implement these
-protocols.</p>
+<p>Structural contracts between fitted results and the tools that read them.</p>
+<p>Each class here is a <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Protocol" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">typing.Protocol</span></code></a>: a list of members that
+a diagnostic, a forecast evaluation or an identification scheme needs
+from the object it is handed, and nothing more. The contracts are
+structural, not nominal. A result satisfies one by having the
+members, whatever it inherits from, so a result defined outside the
+package is accepted wherever one of the package’s own is.</p>
+<p>Two commitments shape the module. First, a protocol names the
+smallest surface its reader uses and no more: a predictive check
+needs the sample and a way to replicate it, so
+<a class="reference internal" href="cultivars_engine._core._protocols.ReplicatingResult.html#cultivars_engine._core._protocols.ReplicatingResult" title="cultivars_engine._core._protocols.ReplicatingResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReplicatingResult</span></code></a> has two members, not the whole of a
+Bayesian result. A narrow contract is what lets one tool serve every
+model family. Second, the protocols carry no behaviour and are not
+base classes of anything in the package. The classes that the
+results do inherit, with the implementations, are the mixins of
+<a class="reference internal" href="cultivars_engine._internals._mixins.html#module-cultivars_engine._internals._mixins" title="cultivars_engine._internals._mixins"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals._mixins</span></code></a> and the identification
+base in <a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals._models</span></code></a>; they satisfy
+these contracts by having the members, not by naming them.</p>
+<p>Layout, by reader. Model comparison: <a class="reference internal" href="cultivars_engine._core._protocols.FittedResult.html#cultivars_engine._core._protocols.FittedResult" title="cultivars_engine._core._protocols.FittedResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FittedResult</span></code></a> and its
+extension <a class="reference internal" href="cultivars_engine._core._protocols.VolatilityResult.html#cultivars_engine._core._protocols.VolatilityResult" title="cultivars_engine._core._protocols.VolatilityResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VolatilityResult</span></code></a>. Propagation and identification:
+<a class="reference internal" href="cultivars_engine._core._protocols.ClosedSystemResult.html#cultivars_engine._core._protocols.ClosedSystemResult" title="cultivars_engine._core._protocols.ClosedSystemResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClosedSystemResult</span></code></a>, read by the spectral tools and by every
+identification scheme; <a class="reference internal" href="cultivars_engine._core._protocols.Identification.html#cultivars_engine._core._protocols.Identification" title="cultivars_engine._core._protocols.Identification"><code class="xref py py-class docutils literal notranslate"><span class="pre">Identification</span></code></a>, the scheme itself;
+and <a class="reference internal" href="cultivars_engine._core._protocols.StructuralResult.html#cultivars_engine._core._protocols.StructuralResult" title="cultivars_engine._core._protocols.StructuralResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">StructuralResult</span></code></a>, what a scheme returns. Bayesian
+evaluation: <a class="reference internal" href="cultivars_engine._core._protocols.PredictiveResult.html#cultivars_engine._core._protocols.PredictiveResult" title="cultivars_engine._core._protocols.PredictiveResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">PredictiveResult</span></code></a> for forecast combination and
+backtesting, <a class="reference internal" href="cultivars_engine._core._protocols.ReplicatingResult.html#cultivars_engine._core._protocols.ReplicatingResult" title="cultivars_engine._core._protocols.ReplicatingResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReplicatingResult</span></code></a> for posterior predictive
+checks and <a class="reference internal" href="cultivars_engine._core._protocols.ReplicatingModel.html#cultivars_engine._core._protocols.ReplicatingModel" title="cultivars_engine._core._protocols.ReplicatingModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReplicatingModel</span></code></a> for prior predictive checks.
+Simulation: <a class="reference internal" href="cultivars_engine._core._protocols.SimulatingResult.html#cultivars_engine._core._protocols.SimulatingResult" title="cultivars_engine._core._protocols.SimulatingResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SimulatingResult</span></code></a>. <a class="reference internal" href="cultivars_engine._core._protocols.Identification.html#cultivars_engine._core._protocols.Identification" title="cultivars_engine._core._protocols.Identification"><code class="xref py py-class docutils literal notranslate"><span class="pre">Identification</span></code></a> is
+public as <a class="reference internal" href="cultivars_engine.typing.Identification.html#cultivars_engine.typing.Identification" title="cultivars_engine.typing.Identification"><code class="xref py py-class docutils literal notranslate"><span class="pre">cultivars_engine.typing.Identification</span></code></a>; the others
+are imported from here.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Three contracts are out of step with the package at present, and
+each class says so in its own docstring. No result exposes the
+<code class="docutils literal notranslate"><span class="pre">aic</span></code>, <code class="docutils literal notranslate"><span class="pre">bic</span></code> and <code class="docutils literal notranslate"><span class="pre">hqic</span></code> members that <a class="reference internal" href="cultivars_engine._core._protocols.FittedResult.html#cultivars_engine._core._protocols.FittedResult" title="cultivars_engine._core._protocols.FittedResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FittedResult</span></code></a>
+lists, so nothing satisfies it or <a class="reference internal" href="cultivars_engine._core._protocols.VolatilityResult.html#cultivars_engine._core._protocols.VolatilityResult" title="cultivars_engine._core._protocols.VolatilityResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VolatilityResult</span></code></a>. The
+shipped identification schemes take their result at construction
+and define <code class="docutils literal notranslate"><span class="pre">identify()</span></code> without an argument, so none satisfies
+<a class="reference internal" href="cultivars_engine._core._protocols.Identification.html#cultivars_engine._core._protocols.Identification" title="cultivars_engine._core._protocols.Identification"><code class="xref py py-class docutils literal notranslate"><span class="pre">Identification</span></code></a>. And nothing in either distribution reads
+<a class="reference internal" href="cultivars_engine._core._protocols.FittedResult.html#cultivars_engine._core._protocols.FittedResult" title="cultivars_engine._core._protocols.FittedResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">FittedResult</span></code></a>, <a class="reference internal" href="cultivars_engine._core._protocols.VolatilityResult.html#cultivars_engine._core._protocols.VolatilityResult" title="cultivars_engine._core._protocols.VolatilityResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VolatilityResult</span></code></a> or
+<a class="reference internal" href="cultivars_engine._core._protocols.SimulatingResult.html#cultivars_engine._core._protocols.SimulatingResult" title="cultivars_engine._core._protocols.SimulatingResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SimulatingResult</span></code></a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>All but <a class="reference internal" href="cultivars_engine._core._protocols.Identification.html#cultivars_engine._core._protocols.Identification" title="cultivars_engine._core._protocols.Identification"><code class="xref py py-class docutils literal notranslate"><span class="pre">Identification</span></code></a> are decorated with
+<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.runtime_checkable" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">typing.runtime_checkable()</span></code></a>, so <code class="docutils literal notranslate"><span class="pre">isinstance</span></code> works on
+them. That check asks only whether every member name is present.
+It does not look at signatures, return types or array shapes, and
+it passes for an object whose method of the right name does
+something else.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A class written outside the package satisfies a contract by shape
+alone, and an object without the member does not:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Bootstrap</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">forecast_paths</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><span class="n">Bootstrap</span><span class="p">(),</span> <span class="n">PredictiveResult</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#object"><span class="nb">object</span></a><span class="p">(),</span> <span class="n">PredictiveResult</span><span class="p">)</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Bootstrap</span><span class="p">()</span><span class="o">.</span><span class="n">forecast_paths</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(100, 4, 1)</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._protocols.ClosedSystemResult.html#cultivars_engine._core._protocols.ClosedSystemResult" title="cultivars_engine._core._protocols.ClosedSystemResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ClosedSystemResult</span></code></a></p></td>
-<td><p>What an identification strategy reads from a fitted reduced-form result.</p></td>
+<td><p>What an identification scheme or a spectral tool reads from a reduced form.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._protocols.FittedResult.html#cultivars_engine._core._protocols.FittedResult" title="cultivars_engine._core._protocols.FittedResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FittedResult</span></code></a></p></td>
-<td><p>The universal contract of any fitted model result.</p></td>
+<td><p>A fitted result that has a likelihood and the criteria built on it.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._protocols.Identification.html#cultivars_engine._core._protocols.Identification" title="cultivars_engine._core._protocols.Identification"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Identification</span></code></a></p></td>
-<td><p>An identification scheme: reduced-form innovations in, a structural view out.</p></td>
+<td><p>An identification scheme: a reduced form in, a structural view out.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._protocols.PredictiveResult.html#cultivars_engine._core._protocols.PredictiveResult" title="cultivars_engine._core._protocols.PredictiveResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PredictiveResult</span></code></a></p></td>
-<td><p>What a model combination reads from a fitted Bayesian result.</p></td>
+<td><p>What a forecast evaluation reads from a fitted Bayesian result.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._protocols.ReplicatingModel.html#cultivars_engine._core._protocols.ReplicatingModel" title="cultivars_engine._core._protocols.ReplicatingModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ReplicatingModel</span></code></a></p></td>
 <td><p>What a prior predictive check reads from an unfitted Bayesian model.</p></td>
@@ -1988,13 +2047,13 @@ protocols.</p>
 <td><p>What a posterior predictive check reads from a fitted Bayesian result.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._protocols.SimulatingResult.html#cultivars_engine._core._protocols.SimulatingResult" title="cultivars_engine._core._protocols.SimulatingResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SimulatingResult</span></code></a></p></td>
-<td><p>What a Monte Carlo study reads from a fitted result: a fresh sample at its parameters.</p></td>
+<td><p>What a Monte Carlo study reads from a fitted result: a fresh sample.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._core._protocols.StructuralResult.html#cultivars_engine._core._protocols.StructuralResult" title="cultivars_engine._core._protocols.StructuralResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StructuralResult</span></code></a></p></td>
-<td><p>What a consumer of an identification needs from its result.</p></td>
+<td><p>What a reader of an identification needs from its result.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._core._protocols.VolatilityResult.html#cultivars_engine._core._protocols.VolatilityResult" title="cultivars_engine._core._protocols.VolatilityResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VolatilityResult</span></code></a></p></td>
-<td><p>A fitted model carrying a time-varying conditional-variance path.</p></td>
+<td><p>A fitted result that carries a conditional-variance path.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2229,7 +2288,7 @@ protocols.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
