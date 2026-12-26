@@ -19,7 +19,7 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""Posterior records: what a sampler returns once its draws are packed.
+r"""Posterior records: what a sampler returns once its draws are packed.
 
 A sampler in this package produces a *fit* record of raw draws
 (:mod:`~cultivars_engine._internals._fits`). A posterior record is that fit
@@ -27,7 +27,23 @@ made usable: the draws under the names a user reads, the bookkeeping of the
 run, and every derived quantity as a property or method of the draws. Posterior
 means, pointwise bands, the parameter record at the posterior mean, the
 state-space model that mean implies, replicated and simulated data, and the
-summary table all live here. Nothing in this module runs a sampler.
+summary table all live here. With kept draws :math:`\theta^{(1)}, \ldots,
+\theta^{(S)}`, a point summary and a pointwise band of a quantity
+:math:`g` are
+
+.. math::
+
+   \bar g = \frac{1}{S} \sum_{s=1}^{S} g(\theta^{(s)}), \qquad
+   \bigl[ q_{\alpha/2}\{ g(\theta^{(s)}) \},\;
+   q_{1 - \alpha/2}\{ g(\theta^{(s)}) \} \bigr] ,
+
+computed from the stored arrays on request.
+
+Two commitments shape the module. First, nothing here runs a sampler:
+a record is built from a finished fit and is a function of its draws
+from then on. Second, a record does not pretend to be a likelihood
+fit. It has no ``llf``, no parameter count and no information
+criteria, and the three conventions below say what it has instead.
 
 There are four records:
 
@@ -67,13 +83,13 @@ Layout. The three draw-based records are re-exported under public names:
 :class:`~cultivars.univariate.stochastic_volatility.UCSVPosterior` from
 :mod:`cultivars.univariate.stochastic_volatility`, and
 :class:`~cultivars.multivariate.structural.perturbation.PerturbationDSGEPosterior`
-from :mod:`cultivars.multivariate.structural.perturbation`. The conjugate
-record is built by the Normal-inverse-Wishart update in
+from :mod:`cultivars.multivariate.structural.perturbation`. The
+conjugate record is built by the Normal-inverse-Wishart update in
 :mod:`~cultivars_engine._internals._solvers`. The summary, series, and
 convergence behavior comes from the mixins in
-:mod:`~cultivars_engine._internals._mixins`; the state-space emitters are in
-:mod:`~cultivars_engine._internals._emitters` and the simulators in
-:mod:`~cultivars_engine._internals._simulators`.
+:mod:`~cultivars_engine._internals._mixins`; the state-space emitters
+are in :mod:`~cultivars_engine._internals._emitters` and the simulators
+in :mod:`~cultivars_engine._internals._simulators`.
 
 References:
     Geweke, J. (1999). Using simulation methods for Bayesian econometric
@@ -90,6 +106,27 @@ References:
     Stock, J. H., & Watson, M. W. (2007). Why has U.S. inflation become
     harder to forecast? *Journal of Money, Credit and Banking*, 39(s1),
     3-33.
+
+Example:
+    The one record without draws, from the closed-form update. With no
+    rows of data the posterior is the prior and the log marginal
+    likelihood is zero:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._posteriors import _ConjugatePosterior
+    >>> from cultivars_engine._internals._solvers import _conjugate_posterior
+    >>> posterior = _conjugate_posterior(
+    ...     np.empty((0, 1)),
+    ...     np.empty((0, 2)),
+    ...     omega=np.array([2.0, 0.5]),
+    ...     mean=np.array([[0.2], [-0.1]]),
+    ...     scale0=np.array([[1.5]]),
+    ...     df0=4.0,
+    ... )
+    >>> isinstance(posterior, _ConjugatePosterior), posterior.df, posterior.log_ml
+    (True, 4.0, 0.0)
+    >>> posterior.coefficients.ravel().tolist()
+    [0.2, -0.1]
 """
 
 from __future__ import annotations
@@ -192,14 +229,16 @@ class _ConjugatePosterior:
     """
 
     coefficients: npt.NDArray[np.float64]
-    r"""Posterior mean of the coefficient matrix, ``(width, k)``, in design-column order.
+    r"""Posterior mean of the coefficient matrix, ``(width, k)``.
 
     Rows are design columns and columns are equations, the layout every
-    prior uses. It is the mean of :math:`B` given any :math:`\Sigma`, and so also the
-    marginal posterior mean.
+    prior uses. It is the mean of :math:`B` given any :math:`\Sigma`, and so
+    also the marginal posterior mean.
     """
     row_precision: npt.NDArray[np.float64]
-    r"""Row precision ``K = Omega^-1 + X'X`` shared by every equation, ``(width, width)``.
+    r"""Row precision shared by every equation, ``(width, width)``.
+
+    ``K = Omega^-1 + X'X``.
 
     Symmetric. Its inverse, scaled by :math:`\Sigma`, is the covariance of the
     coefficients given :math:`\Sigma`.
@@ -211,9 +250,12 @@ class _ConjugatePosterior:
     :attr:`sigma_mean`.
     """
     df: float
-    """Inverse-Wishart posterior degrees of freedom: the prior's plus the rows updated on."""
+    """Inverse-Wishart posterior degrees of freedom.
+
+    The prior's plus the number of rows updated on.
+    """
     log_ml: float
-    """Log marginal likelihood of the rows this posterior was updated on, given the prior.
+    """Log marginal likelihood of the rows updated on, given the prior.
 
     Exact, from the matrix-variate-t form; no simulation is involved.
     """
@@ -296,16 +338,26 @@ class _SVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
         * :class:`_UCSVPosterior` -- the random-walk-volatility counterpart.
 
     Example:
+        The engine model is abstract in its public ``fit``, so a subclass
+        that supplies one stands in for the public model here:
+
         >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _StochasticVolatilityModel
+        >>> from cultivars_engine._internals._priors import _VolatilityPrior
         >>> from cultivars_engine._internals._simulators import _simulate_stochastic_volatility
-        >>> from cultivars.univariate.stochastic_volatility import SV
+        >>> class Model(_StochasticVolatilityModel[_SVPosterior]):
+        ...     def fit(self): ...
         >>> rng = np.random.default_rng(0)
         >>> y, _ = _simulate_stochastic_volatility(
         ...     150, mu=-1.0, phi=0.95, sigma2=0.05, mean=0.0, rng=rng
         ... )
-        >>> post = SV(y, mean="zero").sample(n_draws=120, n_burn=40, seed=0)
-        >>> isinstance(post, _SVPosterior), post.method, post.n_kept
-        (True, 'gibbs', 80)
+        >>> model = Model(y, mean="zero")
+        >>> fit = model._sample_gibbs(
+        ...     n_draws=120, n_burn=40, thin=1, seed=0, prior=_VolatilityPrior()
+        ... )
+        >>> post = _SVPosterior._from_gibbs(fit, model)
+        >>> post.method, post.n_kept
+        ('gibbs', 80)
         >>> post.h_draws.shape, post.volatility.shape
         ((80, 150), (150,))
         >>> post.posterior_replications(5, seed=0).shape
@@ -336,14 +388,17 @@ class _SVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
     chain.
     """
     h_draws: npt.NDArray[np.float64] = field(repr=False)
-    """Log-variance paths: ``(S, n)`` under Gibbs, ``(1, n)`` under the particle chain.
+    """Log-variance paths, ``(S, n)`` under Gibbs and ``(1, n)`` otherwise.
 
     The particle-chain row is the smoothed path at the posterior-mean
     parameters, not a draw. The convergence diagnostics skip it because its
     leading axis is not the kept-draw count.
     """
     nu_draws: npt.NDArray[np.float64] | None = field(repr=False)
-    """Kept draws of the Student-t degrees of freedom, ``(S,)``; ``None`` for Gaussian noise."""
+    """Kept draws of the Student-t degrees of freedom, ``(S,)``.
+
+    ``None`` for Gaussian noise.
+    """
     rho_draws: npt.NDArray[np.float64] | None = field(repr=False)
     """Kept draws of the leverage correlation, ``(S,)``; ``None`` without leverage.
 
@@ -352,7 +407,9 @@ class _SVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
     estimator of the fit is the route that estimates it.
     """
     loglik_draws: npt.NDArray[np.float64] | None = field(repr=False)
-    """Particle log-likelihood estimates, one per kept draw, ``(S,)``; ``None`` under Gibbs.
+    """Particle log-likelihood estimates, one per kept draw, ``(S,)``.
+
+    ``None`` under Gibbs.
 
     The estimates the chain accepted, each from one particle filter. They
     are not exact likelihoods.
@@ -424,8 +481,9 @@ class _SVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
         r"""Assemble from the particle chain's output.
 
         Maps the chain's unconstrained coordinates back to the model's
-        parameters: ``mu`` as it is, :math:`\phi = \tanh(\cdot)`, :math:`\sigma^2 = \exp(\cdot)`,
-        then :math:`\nu = 2 + \exp(\cdot)` if the model is heavy-tailed and
+        parameters: ``mu`` as it is, :math:`\phi = \tanh(\cdot)`,
+        :math:`\sigma^2 = \exp(\cdot)`, then
+        :math:`\nu = 2 + \exp(\cdot)` if the model is heavy-tailed and
         :math:`\rho = \tanh(\cdot)` if it carries leverage, in that order. The path
         block is then filled by one particle-smoother run at the
         posterior-mean parameters.
@@ -611,9 +669,9 @@ class _SVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
         """Replicated series, one per posterior draw used.
 
         Each replication takes one kept draw of ``(mu, phi, sigma2, mean)``
-        -- and of ``nu`` or ``rho`` where the posterior carries them -- simulates a fresh
-        log-variance path from its stationary start, and the series from
-        it. Draws are taken evenly across the kept sequence when fewer
+        -- and of ``nu`` or ``rho`` where the posterior carries them --
+        simulates a fresh log-variance path from its stationary start, and
+        the series from it. Draws are taken evenly across the kept sequence when fewer
         replications than draws are asked for.
 
         When more replications than kept draws are asked for, draws are
@@ -730,7 +788,9 @@ class _SVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
         when an acceptance rate is.
 
         Returns:
-            The :class:`_SummaryTable` that :meth:`summary`, ``str()``, and
+            The
+            :class:`~cultivars_engine._core._containers._SummaryTable`
+            that ``summary``, ``str()``, and
             the notebook renderer display.
         """
 
@@ -823,17 +883,26 @@ class _UCSVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
     See Also:
         * :class:`~cultivars.univariate.stochastic_volatility.UCSVPosterior` --
           the public name of this class.
-        * :meth:`.UCSV.fit` -- returns an instance.
-        * :meth:`.UCSVPosterior._from_fit` -- returns an instance.
+        * :meth:`~cultivars.univariate.stochastic_volatility.UCSV.fit` --
+          returns an instance.
+        * :meth:`._UCSVPosterior._from_fit` -- builds one from the sampler's
+          fit record.
 
     Example:
         >>> import numpy as np
-        >>> from cultivars.univariate.stochastic_volatility import UCSV
+        >>> from cultivars_engine._internals._models import _TrendVolatilityModel
+        >>> from cultivars_engine._internals._priors import _RandomWalkVolatilityPrior
+        >>> class Model(_TrendVolatilityModel[_UCSVPosterior]):
+        ...     def fit(self): ...
         >>> rng = np.random.default_rng(0)
         >>> y = np.cumsum(0.2 * rng.standard_normal(120)) + 0.7 * rng.standard_normal(120)
-        >>> post = UCSV(y).fit(n_draws=120, n_burn=60, seed=0)
-        >>> isinstance(post, _UCSVPosterior), post.gamma_fixed, post.n_kept
-        (True, True, 60)
+        >>> model = Model(y)
+        >>> fit = model._sample_gibbs(
+        ...     n_draws=120, n_burn=60, thin=1, prior=_RandomWalkVolatilityPrior(), seed=0
+        ... )
+        >>> post = _UCSVPosterior._from_fit(fit, model)
+        >>> post.gamma_fixed, post.n_kept
+        (True, 60)
         >>> post.trend.shape, post.trend_quantiles().shape
         ((120,), (3, 120))
         >>> post.forecast(4, n_paths=50, seed=0).shape
@@ -855,10 +924,15 @@ class _UCSVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
     q_draws: npt.NDArray[np.float64] = field(repr=False)
     """Kept log-variance paths of the trend innovation, ``(S, n)``."""
     gamma2_irregular_draws: npt.NDArray[np.float64] = field(repr=False)
-    """Kept draws of the step variance of :math:`h`, ``(S,)``; a variance, not
-    a standard deviation."""
+    """Kept draws of the step variance of :math:`h`, ``(S,)``.
+
+    A variance, not a standard deviation.
+    """
     gamma2_trend_draws: npt.NDArray[np.float64] = field(repr=False)
-    """Kept draws of the step variance of ``q``, ``(S,)``; a variance, not a standard deviation."""
+    """Kept draws of the step variance of ``q``, ``(S,)``.
+
+    A variance, not a standard deviation.
+    """
     nobs: int
     """Number of observations :math:`n`."""
     n_draws: int
@@ -948,7 +1022,9 @@ class _UCSVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
 
     @property
     def irregular_volatility(self) -> npt.NDArray[np.float64]:
-        r"""Posterior-mean volatility of the irregular :math:`\mathbb{E}[\exp(h_t / 2) \mid y]`.
+        r"""Posterior-mean volatility of the irregular component.
+
+        :math:`\mathbb{E}[\exp(h_t / 2) \mid y]`, pointwise in time.
 
         Returns:
             The mean over draws of :math:`\exp(h / 2)`, shape ``(n,)``.
@@ -957,7 +1033,9 @@ class _UCSVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
 
     @property
     def trend_volatility(self) -> npt.NDArray[np.float64]:
-        r"""Posterior-mean trend-innovation volatility, :math:`\mathbb{E}[\exp(q_t / 2) \mid y]`.
+        r"""Posterior-mean volatility of the trend innovation.
+
+        :math:`\mathbb{E}[\exp(q_t / 2) \mid y]`, pointwise in time.
 
         Returns:
             The mean over draws of :math:`\exp(q / 2)`, shape ``(n,)``.
@@ -1064,7 +1142,9 @@ class _UCSVPosterior(_SummaryMixin, _SeriesMixin, _ConvergenceMixin):
         date. The thinning interval is not listed.
 
         Returns:
-            The :class:`_SummaryTable` that :meth:`summary`, ``str()``, and
+            The
+            :class:`~cultivars_engine._core._containers._SummaryTable`
+            that ``summary``, ``str()``, and
             the notebook renderer display.
         """
 
@@ -1135,15 +1215,17 @@ class _PerturbationDSGEPosterior(_SummaryMixin, _ConvergenceMixin):
     See Also:
         * :class:`~cultivars.multivariate.structural.perturbation.PerturbationDSGEPosterior`
           -- the public name of this class.
-        * :meth:`.PerturbationDSGE.sample` -- returns an instance.
-        * :meth:`.PerturbationDSGEPosterior._from_fit` -- returns an instance.
+        * :meth:`~cultivars.multivariate.structural.perturbation.PerturbationDSGE.sample`
+          -- returns an instance.
+        * :meth:`._PerturbationDSGEPosterior._from_fit` -- builds one from the
+          particle chain's fit record.
 
     Example:
         A latent AR(1) written as a one-state model, with a chain far too
         short for inference:
 
         >>> import numpy as np
-        >>> from cultivars.multivariate.structural.perturbation import PerturbationDSGE
+        >>> from cultivars_engine._internals._models import _PerturbationModel
         >>> class Latent:
         ...     parameter_names, bounds = ("rho", "sigma"), ((0.0, 0.99), (0.01, 1.0))
         ...     n_states, n_controls = 1, 1
@@ -1162,15 +1244,25 @@ class _PerturbationDSGEPosterior(_SummaryMixin, _ConvergenceMixin):
         ...
         ...     def log_prior(self, th):
         ...         return 0.0
+        >>> class Model(_PerturbationModel[_PerturbationDSGEPosterior]):
+        ...     def fit(self): ...
         >>> rng = np.random.default_rng(0)
         >>> x = np.zeros(80)
         >>> for t in range(1, 80):
         ...     x[t] = 0.8 * x[t - 1] + 0.5 * rng.standard_normal()
-        >>> model = PerturbationDSGE(Latent(), x, order=2)
-        >>> start = model.fit([0.5, 0.3]).theta
-        >>> post = model.sample(start, n_particles=50, n_draws=30, n_burn=10, seed=0)
-        >>> isinstance(post, _PerturbationDSGEPosterior), post.n_kept, list(post.params)
-        (True, 20, ['rho', 'sigma'])
+        >>> model = Model(Latent(), x, order=2)
+        >>> fit = model._sample_chain(
+        ...     np.array([0.8, 0.5]),
+        ...     n_particles=50,
+        ...     n_draws=30,
+        ...     n_burn=10,
+        ...     thin=1,
+        ...     proposal_scale=None,
+        ...     seed=0,
+        ... )
+        >>> post = _PerturbationDSGEPosterior._from_fit(fit, model)
+        >>> post.n_kept, list(post.params)
+        (20, ['rho', 'sigma'])
         >>> states, controls = post.impulse_responses(horizon=5, n_draws=4, seed=0)
         >>> states.shape, controls.shape
         ((4, 1, 5, 1), (4, 1, 5, 1))
@@ -1205,7 +1297,10 @@ class _PerturbationDSGEPosterior(_SummaryMixin, _ConvergenceMixin):
     thin: int
     """Thinning interval applied after burn-in."""
     _engine: _PerturbationModel[Any] = field(repr=False)
-    """The engine that produced the draws, used to solve the model at a parameter value."""
+    """The engine that produced the draws.
+
+    Used to solve the model at a parameter value.
+    """
     _unconstrained: npt.NDArray[np.float64] = field(repr=False)
     """The kept draws in the space the chain moved in, ``(S, d)``.
 
@@ -1437,7 +1532,9 @@ class _PerturbationDSGEPosterior(_SummaryMixin, _ConvergenceMixin):
         space. The thinning interval is not listed.
 
         Returns:
-            The :class:`_SummaryTable` that :meth:`summary`, ``str()``, and
+            The
+            :class:`~cultivars_engine._core._containers._SummaryTable`
+            that ``summary``, ``str()``, and
             the notebook renderer display.
         """
         rows = []

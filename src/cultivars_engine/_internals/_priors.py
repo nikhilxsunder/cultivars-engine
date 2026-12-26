@@ -19,10 +19,29 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-r"""Priors: the moment-and-dummy interface for VAR coefficients, and the volatility hyperpriors.
+r"""Priors: moments for VAR coefficients, and the volatility hyperpriors.
 
-Two unrelated kinds of prior live here. They share a module because both
-are records that an estimator reads, not objects that estimate anything.
+Two kinds of prior live here. A prior on the ``(width, k)`` coefficient
+matrix :math:`B` of a vector autoregression states independent normal
+moments for every coefficient,
+
+.. math::
+
+   B_{ji} \sim \mathcal{N}(m_{ji}, v_{ji}), \qquad
+   \frac{1}{v_{ji}} = \sum_{c} \frac{1}{v^{(c)}_{ji}}, \qquad
+   m_{ji} = v_{ji} \sum_{c} \frac{m^{(c)}_{ji}}{v^{(c)}_{ji}} ,
+
+where the last two expressions are how the moments of the components
+:math:`c` of a sum of priors are pooled: as independent information, so
+precisions add. A hyperprior on a stochastic-volatility law states the
+hyperparameters its sampler conditions on.
+
+Two commitments shape the module. First, both kinds are records that an
+estimator reads, not objects that estimate anything: a prior answers
+questions about its moments and holds no data. Second, a prior never
+guesses the layout of the coefficient matrix. The estimator that owns
+the design builds a context, and every prior reads its dimensions and
+scales from there.
 
 The first is the interface that every prior on a vector autoregression's
 coefficients implements. A prior states itself as two ``(width, k)`` arrays,
@@ -36,13 +55,14 @@ independent information, so precisions add, and it stacks dummy rows.
 extends the interface with the hooks a Gibbs sampler drives when the
 variances are latent states and not constants.
 
-All of them index coefficients the same way. Rows are design columns: the
-deterministic block first, then the lags ordered lag-major (every variable
-at lag one, then every variable at lag two), then the exogenous regressors.
-Columns are equations. Entry ``[n_deterministic + (l - 1) * k + j, i]`` is
-therefore equation :math:`i`'s coefficient on lag :math:`\ell` of variable :math:`j`. The
-estimator that owns the design builds the context, so the layout is stated
-once and no prior has to guess it.
+All of them index coefficients the same way. Rows are design columns:
+the deterministic block first, then the lags ordered lag-major (every
+variable at lag one, then every variable at lag two), then the exogenous
+regressors. Columns are equations. Entry ``[n_deterministic + (l - 1) *
+k + j, i]`` is therefore equation :math:`i`'s coefficient on lag
+:math:`\ell` of variable :math:`j`. The estimator that owns the design
+builds the context, so the layout is stated once and no prior has to
+guess it.
 
 The second kind is the pair of hyperprior records read by the
 stochastic-volatility samplers: :class:`_VolatilityPrior` for the stationary
@@ -82,6 +102,35 @@ References:
     Stock, J. H., & Watson, M. W. (2007). Why has U.S. inflation become
     harder to forecast? *Journal of Money, Credit and Banking*, 39(s1),
     3-33.
+
+Example:
+    A prior written against the interface, and what adding the absence
+    of a prior to it does not change. Two copies of the same prior pool
+    to half the variance:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._priors import _NoPrior, _Prior, _PriorContext
+    >>> class Ridge(_Prior):
+    ...     def coefficient_mean(self, context):
+    ...         return np.zeros((context.width, context.k_endog))
+    ...
+    ...     def coefficient_variance(self, context):
+    ...         return np.full((context.width, context.k_endog), 0.5)
+    ...
+    ...     def _label(self):
+    ...         return "ridge"
+    >>> context = _PriorContext(
+    ...     k_endog=2, order=1, scales=np.ones(2), presample_mean=np.zeros(2)
+    ... )
+    >>> context.width
+    3
+    >>> pooled = Ridge() + _NoPrior()
+    >>> type(pooled).__name__, pooled._label()
+    ('_CompositePrior', 'ridge')
+    >>> float(pooled.coefficient_variance(context)[0, 0])
+    0.5
+    >>> float((Ridge() + Ridge()).coefficient_variance(context)[0, 0])
+    0.25
 """
 
 from __future__ import annotations
@@ -158,14 +207,8 @@ class _PriorContext:
     See Also:
         * :class:`~cultivars.bayes.priors.PriorContext` -- the public name of
           this class.
-        * :meth:`._BayesianVectorAutoRegressionModel._prior_context` -- returns
-          an instance.
-        * :meth:`._ExogenousVectorAutoRegressionModel._prior_context` --
-          returns an instance.
-        * :meth:`._ExogenousVectorErrorCorrectionModel._prior_context` --
-          returns an instance.
-        * :meth:`._FunctionalCoefficientVectorAutoRegressionModel._prior_context`
-          -- returns an instance.
+        * :meth:`._VectorAutoRegressionModel._prior_context` -- returns an
+          instance, for every model that inherits it.
 
     Example:
         A bivariate VAR(2) with a constant has five design columns, one
@@ -198,7 +241,7 @@ class _PriorContext:
     entries must be strictly positive: a zero makes that ratio infinite.
     """
     presample_mean: npt.NDArray[np.float64]
-    """Mean of the first ``order`` observations of each variable, shape ``(k_endog,)``.
+    """Mean of the first ``order`` observations of each variable, ``(k_endog,)``.
 
     The level at which the sum-of-coefficients rows are written.
     """
@@ -302,7 +345,8 @@ class _Prior(ABC):
     See Also:
         * :class:`~cultivars.bayes.priors.Prior` -- the public name of this
           class.
-        * :meth:`.HierarchicalBVAR._prior_at` -- returns an instance.
+        * :class:`~cultivars.multivariate.large_dim.hierarchical.HierarchicalBVAR`
+          -- builds an instance at each value of its hyperparameters.
 
     Example:
         A ridge prior, the same variance on every coefficient, and what
@@ -445,6 +489,16 @@ class _CompositePrior(_Prior):
 
         Flattening happens in ``+``, not here: a composite constructed
         directly from other composites keeps them nested.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._priors._Prior` -- whose ``+``
+          builds one; a composite is never constructed directly.
+        * :class:`~cultivars_engine._internals._priors._NoPrior` -- the
+          component that contributes no precision.
+        * :class:`~cultivars_engine._internals._priors._AdaptivePrior` -- which
+          a sampler refuses inside a composite.
+        * :func:`~cultivars_engine._internals._solvers._posterior_coefficients`
+          -- reads the pooled moments and the stacked dummy rows.
 
     Example:
         Two opinions about the same coefficient, one four times as precise
@@ -683,6 +737,51 @@ class _AdaptivePrior(_Prior):
         The refusal applies to any :class:`_CompositePrior` that contains an
         adaptive component, a composite of one included. Adding
         :class:`_NoPrior` to an adaptive prior is enough to trigger it.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._priors._Prior` -- the static
+          interface this extends.
+        * :class:`~cultivars_engine._internals._priors._PriorContext` -- the
+          layout and the scales every hook reads.
+        * :mod:`cultivars.bayes.priors` -- the four adaptive priors: horseshoe,
+          spike-and-slab, Dirichlet-Laplace and Normal-Gamma.
+
+    Example:
+        A minimal adaptive prior with one latent variance that never moves.
+        The static variance is the one at the initial scales, on the raw
+        scale: the unit ratio squared on the lag rows.
+
+        >>> import numpy as np
+        >>> class Fixed(_AdaptivePrior):
+        ...     def _initial_scales(self, context, reference):
+        ...         return {"tau2": np.full((context.width, context.k_endog), 0.04)}
+        ...
+        ...     def _draw_scales(self, standardized, context, rng, scales):
+        ...         return scales
+        ...
+        ...     def _scale_variance(self, scales, context):
+        ...         return scales["tau2"] * self._unit_ratio(context) ** 2
+        ...
+        ...     def _tracked(self, scales, context):
+        ...         return scales["tau2"]
+        ...
+        ...     def _tracked_label(self):
+        ...         return "latent variance"
+        ...
+        ...     def _label(self):
+        ...         return "fixed"
+        >>> context = _PriorContext(
+        ...     k_endog=2, order=1, scales=np.array([1.0, 2.0]), presample_mean=np.zeros(2)
+        ... )
+        >>> prior = Fixed()
+        >>> prior._penalized_mask(context).tolist()
+        [0.0, 1.0, 1.0]
+        >>> prior._unit_ratio(context)[1:].tolist()
+        [[1.0, 2.0], [0.5, 1.0]]
+        >>> prior.coefficient_variance(context)[1:].round(4).tolist()
+        [[0.04, 0.16], [0.01, 0.04]]
+        >>> bool(np.all(prior.coefficient_mean(context) == 0.0))
+        True
     """
 
     __slots__ = ()
@@ -913,7 +1012,7 @@ class _VolatilityPrior:
     prior mean ``0.86``: persistent, with mass kept off the unit root.
     """
     sigma2: tuple[float, float] = _KSC_SIGMA2_PRIOR
-    """``(shape, rate)`` of the inverse-gamma prior on the innovation variance, both positive.
+    """``(shape, rate)`` of the inverse-gamma prior on the innovation variance.
 
     The default ``(2.5, 0.025)`` has prior mean ``0.0167``, a log variance
     that moves slowly. The prior mean is infinite for a shape of one or
@@ -957,7 +1056,7 @@ class _VolatilityPrior:
 
     @property
     def sigma2_mean(self) -> float:
-        """Prior mean of ``sigma2``, ``rate / (shape - 1)``; ``inf`` for a shape of one or less.
+        """Prior mean of ``sigma2``, ``rate / (shape - 1)``, or ``inf``.
 
         Returns:
             The inverse-gamma mean, or ``inf`` when the mean does not exist.
@@ -1015,7 +1114,7 @@ class _RandomWalkVolatilityPrior:
     """
 
     vol_of_vol: tuple[float, float] = _UCSV_VOL_OF_VOL_PRIOR
-    r"""``(shape, rate)`` of the inverse-gamma prior on the step variance :math:`\gamma^2`.
+    """``(shape, rate)`` of the inverse-gamma prior on the step variance.
 
     Both positive, with "rate" in the same sense as
     :attr:`_VolatilityPrior.sigma2`. The same pair is applied to both
@@ -1039,7 +1138,7 @@ class _RandomWalkVolatilityPrior:
 
     @property
     def vol_of_vol_mean(self) -> float:
-        """Prior mean of ``gamma2``, ``rate / (shape - 1)``; ``inf`` for a shape of one or less.
+        """Prior mean of ``gamma2``, ``rate / (shape - 1)``, or ``inf``.
 
         Returns:
             The inverse-gamma mean of the step variance, or ``inf`` when the

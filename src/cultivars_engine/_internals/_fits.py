@@ -20,24 +20,106 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-"""Fit records: the raw numeric output of an estimator, before result assembly.
+r"""Fit records: the raw numeric output of an estimator, before result assembly.
 
-Every class here is a frozen, slotted dataclass and nothing else. A fit carries
-what an estimator produced -- coefficients, residuals, a likelihood, a
-parameter count -- together with the quantities derivable from those alone. It
-carries no estimation logic: how a fit is produced belongs to the model that
-owns the specification, in :mod:`cultivars_engine._internals._models`.
+A fit carries what an estimator produced -- coefficients, residuals, a
+likelihood, a parameter count -- together with the quantities derivable
+from those alone. For the records that descend from :class:`_BaseFit`
+the shared part is the decomposition of the effective sample and the
+three numbers every information criterion is a function of,
 
-That separation is what keeps this module a leaf. It imports numpy, the
-dataclass machinery, and one predictor protocol; nothing else in the package
-depends on it in the other direction, so a fit record can be constructed,
-compared, or serialized without dragging in an optimizer.
+.. math::
 
-The hierarchies are shallow and share fields only where the fields genuinely
-mean the same thing across the group. :class:`_ConditionalVarianceFit` is the one
-multi-level case: its two subclasses parameterize the variance path in ways
-that are not comparable, so only the path itself and the two quantities derived
-from it live on the shared base.
+   y_t = \hat y_t + \hat\varepsilon_t, \qquad
+   \bigl( \ell, \; n, \; k \bigr),
+
+the maximized log likelihood, the number of observations it was
+evaluated on, and the count of free parameters.
+
+Two commitments shape the module. First, a fit carries no estimation
+logic. Every class is a frozen, slotted, keyword-only dataclass and
+nothing else; how a fit is produced belongs to the model that owns the
+specification, in :mod:`cultivars_engine._internals._models`, and what a
+user sees is assembled from it by a result. Second, the hierarchies are
+shallow and share fields only where the fields mean the same thing
+across the group. A record of posterior draws has no maximized
+likelihood and does not inherit one, and
+:class:`_ConditionalVarianceFit` keeps on the shared base only the
+variance path and the two quantities derived from it, because its two
+subclasses parameterize that path in ways that are not comparable.
+
+Layout. The records, by what the estimator returns:
+
+* Univariate likelihood fits under :class:`_BaseFit`:
+  :class:`_AutoRegressionFit`, :class:`_BoxJenkinsFit` and
+  :class:`_FractionalIntegrationFit`; :class:`_ConditionalVarianceFit`
+  with :class:`_ShortMemoryVarianceFit` and
+  :class:`_FractionalVarianceFit`; :class:`_MeanFunctionFit` with
+  :class:`_NeuralAutoRegressionFit` and :class:`_NeuralThresholdFit`;
+  and the regime records :class:`_MarkovSwitchingFit`,
+  :class:`_ThresholdFit` and :class:`_SmoothTransitionFit`.
+* Vector likelihood fits under :class:`_BaseFit`:
+  :class:`_VectorAutoRegressionFit` with
+  :class:`_ExogenousVectorAutoRegressionFit` and
+  :class:`_VectorErrorCorrectionFit`;
+  :class:`_VectorMarkovSwitchingFit`; and
+  :class:`_VectorObservedRegimeFit` with :class:`_VectorThresholdFit`
+  and :class:`_VectorSmoothTransitionFit`.
+* Vector fits with a criterion that is not a likelihood:
+  :class:`_VectorQuantileFit`, :class:`_VectorFunctionalFit`, and
+  :class:`_VectorSparseFit` with :class:`_VectorGraphicalFit`.
+* Posterior output of the vector samplers:
+  :class:`_VectorConjugateFit` with :class:`_VectorHierarchicalFit`,
+  :class:`_VectorStudentFit`, :class:`_VectorVolatilityFit`,
+  :class:`_VectorGibbsFit` and :class:`_TimeVaryingFit`.
+* Point fits of latent-state models, each holding a parameter record
+  and the smoothed states: :class:`_StructuralFit`,
+  :class:`_NelsonSiegelFit`, :class:`_DecayNelsonSiegelFit`,
+  :class:`_PerturbationFit`, :class:`_StochasticVolatilityFit` and
+  :class:`_LongMemoryVolatilityFit`.
+* Draws of latent-state models: :class:`_VolatilityDrawsFit`,
+  :class:`_ParticleChainFit`, :class:`_TrendVolatilityFit`,
+  :class:`_VolatilityStructuralFit` and :class:`_FactorVolatilityFit`.
+
+Note:
+    The module imports records and one protocol and nothing that
+    estimates: the coefficient-inference interface, six parameter
+    records, the mean-predictor protocol and the perturbation solution.
+    A fit can therefore be constructed, compared or serialized without
+    an optimizer. Because the dataclasses are keyword-only, a record is
+    always built by field name.
+
+Example:
+    A record built by hand, as an estimator builds it. The fitted
+    values and the residuals add up to the effective sample, and the
+    record cannot be changed afterwards:
+
+    >>> import numpy as np
+    >>> from cultivars_engine._internals._fits import (
+    ...     _AutoRegressionFit,
+    ...     _BaseFit,
+    ...     _VolatilityDrawsFit,
+    ... )
+    >>> y = np.array([1.0, 0.8, 1.1, 0.9])
+    >>> fitted = 0.5 * y[:-1]
+    >>> fit = _AutoRegressionFit(
+    ...     fittedvalues=fitted,
+    ...     resid=y[1:] - fitted,
+    ...     llf=-2.5,
+    ...     nobs=3,
+    ...     n_params=2.0,
+    ...     const=0.0,
+    ...     trend_coeff=None,
+    ...     ar_params=np.array([0.5]),
+    ...     sigma2=0.2,
+    ... )
+    >>> isinstance(fit, _BaseFit), issubclass(_VolatilityDrawsFit, _BaseFit)
+    (True, False)
+    >>> bool(np.allclose(fit.fittedvalues + fit.resid, y[1:]))
+    True
+    >>> fit.llf = 0.0
+    Traceback (most recent call last):
+    dataclasses.FrozenInstanceError: cannot assign to field 'llf'
 """
 
 from __future__ import annotations
@@ -107,16 +189,49 @@ __all__ = [
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _BaseFit(ABC):
-    """Root of every fitted-result object.
+    """Root of the fits that maximize a likelihood.
 
-    Carries the likelihood summary every estimator produces and derives the
-    information criteria from it, so no subclass stores ``aic``/``bic``/``hqic``
-    as fields that could drift out of sync with ``llf``.
+    Carries the likelihood summary those estimators produce, with the fitted
+    values and residuals of the effective sample. The information criteria
+    are neither stored nor computed here: a result derives them from
+    ``llf``, ``nobs`` and ``n_params`` when asked, so no fit has ``aic``,
+    ``bic`` or ``hqic`` fields that could drift out of step with ``llf``.
+
+    Not every record in the module descends from this class. A record of
+    posterior draws has no maximized likelihood, and a latent-state fit has
+    no residuals of this kind; each of those declares its own fields.
 
     Attributes:
+        fittedvalues: In-sample fitted values, aligned with the effective
+            sample.
+        resid: Residuals, the observations minus ``fittedvalues``.
         llf: Maximized log-likelihood.
         nobs: Observations the likelihood was evaluated on.
         n_params: Free parameter count, including the innovation variance.
+
+    See Also:
+        * :attr:`._ComparisonMixin.information_criteria` -- derives the three
+          criteria from the likelihood summary on a result.
+        * :class:`~cultivars_engine._core._containers._InformationCriteria` --
+          the criteria and their formulas.
+
+    Example:
+        The base has no abstract member, so it can be built directly:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._fits import _BaseFit
+        >>> fit = _BaseFit(
+        ...     fittedvalues=np.array([0.5, 0.4]),
+        ...     resid=np.array([0.3, 0.7]),
+        ...     llf=-2.5,
+        ...     nobs=2,
+        ...     n_params=2.0,
+        ... )
+        >>> (fit.fittedvalues + fit.resid).tolist()
+        [0.8, 1.1]
+        >>> _BaseFit(np.zeros(2), np.zeros(2), -2.5, 2, 2.0)
+        Traceback (most recent call last):
+        TypeError: _BaseFit.__init__() takes 1 positional argument but 6 were given
     """
 
     fittedvalues: npt.NDArray[np.float64]
@@ -192,19 +307,26 @@ class _BoxJenkinsFit(_BaseFit):
     on the natural scale. The base record adds what every fit carries: the
     maximized log likelihood, the sample it was evaluated on, the one-step
     residuals and the fitted values.
+
+    See Also:
+        * :meth:`._BoxJenkinsModel._fit_family` -- returns an instance.
+        * :class:`~cultivars_engine._internals._parameters._BoxJenkinsParameters`
+          -- the same blocks, as the optimizer moves them.
     """
 
     ar_params: npt.NDArray[np.float64]
     """Non-seasonal autoregressive coefficients, ``(p,)``."""
     ma_params: npt.NDArray[np.float64]
-    r"""Non-seasonal moving-average coefficients, ``(q,)``, in the sign convention
-    :math:`\theta(L) = 1 + \theta_1 L + \cdots`.
+    r"""Non-seasonal moving-average coefficients, ``(q,)``.
+
+    In the sign convention :math:`\theta(L) = 1 + \theta_1 L + \cdots`.
     """
     seasonal_ar_params: npt.NDArray[np.float64]
     """Seasonal autoregressive coefficients, ``(P,)``."""
     seasonal_ma_params: npt.NDArray[np.float64]
-    """Seasonal moving-average coefficients, ``(Q,)``, in the same sign convention as
-    ``ma_params``.
+    """Seasonal moving-average coefficients, ``(Q,)``.
+
+    In the same sign convention as ``ma_params``.
     """
     beta: npt.NDArray[np.float64]
     """Coefficients on the deterministic and exogenous regressors."""
@@ -227,6 +349,10 @@ class _FractionalIntegrationFit(_BaseFit):
     The autocorrelations of such a process decay like :math:`k^{2d - 1}`, which
     is not summable for :math:`d > 0`: :attr:`d` is therefore the one number that
     separates this fit from a short-memory ARMA with the same polynomials.
+
+    See Also:
+        * :meth:`._FractionalIntegrationModel._fit_family` -- returns an
+          instance.
     """
 
     d: float
@@ -261,6 +387,14 @@ class _ConditionalVarianceFit(_BaseFit):
             family -- every member of the group can carry an ARMA mean.
         omega: Variance intercept.
         conditional_variance: The fitted variance path.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._fits._ShortMemoryVarianceFit` --
+          the finite-order families.
+        * :class:`~cultivars_engine._internals._fits._FractionalVarianceFit` --
+          the fractionally integrated family.
+        * :class:`~cultivars_engine._internals._mixins._ConditionalVarianceMixin`
+          -- the same volatility reading on a result.
     """
 
     const: float | None
@@ -281,12 +415,20 @@ class _ConditionalVarianceFit(_BaseFit):
 
     @property
     def conditional_volatility(self) -> npt.NDArray[np.float64]:
-        """The fitted conditional standard deviation."""
+        """The fitted conditional standard deviation.
+
+        The square root of ``conditional_variance``, shape ``(nobs,)``.
+        """
         return np.sqrt(self.conditional_variance)
 
     @property
     def standardized_resid(self) -> npt.NDArray[np.float64]:
-        """Mean residuals scaled by the fitted conditional volatility."""
+        r"""Mean residuals scaled by the fitted conditional volatility.
+
+        The series :math:`z_t = \hat\varepsilon_t / \hat\sigma_t`, shape
+        ``(nobs,)``. Under a correctly specified model it has unit variance,
+        and it is what every diagnostic of the innovation law reads.
+        """
         return self.resid / self.conditional_volatility
 
 
@@ -296,10 +438,10 @@ class _ShortMemoryVarianceFit(_ConditionalVarianceFit):
 
     The three lag blocks are those of
     :class:`~cultivars_engine._internals._parameters._ConditionalVarianceParameters`
-    at the optimum, entering the level recursion for GARCH and GJR and the log
-    recursion for EGARCH. :attr:`vol` records which, because the same three
-    arrays mean different things in each and because the persistence of the
-    variance is a different functional of them:
+    at the optimum, entering the level recursion for GARCH and GJR and the
+    log recursion for EGARCH. :attr:`vol` records which, because the same
+    three arrays mean different things in each and because the persistence
+    of the variance is a different functional of them:
 
     .. math::
 
@@ -312,7 +454,7 @@ class _ShortMemoryVarianceFit(_ConditionalVarianceFit):
     The factor one half is the probability of a negative shock under a symmetric
     innovation law. :math:`\rho < 1` is the condition for a finite unconditional
     variance in the level recursion and, at first order, for stationarity of the
-    log variance in the log recursion; :meth:`persistence` returns :math:`\rho`.
+    log variance in the log recursion; ``persistence`` returns :math:`\rho`.
 
     Attributes:
         vol: The family that produced the fit, needed because persistence is
@@ -324,11 +466,44 @@ class _ShortMemoryVarianceFit(_ConditionalVarianceFit):
     See Also:
         * :meth:`._ShortMemoryVarianceModel._fit_family` -- returns an
           instance.
+
+    Example:
+        The same three blocks under two readings. The asymmetry block
+        counts at half weight in the level recursion and not at all in the
+        log recursion:
+
+        >>> import dataclasses
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._fits import _ShortMemoryVarianceFit
+        >>> fit = _ShortMemoryVarianceFit(
+        ...     fittedvalues=np.zeros(3),
+        ...     resid=np.array([0.5, -2.0, 1.5]),
+        ...     llf=-4.0,
+        ...     nobs=3,
+        ...     n_params=4.0,
+        ...     const=None,
+        ...     ar_params=np.empty(0),
+        ...     ma_params=np.empty(0),
+        ...     omega=0.1,
+        ...     conditional_variance=np.array([0.25, 1.0, 2.25]),
+        ...     vol="GJR",
+        ...     alpha=np.array([0.05]),
+        ...     gamma=np.array([0.1]),
+        ...     beta=np.array([0.85]),
+        ... )
+        >>> fit.conditional_volatility, fit.standardized_resid
+        (array([0.5, 1. , 1.5]), array([ 1., -2.,  1.]))
+        >>> round(fit.persistence, 4)
+        0.95
+        >>> round(dataclasses.replace(fit, vol="EGARCH").persistence, 4)
+        0.85
     """
 
     vol: str
-    """The family that produced the fit, needed because persistence is not the same
-    functional of the coefficients across the three.
+    """The family that produced the fit.
+
+    Needed because persistence is not the same functional of the
+    coefficients across the three.
     """
     alpha: npt.NDArray[np.float64]
     """Coefficients on the shock magnitude."""
@@ -402,6 +577,14 @@ class _MeanFunctionFit(_BaseFit):
     network and :math:`f` is the fitted mean function. Only :attr:`sigma2` is
     common to every member of the group; how :math:`f` is represented is the
     subclass's business.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._fits._NeuralAutoRegressionFit`
+          -- one network for the whole sample.
+        * :class:`~cultivars_engine._internals._fits._NeuralThresholdFit` -- one
+          network per regime.
+        * :class:`~cultivars_engine._internals._predictors.MeanPredictor` -- the
+          protocol a fitted mean function satisfies.
     """
 
     sigma2: float
@@ -415,6 +598,10 @@ class _NeuralAutoRegressionFit(_MeanFunctionFit):
     One network serves the whole sample: :math:`f` in
     :math:`y_t = f(x_t) + \varepsilon_t` is the single fitted
     :attr:`predictor`, evaluated on the lag vector :math:`x_t`.
+
+    See Also:
+        * :meth:`._NeuralAutoRegressionModel._fit_family` -- returns an
+          instance.
     """
 
     predictor: MeanPredictor
@@ -440,6 +627,11 @@ class _NeuralThresholdFit(_MeanFunctionFit):
     series itself, :math:`z_t = y_t`. :attr:`n_lower` and :attr:`n_upper` count
     the observations that fell in each regime, and :attr:`ssr` is the sum of
     squared residuals at the selected threshold.
+
+    See Also:
+        * :meth:`._NeuralThresholdModel._fit_family` -- returns an instance.
+        * :class:`~cultivars_engine._internals._fits._ThresholdFit` -- the
+          linear counterpart.
     """
 
     delay: int
@@ -451,8 +643,9 @@ class _NeuralThresholdFit(_MeanFunctionFit):
     upper_predictor: MeanPredictor
     """Fitted conditional-mean map of the upper regime."""
     threshold_variable: npt.NDArray[np.float64] | None
-    """External threshold variable aligned with the effective sample, or ``None`` when
-    the model is self-exciting.
+    """External threshold variable aligned with the effective sample, or ``None``.
+
+    ``None`` when the model is self-exciting.
     """
     self_exciting: bool
     """Whether the threshold variable is a lag of the series itself."""
@@ -475,7 +668,8 @@ class _MarkovSwitchingFit(_BaseFit):
 
     .. math::
 
-       y_t = c_{S_t} + \sum_{i=1}^{p} \phi_{i, S_t}\, y_{t-i} + \sigma_{S_t} \varepsilon_t,
+       y_t = c_{S_t} + \sum_{i=1}^{p} \phi_{i, S_t}\, y_{t-i}
+       + \sigma_{S_t} \varepsilon_t,
        \qquad \varepsilon_t \sim \mathcal{N}(0, 1),
 
     with :attr:`intercepts`, :attr:`ar_params` and :attr:`variances` holding
@@ -496,6 +690,11 @@ class _MarkovSwitchingFit(_BaseFit):
     :math:`1 / (1 - P_{mm})`, the mean number of consecutive periods spent in
     regime :math:`m`. :attr:`n_iter` and :attr:`converged` report how the
     expectation-maximization iteration ended.
+
+    See Also:
+        * :meth:`._MarkovSwitchingModel._fit_family` -- returns an instance.
+        * :class:`~cultivars_engine._internals._fits._VectorMarkovSwitchingFit`
+          -- the vector counterpart.
     """
 
     transition: npt.NDArray[np.float64]
@@ -544,6 +743,11 @@ class _ThresholdFit(_BaseFit):
     its :attr:`ssr`. The sum of squares is a step function of :math:`c`, which is
     why the search is over a grid and not by a gradient method, and why the
     threshold estimate has a non-standard limit law.
+
+    See Also:
+        * :meth:`._ThresholdModel._fit_family` -- returns an instance.
+        * :class:`~cultivars_engine._internals._fits._SmoothTransitionFit` --
+          the same two regimes with a continuous transition.
     """
 
     delay: int
@@ -551,7 +755,7 @@ class _ThresholdFit(_BaseFit):
     threshold: float
     """The selected threshold."""
     lower_params: npt.NDArray[np.float64]
-    """Lower-regime coefficients, the intercept first and then the autoregressive coefficients."""
+    """Lower-regime coefficients, the intercept first and then the lags."""
     upper_params: npt.NDArray[np.float64]
     """Upper-regime coefficients, in the same layout as ``lower_params``."""
     sigma2: float
@@ -584,6 +788,11 @@ class _SmoothTransitionFit(_BaseFit):
     Given :math:`(\gamma, c)` the model is linear in the regime coefficients, so
     those are concentrated out by least squares and only the two transition
     parameters are searched numerically.
+
+    See Also:
+        * :meth:`._SmoothTransitionModel._fit_family` -- returns an instance.
+        * :class:`~cultivars_engine._internals._fits._ThresholdFit` -- the limit
+          as the transition speed grows.
     """
 
     delay: int
@@ -648,17 +857,23 @@ class _TimeVaryingFit:
     state_cov: npt.NDArray[np.float64]
     """``(D, D)`` posterior mean of the drift covariance :math:`Q`."""
     sigma_u: npt.NDArray[np.float64]
-    """``(k, k)`` posterior mean innovation covariance -- constant for the
-    homoskedastic model, the time average under stochastic volatility.
+    """``(k, k)`` posterior mean innovation covariance.
+
+    Constant for the homoskedastic model, the time average under
+    stochastic volatility.
     """
     impact_draws: npt.NDArray[np.float64] | None
-    """``(S, k, k)`` draws of the inverse contemporaneous matrix :math:`A^{-1}`, or
-    ``None`` for the homoskedastic model.
+    """``(S, k, k)`` draws of the inverse contemporaneous matrix, or ``None``.
+
+    The matrix :math:`A^{-1}`; ``None`` for the homoskedastic model.
     """
     h_draws: npt.NDArray[np.float64] | None
     """``(S, n, k)`` kept log-variance path draws, or ``None``."""
     vol_of_vol: npt.NDArray[np.float64] | None
-    """``(k,)`` posterior mean random-walk variances of the log volatilities, or ``None``."""
+    """``(k,)`` posterior-mean variances of the log-volatility walks, or ``None``.
+
+    ``None`` when the innovation covariance is constant.
+    """
     resid: npt.NDArray[np.float64]
     """Residuals at the posterior mean path."""
     fittedvalues: npt.NDArray[np.float64]
@@ -733,6 +948,12 @@ class _VectorObservedRegimeFit(_BaseFit):
         upper_coefficients: ``(p, k, k)`` lag stack of the upper regime.
         lower_deterministic: Lower-regime deterministic coefficients.
         upper_deterministic: Upper-regime deterministic coefficients.
+
+    See Also:
+        * :class:`~cultivars_engine._internals._fits._VectorThresholdFit` -- an
+          abrupt split, with one covariance per regime.
+        * :class:`~cultivars_engine._internals._fits._VectorSmoothTransitionFit`
+          -- a continuous transition, with one covariance.
     """
 
     delay: int
@@ -816,7 +1037,7 @@ class _VectorAutoRegressionFit(_BaseFit):
     deterministic terms and the :math:`p` lags of all :math:`k` variables in
     :math:`Z`, and rows of :math:`U` with covariance :math:`\Sigma_u`. The record
     holds the least-squares solution split into its two parts,
-    :attr:`deterministic` and the lag stack :attr:`coefficients`, together with
+    ``deterministic`` and the lag stack ``coefficients``, together with
     two estimates of the innovation covariance from the same residuals,
 
     .. math::
@@ -824,7 +1045,7 @@ class _VectorAutoRegressionFit(_BaseFit):
        \hat\Sigma_u = \frac{\hat{U}^\top \hat{U}}{T - w}, \qquad
        \tilde\Sigma_u = \frac{\hat{U}^\top \hat{U}}{T},
 
-    in :attr:`sigma_u` and :attr:`sigma_ml`, where :math:`w` is the number of
+    in ``sigma_u`` and ``sigma_ml``, where :math:`w` is the number of
     regressors per equation, or the effective number spent when a prior or
     penalty shrinks the fit. The first carries the degrees-of-freedom
     correction; the second is the maximum-likelihood estimate, the one the
@@ -840,14 +1061,34 @@ class _VectorAutoRegressionFit(_BaseFit):
         prior_label: What the prior was, for the summary.
 
     See Also:
-        * :meth:`._BayesianVectorAutoRegressionModel._fit_family` -- returns an
-          instance.
-        * :meth:`._FunctionalCoefficientVectorAutoRegressionModel._fit_family`
-          -- returns an instance.
-        * :meth:`._GibbsBayesianVectorAutoRegressionModel._fit_family` --
-          returns an instance.
-        * :meth:`._MarkovSwitchingVectorAutoRegressionModel._fit_family` --
-          returns an instance.
+        * :meth:`._VectorAutoRegressionModel._fit_family` -- returns an
+          instance, for every model that inherits it.
+        * :class:`~cultivars_engine._internals._fits._ExogenousVectorAutoRegressionFit`
+          -- adds the distributed-lag block.
+        * :class:`~cultivars_engine._internals._fits._VectorErrorCorrectionFit`
+          -- the same record in error-correction coordinates.
+
+    Example:
+        The engine model is abstract in its public ``fit``, so a subclass
+        that returns the raw record stands in for it. The two covariance
+        estimates are the same residual cross-product over two divisors:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _VectorAutoRegressionModel
+        >>> class Model(_VectorAutoRegressionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> data = np.random.default_rng(0).standard_normal((100, 2))
+        >>> fit = Model(data, order=2).fit()
+        >>> fit.k_endog, fit.order, fit.n_regressors, fit.nobs
+        (2, 2, 5, 98)
+        >>> spent = fit.nobs - fit.n_regressors
+        >>> bool(np.allclose(fit.sigma_ml * fit.nobs, fit.sigma_u * spent))
+        True
+        >>> bool(np.allclose(fit.fittedvalues + fit.resid, data[2:]))
+        True
+        >>> fit.n_params, fit.posterior is None
+        (13.0, True)
     """
 
     coefficients: npt.NDArray[np.float64]
@@ -867,17 +1108,27 @@ class _VectorAutoRegressionFit(_BaseFit):
 
     @property
     def k_endog(self) -> int:
-        """Number of equations."""
+        """Number of equations.
+
+        Read from the shape of ``sigma_u``.
+        """
         return int(self.sigma_u.shape[0])
 
     @property
     def order(self) -> int:
-        """Autoregressive order."""
+        """Autoregressive order.
+
+        The leading axis of ``coefficients``; zero for a conditional
+        error-correction fit, which has no levels representation.
+        """
         return int(self.coefficients.shape[0])
 
     @property
     def n_regressors(self) -> int:
-        """Regressors per equation."""
+        """Regressors per equation.
+
+        The width of ``design``, deterministic columns included.
+        """
         return int(self.design.shape[1])
 
 
@@ -896,25 +1147,32 @@ class _ExogenousVectorAutoRegressionFit(_VectorAutoRegressionFit):
     """
 
     exog_coefficients: npt.NDArray[np.float64]
-    """``(s + 1, k, m)`` stack of ``B_0, ..., B_s``, laid out so that
-    ``exog_coefficients[j]`` is the ``(k, m)`` matrix on :math:`x_{t-j}` and index
-    ``0`` is the contemporaneous term.
+    """``(s + 1, k, m)`` stack of ``B_0, ..., B_s``.
+
+    Laid out so that ``exog_coefficients[j]`` is the ``(k, m)`` matrix on
+    :math:`x_{t-j}` and index ``0`` is the contemporaneous term.
     """
 
     @property
     def exog_order(self) -> int:
-        """Number of exogenous lags beyond the contemporaneous term."""
+        """Number of exogenous lags beyond the contemporaneous term.
+
+        The leading axis of ``exog_coefficients`` less one.
+        """
         return int(self.exog_coefficients.shape[0]) - 1
 
     @property
     def k_exog(self) -> int:
-        """Number of exogenous variables."""
+        """Number of exogenous variables.
+
+        The trailing axis of ``exog_coefficients``.
+        """
         return int(self.exog_coefficients.shape[2])
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class _VectorErrorCorrectionFit(_VectorAutoRegressionFit):
-    """The estimated pieces of a vector error-correction model.
+    r"""The estimated pieces of a vector error-correction model.
 
     Subclasses the reduced-form fit rather than sitting beside it, because a
     vector error-correction model *is* a vector autoregression written in
@@ -943,44 +1201,83 @@ class _VectorErrorCorrectionFit(_VectorAutoRegressionFit):
         eigenvalues: The squared canonical correlations, descending.
 
     See Also:
-        * :meth:`._ExogenousVectorErrorCorrectionModel._fit_family` -- returns
-          an instance.
         * :meth:`._VectorErrorCorrectionModel._fit_family` -- returns an
-          instance.
+          instance, also for the conditional model that inherits it.
+        * :class:`~cultivars_engine._internals._fits._VectorAutoRegressionFit`
+          -- the base, whose fields hold the levels representation.
+
+    Example:
+        A bivariate system with one common trend. The long-run matrix has
+        the cointegrating rank, and the inherited lag stack is the levels
+        representation of the same model, :math:`A_1 + A_2 - I = \Pi`:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._models import _VectorErrorCorrectionModel
+        >>> class Model(_VectorErrorCorrectionModel[object]):
+        ...     def fit(self):
+        ...         return self._fit_family()
+        >>> rng = np.random.default_rng(0)
+        >>> trend = rng.standard_normal(200).cumsum()
+        >>> noise = rng.standard_normal((200, 2))
+        >>> levels = np.column_stack([trend, 0.5 * trend]) + noise
+        >>> fit = Model(levels, order=2, rank=1).fit()
+        >>> fit.rank, fit.k_exog, fit.alpha.shape, fit.beta.shape
+        (1, 0, (2, 1), (2, 1))
+        >>> long_run = fit.cointegrating_matrix
+        >>> int(np.linalg.matrix_rank(long_run))
+        1
+        >>> bool(np.allclose(fit.coefficients.sum(axis=0) - np.eye(2), long_run))
+        True
     """
 
     alpha: npt.NDArray[np.float64]
     """``(k_y, r)`` adjustment loadings."""
     beta: npt.NDArray[np.float64]
-    """``(k_y + k_x [+ 1], r)`` cointegrating vectors, the extra row present when the
-    case restricts a deterministic term to the cointegrating space.
+    """``(k_y + k_x [+ 1], r)`` cointegrating vectors.
+
+    The extra row is present when the case restricts a deterministic
+    term to the cointegrating space.
     """
     gamma: npt.NDArray[np.float64]
-    """``(p - 1, k_y, k_y + k_x)`` short-run coefficients on lagged differences of
-    every integrated variable.
+    """``(p - 1, k_y, k_y + k_x)`` short-run coefficients.
+
+    On the lagged differences of every integrated variable.
     """
     short_run_deterministic: npt.NDArray[np.float64]
-    """``(d_s, k_y)`` unrestricted deterministic terms, as they entered the regression."""
+    """``(d_s, k_y)`` unrestricted deterministic terms, as they were estimated."""
     impact: npt.NDArray[np.float64]
-    """``(k_y, k_x)`` contemporaneous response to the weakly exogenous differences,
-    zero-width for a closed system.
+    """``(k_y, k_x)`` response to the weakly exogenous differences.
+
+    Contemporaneous, and zero-width for a closed system.
     """
     eigenvalues: npt.NDArray[np.float64]
     """The squared canonical correlations, descending."""
 
     @property
     def rank(self) -> int:
-        """Cointegrating rank."""
+        """Cointegrating rank.
+
+        The number of columns of ``alpha``.
+        """
         return int(self.alpha.shape[1])
 
     @property
     def k_exog(self) -> int:
-        """Weakly exogenous integrated regressors carried without equations."""
+        """Weakly exogenous integrated regressors carried without equations.
+
+        The number of columns of ``impact``; zero for a closed system.
+        """
         return int(self.impact.shape[1])
 
     @property
     def cointegrating_matrix(self) -> npt.NDArray[np.float64]:
-        r"""The long-run impact matrix :math:`\Pi = \alpha \beta^\top`, over the variables only."""
+        r"""The long-run impact matrix :math:`\Pi = \alpha \beta^\top`.
+
+        Over the modelled variables only: the rows of ``beta`` that belong to
+        weakly exogenous regressors or to a deterministic term restricted to
+        the cointegrating space are dropped, so the matrix is ``(k_y, k_y)``
+        and of rank at most ``rank``.
+        """
         return self.alpha @ self.beta[: self.k_endog].T
 
 
@@ -1023,8 +1320,10 @@ class _VectorQuantileFit:
     loss: npt.NDArray[np.float64]
     """``(Q, k)`` total check loss per equation at the optimum."""
     loss_location: npt.NDArray[np.float64]
-    """``(Q, k)`` check loss of the unconditional quantile, the intercept-only
-    benchmark the pseudo-:math:`R`:sup:`1` is read against (Koenker & Machado 1999).
+    """``(Q, k)`` check loss of the unconditional quantile.
+
+    The intercept-only benchmark the pseudo-:math:`R`:sup:`1` is read
+    against (Koenker & Machado 1999).
     """
     nobs: int
     """Effective sample size."""
@@ -1067,8 +1366,10 @@ class _VectorFunctionalFit:
     grid: npt.NDArray[np.float64]
     """``(G,)`` state values the coefficient curves are evaluated on."""
     curves: npt.NDArray[np.float64]
-    """``(G, w, k)`` local-linear level coefficients, design-major: ``curves[g, :,
-    i]`` is equation ``i``'s coefficient vector at ``grid[g]``.
+    """``(G, w, k)`` local-linear level coefficients, design-major.
+
+    ``curves[g, :, i]`` is equation ``i``'s coefficient vector at
+    ``grid[g]``.
     """
     curve_se: npt.NDArray[np.float64]
     """``(G, w, k)`` pointwise standard errors of ``curves``."""
@@ -1079,7 +1380,7 @@ class _VectorFunctionalFit:
     effective_params: float
     """Trace of the smoother matrix at that bandwidth."""
     sigma_u: npt.NDArray[np.float64]
-    """``(k, k)`` innovation covariance, corrected by the effective degrees of freedom."""
+    """``(k, k)`` innovation covariance, on the effective degrees of freedom."""
     resid: npt.NDArray[np.float64]
     """Residuals of the local fits at the observed states."""
     fittedvalues: npt.NDArray[np.float64]
@@ -1114,9 +1415,9 @@ class _VectorConjugateFit:
 
     See Also:
         * :meth:`._BayesianVectorAutoRegressionModel._fit_conjugate` -- returns
-          an instance.
-        * :meth:`._StudentBayesianVectorAutoRegressionModel._fit_conjugate` --
-          returns an instance.
+          an instance, for every model that inherits it.
+        * :class:`~cultivars_engine._internals._fits._VectorHierarchicalFit` --
+          adds the draws of the hyperparameters.
     """
 
     coefficient_stack: npt.NDArray[np.float64]
@@ -1132,8 +1433,9 @@ class _VectorConjugateFit:
     sigma_draws: npt.NDArray[np.float64]
     """``(S, k, k)`` covariance draws."""
     log_marginal_likelihood: float
-    """Log marginal likelihood of the *sample*, with the dummy-observation
-    contribution divided out.
+    """Log marginal likelihood of the *sample*.
+
+    The dummy-observation contribution is divided out.
     """
     posterior_df: float
     """Inverse-Wishart posterior degrees of freedom."""
@@ -1169,9 +1471,7 @@ class _VectorHierarchicalFit(_VectorConjugateFit):
 
     See Also:
         * :meth:`._BayesianVectorAutoRegressionModel._fit_hierarchical` --
-          returns an instance.
-        * :meth:`._StudentBayesianVectorAutoRegressionModel._fit_hierarchical`
-          -- returns an instance.
+          returns an instance, for every model that inherits it.
     """
 
     hyper_names: tuple[str, ...]
@@ -1228,8 +1528,9 @@ class _VectorStudentFit:
     beta_mean: npt.NDArray[np.float64]
     """``(w, k)`` posterior mean coefficient matrix."""
     sigma_u: npt.NDArray[np.float64]
-    """``(k, k)`` posterior mean *scale* matrix -- the innovation covariance is
-    ``sigma_u * df / (df - 2)``.
+    """``(k, k)`` posterior mean *scale* matrix.
+
+    The innovation covariance is ``sigma_u * df / (df - 2)``.
     """
     beta_draws: npt.NDArray[np.float64]
     """``(S, w, k)`` kept coefficient draws."""
@@ -1240,8 +1541,9 @@ class _VectorStudentFit:
     df_draws: npt.NDArray[np.float64]
     """``(S,)`` kept degrees-of-freedom draws; empty when fixed."""
     weight_mean: npt.NDArray[np.float64]
-    """``(n,)`` posterior mean latent precision weights -- small values mark the dates
-    the t distribution treats as outliers.
+    """``(n,)`` posterior mean latent precision weights.
+
+    Small values mark the dates the t distribution treats as outliers.
     """
     resid: npt.NDArray[np.float64]
     """Residuals at the posterior mean."""
@@ -1354,7 +1656,11 @@ class _VectorSparseFit:
     deterministic: npt.NDArray[np.float64]
     """``(n_det, k)`` unpenalized deterministic block."""
     sigma_u: npt.NDArray[np.float64]
-    """``(k, k)`` residual covariance, corrected by the average per-equation nonzero count."""
+    """``(k, k)`` residual covariance, corrected for the coefficients kept.
+
+    The correction is the average per-equation count of nonzero
+    coefficients.
+    """
     resid: npt.NDArray[np.float64]
     """Residuals over the effective sample."""
     fittedvalues: npt.NDArray[np.float64]
@@ -1366,8 +1672,10 @@ class _VectorSparseFit:
     lambda_path: npt.NDArray[np.float64]
     """The candidate path, descending; empty when the caller stated ``lam``."""
     cv_errors: npt.NDArray[np.float64]
-    """Rolling one-step squared forecast error summed over the validation span,
-    aligned with ``lambda_path``; empty when the caller stated ``lam``.
+    """Rolling one-step squared forecast error over the validation span.
+
+    Summed over the span and aligned with ``lambda_path``; empty when the
+    caller stated ``lam``.
     """
     n_nonzero: int
     """Nonzero penalized coefficients at the solution."""
@@ -1449,9 +1757,10 @@ class _VectorGibbsFit:
     sigma_draws: npt.NDArray[np.float64]
     """``(S, k, k)`` kept covariance draws."""
     shrinkage: npt.NDArray[np.float64]
-    """``(w, k)`` posterior mean of the adaptive prior's per-coefficient diagnostic --
-    inclusion probabilities for a selection prior, local-global scales for a
-    global-local one -- empty for a static prior.
+    """``(w, k)`` posterior mean of the adaptive prior's diagnostic.
+
+    Per coefficient: inclusion probabilities for a selection prior,
+    local-global scales for a global-local one; empty for a static prior.
     """
     shrinkage_label: str
     """What ``shrinkage`` is; empty for a static prior."""
@@ -1493,8 +1802,10 @@ class _StructuralFit:
     params: _StructuralParameters
     """The maximized parameter record."""
     llf: float
-    """Exact Gaussian log-likelihood under the approximate-diffuse initialization the
-    system builder documents.
+    """Exact Gaussian log-likelihood.
+
+    Under the approximate-diffuse initialization the system builder
+    documents.
     """
     n_params: int
     """Free parameters the likelihood was maximized over."""
@@ -1519,6 +1830,14 @@ class _NelsonSiegelFit:
         nobs: Observations (curve dates).
         factors: Smoothed factor paths, ``(n, 3)``.
         factor_cov: Smoothed factor covariances, ``(n, 3, 3)``.
+
+    See Also:
+        * :meth:`~cultivars.multivariate.reduced_form.term_structure.DynamicNelsonSiegel.fit`
+          -- builds an instance; no engine model does.
+        * :class:`~cultivars_engine._internals._parameters._NelsonSiegelParameters`
+          -- the record in ``params``.
+        * :class:`~cultivars_engine._internals._fits._DecayNelsonSiegelFit` --
+          the counterpart with a time-varying decay.
     """
 
     params: _NelsonSiegelParameters
@@ -1561,8 +1880,10 @@ class _StochasticVolatilityFit:
     params: _StochasticVolatilityParameters
     """The maximized parameter record."""
     llf: float
-    """The criterion at the optimum: the exact quasi-likelihood of the linearized
-    model under ``method="qml"``, or a particle *estimate* of the exact likelihood
+    """The criterion at the optimum.
+
+    The exact quasi-likelihood of the linearized model under
+    ``method="qml"``, or a particle *estimate* of the exact likelihood
     under ``method="particle"``.
     """
     method: str
@@ -1589,6 +1910,10 @@ class _VolatilityDrawsFit:
         mean_draws: ``(S,)`` kept draws of the observation mean (all zero
             when the mean is fixed).
         h_draws: ``(S, n)`` kept log-variance paths.
+        nu_draws: ``(S,)`` kept draws of the Student-t degrees of freedom,
+            or ``None`` under Gaussian noise.
+        nu_acceptance: Acceptance rate of the degrees-of-freedom step, or
+            ``None`` under Gaussian noise.
         nobs: Observations.
         n_draws: Total sampler iterations.
         n_burn: Burn-in discarded.
@@ -1597,6 +1922,31 @@ class _VolatilityDrawsFit:
     See Also:
         * :meth:`._StochasticVolatilityModel._sample_gibbs` -- returns an
           instance.
+
+    Example:
+        The parameter record is the mean of the kept draws, field by field:
+
+        >>> import numpy as np
+        >>> from cultivars_engine._internals._fits import _VolatilityDrawsFit
+        >>> rng = np.random.default_rng(0)
+        >>> fit = _VolatilityDrawsFit(
+        ...     mu_draws=rng.normal(-1.0, 0.1, 500),
+        ...     phi_draws=rng.normal(0.95, 0.01, 500),
+        ...     sigma2_draws=rng.normal(0.04, 0.005, 500),
+        ...     mean_draws=np.zeros(500),
+        ...     h_draws=rng.standard_normal((500, 20)),
+        ...     nu_draws=None,
+        ...     nu_acceptance=None,
+        ...     nobs=20,
+        ...     n_draws=1500,
+        ...     n_burn=500,
+        ...     thin=2,
+        ... )
+        >>> params = fit.params
+        >>> round(params.mu, 3), round(params.phi, 3), params.nu
+        (-1.003, 0.949, None)
+        >>> bool(np.isclose(params.sigma2, fit.sigma2_draws.mean()))
+        True
     """
 
     mu_draws: npt.NDArray[np.float64]
@@ -1610,10 +1960,14 @@ class _VolatilityDrawsFit:
     h_draws: npt.NDArray[np.float64]
     """``(S, n)`` kept log-variance paths."""
     nu_draws: npt.NDArray[np.float64] | None
-    """``(S,)`` kept draws of the Student-t degrees of freedom, or ``None`` under Gaussian noise."""
+    """``(S,)`` kept draws of the Student-t degrees of freedom, or ``None``.
+
+    ``None`` under Gaussian noise.
+    """
     nu_acceptance: float | None
-    """Acceptance rate of the Metropolis step for the degrees of freedom, or ``None``
-    under Gaussian noise.
+    """Acceptance rate of the degrees-of-freedom step, or ``None``.
+
+    A Metropolis step; ``None`` under Gaussian noise.
     """
     nobs: int
     """Observations."""
@@ -1626,7 +1980,12 @@ class _VolatilityDrawsFit:
 
     @property
     def params(self) -> _StochasticVolatilityParameters:
-        """The posterior-mean parameter record."""
+        """The posterior-mean parameter record.
+
+        A :class:`~cultivars_engine._internals._parameters._StochasticVolatilityParameters`
+        whose fields are the means of the kept draws. ``nu`` is ``None`` when
+        no degrees of freedom were sampled.
+        """
         return _StochasticVolatilityParameters(
             mu=float(self.mu_draws.mean()),
             phi=float(self.phi_draws.mean()),
@@ -1658,6 +2017,8 @@ class _ParticleChainFit:
 
     See Also:
         * :meth:`._ParticleMarginalChain.run` -- returns an instance.
+        * :meth:`._StochasticVolatilityModel._sample_chain` -- returns an
+          instance.
         * :meth:`._PerturbationModel._sample_chain` -- returns an instance.
     """
 
@@ -1682,7 +2043,10 @@ class _ParticleChainFit:
 
     @property
     def n_kept(self) -> int:
-        """Kept draws."""
+        """Kept draws.
+
+        The leading axis of ``theta_draws``.
+        """
         return int(self.theta_draws.shape[0])
 
 
@@ -1730,7 +2094,12 @@ class _TrendVolatilityFit:
 
     @property
     def params(self) -> _TrendVolatilityParameters:
-        """The posterior-mean parameter record."""
+        """The posterior-mean parameter record.
+
+        A :class:`~cultivars_engine._internals._parameters._TrendVolatilityParameters`:
+        the means of the two scale draws, and of the first column of each
+        path for the initial log volatilities and the initial trend.
+        """
         return _TrendVolatilityParameters(
             gamma2_irregular=float(self.gamma2_irregular_draws.mean()),
             gamma2_trend=float(self.gamma2_trend_draws.mean()),
@@ -1763,8 +2132,9 @@ class _DecayNelsonSiegelFit:
     params: _DecayNelsonSiegelParameters
     """The maximized parameter record."""
     llf: float
-    """The Gaussian-approximation log-likelihood of the chosen filter (extended or
-    unscented); *not* an exact likelihood.
+    """The Gaussian-approximation log-likelihood of the chosen filter.
+
+    Extended or unscented; *not* an exact likelihood.
     """
     filter: str
     """``"extended"`` or ``"unscented"``."""
@@ -1805,13 +2175,19 @@ class _PerturbationFit:
     """
 
     theta: npt.NDArray[np.float64]
-    """The structural parameter vector at the optimum, in the model's own (constrained) space."""
+    """The structural parameter vector at the optimum, on the model's own scale.
+
+    The constrained space the model is written in, not the space the
+    optimizer moved in.
+    """
     solution: _PerturbationSolution
     """The perturbation solution at ``theta``."""
     llf: float
-    """The criterion at the optimum: exact under ``filter="kalman"`` (first order
-    only), a Gaussian approximation under the extended/unscented filters, a
-    particle estimate under ``filter="particle"``.
+    """The criterion at the optimum.
+
+    Exact under ``filter="kalman"`` (first order only), a Gaussian
+    approximation under the extended and unscented filters, a particle
+    estimate under ``filter="particle"``.
     """
     filter: str
     """Which filter produced ``llf``."""
@@ -1820,8 +2196,10 @@ class _PerturbationFit:
     nobs: int
     """Observations."""
     filtered_state: npt.NDArray[np.float64]
-    """Filtered state means (pruned state, ``(n, 2 n_x)`` at second order, ``(n,
-    n_x)`` at first).
+    """Filtered state means.
+
+    The pruned state, ``(n, 2 n_x)``, at second order and ``(n, n_x)`` at
+    first.
     """
 
 
@@ -1859,18 +2237,20 @@ class _VolatilityStructuralFit:
     impact_draws: npt.NDArray[np.float64]
     """``(S, k, k)`` kept impact matrices :math:`B = A^{-1}`."""
     h_draws: npt.NDArray[np.float64]
-    """``(S, T, k)`` kept structural log-variance paths, one column per shock, each
-    with zero sample mean; the level sits in the matching column of
-    ``impact_draws``.
+    """``(S, T, k)`` kept structural log-variance paths.
+
+    One column per shock, each with zero sample mean; the level sits in
+    the matching column of ``impact_draws``.
     """
     phi_draws: npt.NDArray[np.float64]
     """``(S, k)`` kept log-variance persistences."""
     sigma2_draws: npt.NDArray[np.float64]
     """``(S, k)`` kept log-variance innovation variances."""
     relabel_rate: float
-    """Fraction of kept draws whose column order had to be permuted to match the
-    reference -- near zero when the shocks are well separated, and the first thing
-    to read when they are not.
+    """Fraction of kept draws whose columns had to be permuted.
+
+    Permuted to match the reference order: near zero when the shocks are
+    well separated, and the first thing to read when they are not.
     """
     nobs: int
     """Observations."""
@@ -1908,9 +2288,10 @@ class _LongMemoryVolatilityFit:
     params: _LongMemoryVolatilityParameters
     """The maximized parameter record."""
     llf: float
-    """The Whittle criterion at the optimum, sign-flipped to read as a log-likelihood:
-    the frequency-domain quasi-likelihood of the linearized model, comparable only
-    with other Whittle fits.
+    """The Whittle criterion at the optimum, with the sign of a log likelihood.
+
+    The frequency-domain quasi-likelihood of the linearized model,
+    comparable only with other Whittle fits.
     """
     n_params: int
     """Free parameters the criterion was maximized over."""
@@ -1919,11 +2300,13 @@ class _LongMemoryVolatilityFit:
     n_frequencies: int
     """Fourier ordinates the criterion summed over."""
     log_variance: npt.NDArray[np.float64]
-    """Smoothed log-variance path, ``(n,)``, from the spectral (Wiener-Kolmogorov)
-    smoother under a circular approximation.
+    """Smoothed log-variance path, ``(n,)``.
+
+    From the spectral (Wiener-Kolmogorov) smoother under a circular
+    approximation.
     """
     log_variance_std: npt.NDArray[np.float64]
-    """The smoother's stationary root mean squared error, one value repeated ``(n,)`` times."""
+    """The smoother's stationary root mean squared error, repeated ``(n,)`` times."""
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -1954,8 +2337,9 @@ class _FactorVolatilityFit:
     """
 
     loading_draws: npt.NDArray[np.float64]
-    """``(S, k, r)`` kept loading matrices, lower triangular with unit diagonal in the
-    leading :math:`r` rows.
+    """``(S, k, r)`` kept loading matrices.
+
+    Lower triangular with unit diagonal in the leading :math:`r` rows.
     """
     factor_draws: npt.NDArray[np.float64]
     """``(S, T, r)`` kept factor paths."""
