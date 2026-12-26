@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._fits.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Fit records: the raw numeric output of an estimator, before result assembly. Every class here is a frozen, slotted dataclass and nothing else. A fit carries what an estimator produced – coefficients, residuals, a likelihood, a parameter count – together with the quantities derivable from those al..." />
+<meta property="og:description" content="Fit records: the raw numeric output of an estimator, before result assembly. A fit carries what an estimator produced – coefficients, residuals, a likelihood, a parameter count – together with the quantities derivable from those alone. For the records that descend from_BaseFit the shared part is ..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Fit records: the raw numeric output of an estimator, before result assembly. Every class here is a frozen, slotted dataclass and nothing else. A fit carries what an estimator produced – coefficients, residuals, a likelihood, a parameter count – together with the quantities derivable from those al..." />
+<meta name="description" content="Fit records: the raw numeric output of an estimator, before result assembly. A fit carries what an estimator produced – coefficients, residuals, a likelihood, a parameter count – together with the quantities derivable from those alone. For the records that descend from_BaseFit the shared part is ..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>cultivars_engine._internals._fits &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._fits.f119f098-5a3a-4b31-908f-9478ac45d645.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._fits.71773c95-dd5e-4381-b1d6-92bc60c970c4.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._fits';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,20 +1958,103 @@
   <section id="module-cultivars_engine._internals._fits">
 <span id="cultivars-engine-internals-fits"></span><h1>cultivars_engine._internals._fits<a class="headerlink" href="#module-cultivars_engine._internals._fits" title="Link to this heading">#</a></h1>
 <p>Fit records: the raw numeric output of an estimator, before result assembly.</p>
-<p>Every class here is a frozen, slotted dataclass and nothing else. A fit carries
-what an estimator produced – coefficients, residuals, a likelihood, a
-parameter count – together with the quantities derivable from those alone. It
-carries no estimation logic: how a fit is produced belongs to the model that
-owns the specification, in <a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals._models</span></code></a>.</p>
-<p>That separation is what keeps this module a leaf. It imports numpy, the
-dataclass machinery, and one predictor protocol; nothing else in the package
-depends on it in the other direction, so a fit record can be constructed,
-compared, or serialized without dragging in an optimizer.</p>
-<p>The hierarchies are shallow and share fields only where the fields genuinely
-mean the same thing across the group. <a class="reference internal" href="cultivars_engine._internals._fits._ConditionalVarianceFit.html#cultivars_engine._internals._fits._ConditionalVarianceFit" title="cultivars_engine._internals._fits._ConditionalVarianceFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceFit</span></code></a> is the one
-multi-level case: its two subclasses parameterize the variance path in ways
-that are not comparable, so only the path itself and the two quantities derived
-from it live on the shared base.</p>
+<p>A fit carries what an estimator produced – coefficients, residuals, a
+likelihood, a parameter count – together with the quantities derivable
+from those alone. For the records that descend from <a class="reference internal" href="cultivars_engine._internals._fits._BaseFit.html#cultivars_engine._internals._fits._BaseFit" title="cultivars_engine._internals._fits._BaseFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_BaseFit</span></code></a>
+the shared part is the decomposition of the effective sample and the
+three numbers every information criterion is a function of,</p>
+<div class="math notranslate nohighlight">
+\[y_t = \hat y_t + \hat\varepsilon_t, \qquad
+\bigl( \ell, \; n, \; k \bigr),\]</div>
+<p>the maximized log likelihood, the number of observations it was
+evaluated on, and the count of free parameters.</p>
+<p>Two commitments shape the module. First, a fit carries no estimation
+logic. Every class is a frozen, slotted, keyword-only dataclass and
+nothing else; how a fit is produced belongs to the model that owns the
+specification, in <a class="reference internal" href="cultivars_engine._internals._models.html#module-cultivars_engine._internals._models" title="cultivars_engine._internals._models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars_engine._internals._models</span></code></a>, and what a
+user sees is assembled from it by a result. Second, the hierarchies are
+shallow and share fields only where the fields mean the same thing
+across the group. A record of posterior draws has no maximized
+likelihood and does not inherit one, and
+<a class="reference internal" href="cultivars_engine._internals._fits._ConditionalVarianceFit.html#cultivars_engine._internals._fits._ConditionalVarianceFit" title="cultivars_engine._internals._fits._ConditionalVarianceFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceFit</span></code></a> keeps on the shared base only the
+variance path and the two quantities derived from it, because its two
+subclasses parameterize that path in ways that are not comparable.</p>
+<p>Layout. The records, by what the estimator returns:</p>
+<ul class="simple">
+<li><p>Univariate likelihood fits under <a class="reference internal" href="cultivars_engine._internals._fits._BaseFit.html#cultivars_engine._internals._fits._BaseFit" title="cultivars_engine._internals._fits._BaseFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_BaseFit</span></code></a>:
+<a class="reference internal" href="cultivars_engine._internals._fits._AutoRegressionFit.html#cultivars_engine._internals._fits._AutoRegressionFit" title="cultivars_engine._internals._fits._AutoRegressionFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_AutoRegressionFit</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._fits._BoxJenkinsFit.html#cultivars_engine._internals._fits._BoxJenkinsFit" title="cultivars_engine._internals._fits._BoxJenkinsFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_BoxJenkinsFit</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._fits._FractionalIntegrationFit.html#cultivars_engine._internals._fits._FractionalIntegrationFit" title="cultivars_engine._internals._fits._FractionalIntegrationFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalIntegrationFit</span></code></a>; <a class="reference internal" href="cultivars_engine._internals._fits._ConditionalVarianceFit.html#cultivars_engine._internals._fits._ConditionalVarianceFit" title="cultivars_engine._internals._fits._ConditionalVarianceFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConditionalVarianceFit</span></code></a>
+with <a class="reference internal" href="cultivars_engine._internals._fits._ShortMemoryVarianceFit.html#cultivars_engine._internals._fits._ShortMemoryVarianceFit" title="cultivars_engine._internals._fits._ShortMemoryVarianceFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ShortMemoryVarianceFit</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._fits._FractionalVarianceFit.html#cultivars_engine._internals._fits._FractionalVarianceFit" title="cultivars_engine._internals._fits._FractionalVarianceFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FractionalVarianceFit</span></code></a>; <a class="reference internal" href="cultivars_engine._internals._fits._MeanFunctionFit.html#cultivars_engine._internals._fits._MeanFunctionFit" title="cultivars_engine._internals._fits._MeanFunctionFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MeanFunctionFit</span></code></a> with
+<a class="reference internal" href="cultivars_engine._internals._fits._NeuralAutoRegressionFit.html#cultivars_engine._internals._fits._NeuralAutoRegressionFit" title="cultivars_engine._internals._fits._NeuralAutoRegressionFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NeuralAutoRegressionFit</span></code></a> and <a class="reference internal" href="cultivars_engine._internals._fits._NeuralThresholdFit.html#cultivars_engine._internals._fits._NeuralThresholdFit" title="cultivars_engine._internals._fits._NeuralThresholdFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NeuralThresholdFit</span></code></a>;
+and the regime records <a class="reference internal" href="cultivars_engine._internals._fits._MarkovSwitchingFit.html#cultivars_engine._internals._fits._MarkovSwitchingFit" title="cultivars_engine._internals._fits._MarkovSwitchingFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_MarkovSwitchingFit</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._fits._ThresholdFit.html#cultivars_engine._internals._fits._ThresholdFit" title="cultivars_engine._internals._fits._ThresholdFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ThresholdFit</span></code></a> and <a class="reference internal" href="cultivars_engine._internals._fits._SmoothTransitionFit.html#cultivars_engine._internals._fits._SmoothTransitionFit" title="cultivars_engine._internals._fits._SmoothTransitionFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SmoothTransitionFit</span></code></a>.</p></li>
+<li><p>Vector likelihood fits under <a class="reference internal" href="cultivars_engine._internals._fits._BaseFit.html#cultivars_engine._internals._fits._BaseFit" title="cultivars_engine._internals._fits._BaseFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_BaseFit</span></code></a>:
+<a class="reference internal" href="cultivars_engine._internals._fits._VectorAutoRegressionFit.html#cultivars_engine._internals._fits._VectorAutoRegressionFit" title="cultivars_engine._internals._fits._VectorAutoRegressionFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorAutoRegressionFit</span></code></a> with
+<a class="reference internal" href="cultivars_engine._internals._fits._ExogenousVectorAutoRegressionFit.html#cultivars_engine._internals._fits._ExogenousVectorAutoRegressionFit" title="cultivars_engine._internals._fits._ExogenousVectorAutoRegressionFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ExogenousVectorAutoRegressionFit</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._fits._VectorErrorCorrectionFit.html#cultivars_engine._internals._fits._VectorErrorCorrectionFit" title="cultivars_engine._internals._fits._VectorErrorCorrectionFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorErrorCorrectionFit</span></code></a>;
+<a class="reference internal" href="cultivars_engine._internals._fits._VectorMarkovSwitchingFit.html#cultivars_engine._internals._fits._VectorMarkovSwitchingFit" title="cultivars_engine._internals._fits._VectorMarkovSwitchingFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorMarkovSwitchingFit</span></code></a>; and
+<a class="reference internal" href="cultivars_engine._internals._fits._VectorObservedRegimeFit.html#cultivars_engine._internals._fits._VectorObservedRegimeFit" title="cultivars_engine._internals._fits._VectorObservedRegimeFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorObservedRegimeFit</span></code></a> with <a class="reference internal" href="cultivars_engine._internals._fits._VectorThresholdFit.html#cultivars_engine._internals._fits._VectorThresholdFit" title="cultivars_engine._internals._fits._VectorThresholdFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorThresholdFit</span></code></a>
+and <a class="reference internal" href="cultivars_engine._internals._fits._VectorSmoothTransitionFit.html#cultivars_engine._internals._fits._VectorSmoothTransitionFit" title="cultivars_engine._internals._fits._VectorSmoothTransitionFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorSmoothTransitionFit</span></code></a>.</p></li>
+<li><p>Vector fits with a criterion that is not a likelihood:
+<a class="reference internal" href="cultivars_engine._internals._fits._VectorQuantileFit.html#cultivars_engine._internals._fits._VectorQuantileFit" title="cultivars_engine._internals._fits._VectorQuantileFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorQuantileFit</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._fits._VectorFunctionalFit.html#cultivars_engine._internals._fits._VectorFunctionalFit" title="cultivars_engine._internals._fits._VectorFunctionalFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorFunctionalFit</span></code></a>, and
+<a class="reference internal" href="cultivars_engine._internals._fits._VectorSparseFit.html#cultivars_engine._internals._fits._VectorSparseFit" title="cultivars_engine._internals._fits._VectorSparseFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorSparseFit</span></code></a> with <a class="reference internal" href="cultivars_engine._internals._fits._VectorGraphicalFit.html#cultivars_engine._internals._fits._VectorGraphicalFit" title="cultivars_engine._internals._fits._VectorGraphicalFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorGraphicalFit</span></code></a>.</p></li>
+<li><p>Posterior output of the vector samplers:
+<a class="reference internal" href="cultivars_engine._internals._fits._VectorConjugateFit.html#cultivars_engine._internals._fits._VectorConjugateFit" title="cultivars_engine._internals._fits._VectorConjugateFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorConjugateFit</span></code></a> with <a class="reference internal" href="cultivars_engine._internals._fits._VectorHierarchicalFit.html#cultivars_engine._internals._fits._VectorHierarchicalFit" title="cultivars_engine._internals._fits._VectorHierarchicalFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorHierarchicalFit</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._fits._VectorStudentFit.html#cultivars_engine._internals._fits._VectorStudentFit" title="cultivars_engine._internals._fits._VectorStudentFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorStudentFit</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._fits._VectorVolatilityFit.html#cultivars_engine._internals._fits._VectorVolatilityFit" title="cultivars_engine._internals._fits._VectorVolatilityFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorVolatilityFit</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._fits._VectorGibbsFit.html#cultivars_engine._internals._fits._VectorGibbsFit" title="cultivars_engine._internals._fits._VectorGibbsFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorGibbsFit</span></code></a> and <a class="reference internal" href="cultivars_engine._internals._fits._TimeVaryingFit.html#cultivars_engine._internals._fits._TimeVaryingFit" title="cultivars_engine._internals._fits._TimeVaryingFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_TimeVaryingFit</span></code></a>.</p></li>
+<li><p>Point fits of latent-state models, each holding a parameter record
+and the smoothed states: <a class="reference internal" href="cultivars_engine._internals._fits._StructuralFit.html#cultivars_engine._internals._fits._StructuralFit" title="cultivars_engine._internals._fits._StructuralFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StructuralFit</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._fits._NelsonSiegelFit.html#cultivars_engine._internals._fits._NelsonSiegelFit" title="cultivars_engine._internals._fits._NelsonSiegelFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NelsonSiegelFit</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._fits._DecayNelsonSiegelFit.html#cultivars_engine._internals._fits._DecayNelsonSiegelFit" title="cultivars_engine._internals._fits._DecayNelsonSiegelFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_DecayNelsonSiegelFit</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._fits._PerturbationFit.html#cultivars_engine._internals._fits._PerturbationFit" title="cultivars_engine._internals._fits._PerturbationFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PerturbationFit</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._fits._StochasticVolatilityFit.html#cultivars_engine._internals._fits._StochasticVolatilityFit" title="cultivars_engine._internals._fits._StochasticVolatilityFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StochasticVolatilityFit</span></code></a> and
+<a class="reference internal" href="cultivars_engine._internals._fits._LongMemoryVolatilityFit.html#cultivars_engine._internals._fits._LongMemoryVolatilityFit" title="cultivars_engine._internals._fits._LongMemoryVolatilityFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_LongMemoryVolatilityFit</span></code></a>.</p></li>
+<li><p>Draws of latent-state models: <a class="reference internal" href="cultivars_engine._internals._fits._VolatilityDrawsFit.html#cultivars_engine._internals._fits._VolatilityDrawsFit" title="cultivars_engine._internals._fits._VolatilityDrawsFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VolatilityDrawsFit</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._fits._ParticleChainFit.html#cultivars_engine._internals._fits._ParticleChainFit" title="cultivars_engine._internals._fits._ParticleChainFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ParticleChainFit</span></code></a>, <a class="reference internal" href="cultivars_engine._internals._fits._TrendVolatilityFit.html#cultivars_engine._internals._fits._TrendVolatilityFit" title="cultivars_engine._internals._fits._TrendVolatilityFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_TrendVolatilityFit</span></code></a>,
+<a class="reference internal" href="cultivars_engine._internals._fits._VolatilityStructuralFit.html#cultivars_engine._internals._fits._VolatilityStructuralFit" title="cultivars_engine._internals._fits._VolatilityStructuralFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VolatilityStructuralFit</span></code></a> and <a class="reference internal" href="cultivars_engine._internals._fits._FactorVolatilityFit.html#cultivars_engine._internals._fits._FactorVolatilityFit" title="cultivars_engine._internals._fits._FactorVolatilityFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_FactorVolatilityFit</span></code></a>.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The module imports records and one protocol and nothing that
+estimates: the coefficient-inference interface, six parameter
+records, the mean-predictor protocol and the perturbation solution.
+A fit can therefore be constructed, compared or serialized without
+an optimizer. Because the dataclasses are keyword-only, a record is
+always built by field name.</p>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A record built by hand, as an estimator builds it. The fitted
+values and the residuals add up to the effective sample, and the
+record cannot be changed afterwards:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits.html#module-cultivars_engine._internals._fits"><span class="nn">cultivars_engine._internals._fits</span></a><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._AutoRegressionFit.html#cultivars_engine._internals._fits._AutoRegressionFit" title="cultivars_engine._internals._fits._AutoRegressionFit"><span class="n">_AutoRegressionFit</span></a><span class="p">,</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._BaseFit.html#cultivars_engine._internals._fits._BaseFit" title="cultivars_engine._internals._fits._BaseFit"><span class="n">_BaseFit</span></a><span class="p">,</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._VolatilityDrawsFit.html#cultivars_engine._internals._fits._VolatilityDrawsFit" title="cultivars_engine._internals._fits._VolatilityDrawsFit"><span class="n">_VolatilityDrawsFit</span></a><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fitted</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">y</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._AutoRegressionFit.html#cultivars_engine._internals._fits._AutoRegressionFit" title="cultivars_engine._internals._fits._AutoRegressionFit"><span class="n">fit</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._AutoRegressionFit.html#cultivars_engine._internals._fits._AutoRegressionFit" title="cultivars_engine._internals._fits._AutoRegressionFit"><span class="n">_AutoRegressionFit</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">fittedvalues</span><span class="o">=</span><span class="n">fitted</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">resid</span><span class="o">=</span><span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">-</span> <span class="n">fitted</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">llf</span><span class="o">=-</span><span class="mf">2.5</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">nobs</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">n_params</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">const</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">trend_coeff</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">ar_params</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">sigma2</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._AutoRegressionFit.html#cultivars_engine._internals._fits._AutoRegressionFit" title="cultivars_engine._internals._fits._AutoRegressionFit"><span class="n">fit</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._BaseFit.html#cultivars_engine._internals._fits._BaseFit" title="cultivars_engine._internals._fits._BaseFit"><span class="n">_BaseFit</span></a><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#issubclass"><span class="nb">issubclass</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._VolatilityDrawsFit.html#cultivars_engine._internals._fits._VolatilityDrawsFit" title="cultivars_engine._internals._fits._VolatilityDrawsFit"><span class="n">_VolatilityDrawsFit</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._BaseFit.html#cultivars_engine._internals._fits._BaseFit" title="cultivars_engine._internals._fits._BaseFit"><span class="n">_BaseFit</span></a><span class="p">)</span>
+<span class="go">(True, False)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.allclose.html#numpy.allclose" title="numpy.allclose"><span class="n">np</span><span class="o">.</span><span class="n">allclose</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._BaseFit.html#cultivars_engine._internals._fits._BaseFit.fittedvalues" title="cultivars_engine._internals._fits._BaseFit.fittedvalues"><span class="n">fit</span><span class="o">.</span><span class="n">fittedvalues</span></a> <span class="o">+</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._BaseFit.html#cultivars_engine._internals._fits._BaseFit.resid" title="cultivars_engine._internals._fits._BaseFit.resid"><span class="n">fit</span><span class="o">.</span><span class="n">resid</span></a><span class="p">,</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._fits._BaseFit.html#cultivars_engine._internals._fits._BaseFit.llf" title="cultivars_engine._internals._fits._BaseFit.llf"><span class="n">fit</span><span class="o">.</span><span class="n">llf</span></a> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">dataclasses.FrozenInstanceError</span>: <span class="n">cannot assign to field 'llf'</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1979,7 +2063,7 @@ from it live on the shared base.</p>
 <td><p>Raw outputs of an autoregressive fit, before public result assembly.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="cultivars_engine._internals._fits._BaseFit.html#cultivars_engine._internals._fits._BaseFit" title="cultivars_engine._internals._fits._BaseFit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_BaseFit</span></code></a></p></td>
-<td><p>Root of every fitted-result object.</p></td>
+<td><p>Root of the fits that maximize a likelihood.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="cultivars_engine._internals._fits._BoxJenkinsFit.html#cultivars_engine._internals._fits._BoxJenkinsFit" title="cultivars_engine._internals._fits._BoxJenkinsFit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_BoxJenkinsFit</span></code></a></p></td>
 <td><p>Raw outputs of a seasonal ARIMA-with-regressors fit.</p></td>
@@ -2331,7 +2415,7 @@ from it live on the shared base.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

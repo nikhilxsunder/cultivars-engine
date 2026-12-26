@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>_AdaptivePrior &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._priors._AdaptivePrior.b7485b86-90bf-4f96-9482-edc80ac48cf3.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._priors._AdaptivePrior.40f5c8c8-fd50-4b19-9bba-32ea69294a33.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._priors._AdaptivePrior';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_AdaptivePrior<a class="headerlink" href="#adaptiveprior" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._AdaptivePrior">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._priors.</span></span><span class="sig-name descname"><span class="pre">_AdaptivePrior</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L650-L848"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._priors.</span></span><span class="sig-name descname"><span class="pre">_AdaptivePrior</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L704-L947"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._priors._Prior.html#cultivars_engine._internals._priors._Prior" title="cultivars_engine._internals._priors._Prior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Prior</span></code></a></p>
 <p>A prior whose coefficient variances are Gibbs conditionals, not constants.</p>
 <p>The global-local and selection priors – horseshoe, spike-and-slab,
@@ -1996,8 +1996,57 @@ sweeps and reported under <a class="reference internal" href="#cultivars_engine.
 adaptive component, a composite of one included. Adding
 <a class="reference internal" href="cultivars_engine._internals._priors._NoPrior.html#cultivars_engine._internals._priors._NoPrior" title="cultivars_engine._internals._priors._NoPrior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NoPrior</span></code></a> to an adaptive prior is enough to trigger it.</p>
 </div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._priors._Prior.html#cultivars_engine._internals._priors._Prior" title="cultivars_engine._internals._priors._Prior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Prior</span></code></a> – the static
+interface this extends.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><code class="xref py py-class docutils literal notranslate"><span class="pre">_PriorContext</span></code></a> – the
+layout and the scales every hook reads.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.priors.html#module-cultivars.bayes.priors" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.bayes.priors</span></code></a> – the four adaptive priors: horseshoe,
+spike-and-slab, Dirichlet-Laplace and Normal-Gamma.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A minimal adaptive prior with one latent variance that never moves.
+The static variance is the one at the initial scales, on the raw
+scale: the unit ratio squared on the lag rows.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Fixed</span><span class="p">(</span><span class="n">_AdaptivePrior</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">_initial_scales</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">reference</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="p">{</span><span class="s2">"tau2"</span><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">((</span><span class="n">context</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">context</span><span class="o">.</span><span class="n">k_endog</span><span class="p">),</span> <span class="mf">0.04</span><span class="p">)}</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">_draw_scales</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">standardized</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">scales</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">scales</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">_scale_variance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scales</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">scales</span><span class="p">[</span><span class="s2">"tau2"</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_unit_ratio</span><span class="p">(</span><span class="n">context</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">_tracked</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scales</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">scales</span><span class="p">[</span><span class="s2">"tau2"</span><span class="p">]</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">_tracked_label</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="s2">"latent variance"</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">_label</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="s2">"fixed"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">context</span> <span class="o">=</span> <span class="n">_PriorContext</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">k_endog</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">scales</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]),</span> <span class="n">presample_mean</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prior</span> <span class="o">=</span> <span class="n">Fixed</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prior</span><span class="o">.</span><span class="n">_penalized_mask</span><span class="p">(</span><span class="n">context</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.0, 1.0, 1.0]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prior</span><span class="o">.</span><span class="n">_unit_ratio</span><span class="p">(</span><span class="n">context</span><span class="p">)[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[[1.0, 2.0], [0.5, 1.0]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">prior</span><span class="o">.</span><span class="n">coefficient_variance</span><span class="p">(</span><span class="n">context</span><span class="p">)[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[[0.04, 0.16], [0.01, 0.04]]</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#bool"><span class="nb">bool</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.all.html#numpy.all" title="numpy.all"><span class="n">np</span><span class="o">.</span><span class="n">all</span></a><span class="p">(</span><span class="n">prior</span><span class="o">.</span><span class="n">coefficient_mean</span><span class="p">(</span><span class="n">context</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">))</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="methods">
 <h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2037,7 +2086,7 @@ adaptive component, a composite of one included. Adding
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._AdaptivePrior._draw_scales">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_draw_scales</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">standardized</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scales</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L784-L803"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._draw_scales" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_draw_scales</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">standardized</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scales</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L883-L902"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._draw_scales" title="Link to this definition">#</a></dt>
 <dd><p>One sweep of the latent scales’ full conditionals.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2057,10 +2106,9 @@ unit ratio, so the conditionals see unit-free magnitudes.</p></li>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._AdaptivePrior._initial_scales">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_initial_scales</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L765-L782"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._initial_scales" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_initial_scales</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L864-L881"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._initial_scales" title="Link to this definition">#</a></dt>
 <dd><p>The latent scales the sampler starts from.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2082,10 +2130,9 @@ priors ignore it.</p></li>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._AdaptivePrior._penalized_mask">
-<span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_penalized_mask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L749-L763"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._penalized_mask" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_penalized_mask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L848-L862"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._penalized_mask" title="Link to this definition">#</a></dt>
 <dd><p>Ones on the endogenous lag rows, zeros elsewhere.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2101,10 +2148,9 @@ equations: <code class="docutils literal notranslate"><span class="pre">1.0</spa
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._AdaptivePrior._scale_variance">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_scale_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scales</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L805-L822"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._scale_variance" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_scale_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scales</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L904-L921"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._scale_variance" title="Link to this definition">#</a></dt>
 <dd><p>The <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code> coefficient variance the current scales imply.</p>
 <p>On the raw-coefficient scale: the unit ratio squared multiplies the
 latent variance on the lag block, and the deterministic and
@@ -2125,10 +2171,9 @@ exogenous rows carry their fixed loose variance.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._AdaptivePrior._tracked">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_tracked</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scales</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L824-L839"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._tracked" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_tracked</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scales</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L923-L938"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._tracked" title="Link to this definition">#</a></dt>
 <dd><p>The <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code> per-coefficient diagnostic worth averaging.</p>
 <p>Inclusion probabilities for a selection prior, local scales for a
 global-local one; the sampler averages this over kept sweeps.</p>
@@ -2147,10 +2192,9 @@ global-local one; the sampler averages this over kept sweeps.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._AdaptivePrior._tracked_label">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_tracked_label</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L841-L848"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._tracked_label" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_tracked_label</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L940-L947"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._tracked_label" title="Link to this definition">#</a></dt>
 <dd><p>What the averaged diagnostic <em>is</em>, for the result’s summary.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2158,14 +2202,13 @@ global-local one; the sampler averages this over kept sweeps.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>A short noun phrase naming the quantity <a class="reference internal" href="#cultivars_engine._internals._priors._AdaptivePrior._tracked" title="cultivars_engine._internals._priors._AdaptivePrior._tracked"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_tracked()</span></code></a>
-returns, such as <code class="docutils literal notranslate"><span class="pre">&quot;posterior</span> <span class="pre">inclusion</span> <span class="pre">probability&quot;</span></code>.</p>
+returns, such as <code class="docutils literal notranslate"><span class="pre">"posterior</span> <span class="pre">inclusion</span> <span class="pre">probability"</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._AdaptivePrior._unit_ratio">
-<span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_unit_ratio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L725-L747"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._unit_ratio" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">_unit_ratio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L824-L846"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior._unit_ratio" title="Link to this definition">#</a></dt>
 <dd><p>Minnesota’s unit fix as a matrix: <span class="math notranslate nohighlight">\(s_i / s_j\)</span> on the lag block.</p>
 <p>Entry <code class="docutils literal notranslate"><span class="pre">[column,</span> <span class="pre">i]</span></code> scales equation <span class="math notranslate nohighlight">\(i\)</span>’s coefficient on that
 design column: <span class="math notranslate nohighlight">\(s_i / s_j\)</span> when the column is a lag of variable
@@ -2184,10 +2227,9 @@ here: a zero scale gives infinite or <code class="docutils literal notranslate">
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._AdaptivePrior.coefficient_mean">
-<span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">coefficient_mean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L690-L704"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior.coefficient_mean" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">coefficient_mean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L789-L803"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior.coefficient_mean" title="Link to this definition">#</a></dt>
 <dd><p>Zero everywhere: sparsity’s claim is that coefficients are zero.</p>
 <p>There is no persistence hyperparameter here on purpose. Centering a
 selection prior away from zero would change what an exclusion means,
@@ -2205,10 +2247,9 @@ data or use the Minnesota family instead.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._AdaptivePrior.coefficient_variance">
-<span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">coefficient_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L706-L723"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior.coefficient_variance" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_AdaptivePrior.</span></span><span class="sig-name descname"><span class="pre">coefficient_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L805-L822"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._AdaptivePrior.coefficient_variance" title="Link to this definition">#</a></dt>
 <dd><p>The variance at the initial scales – finite, so shrunk-admissible.</p>
 <p>Evaluates <a class="reference internal" href="#cultivars_engine._internals._priors._AdaptivePrior._initial_scales" title="cultivars_engine._internals._priors._AdaptivePrior._initial_scales"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_initial_scales()</span></code></a> with the unit ratio as the
 reference and reads the variance those scales imply. It describes
@@ -2227,7 +2268,6 @@ starting scales.</p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2471,7 +2511,7 @@ starting scales.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

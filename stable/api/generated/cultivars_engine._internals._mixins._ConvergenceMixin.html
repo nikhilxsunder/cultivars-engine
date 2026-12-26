@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>_ConvergenceMixin &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._ConvergenceMixin.ffdf79ae-add9-4678-9bf5-5da4868478b7.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._ConvergenceMixin.cf1c2208-b6d9-4a86-9434-8314e3211cfd.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._mixins._ConvergenceMixin';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_ConvergenceMixin<a class="headerlink" href="#convergencemixin" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConvergenceMixin">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_ConvergenceMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1589-L1730"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_ConvergenceMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2501-L2707"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Sampler convergence diagnostics over every retained draw array.</p>
 <p>The concrete result is a dataclass whose <code class="docutils literal notranslate"><span class="pre">*_draws</span></code> fields share a
@@ -1970,15 +1970,53 @@ leading kept-draw axis. The mixin discovers those fields by name, drops
 any that is empty or whose leading axis is not the kept-draw count (a
 particle-smoothed path stored once, say), flattens every trailing axis
 into labelled scalar quantities, and hands the <code class="docutils literal notranslate"><span class="pre">(chains,</span> <span class="pre">draws,</span> <span class="pre">d)</span></code>
-stack to <code class="xref py py-class docutils literal notranslate"><span class="pre">_ConvergenceReport</span></code>.</p>
-<p>A result may override <a class="reference internal" href="#cultivars_engine._internals._mixins._ConvergenceMixin._draw_labels" title="cultivars_engine._internals._mixins._ConvergenceMixin._draw_labels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_draw_labels()</span></code></a> to name the elements of a
+stack to
+<a class="reference internal" href="cultivars_engine._internals._tests._ConvergenceTest.html#cultivars_engine._internals._tests._ConvergenceTest" title="cultivars_engine._internals._tests._ConvergenceTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConvergenceTest</span></code></a>.</p>
+<p>A result may override <code class="docutils literal notranslate"><span class="pre">_draw_labels</span></code> to name the elements of a
 draw array – structural parameter names for a <code class="docutils literal notranslate"><span class="pre">theta</span></code> matrix rather
-than <code class="docutils literal notranslate"><span class="pre">theta[3]</span></code> – and <a class="reference internal" href="#cultivars_engine._internals._mixins._ConvergenceMixin._convergence_label" title="cultivars_engine._internals._mixins._ConvergenceMixin._convergence_label"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_convergence_label()</span></code></a> to title the report.</p>
+than <code class="docutils literal notranslate"><span class="pre">theta[3]</span></code> – and <code class="docutils literal notranslate"><span class="pre">_convergence_label</span></code> to title the report.</p>
 <p>Passing further results of the same class from independent runs gives
 the between-chain reading; a single result gives the split-chain one,
 and the report says which it is.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._tests._ConvergenceTest.html#cultivars_engine._internals._tests._ConvergenceTest" title="cultivars_engine._internals._tests._ConvergenceTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConvergenceTest</span></code></a> – the
+report, and the statistics it holds.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.large_dim.bayesian.BVARResult.convergence.html#cultivars.multivariate.large_dim.bayesian.BVARResult.convergence" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">convergence()</span></code></a>
+– the method on a public result.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A vector of draws and a matrix of draws become three labelled
+quantities; the array without the kept-draw axis is left out:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#module-dataclasses"><span class="nn">dataclasses</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass" title="dataclasses.dataclass"><span class="n">dataclass</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins.html#module-cultivars_engine._internals._mixins"><span class="nn">cultivars_engine._internals._mixins</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._ConvergenceMixin.html#cultivars_engine._internals._mixins._ConvergenceMixin" title="cultivars_engine._internals._mixins._ConvergenceMixin"><span class="n">_ConvergenceMixin</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass" title="dataclasses.dataclass"><span class="nd">@dataclass</span></a><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">class</span><span class="w"> </span><span class="nc">Draws</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._ConvergenceMixin.html#cultivars_engine._internals._mixins._ConvergenceMixin" title="cultivars_engine._internals._mixins._ConvergenceMixin"><span class="n">_ConvergenceMixin</span></a><span class="p">):</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">phi_draws</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">beta_draws</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">path_draws</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">seed</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">phi</span><span class="p">,</span> <span class="n">beta</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">400</span><span class="p">),</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">Draws</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">report</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">convergence</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">report</span><span class="o">.</span><span class="n">names</span><span class="p">,</span> <span class="n">report</span><span class="o">.</span><span class="n">n_chains</span><span class="p">,</span> <span class="n">report</span><span class="o">.</span><span class="n">converged</span>
+<span class="go">(('phi', 'beta[0]', 'beta[1]'), 1, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">run</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">convergence</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">n_chains</span>
+<span class="go">2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">run</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">convergence</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="s2">"phi"</span><span class="p">])</span><span class="o">.</span><span class="n">names</span>
+<span class="go">('phi',)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">run</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">convergence</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="s2">"sigma"</span><span class="p">])</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">No draw array 'sigma'; available: phi, beta.</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="methods">
 <h2>Methods<a class="headerlink" href="#methods" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1987,7 +2025,7 @@ and the report says which it is.</p>
 <td><p>Title of the convergence report.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._ConvergenceMixin._draw_arrays" title="cultivars_engine._internals._mixins._ConvergenceMixin._draw_arrays"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_draw_arrays</span></code></a>()</p></td>
-<td><p>Every <code class="docutils literal notranslate"><span class="pre">*_draws</span></code> field sharing the kept-draw axis, keyed without the suffix.</p></td>
+<td><p>Every <code class="docutils literal notranslate"><span class="pre">*_draws</span></code> field sharing the kept-draw axis, without the suffix.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._ConvergenceMixin._draw_labels" title="cultivars_engine._internals._mixins._ConvergenceMixin._draw_labels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_draw_labels</span></code></a>()</p></td>
 <td><p>Element labels for draw arrays whose trailing axes have names.</p></td>
@@ -2006,40 +2044,52 @@ and the report says which it is.</p>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConvergenceMixin._convergence_label">
-<span class="sig-prename descclassname"><span class="pre">_ConvergenceMixin.</span></span><span class="sig-name descname"><span class="pre">_convergence_label</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1617-L1619"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin._convergence_label" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConvergenceMixin.</span></span><span class="sig-name descname"><span class="pre">_convergence_label</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2572-L2578"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin._convergence_label" title="Link to this definition">#</a></dt>
 <dd><p>Title of the convergence report.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The class name by default.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConvergenceMixin._draw_arrays">
-<span class="sig-prename descclassname"><span class="pre">_ConvergenceMixin.</span></span><span class="sig-name descname"><span class="pre">_draw_arrays</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1621-L1634"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin._draw_arrays" title="Link to this definition">#</a></dt>
-<dd><p>Every <code class="docutils literal notranslate"><span class="pre">*_draws</span></code> field sharing the kept-draw axis, keyed without the suffix.</p>
+<span class="sig-prename descclassname"><span class="pre">_ConvergenceMixin.</span></span><span class="sig-name descname"><span class="pre">_draw_arrays</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2580-L2601"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin._draw_arrays" title="Link to this definition">#</a></dt>
+<dd><p>Every <code class="docutils literal notranslate"><span class="pre">*_draws</span></code> field sharing the kept-draw axis, without the suffix.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The non-empty array fields whose name ends in <code class="docutils literal notranslate"><span class="pre">_draws</span></code> and whose
+leading axis has the largest length among them, in field order.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If the result has no such field.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConvergenceMixin._draw_labels">
-<span class="sig-prename descclassname"><span class="pre">_ConvergenceMixin.</span></span><span class="sig-name descname"><span class="pre">_draw_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1613-L1615"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin._draw_labels" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConvergenceMixin.</span></span><span class="sig-name descname"><span class="pre">_draw_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2562-L2570"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin._draw_labels" title="Link to this definition">#</a></dt>
 <dd><p>Element labels for draw arrays whose trailing axes have names.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A mapping from an array’s key, without the <code class="docutils literal notranslate"><span class="pre">_draws</span></code> suffix, to one
+label per flattened element. Empty by default, which leaves every
+array with its positional labels.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConvergenceMixin._labelled_columns">
-<span class="sig-prename descclassname"><span class="pre">_ConvergenceMixin.</span></span><span class="sig-name descname"><span class="pre">_labelled_columns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1636-L1665"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin._labelled_columns" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConvergenceMixin.</span></span><span class="sig-name descname"><span class="pre">_labelled_columns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2603-L2632"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin._labelled_columns" title="Link to this definition">#</a></dt>
 <dd><p>Flatten trailing axes of a <code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">...)</span></code> array into <code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">m)</span></code> with labels.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2053,7 +2103,7 @@ and the report says which it is.</p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The array flattened to <code class="docutils literal notranslate"><span class="pre">(S,</span> <span class="pre">m)</span></code> and <span class="math notranslate nohighlight">\(m\)</span> labels – those from
-<a class="reference internal" href="#cultivars_engine._internals._mixins._ConvergenceMixin._draw_labels" title="cultivars_engine._internals._mixins._ConvergenceMixin._draw_labels"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_draw_labels()</span></code></a> when the result names them, otherwise the key
+<code class="docutils literal notranslate"><span class="pre">_draw_labels</span></code> when the result names them, otherwise the key
 itself for a vector and <code class="docutils literal notranslate"><span class="pre">key[i,j,...]</span></code> for anything wider.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
@@ -2062,10 +2112,9 @@ itself for a vector and <code class="docutils literal notranslate"><span class="
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConvergenceMixin.convergence">
-<span class="sig-prename descclassname"><span class="pre">_ConvergenceMixin.</span></span><span class="sig-name descname"><span class="pre">convergence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">chains</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclude</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rhat_tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">_RHAT_TOL</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_ess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">_MIN_ESS_PER_CHAIN</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1667-L1730"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin.convergence" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConvergenceMixin.</span></span><span class="sig-name descname"><span class="pre">convergence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">chains</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclude</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rhat_tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">_RHAT_TOL</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_ess</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">_MIN_ESS_PER_CHAIN</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2634-L2707"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConvergenceMixin.convergence" title="Link to this definition">#</a></dt>
 <dd><p>Assess the sampler’s convergence over the retained draws.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2084,7 +2133,8 @@ flagged.</p></li>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._tests._ConvergenceTest.html#cultivars_engine._internals._tests._ConvergenceTest" title="cultivars_engine._internals._tests._ConvergenceTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConvergenceTest</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The per-quantity report.</p>
+<dd class="field-odd"><p>The per-quantity
+<a class="reference internal" href="cultivars_engine._internals._tests._ConvergenceTest.html#cultivars_engine._internals._tests._ConvergenceTest" title="cultivars_engine._internals._tests._ConvergenceTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConvergenceTest</span></code></a>.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
@@ -2095,8 +2145,20 @@ flagged.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The kept-draw count is taken to be the longest leading axis among the
+draw arrays, so an array stored at another length is dropped without
+a message and cannot be named in <code class="docutils literal notranslate"><span class="pre">include</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._tests._ConvergenceTest.html#cultivars_engine._internals._tests._ConvergenceTest._assess" title="cultivars_engine._internals._tests._ConvergenceTest._assess"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_assess()</span></code></a>
+– the statistics and the thresholds.</p></li>
+</ul>
+</div>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2336,7 +2398,7 @@ flagged.</p></li>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

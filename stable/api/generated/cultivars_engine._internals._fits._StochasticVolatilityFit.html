@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>_StochasticVolatilityFit &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._fits._StochasticVolatilityFit.81e155d0-edec-48fe-ad56-ad715043ba63.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._fits._StochasticVolatilityFit.da9db860-8cab-40bd-9fca-94f800a3d0d9.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._fits._StochasticVolatilityFit';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1961,7 @@
 <h1>_StochasticVolatilityFit<a class="headerlink" href="#stochasticvolatilityfit" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._fits._StochasticVolatilityFit">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._fits.</span></span><span class="sig-name descname"><span class="pre">_StochasticVolatilityFit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">llf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance_std</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_fits.py#L1538-L1577"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._fits._StochasticVolatilityFit" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._fits.</span></span><span class="sig-name descname"><span class="pre">_StochasticVolatilityFit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">llf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_variance_std</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_fits.py#L1857-L1898"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._fits._StochasticVolatilityFit" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Raw output of a point (quasi- or particle-) likelihood SV fit.</p>
 <dl class="field-list simple">
@@ -1999,7 +1999,7 @@ instance.</p></li>
 <td><p>The maximized parameter record.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._fits._StochasticVolatilityFit.llf" title="cultivars_engine._internals._fits._StochasticVolatilityFit.llf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">llf</span></code></a></p></td>
-<td><p>the exact quasi-likelihood of the linearized model under <code class="docutils literal notranslate"><span class="pre">method=&quot;qml&quot;</span></code>, or a particle <em>estimate</em> of the exact likelihood under <code class="docutils literal notranslate"><span class="pre">method=&quot;particle&quot;</span></code>.</p></td>
+<td><p>The criterion at the optimum.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._fits._StochasticVolatilityFit.method" title="cultivars_engine._internals._fits._StochasticVolatilityFit.method"><code class="xref py py-obj docutils literal notranslate"><span class="pre">method</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;qml&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;particle&quot;</span></code>.</p></td>
@@ -2031,14 +2031,10 @@ instance.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._fits._StochasticVolatilityFit.llf">
 <span class="sig-prename descclassname"><span class="pre">_StochasticVolatilityFit.</span></span><span class="sig-name descname"><span class="pre">llf</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#cultivars_engine._internals._fits._StochasticVolatilityFit.llf" title="Link to this definition">#</a></dt>
-<dd><p>the exact quasi-likelihood of the linearized
-model under <code class="docutils literal notranslate"><span class="pre">method=&quot;qml&quot;</span></code>, or a particle <em>estimate</em> of the exact likelihood
+<dd><p>The criterion at the optimum.</p>
+<p>The exact quasi-likelihood of the linearized model under
+<code class="docutils literal notranslate"><span class="pre">method=&quot;qml&quot;</span></code>, or a particle <em>estimate</em> of the exact likelihood
 under <code class="docutils literal notranslate"><span class="pre">method=&quot;particle&quot;</span></code>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The criterion at the optimum</p>
-</dd>
-</dl>
 </dd></dl>
 
 <dl class="py attribute">
@@ -2312,7 +2308,7 @@ under <code class="docutils literal notranslate"><span class="pre">method=&quot;
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

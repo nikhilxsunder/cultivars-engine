@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>_StationarityMixin &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._StationarityMixin.fafd4457-b99d-42ec-8465-6d141b445f9b.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._StationarityMixin.d63899e1-60c6-4319-ba75-61efa2d5b91f.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._mixins._StationarityMixin';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1962,7 @@
 <h1>_StationarityMixin<a class="headerlink" href="#stationaritymixin" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._StationarityMixin">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_StationarityMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L94-L124"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._StationarityMixin" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_StationarityMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L183-L265"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._StationarityMixin" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Stationarity assessment over an autoregressive polynomial.</p>
 <p>The concrete result declares <code class="docutils literal notranslate"><span class="pre">ar_params</span></code>. Results whose stationarity is
@@ -1971,8 +1972,44 @@ assessing the raw non-seasonal block alone would silently pass a model with
 an explosive seasonal root.</p>
 <p>Not applied to Markov-switching results: their <code class="docutils literal notranslate"><span class="pre">ar_params</span></code> is <code class="docutils literal notranslate"><span class="pre">(K,</span> <span class="pre">p)</span></code>
 and no single companion polynomial describes the process.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment.assess_stability" title="cultivars_engine._internals._assessments._StabilityAssessment.assess_stability"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_StabilityAssessment.assess_stability()</span></code></a> – the companion
+eigenvalue test behind both properties.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._InvertibilityMixin.html#cultivars_engine._internals._mixins._InvertibilityMixin" title="cultivars_engine._internals._mixins._InvertibilityMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_InvertibilityMixin</span></code></a> –
+the same test on a moving-average polynomial.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.autoregression.ARResult.is_stationary.html#cultivars.univariate.autoregression.ARResult.is_stationary" title="(in cultivars v1.0)"><code class="xref py py-attr docutils literal notranslate"><span class="pre">is_stationary</span></code></a> –
+the property on a public result.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A host that composes two polynomials overrides the hook, and the
+verdict follows the product: a seasonal factor on the unit circle
+fails a model whose non-seasonal block alone would pass.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#module-dataclasses"><span class="nn">dataclasses</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass" title="dataclasses.dataclass"><span class="n">dataclass</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins.html#module-cultivars_engine._internals._mixins"><span class="nn">cultivars_engine._internals._mixins</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._StationarityMixin.html#cultivars_engine._internals._mixins._StationarityMixin" title="cultivars_engine._internals._mixins._StationarityMixin"><span class="n">_StationarityMixin</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass" title="dataclasses.dataclass"><span class="nd">@dataclass</span></a><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">class</span><span class="w"> </span><span class="nc">Fit</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._StationarityMixin.html#cultivars_engine._internals._mixins._StationarityMixin" title="cultivars_engine._internals._mixins._StationarityMixin"><span class="n">_StationarityMixin</span></a><span class="p">):</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">ar_params</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Fit</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">]))</span><span class="o">.</span><span class="n">is_stationary</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Seasonal</span><span class="p">(</span><span class="n">Fit</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">()</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">_stationarity_ar</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="n">seasonal</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">])</span>
+<span class="gp">... </span>        <span class="n">product</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.convolve.html#numpy.convolve" title="numpy.convolve"><span class="n">np</span><span class="o">.</span><span class="n">convolve</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.r_.html#numpy.r_" title="numpy.r_"><span class="n">np</span><span class="o">.</span><span class="n">r_</span></a><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">ar_params</span><span class="p">],</span> <span class="n">seasonal</span><span class="p">)</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="o">-</span><span class="n">product</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">Seasonal</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">]))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">is_stationary</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">stability</span><span class="o">.</span><span class="n">n_unit_roots</span>
+<span class="go">(False, 4)</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1984,7 +2021,7 @@ and no single companion polynomial describes the process.</p>
 <td><p>Full eigenvalue verdict for the autoregressive polynomial.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._StationarityMixin.ar_params" title="cultivars_engine._internals._mixins._StationarityMixin.ar_params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ar_params</span></code></a></p></td>
-<td><p>Autoregressive coefficients of the host record, which the stationarity check reads.</p></td>
+<td><p>Autoregressive coefficients of the host record.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2005,33 +2042,42 @@ and no single companion polynomial describes the process.</p>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._StationarityMixin.is_stationary">
-<span class="sig-prename descclassname"><span class="pre">_StationarityMixin.</span></span><span class="sig-name descname"><span class="pre">is_stationary</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L121-L124"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._StationarityMixin.is_stationary" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_StationarityMixin.</span></span><span class="sig-name descname"><span class="pre">is_stationary</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L258-L265"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._StationarityMixin.is_stationary" title="Link to this definition">#</a></dt>
 <dd><p>Whether every companion eigenvalue lies inside the unit circle.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">is_stable</span></code> field of <code class="docutils literal notranslate"><span class="pre">stability</span></code>. A root on the unit circle,
+to the tolerance of the assessment, reads as not stationary.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._StationarityMixin.stability">
-<span class="sig-prename descclassname"><span class="pre">_StationarityMixin.</span></span><span class="sig-name descname"><span class="pre">stability</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L116-L119"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._StationarityMixin.stability" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_StationarityMixin.</span></span><span class="sig-name descname"><span class="pre">stability</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L248-L256"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._StationarityMixin.stability" title="Link to this definition">#</a></dt>
 <dd><p>Full eigenvalue verdict for the autoregressive polynomial.</p>
+<p>The <a class="reference internal" href="cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment" title="cultivars_engine._internals._assessments._StabilityAssessment"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StabilityAssessment</span></code></a> of the polynomial returned by
+<code class="docutils literal notranslate"><span class="pre">_stationarity_ar</span></code>, with the eigenvalues, the largest modulus and
+the counts of unit and explosive roots.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._StationarityMixin.ar_params">
 <span class="sig-prename descclassname"><span class="pre">_StationarityMixin.</span></span><span class="sig-name descname"><span class="pre">ar_params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._mixins._StationarityMixin.ar_params" title="Link to this definition">#</a></dt>
-<dd><p>Autoregressive coefficients of the host record, which the stationarity check reads.</p>
+<dd><p>Autoregressive coefficients of the host record.</p>
+<p>Read by the stationarity check, in the convention
+<span class="math notranslate nohighlight">\(y_t = \phi_1 y_{t-1} + \cdots + \phi_p y_{t-p} + \varepsilon_t\)</span>.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._StationarityMixin._stationarity_ar">
-<span class="sig-prename descclassname"><span class="pre">_StationarityMixin.</span></span><span class="sig-name descname"><span class="pre">_stationarity_ar</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L112-L114"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._StationarityMixin._stationarity_ar" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_StationarityMixin.</span></span><span class="sig-name descname"><span class="pre">_stationarity_ar</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L237-L246"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._StationarityMixin._stationarity_ar" title="Link to this definition">#</a></dt>
 <dd><p>The polynomial whose roots determine stationarity.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The coefficients <span class="math notranslate nohighlight">\(c_1, \ldots, c_p\)</span> of
+<span class="math notranslate nohighlight">\(1 - c_1 z - \cdots - c_p z^p\)</span>. The default is <code class="docutils literal notranslate"><span class="pre">ar_params</span></code>;
+a host whose dynamics are a product of polynomials returns the
+expanded product.</p>
+</dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2271,7 +2317,7 @@ and no single companion polynomial describes the process.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>_InvertibilityMixin &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._InvertibilityMixin.9323049a-aaa0-4f53-b1e3-9c5d5c31ad71.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._InvertibilityMixin.eae51645-af78-4ef3-9212-10036d458bd6.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._mixins._InvertibilityMixin';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_InvertibilityMixin<a class="headerlink" href="#invertibilitymixin" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._InvertibilityMixin">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_InvertibilityMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L406-L450"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._InvertibilityMixin" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_InvertibilityMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L773-L860"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._InvertibilityMixin" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Invertibility assessment over a moving-average polynomial.</p>
 <p>The concrete result declares <code class="docutils literal notranslate"><span class="pre">ma_params</span></code> in the observation-equation sign
@@ -1974,17 +1974,49 @@ seasonal times non-seasonal MA in SARIMA – override
 <p>Note the sign. The fits store <code class="docutils literal notranslate"><span class="pre">ma_params</span></code> as the coefficients of
 <span class="math notranslate nohighlight">\(\theta(L) = 1 + \theta_1 L + \cdots\)</span>, while
 <a class="reference internal" href="cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment.assess_stability" title="cultivars_engine._internals._assessments._StabilityAssessment.assess_stability"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_StabilityAssessment.assess_stability()</span></code></a> tests
-<span class="math notranslate nohighlight">\(1 - c_1 z - c_2 z^2 - \cdots\)</span>. The argument is therefore negated. Getting
-that wrong is not a cosmetic error: across 500 random draws from the
-reparameterized region, passing <code class="docutils literal notranslate"><span class="pre">ma_params</span></code> unnegated reports only 181
-as invertible, so two thirds of correctly-invertible fits would be flagged.</p>
+<span class="math notranslate nohighlight">\(1 - c_1 z - c_2 z^2 - \cdots\)</span>. The argument is therefore negated.
+Getting that wrong is not a cosmetic error: across 500 random draws from
+the reparameterized region, passing <code class="docutils literal notranslate"><span class="pre">ma_params</span></code> unnegated reports only
+181 as invertible, so two thirds of correctly-invertible fits would be
+flagged.</p>
 <p>For any estimator that reparameterizes the MA block through the partial
 autocorrelations, invertibility then holds by construction – 500 of 500 in
 the same check – so this property verifies the transform rather than
 describing the data. It is still worth exposing: a <code class="docutils literal notranslate"><span class="pre">False</span></code> here means the
 reparameterization is broken.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment.assess_stability" title="cultivars_engine._internals._assessments._StabilityAssessment.assess_stability"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_StabilityAssessment.assess_stability()</span></code></a> – the test, in the
+autoregressive sign convention.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._StationarityMixin.html#cultivars_engine._internals._mixins._StationarityMixin" title="cultivars_engine._internals._mixins._StationarityMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StationarityMixin</span></code></a> –
+the autoregressive counterpart.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.conditional_variance.ARMAGARCHResult.is_invertible.html#cultivars.univariate.conditional_variance.ARMAGARCHResult.is_invertible" title="(in cultivars v1.0)"><code class="xref py py-attr docutils literal notranslate"><span class="pre">is_invertible</span></code></a>
+– the property on a public result.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The moving-average coefficient is stored as it appears in
+<span class="math notranslate nohighlight">\(1 + \theta_1 L\)</span>, and the root of that polynomial is at
+<span class="math notranslate nohighlight">\(-1/\theta_1\)</span>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#module-dataclasses"><span class="nn">dataclasses</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass" title="dataclasses.dataclass"><span class="n">dataclass</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins.html#module-cultivars_engine._internals._mixins"><span class="nn">cultivars_engine._internals._mixins</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._InvertibilityMixin.html#cultivars_engine._internals._mixins._InvertibilityMixin" title="cultivars_engine._internals._mixins._InvertibilityMixin"><span class="n">_InvertibilityMixin</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass" title="dataclasses.dataclass"><span class="nd">@dataclass</span></a><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">class</span><span class="w"> </span><span class="nc">Fit</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._InvertibilityMixin.html#cultivars_engine._internals._mixins._InvertibilityMixin" title="cultivars_engine._internals._mixins._InvertibilityMixin"><span class="n">_InvertibilityMixin</span></a><span class="p">):</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">ma_params</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Fit</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">0.5</span><span class="p">]))</span><span class="o">.</span><span class="n">is_invertible</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">Fit</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">1.5</span><span class="p">]))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">is_invertible</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">invertibility</span><span class="o">.</span><span class="n">max_modulus</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="go">(False, 1.5)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">_invertibility_ma</span><span class="p">()</span>
+<span class="go">array([-1.5])</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1993,10 +2025,10 @@ reparameterization is broken.</p>
 <td><p>Full eigenvalue verdict for the moving-average polynomial.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._InvertibilityMixin.is_invertible" title="cultivars_engine._internals._mixins._InvertibilityMixin.is_invertible"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_invertible</span></code></a></p></td>
-<td><p>Whether every companion eigenvalue of the MA block is inside the unit circle.</p></td>
+<td><p>Whether every moving-average companion eigenvalue is inside the unit circle.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._InvertibilityMixin.ma_params" title="cultivars_engine._internals._mixins._InvertibilityMixin.ma_params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ma_params</span></code></a></p></td>
-<td><p>Moving-average coefficients of the host record, in the convention <code class="docutils literal notranslate"><span class="pre">theta(L)</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">+</span> <span class="pre">theta_1</span> <span class="pre">L</span> <span class="pre">+</span> <span class="pre">...</span></code>.</p></td>
+<td><p>Moving-average coefficients of the host record.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2017,34 +2049,39 @@ reparameterization is broken.</p>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._InvertibilityMixin.invertibility">
-<span class="sig-prename descclassname"><span class="pre">_InvertibilityMixin.</span></span><span class="sig-name descname"><span class="pre">invertibility</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L442-L445"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._InvertibilityMixin.invertibility" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_InvertibilityMixin.</span></span><span class="sig-name descname"><span class="pre">invertibility</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L845-L852"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._InvertibilityMixin.invertibility" title="Link to this definition">#</a></dt>
 <dd><p>Full eigenvalue verdict for the moving-average polynomial.</p>
+<p>The <a class="reference internal" href="cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment" title="cultivars_engine._internals._assessments._StabilityAssessment"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StabilityAssessment</span></code></a> of the polynomial returned by
+<code class="docutils literal notranslate"><span class="pre">_invertibility_ma</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._InvertibilityMixin.is_invertible">
-<span class="sig-prename descclassname"><span class="pre">_InvertibilityMixin.</span></span><span class="sig-name descname"><span class="pre">is_invertible</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L447-L450"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._InvertibilityMixin.is_invertible" title="Link to this definition">#</a></dt>
-<dd><p>Whether every companion eigenvalue of the MA block is inside the unit circle.</p>
+<span class="sig-prename descclassname"><span class="pre">_InvertibilityMixin.</span></span><span class="sig-name descname"><span class="pre">is_invertible</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L854-L860"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._InvertibilityMixin.is_invertible" title="Link to this definition">#</a></dt>
+<dd><p>Whether every moving-average companion eigenvalue is inside the unit circle.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">is_stable</span></code> field of <code class="docutils literal notranslate"><span class="pre">invertibility</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._InvertibilityMixin.ma_params">
 <span class="sig-prename descclassname"><span class="pre">_InvertibilityMixin.</span></span><span class="sig-name descname"><span class="pre">ma_params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._mixins._InvertibilityMixin.ma_params" title="Link to this definition">#</a></dt>
-<dd><p>Moving-average coefficients of the host record, in the convention <code class="docutils literal notranslate"><span class="pre">theta(L)</span> <span class="pre">=</span>
-<span class="pre">1</span> <span class="pre">+</span> <span class="pre">theta_1</span> <span class="pre">L</span> <span class="pre">+</span> <span class="pre">...</span></code>.</p>
+<dd><p>Moving-average coefficients of the host record.</p>
+<p>In the convention <span class="math notranslate nohighlight">\(\theta(L) = 1 + \theta_1 L + \cdots + \theta_q L^q\)</span>.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._InvertibilityMixin._invertibility_ma">
-<span class="sig-prename descclassname"><span class="pre">_InvertibilityMixin.</span></span><span class="sig-name descname"><span class="pre">_invertibility_ma</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L438-L440"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._InvertibilityMixin._invertibility_ma" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_InvertibilityMixin.</span></span><span class="sig-name descname"><span class="pre">_invertibility_ma</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L834-L843"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._InvertibilityMixin._invertibility_ma" title="Link to this definition">#</a></dt>
 <dd><p>The MA block in the sign convention the companion test expects.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The negated <code class="docutils literal notranslate"><span class="pre">ma_params</span></code> – the coefficients <span class="math notranslate nohighlight">\(c_i = -\theta_i\)</span>
+of <span class="math notranslate nohighlight">\(1 - c_1 z - \cdots - c_q z^q\)</span>. A host whose
+moving-average part is a product of polynomials returns the
+expanded product in the same convention.</p>
+</dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2284,7 +2321,7 @@ reparameterization is broken.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

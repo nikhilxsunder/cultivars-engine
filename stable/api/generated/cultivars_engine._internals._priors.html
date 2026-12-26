@@ -10,15 +10,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/cultivars-engine/stable/api/generated/cultivars_engine._internals._priors.html" />
 <meta property="og:site_name" content="cultivars-engine" />
-<meta property="og:description" content="Priors: the moment-and-dummy interface for VAR coefficients, and the volatility hyperpriors. Two unrelated kinds of prior live here. They share a module because both are records that an estimator reads, not objects that estimate anything. The first is the interface that every prior on a vector au..." />
+<meta property="og:description" content="Priors: moments for VAR coefficients, and the volatility hyperpriors. Two kinds of prior live here. A prior on the(width, k) coefficient matrix B of a vector autoregression states independent normal moments for every coefficient, B_{ji} \sim \mathcal{N}(m_{ji}, v_{ji}), \qquad \frac{1}{v_{ji}} = ..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/cultivars-engine/stable/_static/cultivars-engine-logo.png" />
 <meta property="og:image:alt" content="cultivars-engine" />
-<meta name="description" content="Priors: the moment-and-dummy interface for VAR coefficients, and the volatility hyperpriors. Two unrelated kinds of prior live here. They share a module because both are records that an estimator reads, not objects that estimate anything. The first is the interface that every prior on a vector au..." />
+<meta name="description" content="Priors: moments for VAR coefficients, and the volatility hyperpriors. Two kinds of prior live here. A prior on the(width, k) coefficient matrix B of a vector autoregression states independent normal moments for every coefficient, B_{ji} \sim \mathcal{N}(m_{ji}, v_{ji}), \qquad \frac{1}{v_{ji}} = ..." />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>cultivars_engine._internals._priors &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._priors.259ce162-b81b-45d0-a50e-4b936e038026.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._priors.ed73d26b-d606-42de-b9ec-79ba12b1d255.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._priors';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1957,9 +1957,24 @@
                   
   <section id="module-cultivars_engine._internals._priors">
 <span id="cultivars-engine-internals-priors"></span><h1>cultivars_engine._internals._priors<a class="headerlink" href="#module-cultivars_engine._internals._priors" title="Link to this heading">#</a></h1>
-<p>Priors: the moment-and-dummy interface for VAR coefficients, and the volatility hyperpriors.</p>
-<p>Two unrelated kinds of prior live here. They share a module because both
-are records that an estimator reads, not objects that estimate anything.</p>
+<p>Priors: moments for VAR coefficients, and the volatility hyperpriors.</p>
+<p>Two kinds of prior live here. A prior on the <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code> coefficient
+matrix <span class="math notranslate nohighlight">\(B\)</span> of a vector autoregression states independent normal
+moments for every coefficient,</p>
+<div class="math notranslate nohighlight">
+\[B_{ji} \sim \mathcal{N}(m_{ji}, v_{ji}), \qquad
+\frac{1}{v_{ji}} = \sum_{c} \frac{1}{v^{(c)}_{ji}}, \qquad
+m_{ji} = v_{ji} \sum_{c} \frac{m^{(c)}_{ji}}{v^{(c)}_{ji}} ,\]</div>
+<p>where the last two expressions are how the moments of the components
+<span class="math notranslate nohighlight">\(c\)</span> of a sum of priors are pooled: as independent information, so
+precisions add. A hyperprior on a stochastic-volatility law states the
+hyperparameters its sampler conditions on.</p>
+<p>Two commitments shape the module. First, both kinds are records that an
+estimator reads, not objects that estimate anything: a prior answers
+questions about its moments and holds no data. Second, a prior never
+guesses the layout of the coefficient matrix. The estimator that owns
+the design builds a context, and every prior reads its dimensions and
+scales from there.</p>
 <p>The first is the interface that every prior on a vector autoregression’s
 coefficients implements. A prior states itself as two <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code> arrays,
 a mean and a diagonal variance over the coefficient matrix, plus an optional
@@ -1971,13 +1986,14 @@ independent information, so precisions add, and it stacks dummy rows.
 <a class="reference internal" href="cultivars_engine._internals._priors._NoPrior.html#cultivars_engine._internals._priors._NoPrior" title="cultivars_engine._internals._priors._NoPrior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NoPrior</span></code></a> is the stated absence of a prior. <a class="reference internal" href="cultivars_engine._internals._priors._AdaptivePrior.html#cultivars_engine._internals._priors._AdaptivePrior" title="cultivars_engine._internals._priors._AdaptivePrior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_AdaptivePrior</span></code></a>
 extends the interface with the hooks a Gibbs sampler drives when the
 variances are latent states and not constants.</p>
-<p>All of them index coefficients the same way. Rows are design columns: the
-deterministic block first, then the lags ordered lag-major (every variable
-at lag one, then every variable at lag two), then the exogenous regressors.
-Columns are equations. Entry <code class="docutils literal notranslate"><span class="pre">[n_deterministic</span> <span class="pre">+</span> <span class="pre">(l</span> <span class="pre">-</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">k</span> <span class="pre">+</span> <span class="pre">j,</span> <span class="pre">i]</span></code> is
-therefore equation <span class="math notranslate nohighlight">\(i\)</span>’s coefficient on lag <span class="math notranslate nohighlight">\(\ell\)</span> of variable <span class="math notranslate nohighlight">\(j\)</span>. The
-estimator that owns the design builds the context, so the layout is stated
-once and no prior has to guess it.</p>
+<p>All of them index coefficients the same way. Rows are design columns:
+the deterministic block first, then the lags ordered lag-major (every
+variable at lag one, then every variable at lag two), then the exogenous
+regressors. Columns are equations. Entry <code class="docutils literal notranslate"><span class="pre">[n_deterministic</span> <span class="pre">+</span> <span class="pre">(l</span> <span class="pre">-</span> <span class="pre">1)</span> <span class="pre">*</span>
+<span class="pre">k</span> <span class="pre">+</span> <span class="pre">j,</span> <span class="pre">i]</span></code> is therefore equation <span class="math notranslate nohighlight">\(i\)</span>’s coefficient on lag
+<span class="math notranslate nohighlight">\(\ell\)</span> of variable <span class="math notranslate nohighlight">\(j\)</span>. The estimator that owns the design
+builds the context, so the layout is stated once and no prior has to
+guess it.</p>
 <p>The second kind is the pair of hyperprior records read by the
 stochastic-volatility samplers: <a class="reference internal" href="cultivars_engine._internals._priors._VolatilityPrior.html#cultivars_engine._internals._priors._VolatilityPrior" title="cultivars_engine._internals._priors._VolatilityPrior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VolatilityPrior</span></code></a> for the stationary
 log-AR(1) law and <a class="reference internal" href="cultivars_engine._internals._priors._RandomWalkVolatilityPrior.html#cultivars_engine._internals._priors._RandomWalkVolatilityPrior" title="cultivars_engine._internals._priors._RandomWalkVolatilityPrior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_RandomWalkVolatilityPrior</span></code></a> for the random-walk
@@ -2010,6 +2026,37 @@ Economic Statistics</em>, 4(1), 25-38.</p>
 <p>Stock, J. H., &amp; Watson, M. W. (2007). Why has U.S. inflation become
 harder to forecast? <em>Journal of Money, Credit and Banking</em>, 39(s1),
 3-33.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>A prior written against the interface, and what adding the absence
+of a prior to it does not change. Two copies of the same prior pool
+to half the variance:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors.html#module-cultivars_engine._internals._priors"><span class="nn">cultivars_engine._internals._priors</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._NoPrior.html#cultivars_engine._internals._priors._NoPrior" title="cultivars_engine._internals._priors._NoPrior"><span class="n">_NoPrior</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._Prior.html#cultivars_engine._internals._priors._Prior" title="cultivars_engine._internals._priors._Prior"><span class="n">_Prior</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><span class="n">_PriorContext</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Ridge</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._Prior.html#cultivars_engine._internals._priors._Prior" title="cultivars_engine._internals._priors._Prior"><span class="n">_Prior</span></a><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">coefficient_mean</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="n">context</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">context</span><span class="o">.</span><span class="n">k_endog</span><span class="p">))</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">coefficient_variance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.full.html#numpy.full" title="numpy.full"><span class="n">np</span><span class="o">.</span><span class="n">full</span></a><span class="p">((</span><span class="n">context</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">context</span><span class="o">.</span><span class="n">k_endog</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">_label</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="s2">"ridge"</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><span class="n">context</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><span class="n">_PriorContext</span></a><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">k_endog</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">scales</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ones.html#numpy.ones" title="numpy.ones"><span class="n">np</span><span class="o">.</span><span class="n">ones</span></a><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">presample_mean</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext.width" title="cultivars_engine._internals._priors._PriorContext.width"><span class="n">context</span><span class="o">.</span><span class="n">width</span></a>
+<span class="go">3</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pooled</span> <span class="o">=</span> <span class="n">Ridge</span><span class="p">()</span> <span class="o">+</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._NoPrior.html#cultivars_engine._internals._priors._NoPrior" title="cultivars_engine._internals._priors._NoPrior"><span class="n">_NoPrior</span></a><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#type"><span class="nb">type</span></a><span class="p">(</span><span class="n">pooled</span><span class="p">)</span><span class="o">.</span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/reference/datamodel.html#type.__name__" title="type.__name__"><span class="vm">__name__</span></a><span class="p">,</span> <span class="n">pooled</span><span class="o">.</span><span class="n">_label</span><span class="p">()</span>
+<span class="go">('_CompositePrior', 'ridge')</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">(</span><span class="n">pooled</span><span class="o">.</span><span class="n">coefficient_variance</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><span class="n">context</span></a><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="go">0.5</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#float"><span class="nb">float</span></a><span class="p">((</span><span class="n">Ridge</span><span class="p">()</span> <span class="o">+</span> <span class="n">Ridge</span><span class="p">())</span><span class="o">.</span><span class="n">coefficient_variance</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._priors._PriorContext.html#cultivars_engine._internals._priors._PriorContext" title="cultivars_engine._internals._priors._PriorContext"><span class="n">context</span></a><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="go">0.25</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2268,7 +2315,7 @@ harder to forecast? <em>Journal of Money, Credit and Banking</em>, 39(s1),
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

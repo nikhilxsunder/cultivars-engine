@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>_ConditionalSystemMixin &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._ConditionalSystemMixin.eda7cc62-dad9-4d42-b9dc-7802a5a7e275.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._ConditionalSystemMixin.36dc572c-28bf-4fff-b1af-c9b4996f9c29.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._mixins._ConditionalSystemMixin';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1961,7 @@
 <h1>_ConditionalSystemMixin<a class="headerlink" href="#conditionalsystemmixin" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_ConditionalSystemMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1429-L1586"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_ConditionalSystemMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2283-L2498"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Good errors for the propagation surface a conditional family does not have.</p>
 <p>Deliberately <em>not</em> a subclass or sibling of <a class="reference internal" href="cultivars_engine._internals._mixins._VectorPropagationMixin.html#cultivars_engine._internals._mixins._VectorPropagationMixin" title="cultivars_engine._internals._mixins._VectorPropagationMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorPropagationMixin</span></code></a>.
@@ -1972,21 +1972,65 @@ subtyping relationship that does not hold – <code class="docutils literal notr
 What this mixin supplies is the courtesy of a message: without it the caller
 gets <code class="docutils literal notranslate"><span class="pre">AttributeError:</span> <span class="pre">no</span> <span class="pre">attribute</span> <span class="pre">'irf'</span></code>, which is correct and tells them
 nothing about why.</p>
-<p><code class="xref py py-meth docutils literal notranslate"><span class="pre">__init_subclass__()</span></code> checks the coverage. Adding a method to the
-propagation mixin without a counterpart here fails at import, in the file
-where the omission is, rather than months later at a call site with an
-error naming whichever nested call happened to raise first.</p>
+<p><code class="docutils literal notranslate"><span class="pre">__init_subclass__</span></code> checks the coverage when a class that mixes this
+in is created: every name in <code class="docutils literal notranslate"><span class="pre">_PROPAGATION_MEMBERS</span></code> must be defined
+somewhere in the new class’s bases, or the class statement raises.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Nothing mixes this in, and as it stands nothing can without extra
+work. <code class="docutils literal notranslate"><span class="pre">_PROPAGATION_MEMBERS</span></code> lists <code class="docutils literal notranslate"><span class="pre">generalized_fevd</span></code> and there is
+no refusal for it here, so the coverage check fails for any subclass
+that does not define that method itself. Because the check runs only
+when a subclass is created, the omission raises nowhere today.
+<code class="docutils literal notranslate"><span class="pre">simulate</span></code> needs the closed system as well and is in neither list.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._VectorPropagationMixin.html#cultivars_engine._internals._mixins._VectorPropagationMixin" title="cultivars_engine._internals._mixins._VectorPropagationMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorPropagationMixin</span></code></a>
+– the surface these refusals mirror.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._core._notes._NO_CLOSED_SYSTEM.html#cultivars_engine._core._notes._NO_CLOSED_SYSTEM" title="cultivars_engine._core._notes._NO_CLOSED_SYSTEM"><code class="xref py py-data docutils literal notranslate"><span class="pre">_NO_CLOSED_SYSTEM</span></code></a> – the shared
+explanation.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.error_correction.VECMXResult.html#cultivars.multivariate.reduced_form.error_correction.VECMXResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">VECMXResult</span></code></a>
+– the conditional family, which overrides the propagation members by
+hand instead.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The coverage check, and a refusal once it is satisfied:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">cultivars_engine._internals._mixins</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="gp">... </span>    <span class="n">_ConditionalSystemMixin</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">_VectorPropagationMixin</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Conditional</span><span class="p">(</span><span class="n">_ConditionalSystemMixin</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"x"</span><span class="p">,)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">TypeError</span>: <span class="n">Conditional mixes in _ConditionalSystemMixin but does not ...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Conditional</span><span class="p">(</span><span class="n">_ConditionalSystemMixin</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"x"</span><span class="p">,)</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">generalized_fevd</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">20</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="bp">self</span><span class="o">.</span><span class="n">_no_closed_system</span><span class="p">(</span><span class="s2">"a variance decomposition"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">Conditional</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">_VectorPropagationMixin</span><span class="p">)</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span><span class="o">.</span><span class="n">irf</span><span class="p">()</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">cultivars_engine.exceptions.SpecificationError</span>: <span class="n">...</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.companion" title="cultivars_engine._internals._mixins._ConditionalSystemMixin.companion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">companion</span></code></a></p></td>
-<td><p>there is no closed system to take a companion of.</p></td>
+<td><p>Unavailable, because there is no closed system to take a companion of.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.is_stable" title="cultivars_engine._internals._mixins._ConditionalSystemMixin.is_stable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_stable</span></code></a></p></td>
-<td><p>stability is a property of the closed system.</p></td>
+<td><p>Unavailable, because stability is a property of the closed system.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.names" title="cultivars_engine._internals._mixins._ConditionalSystemMixin.names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">names</span></code></a></p></td>
 <td><p>Variable labels of the host record.</p></td>
@@ -2034,35 +2078,26 @@ error naming whichever nested call happened to raise first.</p>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin.companion">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">companion</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1483-L1487"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.companion" title="Link to this definition">#</a></dt>
-<dd><p>there is no closed system to take a companion of.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Unavailable</p>
-</dd>
-</dl>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">companion</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2379-L2387"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.companion" title="Link to this definition">#</a></dt>
+<dd><p>Unavailable, because there is no closed system to take a companion of.</p>
+<p>Reading the property raises <code class="docutils literal notranslate"><span class="pre">SpecificationError</span></code> with the shared
+explanation.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin.is_stable">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">is_stable</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1494-L1498"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.is_stable" title="Link to this definition">#</a></dt>
-<dd><p>stability is a property of the closed system.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Unavailable</p>
-</dd>
-</dl>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">is_stable</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2398-L2406"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.is_stable" title="Link to this definition">#</a></dt>
+<dd><p>Unavailable, because stability is a property of the closed system.</p>
+<p>Reading the property raises <code class="docutils literal notranslate"><span class="pre">SpecificationError</span></code> with the shared
+explanation.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin.names">
 <span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.names" title="Link to this definition">#</a></dt>
 <dd><p>Variable labels of the host record.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin._no_closed_system">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">_no_closed_system</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">what</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1472-L1481"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin._no_closed_system" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">_no_closed_system</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">what</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2368-L2377"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin._no_closed_system" title="Link to this definition">#</a></dt>
 <dd><p>Raise the shared explanation, naming the quantity that was asked for.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2076,10 +2111,9 @@ error naming whichever nested call happened to raise first.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin.fevd">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">fevd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1543-L1553"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.fevd" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">fevd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2451-L2461"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.fevd" title="Link to this definition">#</a></dt>
 <dd><p>Unavailable: propagation needs the exogenous block’s law of motion.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2093,10 +2127,9 @@ error naming whichever nested call happened to raise first.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin.forecast">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">forecast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1572-L1586"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.forecast" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">forecast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2484-L2498"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.forecast" title="Link to this definition">#</a></dt>
 <dd><p>Conditional families override this with one that takes a path.</p>
 <p>Present so the coverage check passes, and so a family that has no
 conditional forecast either still fails with an explanation rather than
@@ -2113,10 +2146,9 @@ an attribute error.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin.generalized_irf">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">generalized_irf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cumulative</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1528-L1541"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.generalized_irf" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">generalized_irf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cumulative</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2436-L2449"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.generalized_irf" title="Link to this definition">#</a></dt>
 <dd><p>Unavailable: propagation needs the exogenous block’s law of motion.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2133,21 +2165,22 @@ an attribute error.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin.historical_decomposition">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">historical_decomposition</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1567-L1570"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.historical_decomposition" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">historical_decomposition</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2475-L2482"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.historical_decomposition" title="Link to this definition">#</a></dt>
 <dd><p>Unavailable: propagation needs the exogenous block’s law of motion.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – Always, with the reason.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin.identify">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">identify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">strategy</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1555-L1565"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.identify" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">identify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">strategy</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2463-L2473"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.identify" title="Link to this definition">#</a></dt>
 <dd><p>Unavailable: propagation needs the exogenous block’s law of motion.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2161,10 +2194,9 @@ an attribute error.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin.irf">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">irf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">orthogonalized</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cumulative</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1512-L1526"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.irf" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">irf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">orthogonalized</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cumulative</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2420-L2434"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.irf" title="Link to this definition">#</a></dt>
 <dd><p>Unavailable: propagation needs the exogenous block’s law of motion.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2182,10 +2214,9 @@ an attribute error.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin.ma_representation">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">ma_representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1500-L1510"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.ma_representation" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">ma_representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">horizon</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2408-L2418"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.ma_representation" title="Link to this definition">#</a></dt>
 <dd><p>Unavailable: propagation needs the exogenous block’s law of motion.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2199,18 +2230,19 @@ an attribute error.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._ConditionalSystemMixin.stability_check">
-<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">stability_check</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1489-L1492"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.stability_check" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_ConditionalSystemMixin.</span></span><span class="sig-name descname"><span class="pre">stability_check</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L2389-L2396"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._ConditionalSystemMixin.stability_check" title="Link to this definition">#</a></dt>
 <dd><p>Unavailable: stability is a property of the closed system.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment" title="cultivars_engine._internals._assessments._StabilityAssessment"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StabilityAssessment</span></code></a></span></p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – Always, with the reason.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._assessments._StabilityAssessment.html#cultivars_engine._internals._assessments._StabilityAssessment" title="cultivars_engine._internals._assessments._StabilityAssessment"><code class="xref py py-class docutils literal notranslate"><span class="pre">_StabilityAssessment</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2458,7 +2490,7 @@ an attribute error.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

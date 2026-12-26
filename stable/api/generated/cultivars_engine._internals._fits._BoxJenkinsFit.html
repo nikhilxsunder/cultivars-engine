@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>_BoxJenkinsFit &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._fits._BoxJenkinsFit.8b8585cd-6568-461f-b72b-5b640743c25b.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._fits._BoxJenkinsFit.7edaaf6d-44eb-45e5-a59b-6acb57d59a0f.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._fits._BoxJenkinsFit';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_BoxJenkinsFit<a class="headerlink" href="#boxjenkinsfit" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._fits._BoxJenkinsFit">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._fits.</span></span><span class="sig-name descname"><span class="pre">_BoxJenkinsFit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">fittedvalues</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">llf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seasonal_ar_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seasonal_ma_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_fits.py#L179-L212"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._fits._BoxJenkinsFit" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._fits.</span></span><span class="sig-name descname"><span class="pre">_BoxJenkinsFit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">fittedvalues</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">llf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nobs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ma_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seasonal_ar_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seasonal_ma_params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma2</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_fits.py#L294-L334"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._fits._BoxJenkinsFit" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._fits._BaseFit.html#cultivars_engine._internals._fits._BaseFit" title="cultivars_engine._internals._fits._BaseFit"><code class="xref py py-class docutils literal notranslate"><span class="pre">_BaseFit</span></code></a></p>
 <p>Raw outputs of a seasonal ARIMA-with-regressors fit.</p>
 <p>The model is the regression with seasonal ARMA errors stated on
@@ -1974,6 +1974,14 @@
 on the natural scale. The base record adds what every fit carries: the
 maximized log likelihood, the sample it was evaluated on, the one-step
 residuals and the fitted values.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._models._BoxJenkinsModel.html#cultivars_engine._internals._models._BoxJenkinsModel._fit_family" title="cultivars_engine._internals._models._BoxJenkinsModel._fit_family"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_BoxJenkinsModel._fit_family()</span></code></a> – returns an instance.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._parameters._BoxJenkinsParameters.html#cultivars_engine._internals._parameters._BoxJenkinsParameters" title="cultivars_engine._internals._parameters._BoxJenkinsParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">_BoxJenkinsParameters</span></code></a>
+– the same blocks, as the optimizer moves them.</p></li>
+</ul>
+</div>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -1986,13 +1994,13 @@ residuals and the fitted values.</p>
 <td><p>Non-seasonal autoregressive coefficients, <code class="docutils literal notranslate"><span class="pre">(p,)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._fits._BoxJenkinsFit.ma_params" title="cultivars_engine._internals._fits._BoxJenkinsFit.ma_params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ma_params</span></code></a></p></td>
-<td><p>Non-seasonal moving-average coefficients, <code class="docutils literal notranslate"><span class="pre">(q,)</span></code>, in the sign convention <span class="math notranslate nohighlight">\(\theta(L) = 1 + \theta_1 L + \cdots\)</span>.</p></td>
+<td><p>Non-seasonal moving-average coefficients, <code class="docutils literal notranslate"><span class="pre">(q,)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._fits._BoxJenkinsFit.seasonal_ar_params" title="cultivars_engine._internals._fits._BoxJenkinsFit.seasonal_ar_params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">seasonal_ar_params</span></code></a></p></td>
 <td><p>Seasonal autoregressive coefficients, <code class="docutils literal notranslate"><span class="pre">(P,)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._fits._BoxJenkinsFit.seasonal_ma_params" title="cultivars_engine._internals._fits._BoxJenkinsFit.seasonal_ma_params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">seasonal_ma_params</span></code></a></p></td>
-<td><p>Seasonal moving-average coefficients, <code class="docutils literal notranslate"><span class="pre">(Q,)</span></code>, in the same sign convention as <code class="docutils literal notranslate"><span class="pre">ma_params</span></code>.</p></td>
+<td><p>Seasonal moving-average coefficients, <code class="docutils literal notranslate"><span class="pre">(Q,)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._fits._BoxJenkinsFit.beta" title="cultivars_engine._internals._fits._BoxJenkinsFit.beta"><code class="xref py py-obj docutils literal notranslate"><span class="pre">beta</span></code></a></p></td>
 <td><p>Coefficients on the deterministic and exogenous regressors.</p></td>
@@ -2015,8 +2023,8 @@ residuals and the fitted values.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._fits._BoxJenkinsFit.ma_params">
 <span class="sig-prename descclassname"><span class="pre">_BoxJenkinsFit.</span></span><span class="sig-name descname"><span class="pre">ma_params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._fits._BoxJenkinsFit.ma_params" title="Link to this definition">#</a></dt>
-<dd><p>Non-seasonal moving-average coefficients, <code class="docutils literal notranslate"><span class="pre">(q,)</span></code>, in the sign convention
-<span class="math notranslate nohighlight">\(\theta(L) = 1 + \theta_1 L + \cdots\)</span>.</p>
+<dd><p>Non-seasonal moving-average coefficients, <code class="docutils literal notranslate"><span class="pre">(q,)</span></code>.</p>
+<p>In the sign convention <span class="math notranslate nohighlight">\(\theta(L) = 1 + \theta_1 L + \cdots\)</span>.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -2028,8 +2036,8 @@ residuals and the fitted values.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._fits._BoxJenkinsFit.seasonal_ma_params">
 <span class="sig-prename descclassname"><span class="pre">_BoxJenkinsFit.</span></span><span class="sig-name descname"><span class="pre">seasonal_ma_params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._fits._BoxJenkinsFit.seasonal_ma_params" title="Link to this definition">#</a></dt>
-<dd><p>Seasonal moving-average coefficients, <code class="docutils literal notranslate"><span class="pre">(Q,)</span></code>, in the same sign convention as
-<code class="docutils literal notranslate"><span class="pre">ma_params</span></code>.</p>
+<dd><p>Seasonal moving-average coefficients, <code class="docutils literal notranslate"><span class="pre">(Q,)</span></code>.</p>
+<p>In the same sign convention as <code class="docutils literal notranslate"><span class="pre">ma_params</span></code>.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -2284,7 +2292,7 @@ residuals and the fitted values.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

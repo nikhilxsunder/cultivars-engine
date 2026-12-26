@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>_CompositePrior &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._priors._CompositePrior.879b41d5-5c7f-4ced-a768-960a6cd5952a.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._priors._CompositePrior.7adafe27-bb82-4c61-b05e-4cf8192dd4e9.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._priors._CompositePrior';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +101,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1961,7 +1961,7 @@
 <h1>_CompositePrior<a class="headerlink" href="#compositeprior" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._CompositePrior">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._priors.</span></span><span class="sig-name descname"><span class="pre">_CompositePrior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L426-L576"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._priors.</span></span><span class="sig-name descname"><span class="pre">_CompositePrior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L470-L630"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="cultivars_engine._internals._priors._Prior.html#cultivars_engine._internals._priors._Prior" title="cultivars_engine._internals._priors._Prior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Prior</span></code></a></p>
 <p>Several priors combined, which <code class="docutils literal notranslate"><span class="pre">+</span></code> returns.</p>
 <p>Moments multiply as precisions – combining two opinions about the same
@@ -1983,6 +1983,19 @@ component dogmatic about the coefficient. A coefficient on which no
 component has an opinion keeps an infinite variance and a zero mean.</p>
 <p>Flattening happens in <code class="docutils literal notranslate"><span class="pre">+</span></code>, not here: a composite constructed
 directly from other composites keeps them nested.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._priors._Prior.html#cultivars_engine._internals._priors._Prior" title="cultivars_engine._internals._priors._Prior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_Prior</span></code></a> – whose <code class="docutils literal notranslate"><span class="pre">+</span></code>
+builds one; a composite is never constructed directly.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._priors._NoPrior.html#cultivars_engine._internals._priors._NoPrior" title="cultivars_engine._internals._priors._NoPrior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_NoPrior</span></code></a> – the
+component that contributes no precision.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._priors._AdaptivePrior.html#cultivars_engine._internals._priors._AdaptivePrior" title="cultivars_engine._internals._priors._AdaptivePrior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_AdaptivePrior</span></code></a> – which
+a sampler refuses inside a composite.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._solvers._posterior_coefficients.html#cultivars_engine._internals._solvers._posterior_coefficients" title="cultivars_engine._internals._solvers._posterior_coefficients"><code class="xref py py-func docutils literal notranslate"><span class="pre">_posterior_coefficients()</span></code></a>
+– reads the pooled moments and the stacked dummy rows.</p></li>
+</ul>
 </div>
 <div class="admonition-example admonition">
 <p class="admonition-title">Example</p>
@@ -2064,7 +2077,7 @@ of the label.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._CompositePrior._combined">
-<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">_combined</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L486-L512"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior._combined" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">_combined</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L540-L566"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior._combined" title="Link to this definition">#</a></dt>
 <dd><p>Precision-weighted mean and combined variance.</p>
 <p>Evaluates both moment hooks of every component and pools them
 coefficient by coefficient: precisions add, and the mean is the
@@ -2085,7 +2098,7 @@ evaluates every component twice.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._CompositePrior._components">
-<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">_components</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L569-L576"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior._components" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">_components</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L623-L630"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior._components" title="Link to this definition">#</a></dt>
 <dd><p>Flatten rather than nest.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2099,7 +2112,7 @@ instead of wrapping it.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._CompositePrior._label">
-<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">_label</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L560-L567"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior._label" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">_label</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L614-L621"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior._label" title="Link to this definition">#</a></dt>
 <dd><p>Short description for a summary table.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2113,7 +2126,7 @@ an empty composite.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._CompositePrior.coefficient_mean">
-<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">coefficient_mean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L514-L523"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior.coefficient_mean" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">coefficient_mean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L568-L577"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior.coefficient_mean" title="Link to this definition">#</a></dt>
 <dd><p>Precision-weighted average of the components’ means.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2129,7 +2142,7 @@ an empty composite.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._CompositePrior.coefficient_variance">
-<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">coefficient_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L525-L535"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior.coefficient_variance" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">coefficient_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L579-L589"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior.coefficient_variance" title="Link to this definition">#</a></dt>
 <dd><p>Reciprocal of the summed precisions.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2146,7 +2159,7 @@ opinion.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._CompositePrior.dummy_observations">
-<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">dummy_observations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L537-L558"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior.dummy_observations" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_CompositePrior.</span></span><span class="sig-name descname"><span class="pre">dummy_observations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L591-L612"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._CompositePrior.dummy_observations" title="Link to this definition">#</a></dt>
 <dd><p>Concatenate what each component contributes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2404,7 +2417,7 @@ supplies any.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

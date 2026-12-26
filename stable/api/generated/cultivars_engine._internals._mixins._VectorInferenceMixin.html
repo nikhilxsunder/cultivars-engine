@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-23T01:28:14+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>_VectorInferenceMixin &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._VectorInferenceMixin.eb4f426f-afa8-4d57-9f3e-7db9338e7c20.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._mixins._VectorInferenceMixin.da4e4a25-6721-42e3-a2f3-1a3f89a1c63c.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._mixins._VectorInferenceMixin';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-23"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,23 +1962,32 @@
 <h1>_VectorInferenceMixin<a class="headerlink" href="#vectorinferencemixin" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_VectorInferenceMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L453-L1008"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._mixins.</span></span><span class="sig-name descname"><span class="pre">_VectorInferenceMixin</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L863-L1642"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Post-estimation inference shared by every reduced-form vector model.</p>
-<p>Seven of the nine operations a usable VAR must expose – forecasting,
-impulse responses, forecast-error variance decomposition, historical
-decomposition, Granger causality, stability, and residual diagnostics –
-are functions of the fitted coefficient stack, the innovation covariance,
-and the residuals. Not one of them asks how those were produced. A VARX
+<p>Everything a usable VAR must report about its own coefficients and
+residuals – labelled estimates, standard errors, bounds, Granger
+causality and the residual diagnostics – is a function of the fitted
+coefficient stack, the innovation covariance, the design and the
+residuals. Not one of them asks how those were produced. A VARX
 differs from a VAR only in its regressor block, a VECM only in how the
 coefficients are restricted, a panel VAR only in how observations are
-pooled; all three land on the same three arrays and want the same seven
-answers. Writing them here once is what keeps the rest of the family from
-being seven reimplementations of Lutkepohl chapter 2.</p>
+pooled; all three land on the same arrays and want the same answers.
+Writing them here once is what keeps the rest of the family from being
+so many reimplementations of Lutkepohl chapter 3. The quantities that
+also need a law of motion for every variable are in
+<a class="reference internal" href="cultivars_engine._internals._mixins._VectorPropagationMixin.html#cultivars_engine._internals._mixins._VectorPropagationMixin" title="cultivars_engine._internals._mixins._VectorPropagationMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorPropagationMixin</span></code></a>.</p>
+<p>With <span class="math notranslate nohighlight">\(B\)</span> the <code class="docutils literal notranslate"><span class="pre">(d</span> <span class="pre">+</span> <span class="pre">kp,</span> <span class="pre">k)</span></code> coefficient stack, one column per
+equation, and <span class="math notranslate nohighlight">\(X\)</span> the design, the sampling covariance is</p>
+<div class="math notranslate nohighlight">
+\[\operatorname{Var}\bigl(\operatorname{vec} \hat B\bigr)
+= \Sigma_u \otimes (X^\top X)^{-1},\]</div>
+<p>and every standard error, bound and Wald statistic here is read from
+it, or from the posterior covariance that replaces it under a prior.</p>
 <p>Concrete results declare the attributes below. <code class="docutils literal notranslate"><span class="pre">deterministic</span></code> and
-<code class="docutils literal notranslate"><span class="pre">design</span></code> are needed because two of the seven – forecasting and Granger
-causality – reach past the coefficient stack: a forecast must extrapolate
-the deterministic terms, and a Wald test needs the regressor cross-product.</p>
+<code class="docutils literal notranslate"><span class="pre">design</span></code> are needed because the labels and the Wald tests reach past
+the lag matrices: a coefficient table names the deterministic columns,
+and a Wald test needs the regressor cross-product.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1986,11 +1995,11 @@ the deterministic terms, and a Wald test needs the regressor cross-product.</p>
 <li><p><strong>names</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span>) – Variable names in column order; every method that reports per
 variable takes and returns these rather than integer positions.</p></li>
 <li><p><strong>order</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Autoregressive order <code class="docutils literal notranslate"><span class="pre">p</span></code>.</p></li>
-<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Deterministic specification, <code class="docutils literal notranslate"><span class="pre">&quot;n&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;c&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;ct&quot;</span></code>.</p></li>
+<li><p><strong>trend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Deterministic specification, <code class="docutils literal notranslate"><span class="pre">"n"</span></code>, <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p></li>
 <li><p><strong>coefficients</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Autoregressive matrices <code class="docutils literal notranslate"><span class="pre">A_1,</span> <span class="pre">...,</span> <span class="pre">A_p</span></code>, shape
 <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">k,</span> <span class="pre">k)</span></code>.</p></li>
 <li><p><strong>deterministic</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Coefficients on the deterministic block, shape
-<code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">k)</span></code>; zero rows when <code class="docutils literal notranslate"><span class="pre">trend</span> <span class="pre">==</span> <span class="pre">&quot;n&quot;</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">k)</span></code>; zero rows when <code class="docutils literal notranslate"><span class="pre">trend</span> <span class="pre">==</span> <span class="pre">"n"</span></code>.</p></li>
 <li><p><strong>sigma_u</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – Degrees-of-freedom-adjusted innovation covariance. Used for
 every <em>inferential</em> quantity – Wald tests, the impact matrix –
 because the maximum-likelihood estimator is biased downward by the
@@ -2007,8 +2016,77 @@ raises when it happens.</p></li>
 </ul>
 </dd>
 </dl>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><code class="docutils literal notranslate"><span class="pre">portmanteau_test</span></code> charges the deterministic columns against its
+degrees of freedom, so with the default constant it rejects a
+correctly specified model about twice as often as its level says.
+<code class="docutils literal notranslate"><span class="pre">_sample_blocks</span></code> is read by no method of the engine: on a stacked
+panel the residual autocovariances and the ARCH regression run
+across unit boundaries.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._VectorPropagationMixin.html#cultivars_engine._internals._mixins._VectorPropagationMixin" title="cultivars_engine._internals._mixins._VectorPropagationMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorPropagationMixin</span></code></a>
+– the half of the surface that needs a closed system.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._covariances._CoefficientCovariance.html#cultivars_engine._internals._covariances._CoefficientCovariance" title="cultivars_engine._internals._covariances._CoefficientCovariance"><code class="xref py py-class docutils literal notranslate"><span class="pre">_CoefficientCovariance</span></code></a>
+– the sampling covariance and its Wald test.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._results._VectorResult.html#cultivars_engine._internals._results._VectorResult" title="cultivars_engine._internals._results._VectorResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">_VectorResult</span></code></a> – the
+record that declares the attributes.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.vector_autoregression.VARResult.html#cultivars.multivariate.reduced_form.vector_autoregression.VARResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">VARResult</span></code></a>
+– a public result with both halves.</p></li>
+</ul>
+</div>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The engine model is abstract in its public <code class="docutils literal notranslate"><span class="pre">fit</span></code>, so a subclass
+that supplies one stands in for the public model here. Coefficients
+are keyed by equation and regressor, and the Granger test on one lag
+is the square of that coefficient’s ratio:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#module-dataclasses"><span class="nn">dataclasses</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass" title="dataclasses.dataclass"><span class="n">dataclass</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins.html#module-cultivars_engine._internals._mixins"><span class="nn">cultivars_engine._internals._mixins</span></a><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._VectorInferenceMixin.html#cultivars_engine._internals._mixins._VectorInferenceMixin" title="cultivars_engine._internals._mixins._VectorInferenceMixin"><span class="n">_VectorInferenceMixin</span></a><span class="p">,</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._VectorPropagationMixin.html#cultivars_engine._internals._mixins._VectorPropagationMixin" title="cultivars_engine._internals._mixins._VectorPropagationMixin"><span class="n">_VectorPropagationMixin</span></a><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models.html#module-cultivars_engine._internals._models"><span class="nn">cultivars_engine._internals._models</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._VectorAutoRegressionModel.html#cultivars_engine._internals._models._VectorAutoRegressionModel" title="cultivars_engine._internals._models._VectorAutoRegressionModel"><span class="n">_VectorAutoRegressionModel</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results.html#module-cultivars_engine._internals._results"><span class="nn">cultivars_engine._internals._results</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._VectorResult.html#cultivars_engine._internals._results._VectorResult" title="cultivars_engine._internals._results._VectorResult"><span class="n">_VectorResult</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass" title="dataclasses.dataclass"><span class="nd">@dataclass</span></a><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">class</span><span class="w"> </span><span class="nc">Result</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._results._VectorResult.html#cultivars_engine._internals._results._VectorResult" title="cultivars_engine._internals._results._VectorResult"><span class="n">_VectorResult</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._VectorInferenceMixin.html#cultivars_engine._internals._mixins._VectorInferenceMixin" title="cultivars_engine._internals._mixins._VectorInferenceMixin"><span class="n">_VectorInferenceMixin</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._mixins._VectorPropagationMixin.html#cultivars_engine._internals._mixins._VectorPropagationMixin" title="cultivars_engine._internals._mixins._VectorPropagationMixin"><span class="n">_VectorPropagationMixin</span></a><span class="p">):</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">coefficients</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">deterministic</span></a><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._models._VectorAutoRegressionModel.html#cultivars_engine._internals._models._VectorAutoRegressionModel" title="cultivars_engine._internals._models._VectorAutoRegressionModel"><span class="n">_VectorAutoRegressionModel</span></a><span class="p">[</span><span class="n">Result</span><span class="p">]):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="n">fit</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_family</span><span class="p">()</span>
+<span class="gp">... </span>        <span class="n">names</span> <span class="o">=</span> <span class="n">Result</span><span class="o">.</span><span class="n">__dataclass_fields__</span>
+<span class="gp">... </span>        <span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#getattr"><span class="nb">getattr</span></a><span class="p">(</span><span class="n">fit</span> <span class="k">if</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#hasattr"><span class="nb">hasattr</span></a><span class="p">(</span><span class="n">fit</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">else</span> <span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">}</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">Result</span><span class="p">(</span><span class="o">**</span><span class="n">values</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng" title="numpy.random.default_rng"><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span></a><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.zeros.html#numpy.zeros" title="numpy.zeros"><span class="n">np</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">((</span><span class="mi">300</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#range"><span class="nb">range</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">300</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">data</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">data</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()</span>
+<span class="gp">... </span>    <span class="n">data</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">data</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">data</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">))</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/stdtypes.html#list"><span class="nb">list</span></a><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">params</span><span class="p">)[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="go">['x: const', 'x: x.L1', 'x: y.L1']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">{</span><span class="n">name</span><span class="p">:</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">res</span><span class="o">.</span><span class="n">equation</span><span class="p">(</span><span class="s2">"y"</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="go">{'const': 0.042, 'x.L1': 0.418, 'y.L1': 0.29}</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">bse</span><span class="p">[</span><span class="s2">"y: x.L1"</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">tvalues</span><span class="p">[</span><span class="s2">"y: x.L1"</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span>
+<span class="go">(0.05, 8.301)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">test</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">granger_causality</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">test</span><span class="o">.</span><span class="n">df</span><span class="p">,</span> <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#round"><span class="nb">round</span></a><span class="p">(</span><span class="n">test</span><span class="o">.</span><span class="n">statistic</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">test</span><span class="o">.</span><span class="n">reject</span><span class="p">()</span>
+<span class="go">(1, 68.898, True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span><span class="o">.</span><span class="n">granger_causality</span><span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)</span><span class="o">.</span><span class="n">reject</span><span class="p">()</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">res</span><span class="o">.</span><span class="n">residual_diagnostics</span><span class="p">()</span><span class="o">.</span><span class="n">rows</span><span class="p">]</span>
+<span class="go">['portmanteau(10)', 'jarque-bera[x]', 'jarque-bera[y]', 'arch-lm(5)[x]', 'arch-lm(5)[y]']</span>
+</pre></div>
+</div>
+</div>
 </dd></dl>
-
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2017,13 +2095,13 @@ raises when it happens.</p></li>
 <td><p>Design columns that sit ahead of the endogenous lag block.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._portmanteau_regressors" title="cultivars_engine._internals._mixins._VectorInferenceMixin._portmanteau_regressors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_portmanteau_regressors</span></code></a></p></td>
-<td><p>Fitted regressors per equation charged against the portmanteau statistic.</p></td>
+<td><p>Fitted regressors per equation charged against the portmanteau test.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._sample_blocks" title="cultivars_engine._internals._mixins._VectorInferenceMixin._sample_blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_sample_blocks</span></code></a></p></td>
-<td><p>Half-open row spans of <code class="xref py py-attr docutils literal notranslate"><span class="pre">resid</span></code>, one per independent series.</p></td>
+<td><p>Half-open row spans of the residual matrix, one per independent series.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.bse" title="cultivars_engine._internals._mixins._VectorInferenceMixin.bse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bse</span></code></a></p></td>
-<td><p>Standard errors, keyed identically to <code class="xref py py-attr docutils literal notranslate"><span class="pre">params</span></code>.</p></td>
+<td><p>Standard errors, keyed identically to <code class="docutils literal notranslate"><span class="pre">params</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.coefficient_covariance" title="cultivars_engine._internals._mixins._VectorInferenceMixin.coefficient_covariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">coefficient_covariance</span></code></a></p></td>
 <td><p>Covariance of the coefficient matrix, sampling or posterior.</p></td>
@@ -2032,31 +2110,31 @@ raises when it happens.</p></li>
 <td><p>Number of endogenous variables.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.params" title="cultivars_engine._internals._mixins._VectorInferenceMixin.params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">params</span></code></a></p></td>
-<td><p>Every coefficient, keyed <code class="docutils literal notranslate"><span class="pre">&quot;{equation}:</span> <span class="pre">{regressor}&quot;</span></code>.</p></td>
+<td><p>Every coefficient, keyed <code class="docutils literal notranslate"><span class="pre">"{equation}:</span> <span class="pre">{regressor}"</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.pvalues" title="cultivars_engine._internals._mixins._VectorInferenceMixin.pvalues"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pvalues</span></code></a></p></td>
-<td><p>Two-sided p-values against zero, keyed identically to <code class="xref py py-attr docutils literal notranslate"><span class="pre">params</span></code>.</p></td>
+<td><p>Two-sided p-values against zero, keyed identically to <code class="docutils literal notranslate"><span class="pre">params</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.tvalues" title="cultivars_engine._internals._mixins._VectorInferenceMixin.tvalues"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tvalues</span></code></a></p></td>
-<td><p>Normal test statistics against zero, keyed identically to <code class="xref py py-attr docutils literal notranslate"><span class="pre">params</span></code>.</p></td>
+<td><p>Normal test statistics against zero, keyed identically to <code class="docutils literal notranslate"><span class="pre">params</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.endog" title="cultivars_engine._internals._mixins._VectorInferenceMixin.endog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">endog</span></code></a></p></td>
 <td><p>The full observed panel, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.names" title="cultivars_engine._internals._mixins._VectorInferenceMixin.names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">names</span></code></a></p></td>
-<td><p>Variable names in column order; every method that reports per variable takes and returns these rather than integer positions.</p></td>
+<td><p>Variable names in column order.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.order" title="cultivars_engine._internals._mixins._VectorInferenceMixin.order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">order</span></code></a></p></td>
 <td><p>Autoregressive order <code class="docutils literal notranslate"><span class="pre">p</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.trend" title="cultivars_engine._internals._mixins._VectorInferenceMixin.trend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">trend</span></code></a></p></td>
-<td><p>Deterministic specification, <code class="docutils literal notranslate"><span class="pre">&quot;n&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;c&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;ct&quot;</span></code>.</p></td>
+<td><p>Deterministic specification, <code class="docutils literal notranslate"><span class="pre">"n"</span></code>, <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.coefficients" title="cultivars_engine._internals._mixins._VectorInferenceMixin.coefficients"><code class="xref py py-obj docutils literal notranslate"><span class="pre">coefficients</span></code></a></p></td>
 <td><p>Autoregressive matrices <code class="docutils literal notranslate"><span class="pre">A_1,</span> <span class="pre">...,</span> <span class="pre">A_p</span></code>, shape <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">k,</span> <span class="pre">k)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.deterministic" title="cultivars_engine._internals._mixins._VectorInferenceMixin.deterministic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">deterministic</span></code></a></p></td>
-<td><p>Coefficients on the deterministic block, shape <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">k)</span></code>; zero rows when <code class="docutils literal notranslate"><span class="pre">trend</span> <span class="pre">==</span> <span class="pre">&quot;n&quot;</span></code>.</p></td>
+<td><p>Coefficients on the deterministic block, shape <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">k)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.sigma_u" title="cultivars_engine._internals._mixins._VectorInferenceMixin.sigma_u"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sigma_u</span></code></a></p></td>
 <td><p>Degrees-of-freedom-adjusted innovation covariance.</p></td>
@@ -2100,7 +2178,7 @@ raises when it happens.</p></li>
 <td><p>Lower-triangular Cholesky factor of the innovation covariance.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._labelled" title="cultivars_engine._internals._mixins._VectorInferenceMixin._labelled"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_labelled</span></code></a>(values)</p></td>
-<td><p>Key a <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code> array by <code class="docutils literal notranslate"><span class="pre">&quot;{equation}:</span> <span class="pre">{regressor}&quot;</span></code>.</p></td>
+<td><p>Key a <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code> array by <code class="docutils literal notranslate"><span class="pre">"{equation}:</span> <span class="pre">{regressor}"</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._lag_labels" title="cultivars_engine._internals._mixins._VectorInferenceMixin._lag_labels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_lag_labels</span></code></a>()</p></td>
 <td><p>Names of the endogenous lag columns, in design order.</p></td>
@@ -2146,7 +2224,7 @@ raises when it happens.</p></li>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._lag_offset">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_lag_offset</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L545-L556"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._lag_offset" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_lag_offset</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1037-L1048"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._lag_offset" title="Link to this definition">#</a></dt>
 <dd><p>Design columns that sit ahead of the endogenous lag block.</p>
 <p>The lag block always begins immediately after the deterministic block,
 so the deterministic coefficient matrix already knows this number and
@@ -2155,39 +2233,52 @@ exogenous distributed lag, an instrument set – goes behind the lags
 precisely so that this stays true and the unpacking offsets in
 <code class="docutils literal notranslate"><span class="pre">_fit_family</span></code> keep working unchanged.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._portmanteau_regressors">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_portmanteau_regressors</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L843-L853"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._portmanteau_regressors" title="Link to this definition">#</a></dt>
-<dd><p>Fitted regressors per equation charged against the portmanteau statistic.</p>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_portmanteau_regressors</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1414-L1430"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._portmanteau_regressors" title="Link to this definition">#</a></dt>
+<dd><p>Fitted regressors per equation charged against the portmanteau test.</p>
 <p>The full design width by default, so a deterministic term costs the
 same as a lag. A result whose design carries columns that are not part
 of the dynamics – the unit dummies of a panel, which grow with the
 cross-section and would otherwise consume every degree of freedom –
 overrides this with the count of its dynamic regressors.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The default is the defect in <code class="docutils literal notranslate"><span class="pre">portmanteau_test</span></code>. The reference law
+of the statistic has <span class="math notranslate nohighlight">\(k^2 (h - p)\)</span> degrees of freedom, which
+charges the <span class="math notranslate nohighlight">\(kp\)</span> lag columns and nothing else; a constant or a
+trend does not enter.</p>
+</div>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._sample_blocks">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_sample_blocks</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L568-L579"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._sample_blocks" title="Link to this definition">#</a></dt>
-<dd><p>Half-open row spans of <a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.resid" title="cultivars_engine._internals._mixins._VectorInferenceMixin.resid"><code class="xref py py-attr docutils literal notranslate"><span class="pre">resid</span></code></a>, one per independent series.</p>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_sample_blocks</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1060-L1078"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._sample_blocks" title="Link to this definition">#</a></dt>
+<dd><p>Half-open row spans of the residual matrix, one per independent series.</p>
 <p>A single vector autoregression has one span covering the whole residual
-matrix, and every method that reads residual history reduces to its
-previous form when that is so. A panel has one span per unit, and the
-distinction is not cosmetic: a lagged cross-product taken across a unit
-boundary multiplies one country’s last observation by another country’s
-first, which is not an autocovariance of anything.</p>
+matrix. A panel has one span per unit, and the distinction is not
+cosmetic: a lagged cross-product taken across a unit boundary multiplies
+one country’s last observation by another country’s first, which is not
+an autocovariance of anything.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>No method of the engine reads this property. <code class="docutils literal notranslate"><span class="pre">portmanteau_test</span></code> and
+<code class="docutils literal notranslate"><span class="pre">arch_test</span></code> take their lagged products over the whole residual
+matrix, and <code class="docutils literal notranslate"><span class="pre">historical_decomposition</span></code> accumulates shocks over all
+of it, so on a
+<a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.panel.PanelVARResult.html#cultivars.multivariate.reduced_form.panel.PanelVARResult" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PanelVARResult</span></code></a>
+each of them crosses the unit boundaries this property marks.</p>
+</div>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.bse">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">bse</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L720-L723"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.bse" title="Link to this definition">#</a></dt>
-<dd><p>Standard errors, keyed identically to <a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.params" title="cultivars_engine._internals._mixins._VectorInferenceMixin.params"><code class="xref py py-attr docutils literal notranslate"><span class="pre">params</span></code></a>.</p>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">bse</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1260-L1267"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.bse" title="Link to this definition">#</a></dt>
+<dd><p>Standard errors, keyed identically to <code class="docutils literal notranslate"><span class="pre">params</span></code>.</p>
+<p>The square roots of the diagonal of <span class="math notranslate nohighlight">\(\Sigma_u \otimes (X^\top X)^{-1}\)</span>,
+or posterior standard deviations when a prior was applied.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.coefficient_covariance">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">coefficient_covariance</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L652-L670"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.coefficient_covariance" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">coefficient_covariance</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1183-L1207"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.coefficient_covariance" title="Link to this definition">#</a></dt>
 <dd><p>Covariance of the coefficient matrix, sampling or posterior.</p>
 <p>Returns whichever object describes how the numbers were produced. A
 shrunk fit carries its posterior covariance from estimation, because it
@@ -2196,70 +2287,75 @@ factoring as <span class="math notranslate nohighlight">\(\Sigma_u \otimes (X^\t
 rebuild it from. Both objects answer the same questions, which is why
 everything downstream – <code class="docutils literal notranslate"><span class="pre">bse</span></code>, <code class="docutils literal notranslate"><span class="pre">tvalues</span></code>, <code class="docutils literal notranslate"><span class="pre">conf_int</span></code>, the
 coefficient table – reads one interface and never asks which it has.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._covariances._CoefficientCovariance.html#cultivars_engine._internals._covariances._CoefficientCovariance" title="cultivars_engine._internals._covariances._CoefficientCovariance"><code class="xref py py-class docutils literal notranslate"><span class="pre">_CoefficientCovariance</span></code></a>
+– the sampling covariance built here when no prior was applied.</p></li>
+<li><p><a class="reference internal" href="cultivars_engine._internals._inferences._CoefficientInference.html#cultivars_engine._internals._inferences._CoefficientInference" title="cultivars_engine._internals._inferences._CoefficientInference"><code class="xref py py-class docutils literal notranslate"><span class="pre">_CoefficientInference</span></code></a>
+– the interface both objects satisfy.</p></li>
+</ul>
+</div>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.k_endog">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L540-L543"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.k_endog" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">k_endog</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1029-L1035"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.k_endog" title="Link to this definition">#</a></dt>
 <dd><p>Number of endogenous variables.</p>
+<p>The length of <code class="docutils literal notranslate"><span class="pre">names</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.params">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">params</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L715-L718"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.params" title="Link to this definition">#</a></dt>
-<dd><p>Every coefficient, keyed <code class="docutils literal notranslate"><span class="pre">&quot;{equation}:</span> <span class="pre">{regressor}&quot;</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">params</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1252-L1258"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.params" title="Link to this definition">#</a></dt>
+<dd><p>Every coefficient, keyed <code class="docutils literal notranslate"><span class="pre">"{equation}:</span> <span class="pre">{regressor}"</span></code>.</p>
+<p>Equation-major, and within an equation in design order.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.pvalues">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">pvalues</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L730-L733"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.pvalues" title="Link to this definition">#</a></dt>
-<dd><p>Two-sided p-values against zero, keyed identically to <a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.params" title="cultivars_engine._internals._mixins._VectorInferenceMixin.params"><code class="xref py py-attr docutils literal notranslate"><span class="pre">params</span></code></a>.</p>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">pvalues</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1278-L1285"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.pvalues" title="Link to this definition">#</a></dt>
+<dd><p>Two-sided p-values against zero, keyed identically to <code class="docutils literal notranslate"><span class="pre">params</span></code>.</p>
+<p>Normal tail areas of <code class="docutils literal notranslate"><span class="pre">tvalues</span></code>. Under a prior they are the same
+arithmetic on a posterior mean and have no frequentist reading.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.tvalues">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">tvalues</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L725-L728"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.tvalues" title="Link to this definition">#</a></dt>
-<dd><p>Normal test statistics against zero, keyed identically to <a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.params" title="cultivars_engine._internals._mixins._VectorInferenceMixin.params"><code class="xref py py-attr docutils literal notranslate"><span class="pre">params</span></code></a>.</p>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">tvalues</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1269-L1276"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.tvalues" title="Link to this definition">#</a></dt>
+<dd><p>Normal test statistics against zero, keyed identically to <code class="docutils literal notranslate"><span class="pre">params</span></code>.</p>
+<p>Each estimate over its standard error. Under a prior this is a plain
+ratio, not a test statistic.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.endog">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">endog</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.endog" title="Link to this definition">#</a></dt>
 <dd><p>The full observed panel, shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.names">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.names" title="Link to this definition">#</a></dt>
-<dd><p>Variable names in column order; every method that reports per variable takes
-and returns these rather than integer positions.</p>
+<dd><p>Variable names in column order.</p>
+<p>Every method that reports per variable takes and returns these and
+not integer positions.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.order">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">order</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.order" title="Link to this definition">#</a></dt>
 <dd><p>Autoregressive order <code class="docutils literal notranslate"><span class="pre">p</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.trend">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">trend</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.trend" title="Link to this definition">#</a></dt>
-<dd><p>Deterministic specification, <code class="docutils literal notranslate"><span class="pre">&quot;n&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;c&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;ct&quot;</span></code>.</p>
+<dd><p>Deterministic specification, <code class="docutils literal notranslate"><span class="pre">"n"</span></code>, <code class="docutils literal notranslate"><span class="pre">"c"</span></code> or <code class="docutils literal notranslate"><span class="pre">"ct"</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.coefficients">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">coefficients</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.coefficients" title="Link to this definition">#</a></dt>
 <dd><p>Autoregressive matrices <code class="docutils literal notranslate"><span class="pre">A_1,</span> <span class="pre">...,</span> <span class="pre">A_p</span></code>, shape <code class="docutils literal notranslate"><span class="pre">(p,</span> <span class="pre">k,</span> <span class="pre">k)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.deterministic">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">deterministic</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.deterministic" title="Link to this definition">#</a></dt>
-<dd><p>Coefficients on the deterministic block, shape <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">k)</span></code>; zero rows when
-<code class="docutils literal notranslate"><span class="pre">trend</span> <span class="pre">==</span> <span class="pre">&quot;n&quot;</span></code>.</p>
+<dd><p>Coefficients on the deterministic block, shape <code class="docutils literal notranslate"><span class="pre">(d,</span> <span class="pre">k)</span></code>.</p>
+<p>Zero rows when <code class="docutils literal notranslate"><span class="pre">trend</span> <span class="pre">==</span> <span class="pre">"n"</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.sigma_u">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">sigma_u</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.sigma_u" title="Link to this definition">#</a></dt>
@@ -2268,7 +2364,6 @@ and returns these rather than integer positions.</p>
 because the maximum-likelihood estimator is biased downward by the estimated
 coefficients.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.sigma_ml">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">sigma_ml</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.sigma_ml" title="Link to this definition">#</a></dt>
@@ -2277,34 +2372,29 @@ coefficients.</p>
 not belong. Both are stored deliberately: substituting one for the other biases
 either the criteria or the standard errors, and nothing raises when it happens.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.resid">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">resid</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.resid" title="Link to this definition">#</a></dt>
 <dd><p>Residuals over the effective sample, shape <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.design">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">design</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><span class="pre">NDArray</span></a><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.design" title="Link to this definition">#</a></dt>
 <dd><p>The regressor matrix the fit solved against, shape <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">d</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">*</span> <span class="pre">p)</span></code>.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.nobs">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">nobs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.nobs" title="Link to this definition">#</a></dt>
 <dd><p>Effective sample size.</p>
 </dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.posterior">
 <span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">posterior</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="cultivars_engine._internals._inferences._CoefficientInference.html#cultivars_engine._internals._inferences._CoefficientInference" title="cultivars_engine._internals._inferences._CoefficientInference"><span class="pre">_CoefficientInference</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.posterior" title="Link to this definition">#</a></dt>
 <dd><p>Coefficient uncertainty under a prior when one was applied, else <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_columns">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_coefficient_columns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L787-L812"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_columns" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_coefficient_columns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1342-L1367"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_columns" title="Link to this definition">#</a></dt>
 <dd><p>Headings for the coefficient table, with the bounds named honestly.</p>
 <p>The interval headings are derived from the same <code class="docutils literal notranslate"><span class="pre">alpha</span></code> that produced
 the bounds rather than written down beside them. A heading that says
@@ -2325,14 +2415,13 @@ false about its own contents, which is the same defect as printing
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>One heading per column of <a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_rows" title="cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_rows"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_coefficient_rows()</span></code></a>.</p>
+<dd class="field-odd"><p>One heading per column of <code class="docutils literal notranslate"><span class="pre">_coefficient_rows</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_rows">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_coefficient_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L749-L785"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_rows" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_coefficient_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1304-L1340"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_rows" title="Link to this definition">#</a></dt>
 <dd><p>Rows of the coefficient table, shaped by what produced the numbers.</p>
 <p>A shrunk fit drops the p-value column rather than renaming it. There is
 no honest name for a normal tail area centred on a posterior mean: it
@@ -2353,32 +2442,37 @@ regressor order.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_stack">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_coefficient_stack</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L617-L624"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_stack" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_coefficient_stack</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1130-L1142"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_stack" title="Link to this definition">#</a></dt>
 <dd><p>Coefficients laid out as the fit solved them: <code class="docutils literal notranslate"><span class="pre">(d</span> <span class="pre">+</span> <span class="pre">kp,</span> <span class="pre">k)</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The deterministic rows, then the transposed lag matrices in lag
+order, then the trailing blocks, with one column per equation.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._deterministic_labels">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_deterministic_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L626-L630"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._deterministic_labels" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_deterministic_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1144-L1153"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._deterministic_labels" title="Link to this definition">#</a></dt>
 <dd><p>Names of the leading deterministic design columns, in design order.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">()</span></code>, <code class="docutils literal notranslate"><span class="pre">("const",)</span></code> or <code class="docutils literal notranslate"><span class="pre">("const",</span> <span class="pre">"trend")</span></code> according to
+<code class="docutils literal notranslate"><span class="pre">trend</span></code>; a family with other leading columns overrides this.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._impact">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_impact</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L581-L601"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._impact" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_impact</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1080-L1104"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._impact" title="Link to this definition">#</a></dt>
 <dd><p>Lower-triangular Cholesky factor of the innovation covariance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2395,15 +2489,21 @@ identifies the impact some other way.</p>
     variable that is an exact linear combination of the others.</p>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._mixins._VectorPropagationMixin.html#cultivars_engine._internals._mixins._VectorPropagationMixin.irf" title="cultivars_engine._internals._mixins._VectorPropagationMixin.irf"><code class="xref py py-meth docutils literal notranslate"><span class="pre">irf()</span></code></a>
+– post-multiplies the moving-average matrices by this factor.</p></li>
+</ul>
+</div>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._labelled">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_labelled</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L672-L694"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._labelled" title="Link to this definition">#</a></dt>
-<dd><p>Key a <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code> array by <code class="docutils literal notranslate"><span class="pre">&quot;{equation}:</span> <span class="pre">{regressor}&quot;</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_labelled</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1209-L1231"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._labelled" title="Link to this definition">#</a></dt>
+<dd><p>Key a <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">k)</span></code> array by <code class="docutils literal notranslate"><span class="pre">"{equation}:</span> <span class="pre">{regressor}"</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>values</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – An array laid out like <a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_stack" title="cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_stack"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_coefficient_stack()</span></code></a>.</p>
+<dd class="field-odd"><p><strong>values</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span>) – An array laid out like <code class="docutils literal notranslate"><span class="pre">_coefficient_stack</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
@@ -2416,23 +2516,24 @@ identifies the impact some other way.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._lag_labels">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_lag_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L632-L634"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._lag_labels" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_lag_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1155-L1161"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._lag_labels" title="Link to this definition">#</a></dt>
 <dd><p>Names of the endogenous lag columns, in design order.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">"{name}.L{lag}"</span></code> for every variable within every lag, lag-major.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._regressor_labels">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_regressor_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L640-L650"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._regressor_labels" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_regressor_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1171-L1181"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._regressor_labels" title="Link to this definition">#</a></dt>
 <dd><p>Every design column name, in design order.</p>
-<p>The label counterpart of <a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_stack" title="cultivars_engine._internals._mixins._VectorInferenceMixin._coefficient_stack"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_coefficient_stack()</span></code></a>, and the reason the
+<p>The label counterpart of <code class="docutils literal notranslate"><span class="pre">_coefficient_stack</span></code>, and the reason the
 two must be built from the same three pieces: every coefficient the user
 can name – an estimate, a standard error, a p-value, a bound – is
 produced by zipping these labels against that stack. Deriving them
@@ -2444,13 +2545,12 @@ headings, which is worse than having no table.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._trailing_blocks">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_trailing_blocks</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L558-L566"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._trailing_blocks" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_trailing_blocks</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1050-L1058"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._trailing_blocks" title="Link to this definition">#</a></dt>
 <dd><p>Coefficient blocks a family appends after the endogenous lags.</p>
 <p>Returned in design order and shaped <code class="docutils literal notranslate"><span class="pre">(rows,</span> <span class="pre">k_endog)</span></code>, matching the
-layout of <a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.deterministic" title="cultivars_engine._internals._mixins._VectorInferenceMixin.deterministic"><code class="xref py py-attr docutils literal notranslate"><span class="pre">deterministic</span></code></a>. The default is empty, which is the
+layout of <code class="docutils literal notranslate"><span class="pre">deterministic</span></code>. The default is empty, which is the
 statement that this family’s design is deterministic terms and lags and
 nothing else.</p>
 <dl class="field-list simple">
@@ -2459,22 +2559,25 @@ nothing else.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin._trailing_labels">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_trailing_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L636-L638"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._trailing_labels" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">_trailing_labels</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1163-L1169"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin._trailing_labels" title="Link to this definition">#</a></dt>
 <dd><p>Names of the columns a family appends after the endogenous lags.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>An empty tuple by default, matching <code class="docutils literal notranslate"><span class="pre">_trailing_blocks</span></code>.</p>
+</dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.arch_test">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">arch_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L934-L977"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.arch_test" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">arch_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1554-L1600"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.arch_test" title="Link to this definition">#</a></dt>
 <dd><p>Engle’s LM test for conditional heteroskedasticity in one equation.</p>
+<p>The squared residual is regressed on a constant and <code class="docutils literal notranslate"><span class="pre">lags</span></code> of itself,
+and the statistic is <span class="math notranslate nohighlight">\((n - \mathrm{lags}) R^2\)</span> of that regression.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2501,11 +2604,12 @@ covariance wrong, so Granger tests become unreliable while impulse
 responses stay interpretable as conditional means.</p>
 </div>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.conf_int">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">conf_int</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L735-L747"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.conf_int" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">conf_int</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1287-L1302"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.conf_int" title="Link to this definition">#</a></dt>
 <dd><p>Confidence bounds for every coefficient.</p>
+<p>The bounds are the estimate plus and minus the normal quantile times
+the standard error, or a credible interval when a prior was applied.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>alpha</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Two-sided level; <code class="docutils literal notranslate"><span class="pre">0.05</span></code> gives a 95 percent interval.</p>
@@ -2515,18 +2619,17 @@ responses stay interpretable as conditional means.</p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>One <code class="docutils literal notranslate"><span class="pre">(lower,</span> <span class="pre">upper)</span></code> pair per coefficient, keyed identically to
-<a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.params" title="cultivars_engine._internals._mixins._VectorInferenceMixin.params"><code class="xref py py-attr docutils literal notranslate"><span class="pre">params</span></code></a>.</p>
+<code class="docutils literal notranslate"><span class="pre">params</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.equation">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">equation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L696-L713"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.equation" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">equation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1233-L1250"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.equation" title="Link to this definition">#</a></dt>
 <dd><p>The coefficients of one equation, keyed by regressor.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – One of <a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.names" title="cultivars_engine._internals._mixins._VectorInferenceMixin.names"><code class="xref py py-attr docutils literal notranslate"><span class="pre">names</span></code></a>.</p>
+<dd class="field-odd"><p><strong>name</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – One of <code class="docutils literal notranslate"><span class="pre">names</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
@@ -2540,11 +2643,13 @@ lags, then whatever the family appends.</p>
 </dd>
 </dl>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.granger_causality">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">granger_causality</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cause</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">effect</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L814-L841"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.granger_causality" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">granger_causality</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cause</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">effect</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1369-L1412"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.granger_causality" title="Link to this definition">#</a></dt>
 <dd><p>Wald test that one variable’s lags are jointly zero in another equation.</p>
+<p>The restricted cells are the <code class="docutils literal notranslate"><span class="pre">order</span></code> coefficients on the lags of
+<code class="docutils literal notranslate"><span class="pre">cause</span></code> in the equation of <code class="docutils literal notranslate"><span class="pre">effect</span></code>. With one lag the statistic is
+the square of that coefficient’s ratio to its standard error.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2556,19 +2661,36 @@ lags, then whatever the family appends.</p>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WaldTest</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A <a class="reference internal" href="cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WaldTest</span></code></a> naming the non-causality null.</p>
+<dd class="field-odd"><p>A <a class="reference internal" href="cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WaldTest</span></code></a>
+naming the non-causality null, with <code class="docutils literal notranslate"><span class="pre">order</span></code> degrees of freedom.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If either name is unknown, they are the same
     variable, or the model has no lags to restrict.</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The test is of predictive content given the other variables in the
+system and at one step. In a system of three or more variables a
+variable can fail it and still help at longer horizons through a third.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="cultivars_engine._internals._covariances._CoefficientCovariance.html#cultivars_engine._internals._covariances._CoefficientCovariance.wald" title="cultivars_engine._internals._covariances._CoefficientCovariance.wald"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_CoefficientCovariance.wald()</span></code></a> – the statistic, from the
+Kronecker covariance.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.panel.PanelVARResult.granger_causality.html#cultivars.multivariate.reduced_form.panel.PanelVARResult.granger_causality" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">granger_causality()</span></code></a>
+– the method on a public result.</p></li>
+</ul>
+</div>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.normality_test">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">normality_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L898-L932"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.normality_test" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">normality_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1511-L1552"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.normality_test" title="Link to this definition">#</a></dt>
 <dd><p>Jarque-Bera test on one equation’s residuals.</p>
+<p>With <span class="math notranslate nohighlight">\(S\)</span> and <span class="math notranslate nohighlight">\(K\)</span> the sample skewness and kurtosis of the
+residual, the statistic is <span class="math notranslate nohighlight">\(n \bigl( S^2 / 6 + (K - 3)^2 / 24 \bigr)\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>variable</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Name of the equation to test.</p>
@@ -2577,7 +2699,8 @@ lags, then whatever the family appends.</p>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WaldTest</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The <a class="reference internal" href="cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WaldTest</span></code></a> with two degrees of freedom.</p>
+<dd class="field-odd"><p>The <a class="reference internal" href="cultivars_engine._internals._tests._WaldTest.html#cultivars_engine._internals._tests._WaldTest" title="cultivars_engine._internals._tests._WaldTest"><code class="xref py py-class docutils literal notranslate"><span class="pre">_WaldTest</span></code></a>
+with two degrees of freedom.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">variable</span></code> is not in <code class="docutils literal notranslate"><span class="pre">names</span></code>.</p>
@@ -2585,6 +2708,8 @@ lags, then whatever the family appends.</p>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
+<p>The test is per equation, on the raw residual and not on the
+orthogonalized shock, so it is not a test of joint normality.</p>
 <p>Non-normality does not invalidate the coefficient estimates, which
 are consistent regardless. It bites on anything that reads the
 Gaussian likelihood at face value – the information criteria, and
@@ -2592,11 +2717,17 @@ any bootstrap that resamples as though the innovations were
 symmetric.</p>
 </div>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.portmanteau_test">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">portmanteau_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L855-L896"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.portmanteau_test" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">portmanteau_test</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1432-L1509"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.portmanteau_test" title="Link to this definition">#</a></dt>
 <dd><p>Multivariate Ljung-Box test for residual autocorrelation.</p>
+<p>With <span class="math notranslate nohighlight">\(C_i = n^{-1} \sum_t \hat u_t \hat u_{t-i}^\top\)</span> the residual
+autocovariance at lag <span class="math notranslate nohighlight">\(i\)</span> and <span class="math notranslate nohighlight">\(h\)</span> the number of lags, the
+statistic is</p>
+<div class="math notranslate nohighlight">
+\[Q_h = n^2 \sum_{i=1}^{h} \frac{1}{n - i}
+\operatorname{tr}\bigl( C_i^\top C_0^{-1} C_i C_0^{-1} \bigr),\]</div>
+<p>referred to a chi-squared law.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>lags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of residual autocovariances to include. Must exceed
@@ -2617,11 +2748,37 @@ misspecified system.</p>
     no degrees of freedom after the fitted parameters.</p>
 </dd>
 </dl>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The degrees of freedom are <span class="math notranslate nohighlight">\(k^2 h - k w\)</span> with <span class="math notranslate nohighlight">\(w\)</span> the
+full design width, deterministic columns included. The limit law
+has <span class="math notranslate nohighlight">\(k^2 (h - p)\)</span>, so with a constant the reference law has
+<span class="math notranslate nohighlight">\(k\)</span> too few degrees of freedom and with a trend
+<span class="math notranslate nohighlight">\(2k\)</span> too few, and the test rejects too often. On 5,000
+simulated bivariate VAR(1) samples of 200 observations at five
+lags, the rejection rate at the five percent level was 0.043
+without deterministic terms, 0.100 with a constant and 0.190 with
+a constant and trend; referred to <span class="math notranslate nohighlight">\(k^2 (h - p)\)</span> the same
+statistics rejected at 0.043, 0.045 and 0.047.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.residual_diagnostics" title="cultivars_engine._internals._mixins._VectorInferenceMixin.residual_diagnostics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">_VectorInferenceMixin.residual_diagnostics()</span></code></a> – runs this
+beside the per-equation tests.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.panel.PanelVARResult.portmanteau_test.html#cultivars.multivariate.reduced_form.panel.PanelVARResult.portmanteau_test" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">portmanteau_test()</span></code></a>
+– the method on a public result, with its own count of regressors.</p></li>
+</ul>
+</div>
+<p class="rubric">References</p>
+<p>Hosking, J. R. M. (1980). The multivariate portmanteau statistic.
+<em>Journal of the American Statistical Association</em>, 75(371), 602-608.</p>
+<p>Lutkepohl, H. (2005). <em>New Introduction to Multiple Time Series
+Analysis</em>. Springer. Section 4.4.3.</p>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.residual_diagnostics">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">residual_diagnostics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">portmanteau_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arch_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L979-L1008"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.residual_diagnostics" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">residual_diagnostics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">portmanteau_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arch_lags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1602-L1642"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.residual_diagnostics" title="Link to this definition">#</a></dt>
 <dd><p>Run every residual test and collect them into one table.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2634,24 +2791,46 @@ misspecified system.</p>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="cultivars_engine.summary.SummaryTable.html#cultivars_engine.summary.SummaryTable" title="cultivars_engine.summary.SummaryTable"><code class="xref py py-class docutils literal notranslate"><span class="pre">SummaryTable</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A <code class="xref py py-class docutils literal notranslate"><span class="pre">_SummaryTable</span></code> with one row per test.</p>
+<dd class="field-odd"><p>A <a class="reference internal" href="cultivars_engine._core._containers._SummaryTable.html#cultivars_engine._core._containers._SummaryTable" title="cultivars_engine._core._containers._SummaryTable"><code class="xref py py-class docutils literal notranslate"><span class="pre">_SummaryTable</span></code></a>
+with one row per test: the portmanteau test, then the Jarque-Bera
+test of every equation, then the ARCH test of every equation.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="cultivars_engine.exceptions.SpecificationError.html#cultivars_engine.exceptions.SpecificationError" title="cultivars_engine.exceptions.SpecificationError"><strong>SpecificationError</strong></a> – If either lag count is refused by its test.</p>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.portmanteau_test" title="cultivars_engine._internals._mixins._VectorInferenceMixin.portmanteau_test"><code class="xref py py-meth docutils literal notranslate"><span class="pre">portmanteau_test()</span></code></a>
+– the first row, and its degrees-of-freedom defect.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.reduced_form.panel.PanelVARResult.residual_diagnostics.html#cultivars.multivariate.reduced_form.panel.PanelVARResult.residual_diagnostics" title="(in cultivars v1.0)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">residual_diagnostics()</span></code></a>
+– the method on a public result.</p></li>
+</ul>
+</div>
 </dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._mixins._VectorInferenceMixin.structural_shocks">
-<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">structural_shocks</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L607-L613"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.structural_shocks" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_VectorInferenceMixin.</span></span><span class="sig-name descname"><span class="pre">structural_shocks</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_mixins.py#L1110-L1126"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._mixins._VectorInferenceMixin.structural_shocks" title="Link to this definition">#</a></dt>
 <dd><p>Orthogonalized innovations <span class="math notranslate nohighlight">\(P^{-1} u_t\)</span>, shape <code class="docutils literal notranslate"><span class="pre">(nobs,</span> <span class="pre">k)</span></code>.</p>
 <p>Unit variance and mutually uncorrelated by construction, under the same
-recursive ordering <code class="xref py py-meth docutils literal notranslate"><span class="pre">irf()</span></code> documents.</p>
+recursive ordering that the orthogonalized impulse responses carry: the
+factor <span class="math notranslate nohighlight">\(P\)</span> is the lower Cholesky factor of <code class="docutils literal notranslate"><span class="pre">sigma_u</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NDArray</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.double" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">double</span></code></a>]</span></p>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One row per effective observation. Its sample second moment is
+the identity up to the degrees-of-freedom adjustment of
+<code class="docutils literal notranslate"><span class="pre">sigma_u</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="cultivars_engine.exceptions.NumericalError.html#cultivars_engine.exceptions.NumericalError" title="cultivars_engine.exceptions.NumericalError"><strong>NumericalError</strong></a> – If the innovation covariance is not positive
+    definite.</p>
+</dd>
 </dl>
 </dd></dl>
-
 </section>
 </section>
 
@@ -2926,7 +3105,7 @@ recursive ordering <code class="xref py py-meth docutils literal notranslate"><s
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-23 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

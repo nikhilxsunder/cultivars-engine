@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>_RandomWalkVolatilityPrior &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._priors._RandomWalkVolatilityPrior.bf14e52d-0ca4-43bb-b0c5-29ad3440eea2.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._priors._RandomWalkVolatilityPrior.c8c60c2c-746d-4d3c-8d3f-87cbe22dcfc3.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._priors._RandomWalkVolatilityPrior';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_RandomWalkVolatilityPrior<a class="headerlink" href="#randomwalkvolatilityprior" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._RandomWalkVolatilityPrior">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._priors.</span></span><span class="sig-name descname"><span class="pre">_RandomWalkVolatilityPrior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">vol_of_vol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(3.0,</span> <span class="pre">0.04)</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L981-L1058"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._RandomWalkVolatilityPrior" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._priors.</span></span><span class="sig-name descname"><span class="pre">_RandomWalkVolatilityPrior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">vol_of_vol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(3.0,</span> <span class="pre">0.04)</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L1080-L1157"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._RandomWalkVolatilityPrior" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>The prior on a random-walk log-variance law with an estimated step variance.</p>
 <p><span class="math notranslate nohighlight">\(h_{t+1} = h_t + \gamma \eta_t\)</span> carries one hyperparameter, the
@@ -2008,10 +2008,10 @@ harder to forecast? <em>Journal of Money, Credit and Banking</em>,
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#cultivars_engine._internals._priors._RandomWalkVolatilityPrior.vol_of_vol" title="cultivars_engine._internals._priors._RandomWalkVolatilityPrior.vol_of_vol"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vol_of_vol</span></code></a></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code> of the inverse-gamma prior on the step variance <span class="math notranslate nohighlight">\(\gamma^2\)</span>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code> of the inverse-gamma prior on the step variance.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#cultivars_engine._internals._priors._RandomWalkVolatilityPrior.vol_of_vol_mean" title="cultivars_engine._internals._priors._RandomWalkVolatilityPrior.vol_of_vol_mean"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vol_of_vol_mean</span></code></a></p></td>
-<td><p>Prior mean of <code class="docutils literal notranslate"><span class="pre">gamma2</span></code>, <code class="docutils literal notranslate"><span class="pre">rate</span> <span class="pre">/</span> <span class="pre">(shape</span> <span class="pre">-</span> <span class="pre">1)</span></code>; <code class="docutils literal notranslate"><span class="pre">inf</span></code> for a shape of one or less.</p></td>
+<td><p>Prior mean of <code class="docutils literal notranslate"><span class="pre">gamma2</span></code>, <code class="docutils literal notranslate"><span class="pre">rate</span> <span class="pre">/</span> <span class="pre">(shape</span> <span class="pre">-</span> <span class="pre">1)</span></code>, or <code class="docutils literal notranslate"><span class="pre">inf</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -2033,7 +2033,7 @@ harder to forecast? <em>Journal of Money, Credit and Banking</em>,
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._RandomWalkVolatilityPrior.vol_of_vol">
 <span class="sig-prename descclassname"><span class="pre">_RandomWalkVolatilityPrior.</span></span><span class="sig-name descname"><span class="pre">vol_of_vol</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cultivars_engine._internals._priors._RandomWalkVolatilityPrior.vol_of_vol" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code> of the inverse-gamma prior on the step variance <span class="math notranslate nohighlight">\(\gamma^2\)</span>.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(shape,</span> <span class="pre">rate)</span></code> of the inverse-gamma prior on the step variance.</p>
 <p>Both positive, with “rate” in the same sense as
 <a class="reference internal" href="cultivars_engine._internals._priors._VolatilityPrior.html#cultivars_engine._internals._priors._VolatilityPrior.sigma2" title="cultivars_engine._internals._priors._VolatilityPrior.sigma2"><code class="xref py py-attr docutils literal notranslate"><span class="pre">_VolatilityPrior.sigma2</span></code></a>. The same pair is applied to both
 volatility paths. The default <code class="docutils literal notranslate"><span class="pre">(3.0,</span> <span class="pre">0.04)</span></code> has prior mean <code class="docutils literal notranslate"><span class="pre">0.02</span></code>,
@@ -2042,8 +2042,8 @@ fixed at its default of <code class="docutils literal notranslate"><span class="
 </dd></dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._RandomWalkVolatilityPrior.vol_of_vol_mean">
-<span class="sig-prename descclassname"><span class="pre">_RandomWalkVolatilityPrior.</span></span><span class="sig-name descname"><span class="pre">vol_of_vol_mean</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L1040-L1049"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._RandomWalkVolatilityPrior.vol_of_vol_mean" title="Link to this definition">#</a></dt>
-<dd><p>Prior mean of <code class="docutils literal notranslate"><span class="pre">gamma2</span></code>, <code class="docutils literal notranslate"><span class="pre">rate</span> <span class="pre">/</span> <span class="pre">(shape</span> <span class="pre">-</span> <span class="pre">1)</span></code>; <code class="docutils literal notranslate"><span class="pre">inf</span></code> for a shape of one or less.</p>
+<span class="sig-prename descclassname"><span class="pre">_RandomWalkVolatilityPrior.</span></span><span class="sig-name descname"><span class="pre">vol_of_vol_mean</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L1139-L1148"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._RandomWalkVolatilityPrior.vol_of_vol_mean" title="Link to this definition">#</a></dt>
+<dd><p>Prior mean of <code class="docutils literal notranslate"><span class="pre">gamma2</span></code>, <code class="docutils literal notranslate"><span class="pre">rate</span> <span class="pre">/</span> <span class="pre">(shape</span> <span class="pre">-</span> <span class="pre">1)</span></code>, or <code class="docutils literal notranslate"><span class="pre">inf</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The inverse-gamma mean of the step variance, or <code class="docutils literal notranslate"><span class="pre">inf</span></code> when the
@@ -2053,7 +2053,7 @@ mean does not exist.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._RandomWalkVolatilityPrior._label">
-<span class="sig-prename descclassname"><span class="pre">_RandomWalkVolatilityPrior.</span></span><span class="sig-name descname"><span class="pre">_label</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L1051-L1058"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._RandomWalkVolatilityPrior._label" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_RandomWalkVolatilityPrior.</span></span><span class="sig-name descname"><span class="pre">_label</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L1150-L1157"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._RandomWalkVolatilityPrior._label" title="Link to this definition">#</a></dt>
 <dd><p>Short description for a summary table.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2303,7 +2303,7 @@ mean does not exist.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

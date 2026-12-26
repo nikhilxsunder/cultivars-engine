@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-12-22T10:56:30+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>cultivars_engine._internals._posteriors &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,8 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._posteriors.a6444d86-295d-48ec-b6ba-2962d61e02fc.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._posteriors.c7b94555-cece-4929-9cc3-1be997b8ade6.js"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._posteriors';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
@@ -101,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-12-22"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1963,7 +1964,19 @@ made usable: the draws under the names a user reads, the bookkeeping of the
 run, and every derived quantity as a property or method of the draws. Posterior
 means, pointwise bands, the parameter record at the posterior mean, the
 state-space model that mean implies, replicated and simulated data, and the
-summary table all live here. Nothing in this module runs a sampler.</p>
+summary table all live here. With kept draws <span class="math notranslate nohighlight">\(\theta^{(1)}, \ldots,
+\theta^{(S)}\)</span>, a point summary and a pointwise band of a quantity
+<span class="math notranslate nohighlight">\(g\)</span> are</p>
+<div class="math notranslate nohighlight">
+\[\bar g = \frac{1}{S} \sum_{s=1}^{S} g(\theta^{(s)}), \qquad
+\bigl[ q_{\alpha/2}\{ g(\theta^{(s)}) \},\;
+q_{1 - \alpha/2}\{ g(\theta^{(s)}) \} \bigr] ,\]</div>
+<p>computed from the stored arrays on request.</p>
+<p>Two commitments shape the module. First, nothing here runs a sampler:
+a record is built from a finished fit and is a function of its draws
+from then on. Second, a record does not pretend to be a likelihood
+fit. It has no <code class="docutils literal notranslate"><span class="pre">llf</span></code>, no parameter count and no information
+criteria, and the three conventions below say what it has instead.</p>
 <p>There are four records:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="cultivars_engine._internals._posteriors._ConjugatePosterior.html#cultivars_engine._internals._posteriors._ConjugatePosterior" title="cultivars_engine._internals._posteriors._ConjugatePosterior"><code class="xref py py-class docutils literal notranslate"><span class="pre">_ConjugatePosterior</span></code></a>: the Normal-inverse-Wishart posterior of a
@@ -1998,13 +2011,13 @@ parameter uncertainty.</p>
 <a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.stochastic_volatility.UCSVPosterior.html#cultivars.univariate.stochastic_volatility.UCSVPosterior" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">UCSVPosterior</span></code></a> from
 <a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.univariate.stochastic_volatility.html#module-cultivars.univariate.stochastic_volatility" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.univariate.stochastic_volatility</span></code></a>, and
 <a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.perturbation.PerturbationDSGEPosterior.html#cultivars.multivariate.structural.perturbation.PerturbationDSGEPosterior" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PerturbationDSGEPosterior</span></code></a>
-from <a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.perturbation.html#module-cultivars.multivariate.structural.perturbation" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.multivariate.structural.perturbation</span></code></a>. The conjugate
-record is built by the Normal-inverse-Wishart update in
+from <a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.structural.perturbation.html#module-cultivars.multivariate.structural.perturbation" title="(in cultivars v1.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cultivars.multivariate.structural.perturbation</span></code></a>. The
+conjugate record is built by the Normal-inverse-Wishart update in
 <a class="reference internal" href="cultivars_engine._internals._solvers.html#module-cultivars_engine._internals._solvers" title="cultivars_engine._internals._solvers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_solvers</span></code></a>. The summary, series, and
 convergence behavior comes from the mixins in
-<a class="reference internal" href="cultivars_engine._internals._mixins.html#module-cultivars_engine._internals._mixins" title="cultivars_engine._internals._mixins"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_mixins</span></code></a>; the state-space emitters are in
-<a class="reference internal" href="cultivars_engine._internals._emitters.html#module-cultivars_engine._internals._emitters" title="cultivars_engine._internals._emitters"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_emitters</span></code></a> and the simulators in
-<a class="reference internal" href="cultivars_engine._internals._simulators.html#module-cultivars_engine._internals._simulators" title="cultivars_engine._internals._simulators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_simulators</span></code></a>.</p>
+<a class="reference internal" href="cultivars_engine._internals._mixins.html#module-cultivars_engine._internals._mixins" title="cultivars_engine._internals._mixins"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_mixins</span></code></a>; the state-space emitters
+are in <a class="reference internal" href="cultivars_engine._internals._emitters.html#module-cultivars_engine._internals._emitters" title="cultivars_engine._internals._emitters"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_emitters</span></code></a> and the simulators
+in <a class="reference internal" href="cultivars_engine._internals._simulators.html#module-cultivars_engine._internals._simulators" title="cultivars_engine._internals._simulators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">_simulators</span></code></a>.</p>
 <p class="rubric">References</p>
 <p>Geweke, J. (1999). Using simulation methods for Bayesian econometric
 models: Inference, development, and communication. <em>Econometric
@@ -2017,6 +2030,29 @@ of Economic Studies</em>, 65(3), 361-393.</p>
 <p>Stock, J. H., &amp; Watson, M. W. (2007). Why has U.S. inflation become
 harder to forecast? <em>Journal of Money, Credit and Banking</em>, 39(s1),
 3-33.</p>
+<div class="admonition-example admonition">
+<p class="admonition-title">Example</p>
+<p>The one record without draws, from the closed-form update. With no
+rows of data the posterior is the prior and the log marginal
+likelihood is zero:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/index.html#module-numpy"><span class="nn">numpy</span></a><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._posteriors.html#module-cultivars_engine._internals._posteriors"><span class="nn">cultivars_engine._internals._posteriors</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._posteriors._ConjugatePosterior.html#cultivars_engine._internals._posteriors._ConjugatePosterior" title="cultivars_engine._internals._posteriors._ConjugatePosterior"><span class="n">_ConjugatePosterior</span></a>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers.html#module-cultivars_engine._internals._solvers"><span class="nn">cultivars_engine._internals._solvers</span></a><span class="w"> </span><span class="kn">import</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers._conjugate_posterior.html#cultivars_engine._internals._solvers._conjugate_posterior" title="cultivars_engine._internals._solvers._conjugate_posterior"><span class="n">_conjugate_posterior</span></a>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._posteriors._ConjugatePosterior.html#cultivars_engine._internals._posteriors._ConjugatePosterior" title="cultivars_engine._internals._posteriors._ConjugatePosterior"><span class="n">posterior</span></a> <span class="o">=</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._solvers._conjugate_posterior.html#cultivars_engine._internals._solvers._conjugate_posterior" title="cultivars_engine._internals._solvers._conjugate_posterior"><span class="n">_conjugate_posterior</span></a><span class="p">(</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.empty.html#numpy.empty" title="numpy.empty"><span class="n">np</span><span class="o">.</span><span class="n">empty</span></a><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
+<span class="gp">... </span>    <a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.empty.html#numpy.empty" title="numpy.empty"><span class="n">np</span><span class="o">.</span><span class="n">empty</span></a><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">omega</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]),</span>
+<span class="gp">... </span>    <span class="n">mean</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">0.2</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.1</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">scale0</span><span class="o">=</span><a class="sphinx-codeautolink-a" href="https://numpy.org/doc/stable/reference/generated/numpy.array.html#numpy.array" title="numpy.array"><span class="n">np</span><span class="o">.</span><span class="n">array</span></a><span class="p">([[</span><span class="mf">1.5</span><span class="p">]]),</span>
+<span class="gp">... </span>    <span class="n">df0</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#isinstance"><span class="nb">isinstance</span></a><span class="p">(</span><a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._posteriors._ConjugatePosterior.html#cultivars_engine._internals._posteriors._ConjugatePosterior" title="cultivars_engine._internals._posteriors._ConjugatePosterior"><span class="n">posterior</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._posteriors._ConjugatePosterior.html#cultivars_engine._internals._posteriors._ConjugatePosterior" title="cultivars_engine._internals._posteriors._ConjugatePosterior"><span class="n">_ConjugatePosterior</span></a><span class="p">),</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._posteriors._ConjugatePosterior.html#cultivars_engine._internals._posteriors._ConjugatePosterior.df" title="cultivars_engine._internals._posteriors._ConjugatePosterior.df"><span class="n">posterior</span><span class="o">.</span><span class="n">df</span></a><span class="p">,</span> <a class="sphinx-codeautolink-a" href="../../api/generated/cultivars_engine._internals._posteriors._ConjugatePosterior.html#cultivars_engine._internals._posteriors._ConjugatePosterior.log_ml" title="cultivars_engine._internals._posteriors._ConjugatePosterior.log_ml"><span class="n">posterior</span><span class="o">.</span><span class="n">log_ml</span></a>
+<span class="go">(True, 4.0, 0.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">posterior</span><span class="o">.</span><span class="n">coefficients</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0.2, -0.1]</span>
+</pre></div>
+</div>
+</div>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -2266,7 +2302,7 @@ harder to forecast? <em>Journal of Money, Credit and Banking</em>, 39(s1),
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-12-22 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

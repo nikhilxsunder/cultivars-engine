@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="cultivars-engine Documentation" />
 <meta property="og:image:alt" content="cultivars-engine Logo" />
 
-    <meta property="article:modified_time" content="2026-11-30T01:58:01+00:00" />
+    <meta property="article:modified_time" content="2026-12-26T14:45:38+00:00" />
     <title>_Prior &#8212; cultivars-engine</title>
   
   
@@ -80,7 +80,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._priors._Prior.d920af6b-b4e8-4c24-8b11-7057985b2230.js"></script>
+    <script defer="defer" src="../../_static/tippy/api/generated/cultivars_engine._internals._priors._Prior.7a348507-a949-4ad9-9888-8671a59244ef.js"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/cultivars_engine._internals._priors._Prior';</script>
     <script>
@@ -102,7 +102,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.0" />
-    <meta name="docbuild:last-update" content="2026-11-30"/>
+    <meta name="docbuild:last-update" content="2026-12-26"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1962,7 +1962,7 @@
 <h1>_Prior<a class="headerlink" href="#prior" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._Prior">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._priors.</span></span><span class="sig-name descname"><span class="pre">_Prior</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L261-L423"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cultivars_engine._internals._priors.</span></span><span class="sig-name descname"><span class="pre">_Prior</span></span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L304-L467"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/abc.html#abc.ABC" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></a></p>
 <p>A prior on a vector autoregression’s coefficients.</p>
 <p>Stated as <em>moments</em> – a mean and a variance over the coefficient matrix –
@@ -2004,7 +2004,8 @@ is <a class="reference internal" href="cultivars_engine._internals._priors._NoPr
 <ul class="simple">
 <li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.bayes.priors.Prior.html#cultivars.bayes.priors.Prior" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Prior</span></code></a> – the public name of this
 class.</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">HierarchicalBVAR._prior_at()</span></code> – returns an instance.</p></li>
+<li><p><a class="reference external" href="https://nikhilxsunder.github.io/cultivars/stable/api/generated/cultivars.multivariate.large_dim.hierarchical.HierarchicalBVAR.html#cultivars.multivariate.large_dim.hierarchical.HierarchicalBVAR" title="(in cultivars v1.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HierarchicalBVAR</span></code></a>
+– builds an instance at each value of its hyperparameters.</p></li>
 </ul>
 </div>
 <div class="admonition-example admonition">
@@ -2062,7 +2063,7 @@ composing it with itself does to the moments:</p>
 <h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._Prior._components">
-<span class="sig-prename descclassname"><span class="pre">_Prior.</span></span><span class="sig-name descname"><span class="pre">_components</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L414-L423"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior._components" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_Prior.</span></span><span class="sig-name descname"><span class="pre">_components</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L458-L467"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior._components" title="Link to this definition">#</a></dt>
 <dd><p>This prior as a flat tuple, so composition does not nest.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2078,7 +2079,7 @@ stated.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._Prior._label">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_Prior.</span></span><span class="sig-name descname"><span class="pre">_label</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L381-L388"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior._label" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_Prior.</span></span><span class="sig-name descname"><span class="pre">_label</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L425-L432"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior._label" title="Link to this definition">#</a></dt>
 <dd><p>Short description for a summary table.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2092,7 +2093,7 @@ as <code class="docutils literal notranslate"><span class="pre">"minnesota(l1=0.
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._Prior.coefficient_mean">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_Prior.</span></span><span class="sig-name descname"><span class="pre">coefficient_mean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L335-L344"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior.coefficient_mean" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_Prior.</span></span><span class="sig-name descname"><span class="pre">coefficient_mean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L379-L388"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior.coefficient_mean" title="Link to this definition">#</a></dt>
 <dd><p>Prior mean of the coefficient matrix, shaped like the design.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2108,7 +2109,7 @@ as <code class="docutils literal notranslate"><span class="pre">"minnesota(l1=0.
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._Prior.coefficient_variance">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_Prior.</span></span><span class="sig-name descname"><span class="pre">coefficient_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L346-L360"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior.coefficient_variance" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">_Prior.</span></span><span class="sig-name descname"><span class="pre">coefficient_variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L390-L404"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior.coefficient_variance" title="Link to this definition">#</a></dt>
 <dd><p>Prior variance of each coefficient, shaped like the design.</p>
 <p>Diagonal by construction. A prior that wants correlated coefficients
 expresses that through <a class="reference internal" href="#cultivars_engine._internals._priors._Prior.dummy_observations" title="cultivars_engine._internals._priors._Prior.dummy_observations"><code class="xref py py-meth docutils literal notranslate"><span class="pre">dummy_observations()</span></code></a>, where a row can
@@ -2128,7 +2129,7 @@ is how a prior says it has no opinion about a coefficient.</p>
 </dd></dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="cultivars_engine._internals._priors._Prior.dummy_observations">
-<span class="sig-prename descclassname"><span class="pre">_Prior.</span></span><span class="sig-name descname"><span class="pre">dummy_observations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L362-L379"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior.dummy_observations" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">_Prior.</span></span><span class="sig-name descname"><span class="pre">dummy_observations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/nikhilxsunder/cultivars-engine/blob/main/src/cultivars_engine/_internals/_priors.py#L406-L423"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cultivars_engine._internals._priors._Prior.dummy_observations" title="Link to this definition">#</a></dt>
 <dd><p>Artificial rows this prior contributes, for restrictions on sums.</p>
 <p>Defaults to none, which is the statement that this prior’s content is
 entirely in its moments.</p>
@@ -2383,7 +2384,7 @@ entirely in its moments.</p>
         </p>
         <p class="cv-footer__build">
           cultivars-engine 0.0.7 &middot; updated
-          2026-11-30 &middot; built with
+          2026-12-26 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
